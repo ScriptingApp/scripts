@@ -1,0 +1,38 @@
+import { HStack, VStack, Text, Spacer, RoundedRectangle, Button, Image } from "scripting"
+import type { FeedEvent } from "../types"
+import { amountText, typeColor, typeEmoji, typeLabel } from "../format"
+import { C, R, f } from "../theme"
+import { getI18n } from "../i18n"
+
+const i18n = getI18n()
+
+export function EventRow(props: { event: FeedEvent; onDelete?: () => void }) {
+  const event = props.event
+  return (
+    <HStack alignment="top" spacing={10} padding={{ vertical: 10 }}>
+      <VStack alignment="center" spacing={1} frame={{ width: 44 }}>
+        <Text font={f(13)} bold monospacedDigit foregroundStyle={C.secondaryText}>{event.time ?? "--:--"}</Text>
+        <Text font={f(9)} foregroundStyle={C.faintText}>{i18n.common.recordLabel}</Text>
+      </VStack>
+      <RoundedRectangle cornerRadius={2} fill={typeColor(event.type) as any} frame={{ width: 3, height: 36 }} />
+      <VStack alignment="leading" spacing={3} frame={{ maxWidth: "infinity", alignment: "leading" }}>
+        <HStack spacing={8}>
+          <Text font={f(15)} bold foregroundStyle={C.primaryText}>{typeEmoji(event.type)} {typeLabel(event.type)}</Text>
+          <Spacer />
+          <Text font={f(13)} monospacedDigit foregroundStyle={C.secondaryText}>{amountText(event)}</Text>
+          {props.onDelete ? (
+            <Button action={props.onDelete} buttonStyle="plain" accessibilityLabel={i18n.common.deleteRecordA11y}>
+              <Image systemName="trash" font={f(13)} foregroundStyle={C.faintText} padding={4} />
+            </Button>
+          ) : null}
+        </HStack>
+        {event.note ? (
+          <Text font={f(12)} foregroundStyle={C.mutedText} lineLimit={2} padding={{ horizontal: 8, vertical: 4 }}
+            background={{ style: C.cardAlt, shape: { type: "rect", cornerRadius: R.chip } }}>
+            {event.note}
+          </Text>
+        ) : null}
+      </VStack>
+    </HStack>
+  )
+}

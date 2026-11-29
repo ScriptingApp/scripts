@@ -1,0 +1,20 @@
+{
+  "description" : "Track baby feeding, sleep, diapers and growth, synced with iCloud and shown in a home screen widget.",
+  "version" : "1.1.0",
+  "icon" : "figure.and.child.holdinghands",
+  "runInApp" : true,
+  "color" : "#EC4899",
+  "permissions" : [
+    "cloudSharedData"
+  ],
+  "localizedNames" : {
+    "zh" : "宝宝喂养记录",
+    "en" : "Baby Feed Tracker"
+  },
+  "name" : "宝宝喂养记录",
+  "remoteDefinitionId" : "0fd11357-b922-4996-919d-0d1658fbfd4d",
+  "localizedDescriptions" : {
+    "zh" : "查看宝宝喂养趋势，并配置宝宝信息、追加喂养\/大便\/补充剂记录。",
+    "en" : "Track baby feeding, sleep, diapers and growth, synced with iCloud and shown in a home screen widget."
+  }
+}
