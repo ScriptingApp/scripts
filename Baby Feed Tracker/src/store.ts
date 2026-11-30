@@ -1,6 +1,6 @@
 import { Path, Widget } from "scripting"
 import { timeMinutes } from "./format"
-import type { FeedingData, FeedEvent, DayRecord } from "./types"
+import type { BabyInfo, FeedingData, FeedEvent, DayRecord } from "./types"
 import { writeWidgetSnapshot } from "./widget/snapshot"
 
 export const cloudStoreId = "9263EFF6-D513-482E-B3F0-E60B13342B16"
@@ -51,6 +51,11 @@ export function emptyData(): FeedingData {
   }
 }
 
+function roundTo(value: number, digits = 3) {
+  const factor = Math.pow(10, digits)
+  return Math.round(value * factor) / factor
+}
+
 function normalizeFeedingData(data: FeedingData): FeedingData {
   const base = emptyData()
   const sortedRecords = [...(data.dailyRecords ?? [])]
@@ -68,10 +73,26 @@ function normalizeFeedingData(data: FeedingData): FeedingData {
     .sort((a, b) => a.date.localeCompare(b.date))
   const recordStartDate = sortedRecords[0]?.date ?? data.metadata?.recordStartDate ?? ""
   const recordEndDate = sortedRecords[sortedRecords.length - 1]?.date ?? data.metadata?.recordEndDate ?? ""
+  const baby: BabyInfo = {
+    ...base.baby,
+    ...(data.baby ?? {}),
+  }
+  // 浮点尾巴（9.4000000000000004）来自 Apple 的 17 位序列化，写入前抹平。
+  baby.currentWeightKg = roundTo(baby.currentWeightKg, 3)
+  baby.currentLengthCm = roundTo(baby.currentLengthCm, 1)
+  baby.currentHeadCm = roundTo(baby.currentHeadCm, 1)
+  baby.weightMeasurements = (baby.weightMeasurements ?? []).map(item => ({
+    ...item,
+    weightKg: item.weightKg == null ? item.weightKg : roundTo(item.weightKg, 3),
+    weightJin: item.weightJin == null ? item.weightJin : roundTo(item.weightJin, 2),
+    weightGrams: item.weightGrams == null ? item.weightGrams : Math.round(item.weightGrams),
+  }))
+  baby.lengthMeasurements = (baby.lengthMeasurements ?? []).map(item => ({ ...item, lengthCm: roundTo(item.lengthCm, 1) }))
+  baby.headMeasurements = (baby.headMeasurements ?? []).map(item => ({ ...item, headCm: roundTo(item.headCm, 1) }))
   return {
     ...base,
     ...data,
-    baby: { ...base.baby, ...(data.baby ?? {}) },
+    baby,
     metadata: {
       ...base.metadata,
       ...(data.metadata ?? {}),
