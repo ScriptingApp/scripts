@@ -39,7 +39,6 @@ export const typeColors: Record<string, string> = {
   formula: brand.amber,
   breast_milk: brand.accent,
   direct_breastfeeding: brand.purple,
-  unknown_milk: "#38BDF8",
   solid_food: "#F97316",
   water: brand.sky,
   sleep: brand.indigo,

@@ -78,7 +78,6 @@ const data = {
     breast_milk: "Breast Milk",
     direct_breastfeeding: "Nursing",
     formula: "Formula",
-    unknown_milk: "Milk",
     solid_food: "Solids",
     water: "Water",
     sleep: "Sleep",
@@ -110,7 +109,6 @@ const data = {
     length: "cm",
     weight: "kg",
     head: "cm",
-    unknown_milk: "ml",
   } as Record<string, string>,
   growth: {
     length: "Length",

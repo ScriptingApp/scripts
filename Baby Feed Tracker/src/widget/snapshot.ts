@@ -1,5 +1,5 @@
 import type { FeedingData, FeedEvent } from "../types"
-import { todayString } from "../format"
+import { milkMl, todayString } from "../format"
 
 /**
  * 小组件专用的精简快照。
@@ -36,11 +36,7 @@ export function buildWidgetSnapshot(data: FeedingData, now = Date.now()): Widget
   const yesterdayKey = `${yesterday.getFullYear()}-${pad(yesterday.getMonth() + 1)}-${pad(yesterday.getDate())}`
   const day = data.dailyRecords.find(item => item.date === today)
   const yesterdayDay = data.dailyRecords.find(item => item.date === yesterdayKey)
-  const sumMl = (target?: typeof day) => (target?.events ?? []).reduce((sum, event) => {
-    if (event.amountMl != null) return sum + event.amountMl
-    if (event.amount != null && (event.unit == null || event.unit === "ml")) return sum + event.amount
-    return sum
-  }, 0)
+  const sumMl = (target?: typeof day) => (target?.events ?? []).reduce((sum, event) => sum + milkMl(event), 0)
   const core = {
     today,
     birthDate: data.baby.birthDate ?? "",

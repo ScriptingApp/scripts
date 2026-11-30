@@ -1,6 +1,6 @@
 import type { DayRecord, FeedEvent, FeedingData, FeedType } from "../types"
 import { daysBetween } from "../store"
-import { amountText, mlOf, shortDate, timeMinutes, typeColor, typeEmoji, typeLabel } from "../format"
+import { amountText, milkMl, shortDate, timeMinutes, typeColor, typeEmoji, typeLabel } from "../format"
 import type { WidgetSnapshot } from "./snapshot"
 import { buildWidgetSnapshot } from "./snapshot"
 import { getI18n } from "../i18n"
@@ -86,7 +86,7 @@ export function eventDetail(event: FeedEvent) {
 }
 
 function totalMl(day: DayRecord) {
-  return day.events.reduce((sum, event) => sum + mlOf(event), 0)
+  return day.events.reduce((sum, event) => sum + milkMl(event), 0)
 }
 
 function directMinutes(day: DayRecord) {
@@ -129,7 +129,6 @@ function latestFeedAgo(events: FeedEvent[], now: number) {
     event.type === "formula" ||
     event.type === "breast_milk" ||
     event.type === "direct_breastfeeding" ||
-    event.type === "unknown_milk" ||
     event.type === "solid_food"
   )
   const stamps = feeds.map(event => clockOf(event, now)).filter((value): value is number => value != null)

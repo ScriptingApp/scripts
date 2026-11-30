@@ -47,7 +47,6 @@ export type AddType =
   | "length"
   | "weight"
   | "head"
-  | "unknown_milk"
 
 type BreastMilkUnit = "ml" | "minutes"
 
@@ -78,7 +77,6 @@ const addTypeOptions: TypeOption[] = [
   { value: "length", label: i18n.growth.length, caption: i18n.typeCaptions.length, emoji: "📏", color: "#6366F1" },
   { value: "weight", label: i18n.growth.weight, caption: i18n.typeCaptions.weight, emoji: "⚖️", color: "#0F766E" },
   { value: "head", label: i18n.growth.head, caption: i18n.typeCaptions.head, emoji: "📐", color: "#7C3AED" },
-  { value: "unknown_milk", label: i18n.types.unknown_milk, caption: i18n.typeCaptions.unknown_milk, emoji: "🍼", color: "#64748B" },
 ]
 
 const commonTypes = addTypeOptions.filter(option => option.common)
@@ -502,7 +500,6 @@ export function FeedingConfigView(props: {
       case "breast_milk":
       case "formula":
       case "water":
-      case "unknown_milk":
         event.amount = effectiveAmount()
         event.unit = "ml"
         break
@@ -857,12 +854,6 @@ export function FeedingConfigView(props: {
               <VStack alignment="leading" spacing={12} frame={{ maxWidth: "infinity", alignment: "leading" }}>
                 <SliderField title={i18n.growth.head} value={headValue} unit={i18n.units.cm} min={30} max={52} step={0.5} precision={1} color="#7C3AED" onChanged={setHeadValue} quickValues={[35, 38, 40, 42]} />
                 <LabeledTextField label={i18n.add.overrideCm} value={headCm} onChanged={setHeadCm} prompt={`${Math.round(headValue * 10) / 10} ${i18n.units.cm}`} />
-              </VStack>
-            ) : null}
-
-            {addType === "unknown_milk" ? (
-              <VStack alignment="leading" spacing={12} frame={{ maxWidth: "infinity", alignment: "leading" }}>
-                <SliderField title={i18n.add.amount} value={amountValue} unit={i18n.units.ml} min={0} max={240} step={10} color="#64748B" onChanged={setAmountValue} quickValues={[30, 60, 90, 120]} />
               </VStack>
             ) : null}
 

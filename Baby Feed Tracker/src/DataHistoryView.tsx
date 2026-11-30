@@ -10,6 +10,7 @@ import {
   Divider,
   Spacer,
   Image,
+  ProgressView,
   useState,
   useEffect,
 } from "scripting"
@@ -32,7 +33,6 @@ type HistoryItem = {
   title: string
   subtitle: string
   dayIndex?: number
-  eventIndex?: number
   eventId?: string
   measurementIndex?: number
   /** 事件行直接带类型：不再用展示文案反查，否则切英文会全部变默认样式 */
@@ -55,14 +55,6 @@ function eventSubtitle(event: FeedEvent) {
 }
 
 /** 编辑时允许手输：先按当前语言标签匹配，再退化到类型 key。 */
-function parseType(input: string, fallback: FeedType): FeedType {
-  const text = input.trim().toLowerCase()
-  if (!text) return fallback
-  const entries = Object.entries(i18n.types) as Array<[FeedType, string]>
-  const hit = entries.find(entry => entry[1].toLowerCase() === text || entry[0] === text)
-  return hit ? hit[0] : fallback
-}
-
 function flattenData(data: FeedingData): HistoryItem[] {
   const rows: HistoryItem[] = []
   data.dailyRecords.forEach((day, dayIndex) => {
@@ -75,7 +67,6 @@ function flattenData(data: FeedingData): HistoryItem[] {
         title: typeLabel(event.type),
         subtitle: eventSubtitle(event),
         dayIndex,
-        eventIndex,
         eventId: event.id,
         type: event.type,
       })
@@ -149,7 +140,14 @@ function Card(props: { children: any; color?: string }) {
   )
 }
 
-function CircleIconButton(props: { title: string; systemImage: string; tint: string; role?: "destructive"; action: () => void }) {
+function CircleIconButton(props: { title: string; systemImage: string; tint: string; role?: "destructive"; busy?: boolean; action: () => void }) {
+  if (props.busy) {
+    return (
+      <VStack frame={{ width: 32, height: 32 }} alignment="center">
+        <ProgressView />
+      </VStack>
+    )
+  }
   return (
     <Button
       title={props.title}
@@ -166,45 +164,17 @@ function CircleIconButton(props: { title: string; systemImage: string; tint: str
 
 function EditPanel(props: { item: HistoryItem; data: FeedingData; onSave: (data: FeedingData) => void | Promise<void>; onCancel: () => void }) {
   const item = props.item
-  const event = item.kind === "event" ? props.data.dailyRecords[item.dayIndex!]?.events[item.eventIndex!] : undefined
   const length = item.kind === "length" ? props.data.baby.lengthMeasurements?.[item.measurementIndex!] : undefined
   const weight = item.kind === "weight" ? props.data.baby.weightMeasurements?.[item.measurementIndex!] : undefined
 
-  const [timestamp, setTimestamp] = useState(timestampFromParts(item.date, event?.time))
-  const [typeText, setTypeText] = useState(event ? typeLabel(event.type) : typeLabel("formula"))
-  const [amountMl, setAmountMl] = useState(event?.amountMl != null ? String(event.amountMl) : "")
-  const [durationMinutes, setDurationMinutes] = useState(event?.durationMinutes != null ? String(event.durationMinutes) : "")
-  const [name, setName] = useState(event?.name ?? "")
-  const [note, setNote] = useState(event?.note ?? length?.note ?? weight?.note ?? "")
+  const [timestamp, setTimestamp] = useState(timestampFromParts(item.date))
+  const [note, setNote] = useState(length?.note ?? weight?.note ?? "")
   const [lengthCm, setLengthCm] = useState(length?.lengthCm != null ? String(length.lengthCm) : "")
   const [weightKg, setWeightKg] = useState(weight?.weightKg != null ? String(weight.weightKg) : "")
 
   async function saveEdit() {
     const next: FeedingData = JSON.parse(JSON.stringify(props.data))
-    if (item.kind === "event") {
-      const day = next.dailyRecords[item.dayIndex!]
-      const target = day.events[item.eventIndex!]
-      const newDate = dateString(timestamp)
-      target.time = timeString(timestamp)
-      target.type = parseType(typeText, target.type)
-      delete (target as any).uncertain
-      const amount = numberOrUndefined(amountMl)
-      const duration = numberOrUndefined(durationMinutes)
-      if (amount != null) target.amountMl = amount; else delete target.amountMl
-      if (duration != null) target.durationMinutes = duration; else delete target.durationMinutes
-      if (name.trim()) target.name = name.trim(); else delete target.name
-      if (note.trim()) target.note = note.trim(); else delete target.note
-      if (newDate !== day.date) {
-        const moved = { ...target }
-        day.events.splice(item.eventIndex!, 1)
-        let newDay = next.dailyRecords.find(d => d.date === newDate)
-        if (!newDay) {
-          newDay = { date: newDate, babyAgeDays: 0, sourceImage: null, events: [] }
-          next.dailyRecords.push(newDay)
-        }
-        newDay.events.push(moved)
-      }
-    } else if (item.kind === "length") {
+    if (item.kind === "length") {
       const target = next.baby.lengthMeasurements![item.measurementIndex!]
       target.date = dateString(timestamp)
       target.lengthCm = numberOrUndefined(lengthCm) ?? target.lengthCm
@@ -251,15 +221,11 @@ function EditPanel(props: { item: HistoryItem; data: FeedingData; onSave: (data:
             <Text font={f(18)} bold foregroundStyle={C.primaryText}>{item.title}</Text>
             <Divider />
             <DatePicker
-              title={item.kind === "event" ? i18n.add.dateTime : i18n.add.date}
+              title={i18n.add.date}
               value={timestamp}
               onChanged={setTimestamp}
-              displayedComponents={item.kind === "event" ? ["date", "hourAndMinute"] : ["date"]}
+              displayedComponents={["date"]}
             />
-            {item.kind === "event" ? <TextField title={i18n.history.type} value={typeText} onChanged={setTypeText} prompt={i18n.history.typePrompt} /> : null}
-            {item.kind === "event" ? <TextField title={i18n.history.amountMl} value={amountMl} onChanged={setAmountMl} prompt={i18n.history.promptOptional} /> : null}
-            {item.kind === "event" ? <TextField title={i18n.history.durationMinutes} value={durationMinutes} onChanged={setDurationMinutes} prompt={i18n.history.promptOptional} /> : null}
-            {item.kind === "event" ? <TextField title={i18n.history.name} value={name} onChanged={setName} prompt={i18n.history.namePrompt} /> : null}
             {item.kind === "length" ? <TextField title={i18n.history.lengthCm} value={lengthCm} onChanged={setLengthCm} prompt={i18n.history.promptLength} /> : null}
             {item.kind === "weight" ? <TextField title={i18n.history.weightKg} value={weightKg} onChanged={setWeightKg} prompt={i18n.history.promptWeight} /> : null}
             <TextField title={i18n.history.note} value={note} onChanged={setNote} prompt={i18n.history.promptOptional} />
@@ -276,6 +242,8 @@ export function DataHistoryView(props: { onChanged?: () => void } = {}) {
   const [editingId, setEditingId] = useState<string | null>(null)
   const [editingEvent, setEditingEvent] = useState<EditTarget | null>(null)
   const [isAdding, setIsAdding] = useState(false)
+  const [deletingId, setDeletingId] = useState<string | null>(null)
+  const [toast, setToast] = useState<string | null>(null)
   const rows = flattenData(data)
   const editingItem = rows.find(row => row.id === editingId)
 
@@ -305,6 +273,26 @@ export function DataHistoryView(props: { onChanged?: () => void } = {}) {
   }
 
   async function deleteItem(item: HistoryItem) {
+    if (deletingId != null) return
+    const confirmed = await Dialog.confirm({
+      title: i18n.common.deleteTitle,
+      message: i18n.common.deleteMessage,
+      confirmLabel: i18n.common.delete,
+      cancelLabel: i18n.common.cancel,
+    })
+    if (!confirmed) return
+    setDeletingId(item.id)
+    try {
+      await performDelete(item)
+    } catch (error) {
+      console.error("删除记录失败", error)
+      setToast(i18n.common.saveFailed)
+    } finally {
+      setDeletingId(null)
+    }
+  }
+
+  async function performDelete(item: HistoryItem) {
     if (item.kind === "event") {
       if (!item.eventId) return
       // 按 id 找天：行是快照，dayIndex 可能已经过期
@@ -369,7 +357,18 @@ export function DataHistoryView(props: { onChanged?: () => void } = {}) {
   }
 
   return (
-    <ScrollView background={C.page} scrollContentBackground="hidden" navigationContainerBackground={C.page}>
+    <ScrollView
+      background={C.page}
+      scrollContentBackground="hidden"
+      navigationContainerBackground={C.page}
+      toast={{
+        isPresented: toast != null,
+        onChanged: value => { if (!value) setToast(null) },
+        message: toast ?? "",
+        position: "top",
+        duration: 2,
+      }}
+    >
       <VStack
         alignment="leading"
         spacing={14}
@@ -448,7 +447,7 @@ export function DataHistoryView(props: { onChanged?: () => void } = {}) {
               </VStack>
               <HStack spacing={8}>
                 <CircleIconButton title={i18n.common.edit} systemImage="pencil" tint="#2563EB" action={() => openEditor(item)} />
-                <CircleIconButton title={i18n.common.delete} systemImage="trash" tint="#DC2626" role="destructive" action={() => deleteItem(item)} />
+                <CircleIconButton title={i18n.common.delete} systemImage="trash" tint="#DC2626" role="destructive" busy={deletingId === item.id} action={() => deleteItem(item)} />
               </HStack>
             </HStack>
           </Card>

@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "scripting"
 import type { FeedingData } from "../types"
 import { emptyData, loadFeedingData, removeEventById, saveFeedingData } from "../store"
-import { bowelCount, mlOf, recordsWithToday, todayString, totalDirectMinutes, totalMl, urinationCount } from "../format"
+import { bowelCount, milkMl, recordsWithToday, todayString, totalDirectMinutes, totalMl, urinationCount } from "../format"
 
 export type FeedingStats = {
   eventCount: number
@@ -48,7 +48,7 @@ export function useFeedingData(refreshToken: number = 0) {
     const events = records.flatMap(day => day.events)
     return {
       eventCount: events.length,
-      totalAmount: events.reduce((sum, event) => sum + mlOf(event), 0),
+      totalAmount: events.reduce((sum, event) => sum + milkMl(event), 0),
       totalDirect: events.reduce((sum, event) => sum + (event.durationMinutes ?? 0), 0),
       bowel: events.filter(event => event.type === "bowel_movement").length,
       urination: events.filter(event => event.type === "urination").length,

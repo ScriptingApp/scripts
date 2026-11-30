@@ -75,7 +75,6 @@ const data: I18nData = {
     breast_milk: "母乳",
     direct_breastfeeding: "亲喂",
     formula: "奶粉",
-    unknown_milk: "奶",
     solid_food: "辅食",
     water: "喝水",
     sleep: "睡眠",
@@ -107,7 +106,6 @@ const data: I18nData = {
     length: "cm",
     weight: "kg",
     head: "cm",
-    unknown_milk: "ml",
   },
   growth: {
     length: "身高",

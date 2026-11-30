@@ -3,7 +3,6 @@ export type FeedType =
   | "breast_milk"
   | "direct_breastfeeding"
   | "formula"
-  | "unknown_milk"
   | "solid_food"
   | "water"
   // 护理
@@ -129,5 +128,4 @@ export const feedTypeOptions: Array<{ value: FeedType; label: string }> = [
   { value: "temperature", label: i18n.types.temperature },
   { value: "vaccine", label: i18n.types.vaccine },
   { value: "milestone", label: i18n.types.milestone },
-  { value: "unknown_milk", label: i18n.types.unknown_milk },
 ]

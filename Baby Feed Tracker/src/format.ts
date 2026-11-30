@@ -61,7 +61,6 @@ export function typeEmoji(type: FeedType | "length" | "weight" | "head"): string
     case "formula": return "🥛"
     case "breast_milk": return "🍼"
     case "direct_breastfeeding": return "🤱"
-    case "unknown_milk": return "🍼"
     case "solid_food": return "🥣"
     case "water": return "🚰"
     case "sleep": return "😴"
@@ -103,6 +102,16 @@ export function mlOf(event: FeedEvent) {
   return 0
 }
 
+/** 只有奶类计入奶量：水、辅食、药剂不算。 */
+export function isMilk(event: FeedEvent) {
+  return event.type === "formula" || event.type === "breast_milk"
+}
+
+/** 奶量（ml）；非奶类返回 0。 */
+export function milkMl(event: FeedEvent) {
+  return isMilk(event) ? mlOf(event) : 0
+}
+
 export function temperatureSiteLabel(site?: string) {
   const i18n = getI18n()
   switch (site) {
@@ -139,7 +148,7 @@ export function amountText(event: FeedEvent) {
 }
 
 export function totalMl(day: DayRecord) {
-  return day.events.reduce((sum, event) => sum + mlOf(event), 0)
+  return day.events.reduce((sum, event) => sum + milkMl(event), 0)
 }
 
 export function totalWaterMl(day: DayRecord) {
