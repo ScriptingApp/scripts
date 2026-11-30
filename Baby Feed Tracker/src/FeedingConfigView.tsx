@@ -553,6 +553,20 @@ export function FeedingConfigView(props: {
     return event
   }
 
+  /** 保存/删除失败统一提示：版本冲突时顺手回读，避免再点一次仍然失败。 */
+  async function reportSaveError(error: unknown) {
+    if (!isStaleDataError(error)) {
+      setToast(i18n.common.saveFailed)
+      return
+    }
+    setToast(i18n.common.refreshNeeded)
+    try {
+      setData(await loadFeedingData({ force: true }))
+    } catch (reloadError) {
+      console.error("回读数据失败", reloadError)
+    }
+  }
+
   async function saveGrowth(kind: "length" | "weight" | "head") {
     const next = updateBabyMeasurements(data, {
       currentLengthCm: kind === "length" ? effectiveLengthCm() : undefined,
@@ -576,7 +590,7 @@ export function FeedingConfigView(props: {
         await saveGrowth(addType as "length" | "weight" | "head")
       } catch (error) {
         console.error("保存生长记录失败", error)
-        setToast(isStaleDataError(error) ? i18n.common.refreshNeeded : i18n.common.saveFailed)
+        await reportSaveError(error)
       } finally {
         setIsSaving(false)
       }
@@ -614,7 +628,7 @@ export function FeedingConfigView(props: {
       else if (typeof onSaved !== "function") setToast(i18n.add.savedAt(date, selectedOption(addType).label))
     } catch (error) {
       console.error("保存记录失败", error)
-      setToast(isStaleDataError(error) ? i18n.common.refreshNeeded : i18n.common.saveFailed)
+      await reportSaveError(error)
     } finally {
       setIsSaving(false)
     }
@@ -642,7 +656,7 @@ export function FeedingConfigView(props: {
       if (typeof onCancel === "function") onCancel()
     } catch (error) {
       console.error("删除记录失败", error)
-      setToast(isStaleDataError(error) ? i18n.common.refreshNeeded : i18n.common.saveFailed)
+      await reportSaveError(error)
     } finally {
       setIsDeleting(false)
     }

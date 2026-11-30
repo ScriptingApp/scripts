@@ -261,9 +261,17 @@ export function DataHistoryView(props: { onChanged?: () => void } = {}) {
   }, [])
 
   async function persist(next: FeedingData) {
-    setData(await saveFeedingData(next))
-    setEditingId(null)
-    if (props.onChanged) props.onChanged()
+    try {
+      setData(await saveFeedingData(next))
+      setEditingId(null)
+      if (props.onChanged) props.onChanged()
+    } catch (error) {
+      console.error("保存历史数据失败", error)
+      setToast(isStaleDataError(error) ? i18n.common.refreshNeeded : i18n.common.saveFailed)
+      if (isStaleDataError(error)) {
+        try { setData(await loadFeedingData({ force: true })) } catch { /* 忽略二次失败 */ }
+      }
+    }
   }
 
   async function handleAdded() {

@@ -346,7 +346,12 @@ export default function FeedingRecordsView(props: { refreshKey?: number; onAdd?:
       await removeEvent(date, id)
     } catch (error) {
       console.error("删除记录失败", error)
-      setToast(isStaleDataError(error) ? i18n.common.refreshNeeded : i18n.common.saveFailed)
+      if (isStaleDataError(error)) {
+        setToast(i18n.common.refreshNeeded)
+        await refresh()
+      } else {
+        setToast(i18n.common.saveFailed)
+      }
     } finally {
       setDeletingId(null)
     }
