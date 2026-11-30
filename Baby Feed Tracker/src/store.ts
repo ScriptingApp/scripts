@@ -3,7 +3,8 @@ import { timeMinutes } from "./format"
 import type { BabyInfo, FeedingData, FeedEvent, DayRecord } from "./types"
 import { writeWidgetSnapshot } from "./widget/snapshot"
 
-export const cloudStoreId = "9263EFF6-D513-482E-B3F0-E60B13342B16"
+// 2026-11-30 迁移到新 store；旧 store（9263EFF6…）已弃用，仅保留历史数据。
+export const cloudStoreId = "DBE84318-466B-48A2-8368-E6699B58C014"
 export const dataPath = Path.join(
   FileManager.scriptsDirectory,
   "宝宝喂养记录",
