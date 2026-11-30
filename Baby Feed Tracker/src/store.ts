@@ -57,8 +57,11 @@ function normalizeFeedingData(data: FeedingData): FeedingData {
     .map(day => ({
       ...day,
       events: sortByTime(day.events ?? [])
-        // 旧数据没有 id：用「日期 + 下标 + 内容」算一个稳定值，三端算出来一致，保存后就会固化下来。
-        .map((event, index) => ({ ...event, id: event.id ?? legacyEventId(day.date, event, index) })),
+        // 缺 id 或不是标准 UUID（旧版 ev_xxx）时，用确定性 UUID 补上，保存后固化。
+        .map((event, index) => ({
+          ...event,
+          id: isUuid(event.id) ? event.id : legacyEventId(day.date, event, index),
+        })),
     }))
     .sort((a, b) => a.date.localeCompare(b.date))
   const recordStartDate = sortedRecords[0]?.date ?? data.metadata?.recordStartDate ?? ""
@@ -227,12 +230,32 @@ export function upsertEvent(data: FeedingData, date: string, event: FeedEvent, d
   }
 }
 
-/** 生成新记录 ID。 */
+/** 生成新记录 ID：标准 UUID v4。 */
 export function createEventId() {
-  return `ev_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 8)}`
+  return formatUuid(randomHex(32), "4")
 }
 
-/** 旧记录没有 id 时的稳定回退值（不依赖时间戳，每次算出来一致）。 */
+function randomHex(length: number) {  let out = ""
+  while (out.length < length) out += Math.floor(Math.random() * 16).toString(16)
+  return out.slice(0, length)
+}
+
+/** 把 32 位 hex 格式化成 8-4-4-4-12 的 UUID（版本位与变体位按 RFC 4122 设置）。 */
+function formatUuid(hex: string, version: string) {
+  const variant = ((parseInt(hex[16], 16) & 0x3) | 0x8).toString(16)
+  return [
+    hex.slice(0, 8),
+    hex.slice(8, 12),
+    `${version}${hex.slice(13, 16)}`,
+    `${variant}${hex.slice(17, 20)}`,
+    hex.slice(20, 32),
+  ].join("-")
+}
+
+/**
+ * 旧记录没有 id 时的回退值：用「日期 + 下标 + 内容」算一个确定性的 UUID（v8），
+ * 不同设备、不同次读取算出来一致，保存后就会固化下来。
+ */
 function legacyEventId(date: string, event: FeedEvent, index: number) {
   const seed = [
     date,
@@ -248,11 +271,20 @@ function legacyEventId(date: string, event: FeedEvent, index: number) {
     event.temperature,
     event.note,
   ].join("|")
-  let hash = 0
-  for (let i = 0; i < seed.length; i += 1) {
-    hash = (hash * 31 + seed.charCodeAt(i)) | 0
+  const hex = [1, 2, 3, 4].map(salt => hash32(seed, salt).toString(16).padStart(8, "0")).join("")
+  return formatUuid(hex, "8")
+}
+
+function hash32(text: string, salt: number) {
+  let hash = (0x811c9dc5 ^ salt) >>> 0
+  for (let i = 0; i < text.length; i += 1) {
+    hash = Math.imul(hash ^ text.charCodeAt(i), 16777619) >>> 0
   }
-  return `ev_${(hash >>> 0).toString(36)}`
+  return hash >>> 0
+}
+
+function isUuid(value?: string) {
+  return typeof value === "string" && /^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$/.test(value)
 }
 
 function sortByTime(events: FeedEvent[]) {

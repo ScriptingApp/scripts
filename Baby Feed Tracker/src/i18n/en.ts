@@ -91,7 +91,6 @@ const data = {
     temperature: "Temperature",
     vaccine: "Vaccine",
     milestone: "Milestone",
-    unknown: "Unknown",
   } as Record<FeedType, string>,
   typeCaptions: {
     breast_milk: "ml / min",
@@ -112,7 +111,6 @@ const data = {
     weight: "kg",
     head: "cm",
     unknown_milk: "ml",
-    unknown: "note",
   } as Record<string, string>,
   growth: {
     length: "Length",

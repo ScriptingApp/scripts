@@ -88,7 +88,6 @@ const data: I18nData = {
     temperature: "体温",
     vaccine: "疫苗",
     milestone: "里程碑",
-    unknown: "未明",
   },
   typeCaptions: {
     breast_milk: "ml / 分钟",
@@ -109,7 +108,6 @@ const data: I18nData = {
     weight: "kg",
     head: "cm",
     unknown_milk: "ml",
-    unknown: "备注",
   },
   growth: {
     length: "身高",

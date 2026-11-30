@@ -40,7 +40,7 @@ type HistoryItem = {
 }
 
 function historyEmoji(item: HistoryItem) {
-  if (item.kind === "event") return typeEmoji(item.type ?? "unknown")
+  if (item.kind === "event") return typeEmoji(item.type ?? "formula")
   return typeEmoji(item.kind)
 }
 
@@ -439,7 +439,7 @@ export function DataHistoryView(props: { onChanged?: () => void } = {}) {
                 <Text font={f(11)} foregroundStyle={C.faintText}>{item.time ?? (item.kind === "length" ? i18n.growth.length : i18n.growth.weight)}</Text>
               </VStack>
               <VStack alignment="leading" spacing={5} frame={{ maxWidth: "infinity", alignment: "leading" }}>
-                <Text font={f(16)} bold foregroundStyle={feedTypeColor(item.kind === "event" ? (item.type ?? "unknown") : item.kind) as any}>{historyEmoji(item)} {item.title}</Text>
+                <Text font={f(16)} bold foregroundStyle={feedTypeColor(item.kind === "event" ? (item.type ?? "formula") : item.kind) as any}>{historyEmoji(item)} {item.title}</Text>
                 <Text font={f(13)} foregroundStyle={C.mutedText}>{item.subtitle}</Text>
               </VStack>
               <HStack spacing={8}>

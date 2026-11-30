@@ -86,7 +86,7 @@ export function typeLabel(type: FeedType): string {
 }
 
 export function typeColor(type: FeedType | "length" | "weight" | "head"): string {
-  return typeColors[type] ?? typeColors.unknown
+  return typeColors[type] ?? "#94A3B8"
 }
 
 export function formatAmount(value: number, unit?: AmountUnit) {
@@ -171,7 +171,6 @@ export function urinationCount(day: DayRecord) {
 export function milkEvents(day: DayRecord) {
   return day.events.filter(event =>
     event.type !== "supplement" &&
-    event.type !== "unknown" &&
     event.type !== "bowel_movement" &&
     event.type !== "urination"
   ).length

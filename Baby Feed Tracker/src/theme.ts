@@ -55,7 +55,6 @@ export const typeColors: Record<string, string> = {
   length: brand.indigo,
   weight: brand.teal,
   head: "#7C3AED",
-  unknown: "#94A3B8",
 }
 
 /** 圆角与间距 token，避免各处手写魔法数。 */

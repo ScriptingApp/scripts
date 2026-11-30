@@ -18,8 +18,6 @@ export type FeedType =
   | "temperature"
   | "vaccine"
   | "milestone"
-  // 兜底
-  | "unknown"
 
 /** 通用计量单位：奶/水用 ml，辅食/体重用 g，次数用 piece。 */
 export type AmountUnit = "ml" | "g" | "piece"
@@ -132,5 +130,4 @@ export const feedTypeOptions: Array<{ value: FeedType; label: string }> = [
   { value: "vaccine", label: i18n.types.vaccine },
   { value: "milestone", label: i18n.types.milestone },
   { value: "unknown_milk", label: i18n.types.unknown_milk },
-  { value: "unknown", label: i18n.types.unknown },
 ]

@@ -48,7 +48,6 @@ export type AddType =
   | "weight"
   | "head"
   | "unknown_milk"
-  | "unknown"
 
 type BreastMilkUnit = "ml" | "minutes"
 
@@ -80,7 +79,6 @@ const addTypeOptions: TypeOption[] = [
   { value: "weight", label: i18n.growth.weight, caption: i18n.typeCaptions.weight, emoji: "⚖️", color: "#0F766E" },
   { value: "head", label: i18n.growth.head, caption: i18n.typeCaptions.head, emoji: "📐", color: "#7C3AED" },
   { value: "unknown_milk", label: i18n.types.unknown_milk, caption: i18n.typeCaptions.unknown_milk, emoji: "🍼", color: "#64748B" },
-  { value: "unknown", label: i18n.types.unknown, caption: i18n.typeCaptions.unknown, emoji: "📝", color: "#64748B" },
 ]
 
 const commonTypes = addTypeOptions.filter(option => option.common)
@@ -549,10 +547,6 @@ export function FeedingConfigView(props: {
       case "milestone":
         event.name = milestoneName.trim() || i18n.types.milestone
         break
-      case "unknown":
-        event.amount = effectiveAmount()
-        event.unit = "ml"
-        break
       default:
         break
     }
@@ -866,7 +860,7 @@ export function FeedingConfigView(props: {
               </VStack>
             ) : null}
 
-            {addType === "unknown_milk" || addType === "unknown" ? (
+            {addType === "unknown_milk" ? (
               <VStack alignment="leading" spacing={12} frame={{ maxWidth: "infinity", alignment: "leading" }}>
                 <SliderField title={i18n.add.amount} value={amountValue} unit={i18n.units.ml} min={0} max={240} step={10} color="#64748B" onChanged={setAmountValue} quickValues={[30, 60, 90, 120]} />
               </VStack>
