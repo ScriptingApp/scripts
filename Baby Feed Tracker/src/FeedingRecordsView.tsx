@@ -11,11 +11,13 @@ import {
   GridRow,
   Rectangle,
   Image,
+  Button,
+  NavigationStack,
   useState,
   useEffect,
   type ScrollViewProxy,
 } from "scripting"
-import type { BabyInfo } from "./types"
+import type { BabyInfo, FeedEvent } from "./types"
 
 import { useFeedingData } from "./hooks/useFeedingData"
 import { SectionCard } from "./components/SectionCard"
@@ -26,6 +28,7 @@ import { EventRow } from "./components/EventRow"
 import { EmptyState } from "./components/EmptyState"
 import { BottomActionBar } from "./components/BottomActionBar"
 import { GlassIconButton } from "./components/GlassActionButton"
+import { FeedingConfigView, type EditTarget } from "./FeedingConfigView"
 import { bowelCount, shortDate, totalDirectMinutes, totalMl, totalSleepMinutes, totalWaterMl, urinationCount, weekday } from "./format"
 import { brand, C, R, S, f } from "./theme"
 import { getI18n } from "./i18n"
@@ -215,7 +218,9 @@ function Detail(props: {
   maxTotal: number
   selectedIndex: number
   onSelect: (index: number) => void
-  onDelete: (date: string, index: number) => void
+  onDelete: (date: string, id: string) => void
+  onEdit: (date: string, id: string, event: FeedEvent) => void
+  deletingId?: string | null
 }) {
   const day = props.records[props.selectedIndex]
   if (!day) {
@@ -275,7 +280,13 @@ function Detail(props: {
         ) : (
           <VStack alignment="leading" spacing={4}>
             {day.events.map((event, index) => (
-              <EventRow key={`${day.date}-${index}`} event={event} onDelete={() => props.onDelete(day.date, index)} />
+              <EventRow
+                key={`${day.date}-${index}`}
+                event={event}
+                onTap={() => props.onEdit(day.date, event.id ?? "", event)}
+                onDelete={() => props.onDelete(day.date, event.id ?? "")}
+                deleting={props.deletingId != null && props.deletingId === event.id}
+              />
             ))}
           </VStack>
         )}
@@ -284,23 +295,58 @@ function Detail(props: {
   )
 }
 
-export default function FeedingRecordsView(props: { refreshKey?: number; onAdd?: () => void; initialTab?: Tab } = {}) {
+export default function FeedingRecordsView(props: { refreshKey?: number; onAdd?: () => void; onChanged?: () => void; initialTab?: Tab } = {}) {
   const { data, loadError, records, totals, maxTotal, stats, todayStats, defaultIndex, refresh, removeEvent } = useFeedingData(props.refreshKey ?? 0)
   const [tab, setTab] = useState<Tab>(props.initialTab ?? "detail")
-  const [selectedIndex, setSelectedIndex] = useState(defaultIndex)
+  // -1 表示「还没选过」，数据到位后落到今天（defaultIndex），之后不再被刷新顶掉。
+  const [selectedIndex, setSelectedIndex] = useState(-1)
+  const [editTarget, setEditTarget] = useState<EditTarget | null>(null)
+  const [toast, setToast] = useState<string | null>(null)
+  const [deletingId, setDeletingId] = useState<string | null>(null)
+  const [pendingDate, setPendingDate] = useState<string | null>(null)
 
   useEffect(() => {
-    if (records.length > 0) setSelectedIndex(defaultIndex)
+    if (records.length === 0) return
+    setSelectedIndex(prev => (prev >= 0 && prev < records.length ? prev : defaultIndex))
   }, [defaultIndex, records.length])
 
-  async function handleDeleteEvent(date: string, index: number) {
+  // 编辑把记录改到别的日期后，等数据刷完再跳过去。
+  useEffect(() => {
+    if (!pendingDate || records.length === 0) return
+    const index = records.findIndex(day => day.date === pendingDate)
+    if (index >= 0) {
+      setSelectedIndex(index)
+      setPendingDate(null)
+    }
+  }, [pendingDate, records])
+
+  // 数据未就绪时用今天兜底，避免首帧闪一下空状态。
+  const activeIndex = selectedIndex >= 0 && selectedIndex < records.length ? selectedIndex : defaultIndex
+
+  function handleEditSaved(date?: string) {
+    if (date) setPendingDate(date)
+    setEditTarget(null)
+    props.onChanged?.()
+  }
+
+  async function handleDeleteEvent(date: string, id: string) {
+    if (!id) return
     const confirmed = await Dialog.confirm({
       title: i18n.common.deleteTitle,
       message: i18n.common.deleteMessage,
       confirmLabel: i18n.common.delete,
       cancelLabel: i18n.common.cancel,
     })
-    if (confirmed) await removeEvent(date, index)
+    if (!confirmed) return
+    setDeletingId(id)
+    try {
+      await removeEvent(date, id)
+    } catch (error) {
+      console.error("删除记录失败", error)
+      setToast(i18n.common.saveFailed)
+    } finally {
+      setDeletingId(null)
+    }
   }
 
   const addButton = (
@@ -360,6 +406,37 @@ export default function FeedingRecordsView(props: { refreshKey?: number; onAdd?:
         navigationContainerBackground={C.page}
         safeAreaInset={{ top: { spacing: 0, content: tabBar }, bottom: { spacing: 0, content: addButton } }}
         refreshable={refresh}
+        toast={{
+          isPresented: toast != null,
+          onChanged: value => { if (!value) setToast(null) },
+          message: toast ?? "",
+          position: "top",
+          duration: 2,
+        }}
+        sheet={[
+          {
+            isPresented: editTarget != null,
+            onChanged: presented => { if (!presented) setEditTarget(null) },
+            content: editTarget ? (
+              <NavigationStack>
+                <VStack
+                  frame={{ maxWidth: "infinity", maxHeight: "infinity" }}
+                  navigationTitle={i18n.edit.title}
+                  navigationBarTitleDisplayMode="inline"
+                  toolbar={{
+                    cancellationAction: <Button title={i18n.common.cancel} action={() => setEditTarget(null)} />,
+                  }}
+                >
+                  <FeedingConfigView
+                    editing={editTarget}
+                    onSaved={date => handleEditSaved(date)}
+                    onCancel={() => setEditTarget(null)}
+                  />
+                </VStack>
+              </NavigationStack>
+            ) : <VStack />,
+          },
+        ]}
       >
         <VStack alignment="leading" spacing={S.gap} padding={S.page} background={C.page} frame={{ maxWidth: "infinity", alignment: "topLeading" }}>
         {tab === "overview" ? (
@@ -370,7 +447,7 @@ export default function FeedingRecordsView(props: { refreshKey?: number; onAdd?:
             records={records}
             totals={totals}
             maxTotal={maxTotal}
-            selectedIndex={selectedIndex}
+            selectedIndex={activeIndex}
             onSelect={index => { setSelectedIndex(index); setTab("detail") }}
           />
         ) : (
@@ -378,9 +455,11 @@ export default function FeedingRecordsView(props: { refreshKey?: number; onAdd?:
             records={records}
             totals={totals}
             maxTotal={maxTotal}
-            selectedIndex={selectedIndex}
+            selectedIndex={activeIndex}
             onSelect={setSelectedIndex}
             onDelete={handleDeleteEvent}
+            onEdit={(date, id, event) => setEditTarget({ date, id, event })}
+            deletingId={deletingId}
           />
         )}
 

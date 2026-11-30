@@ -19,7 +19,7 @@ import {
   useEffect,
 } from "scripting"
 import type { FeedEvent, FeedType, FeedingData, TemperatureSite } from "./types"
-import { emptyData, loadFeedingData, saveFeedingData, updateBabyMeasurements, upsertEvent } from "./store"
+import { emptyData, createEventId, loadFeedingData, moveEventById, replaceEventById, removeEventById, saveFeedingData, updateBabyMeasurements, upsertEvent } from "./store"
 import { C, brand, f } from "./theme"
 import { type AddDraft, readAddDraft, writeAddDraft } from "./addDraft"
 import { BottomActionBar } from "./components/BottomActionBar"
@@ -47,6 +47,8 @@ export type AddType =
   | "length"
   | "weight"
   | "head"
+  | "unknown_milk"
+  | "unknown"
 
 type BreastMilkUnit = "ml" | "minutes"
 
@@ -77,6 +79,8 @@ const addTypeOptions: TypeOption[] = [
   { value: "length", label: i18n.growth.length, caption: i18n.typeCaptions.length, emoji: "📏", color: "#6366F1" },
   { value: "weight", label: i18n.growth.weight, caption: i18n.typeCaptions.weight, emoji: "⚖️", color: "#0F766E" },
   { value: "head", label: i18n.growth.head, caption: i18n.typeCaptions.head, emoji: "📐", color: "#7C3AED" },
+  { value: "unknown_milk", label: i18n.types.unknown_milk, caption: i18n.typeCaptions.unknown_milk, emoji: "🍼", color: "#64748B" },
+  { value: "unknown", label: i18n.types.unknown, caption: i18n.typeCaptions.unknown, emoji: "📝", color: "#64748B" },
 ]
 
 const commonTypes = addTypeOptions.filter(option => option.common)
@@ -135,6 +139,23 @@ function selectedOption(type: AddType) {
   return addTypeOptions.find(item => item.value === type) ?? addTypeOptions[0]
 }
 
+/** 事件 → 表单类型：亲喂在表单里是「母乳 + 分钟」。 */
+export function addTypeOfEvent(event: FeedEvent): AddType {
+  if (event.type === "direct_breastfeeding") return "breast_milk"
+  return event.type as AddType
+}
+
+function unitOfEvent(event: FeedEvent): BreastMilkUnit {
+  return event.type === "direct_breastfeeding" ? "minutes" : "ml"
+}
+
+function timestampOfEvent(date: string, time?: string | null) {
+  const [year, month, day] = date.split("-").map(Number)
+  const [hour, minute] = (time ?? timeString()).split(":").map(Number)
+  if (!year || !month || !day) return Date.now()
+  return new Date(year, month - 1, day, hour || 0, minute || 0).getTime()
+}
+
 /** 各类别默认数量：ml / g 都走同一个 amountValue。 */
 function defaultAmountFor(type: AddType) {
   if (type === "solid_food") return 30
@@ -160,14 +181,14 @@ function Card(props: { children: any; spacing?: number }) {
   )
 }
 
-function HeaderCard(props: { data: FeedingData }) {
+function HeaderCard(props: { data: FeedingData; title: string; subtitle: string }) {
   const eventCount = props.data.dailyRecords.flatMap(day => day.events).length
   return (
     <VStack alignment="leading" spacing={10} padding={16} background={{ style: C.header, shape: { type: "rect", cornerRadius: 24 } }}>
       <HStack>
         <VStack alignment="leading" spacing={5}>
-          <Text font={f(24)} bold foregroundStyle={C.primaryText}>{i18n.add.headerTitle}</Text>
-          <Text font={f(13)} foregroundStyle={C.secondaryText}>{i18n.add.headerSubtitle}</Text>
+          <Text font={f(24)} bold foregroundStyle={C.primaryText}>{props.title}</Text>
+          <Text font={f(13)} foregroundStyle={C.secondaryText}>{props.subtitle}</Text>
         </VStack>
         <Spacer />
         <Image systemName="figure.and.child.holdinghands" font={f(30)} frame={{ width: 30, height: 30 }} renderingMode="template" foregroundStyle="#2563EB" />
@@ -331,47 +352,69 @@ function PresetChips(props: { title: string; values: string[]; value: string; on
   )
 }
 
-export function FeedingConfigView(props: { onSaved?: () => void; initialType?: AddType } = {}) {
-  const { onSaved } = props
+export type EditTarget = {
+  date: string
+  id: string
+  event: FeedEvent
+}
+
+export function FeedingConfigView(props: {
+  onSaved?: (date?: string) => void
+  initialType?: AddType
+  editing?: EditTarget
+  onCancel?: () => void
+} = {}) {
+  const { onSaved, onCancel, editing } = props
+  const editEvent = editing?.event
   const [data, setData] = useState(emptyData())
   const [isLoaded, setIsLoaded] = useState(false)
   const [toast, setToast] = useState<string | null>(null)
 
-  // 带入上次的设置：类型、单位、奶量、亲喂时长、补充剂名。
+  // 带入上次的设置：类型、单位、奶量、亲喂时长、补充剂名。编辑模式优先用记录本身的值。
   const [draft, setDraft] = useState<AddDraft>(() => readAddDraft())
   const rememberedType: AddType = addTypeOptions.some(option => option.value === draft.addType)
     ? draft.addType as AddType
     : "breast_milk"
-  const initialType: AddType = props.initialType ?? rememberedType
+  const initialType: AddType = editEvent ? addTypeOfEvent(editEvent) : (props.initialType ?? rememberedType)
+  const initialUnit: BreastMilkUnit = editEvent ? unitOfEvent(editEvent) : draft.breastMilkUnit
+  const initialAmount = editEvent
+    ? (editEvent.amount ?? editEvent.amountMl ?? defaultAmountFor(initialType))
+    : (draft.amounts[initialType] ?? defaultAmountFor(initialType))
+  const initialDuration = editEvent?.durationMinutes ?? draft.durationMinutes
+  const editNote = editEvent?.note ?? ""
+  const spitMatched = editEvent?.type === "spit_up" && spitLevels.includes(editNote)
 
-  const [recordTimestamp, setRecordTimestamp] = useState(latestTimestamp(data))
+  const [recordTimestamp, setRecordTimestamp] = useState(
+    editing && editEvent ? timestampOfEvent(editing.date, editEvent.time) : latestTimestamp(data)
+  )
   const [addType, setAddType] = useState<AddType>(initialType)
   const [showMoreTypes, setShowMoreTypes] = useState(!commonTypes.some(option => option.value === initialType))
-  const [breastMilkUnit, setBreastMilkUnit] = useState<BreastMilkUnit>(draft.breastMilkUnit)
+  const [breastMilkUnit, setBreastMilkUnit] = useState<BreastMilkUnit>(initialUnit)
   const [amountText, setAmountText] = useState("")
-  const [amountValue, setAmountValue] = useState(draft.amounts[initialType] ?? defaultAmountFor(initialType))
+  const [amountValue, setAmountValue] = useState(initialAmount)
   const [durationMinutes, setDurationMinutes] = useState("")
-  const [durationValue, setDurationValue] = useState(draft.durationMinutes)
-  const [sleepValue, setSleepValue] = useState(90)
-  const [cryingValue, setCryingValue] = useState(10)
-  const [solidFoodName, setSolidFoodName] = useState(solidFoodPresets[0] ?? "")
-  const [medicineName, setMedicineName] = useState("")
-  const [medicineDose, setMedicineDose] = useState("")
-  const [temperatureValue, setTemperatureValue] = useState(37)
-  const [temperatureSite, setTemperatureSite] = useState<TemperatureSite>("axillary")
-  const [vaccineName, setVaccineName] = useState("")
-  const [vaccineDose, setVaccineDose] = useState(i18n.presets.vaccineDose(1))
-  const [milestoneName, setMilestoneName] = useState(milestonePresets[0] ?? "")
-  const [spitLevel, setSpitLevel] = useState(spitLevels[0] ?? "")
-  const [supplementName, setSupplementName] = useState(draft.supplementName)
+  const [durationValue, setDurationValue] = useState(initialDuration)
+  const [sleepValue, setSleepValue] = useState(editEvent?.type === "sleep" ? (editEvent.durationMinutes ?? 90) : 90)
+  const [cryingValue, setCryingValue] = useState(editEvent?.type === "crying" ? (editEvent.durationMinutes ?? 10) : 10)
+  const [solidFoodName, setSolidFoodName] = useState(editEvent?.type === "solid_food" && editEvent.name ? editEvent.name : (solidFoodPresets[0] ?? ""))
+  const [medicineName, setMedicineName] = useState(editEvent?.type === "medicine" ? (editEvent.name ?? "") : "")
+  const [medicineDose, setMedicineDose] = useState(editEvent?.type === "medicine" ? (editEvent.dose ?? "") : "")
+  const [temperatureValue, setTemperatureValue] = useState(editEvent?.temperature ?? 37)
+  const [temperatureSite, setTemperatureSite] = useState<TemperatureSite>(editEvent?.temperatureSite ?? "axillary")
+  const [vaccineName, setVaccineName] = useState(editEvent?.type === "vaccine" ? (editEvent.name ?? "") : "")
+  const [vaccineDose, setVaccineDose] = useState(editEvent?.type === "vaccine" ? (editEvent.dose ?? "") : i18n.presets.vaccineDose(1))
+  const [milestoneName, setMilestoneName] = useState(editEvent?.type === "milestone" ? (editEvent.name ?? "") : (milestonePresets[0] ?? ""))
+  const [spitLevel, setSpitLevel] = useState(spitMatched ? editNote : (spitLevels[0] ?? ""))
+  const [supplementName, setSupplementName] = useState(editEvent?.type === "supplement" ? (editEvent.name ?? "") : draft.supplementName)
   const [lengthCm, setLengthCm] = useState("")
   const [lengthValue, setLengthValue] = useState(55)
   const [weightKg, setWeightKg] = useState("")
   const [weightValue, setWeightValue] = useState(4)
   const [headCm, setHeadCm] = useState("")
   const [headValue, setHeadValue] = useState(38)
-  const [note, setNote] = useState("")
+  const [note, setNote] = useState(spitMatched ? "" : editNote)
   const [isSaving, setIsSaving] = useState(false)
+  const [isDeleting, setIsDeleting] = useState(false)
 
   useEffect(() => {
     let cancelled = false
@@ -446,20 +489,77 @@ export function FeedingConfigView(props: { onSaved?: () => void; initialType?: A
     writeAddDraft(next)
   }
 
-  async function addEventRecord(type: FeedType, defaults?: Partial<FeedEvent>) {
-    const event: FeedEvent = {
-      time: timeStringFromTimestamp(recordTimestamp),
-      type,
-      ...defaults,
+  /** 表单当前选中的类型 → 写入事件的类型（亲喂 = 母乳 + 分钟）。 */
+  function selectedFeedType(): FeedType {
+    if (addType === "breast_milk") return breastMilkUnit === "ml" ? "breast_milk" : "direct_breastfeeding"
+    return addType as FeedType
+  }
+
+  /** 用当前表单拼事件；新增与编辑共用这一份。 */
+  function eventFromForm(type: FeedType): FeedEvent {
+    const event: FeedEvent = { id: editEvent?.id ?? createEventId(), time: timeStringFromTimestamp(recordTimestamp), type }
+    const noteText = note.trim()
+    if (noteText) event.note = noteText
+    switch (type) {
+      case "breast_milk":
+      case "formula":
+      case "water":
+      case "unknown_milk":
+        event.amount = effectiveAmount()
+        event.unit = "ml"
+        break
+      case "direct_breastfeeding":
+        event.durationMinutes = effectiveDuration()
+        break
+      case "solid_food":
+        event.name = solidFoodName.trim() || i18n.types.solid_food
+        event.amount = effectiveAmount()
+        event.unit = "g"
+        break
+      case "sleep":
+        event.durationMinutes = Math.round(sleepValue)
+        break
+      case "crying":
+        event.durationMinutes = Math.round(cryingValue)
+        break
+      case "urination":
+        if (!noteText) event.note = i18n.types.urination
+        break
+      case "bowel_movement":
+        if (!noteText) event.note = i18n.types.bowel_movement
+        break
+      case "spit_up":
+        if (!noteText) event.note = spitLevel
+        break
+      case "medicine":
+        event.name = medicineName.trim() || i18n.types.medicine
+        if (medicineDose.trim()) event.dose = medicineDose.trim()
+        break
+      case "supplement":
+        event.name = supplementName.trim() || "AD"
+        break
+      case "temperature":
+        event.temperature = Math.round(temperatureValue * 10) / 10
+        event.temperatureSite = temperatureSite
+        break
+      case "vaccine":
+        event.name = vaccineName.trim() || i18n.types.vaccine
+        if (vaccineDose.trim()) event.dose = vaccineDose.trim()
+        break
+      case "milestone":
+        event.name = milestoneName.trim() || i18n.types.milestone
+        break
+      case "unknown":
+        event.amount = effectiveAmount()
+        event.unit = "ml"
+        break
+      default:
+        break
     }
-    if (note.trim()) event.note = note.trim()
-    const next = upsertEvent(data, dateString(recordTimestamp), event)
-    await saveFeedingData(next)
-    setData(next)
-    persistDraft()
-    setToast(i18n.add.savedAt(dateString(recordTimestamp), selectedOption(addType).label))
-    clearCommonInputs()
-    if (typeof onSaved === "function") onSaved()
+    // 保留原记录上表单不展示的标记
+    if (editEvent?.isNight) event.isNight = true
+    if (editEvent?.uncertain) event.uncertain = true
+    return event
   }
 
   async function saveGrowth(kind: "length" | "weight" | "head") {
@@ -475,42 +575,88 @@ export function FeedingConfigView(props: { onSaved?: () => void; initialType?: A
     setData(next)
     persistDraft()
     setToast(i18n.add.savedGrowth(i18n.growth[kind]))
-    if (typeof onSaved === "function") onSaved()
+    if (typeof onSaved === "function") onSaved(dateString(recordTimestamp))
   }
 
   async function save() {
     if (isSaving) return
+    if (isGrowth) {
+      setIsSaving(true)
+      try {
+        await saveGrowth(addType as "length" | "weight" | "head")
+      } catch (error) {
+        console.error("保存生长记录失败", error)
+        setToast(i18n.common.saveFailed)
+      } finally {
+        setIsSaving(false)
+      }
+      return
+    }
     setIsSaving(true)
     try {
-      if (addType === "breast_milk") {
-        if (breastMilkUnit === "ml") await addEventRecord("breast_milk", { amount: effectiveAmount(), unit: "ml" })
-        else await addEventRecord("direct_breastfeeding", { durationMinutes: effectiveDuration() })
+      const event = eventFromForm(selectedFeedType())
+      const date = dateString(recordTimestamp)
+      const next = editing
+        ? editing.date === date
+          ? replaceEventById(data, editing.date, editing.id, event)
+          : moveEventById(data, editing.date, editing.id, date, event)
+        : upsertEvent(data, date, event)
+      if (editing && next === data) {
+        // 记录已被其他设备删掉：不要再写回旧快照
+        setToast(i18n.edit.missing)
+        if (typeof onSaved === "function") onSaved(date)
+        if (typeof onCancel === "function") onCancel()
         return
       }
-      if (addType === "formula") { await addEventRecord("formula", { amount: effectiveAmount(), unit: "ml" }); return }
-      if (addType === "water") { await addEventRecord("water", { amount: effectiveAmount(), unit: "ml" }); return }
-      if (addType === "solid_food") { await addEventRecord("solid_food", { name: solidFoodName.trim() || i18n.types.solid_food, amount: effectiveAmount(), unit: "g" }); return }
-      if (addType === "sleep") { await addEventRecord("sleep", { durationMinutes: Math.round(sleepValue) }); return }
-      if (addType === "crying") { await addEventRecord("crying", { durationMinutes: Math.round(cryingValue) }); return }
-      if (addType === "urination") { await addEventRecord("urination", { note: note.trim() || i18n.types.urination }); return }
-      if (addType === "bowel_movement") { await addEventRecord("bowel_movement", { note: note.trim() || i18n.types.bowel_movement }); return }
-      if (addType === "spit_up") { await addEventRecord("spit_up", { note: note.trim() || spitLevel }); return }
-      if (addType === "medicine") { await addEventRecord("medicine", { name: medicineName.trim() || i18n.types.medicine, dose: medicineDose.trim() }); return }
-      if (addType === "supplement") { await addEventRecord("supplement", { name: supplementName.trim() || "AD" }); return }
-      if (addType === "temperature") {
-        await addEventRecord("temperature", { temperature: Math.round(temperatureValue * 10) / 10, temperatureSite })
+      await saveFeedingData(next)
+      setData(next)
+      if (editing) {
+        // 编辑：不写 draft，不留在页面，直接关掉
+        setToast(i18n.edit.saved)
+        if (typeof onSaved === "function") onSaved(date)
+        if (typeof onCancel === "function") onCancel()
         return
       }
-      if (addType === "vaccine") {
-        await addEventRecord("vaccine", { name: vaccineName.trim() || i18n.types.vaccine, dose: vaccineDose.trim() })
-        return
-      }
-      if (addType === "milestone") { await addEventRecord("milestone", { name: milestoneName }); return }
-      if (addType === "length") { await saveGrowth("length"); return }
-      if (addType === "weight") { await saveGrowth("weight"); return }
-      if (addType === "head") { await saveGrowth("head"); return }
+      persistDraft()
+      clearCommonInputs()
+      if (typeof onSaved === "function") onSaved(date)
+      // 新增：保存成功后直接关页；没有关闭回调时（例如历史页）用 toast 反馈
+      if (typeof onCancel === "function") onCancel()
+      else setToast(i18n.add.savedAt(date, selectedOption(addType).label))
+    } catch (error) {
+      console.error("保存记录失败", error)
+      setToast(i18n.common.saveFailed)
     } finally {
       setIsSaving(false)
+    }
+  }
+
+  async function deleteRecord() {
+    if (!editing) return
+    const confirmed = await Dialog.confirm({
+      title: i18n.common.deleteTitle,
+      message: i18n.edit.deleteMessage,
+      confirmLabel: i18n.common.delete,
+      cancelLabel: i18n.common.cancel,
+    })
+    if (!confirmed) return
+    setIsDeleting(true)
+    try {
+      const next = removeEventById(data, editing.date, editing.id)
+      if (next === data) {
+        setToast(i18n.edit.missing)
+        if (typeof onCancel === "function") onCancel()
+        return
+      }
+      await saveFeedingData(next)
+      setData(next)
+      if (typeof onSaved === "function") onSaved(editing.date)
+      if (typeof onCancel === "function") onCancel()
+    } catch (error) {
+      console.error("删除记录失败", error)
+      setToast(i18n.common.saveFailed)
+    } finally {
+      setIsDeleting(false)
     }
   }
 
@@ -537,7 +683,7 @@ export function FeedingConfigView(props: { onSaved?: () => void; initialType?: A
           <Text font={f(15)} bold foregroundStyle={C.mutedText}>{i18n.common.saving}</Text>
         </HStack>
       ) : (
-        <GlassPrimaryButton title={i18n.common.saveRecord} systemImage="checkmark" action={save} />
+        <GlassPrimaryButton title={editing ? i18n.edit.save : i18n.common.saveRecord} systemImage="checkmark" action={save} />
       )}
     </BottomActionBar>
   )
@@ -559,7 +705,11 @@ export function FeedingConfigView(props: { onSaved?: () => void; initialType?: A
         safeAreaInset={{ bottom: { spacing: 0, content: saveBar } }}
       >
         <VStack alignment="leading" spacing={16} padding={16} background={C.page} frame={{ maxWidth: "infinity", minHeight: 760, alignment: "topLeading" }}>
-          <HeaderCard data={data} />
+          <HeaderCard
+            data={data}
+            title={editing ? i18n.edit.title : i18n.add.headerTitle}
+            subtitle={editing ? i18n.edit.subtitle : i18n.add.headerSubtitle}
+          />
 
           <Card>
             <VStack alignment="leading" spacing={4}>
@@ -683,6 +833,7 @@ export function FeedingConfigView(props: { onSaved?: () => void; initialType?: A
             {addType === "milestone" ? (
               <VStack alignment="leading" spacing={12} frame={{ maxWidth: "infinity", alignment: "leading" }}>
                 <PresetChips title={i18n.add.milestoneTitle} values={milestonePresets} value={milestoneName} color="#14B8A6" onSelected={setMilestoneName} />
+                <LabeledTextField label={i18n.history.name} value={milestoneName} onChanged={setMilestoneName} prompt={milestonePresets[0] ?? ""} />
               </VStack>
             ) : null}
 
@@ -718,10 +869,34 @@ export function FeedingConfigView(props: { onSaved?: () => void; initialType?: A
               </VStack>
             ) : null}
 
+            {addType === "unknown_milk" || addType === "unknown" ? (
+              <VStack alignment="leading" spacing={12} frame={{ maxWidth: "infinity", alignment: "leading" }}>
+                <SliderField title={i18n.add.amount} value={amountValue} unit={i18n.units.ml} min={0} max={240} step={10} color="#64748B" onChanged={setAmountValue} quickValues={[30, 60, 90, 120]} />
+              </VStack>
+            ) : null}
+
             {addType === "urination" ? <PassiveHint title={`💧 ${i18n.types.urination}`} value={i18n.common.recordOnce} color="#0EA5E9" /> : null}
             {addType === "bowel_movement" ? <PassiveHint title={`💩 ${i18n.types.bowel_movement}`} value={i18n.common.recordOnce} color="#92400E" /> : null}
 
             <LabeledTextField label={i18n.add.note} value={note} onChanged={setNote} prompt={i18n.add.notePrompt} />
+
+            {editing ? (
+              isDeleting ? (
+                <HStack spacing={8} padding={{ vertical: 12 }} frame={{ maxWidth: "infinity", alignment: "center" }}>
+                  <ProgressView />
+                  <Text font={f(15)} bold foregroundStyle={C.mutedText}>{i18n.common.deleting}</Text>
+                </HStack>
+              ) : (
+                <Button
+                  title={i18n.edit.delete}
+                  systemImage="trash"
+                  role="destructive"
+                  buttonStyle="borderless"
+                  frame={{ maxWidth: "infinity" }}
+                  action={deleteRecord}
+                />
+              )
+            ) : null}
           </Card>
         </VStack>
       </ScrollView>

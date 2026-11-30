@@ -40,7 +40,7 @@ export default function HomeView(props: { showsCloseButton?: boolean }) {
   const [refreshKey, setRefreshKey] = useState(0)
 
   function handleSaved() {
-    // 保存后不关弹层：喂养常常连记几条，弹层内 toast 提示，用户自己关。
+    // 保存后直接关掉弹层；首页刷新后能看到新记录。
     setRefreshKey(refreshKey + 1)
   }
 
@@ -85,7 +85,7 @@ export default function HomeView(props: { showsCloseButton?: boolean }) {
                     cancellationAction: <Button title={i18n.app.done} action={() => setIsAdding(false)} />,
                   }}
                 >
-                  <FeedingConfigView onSaved={handleSaved} initialType={initialType} />
+                  <FeedingConfigView onSaved={handleSaved} onCancel={() => setIsAdding(false)} initialType={initialType} />
                 </VStack>
               </NavigationStack>
             ),
@@ -110,7 +110,7 @@ export default function HomeView(props: { showsCloseButton?: boolean }) {
           },
         ]}
       >
-        <FeedingRecordsView refreshKey={refreshKey} onAdd={() => setIsAdding(true)} />
+        <FeedingRecordsView refreshKey={refreshKey} onAdd={() => setIsAdding(true)} onChanged={handleSaved} />
       </VStack>
     </NavigationStack>
   )

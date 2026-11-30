@@ -14,8 +14,8 @@ import {
   useEffect,
 } from "scripting"
 import type { FeedEvent, FeedType, FeedingData } from "./types"
-import { emptyData, loadFeedingData, saveFeedingData } from "./store"
-import { FeedingConfigView } from "./FeedingConfigView"
+import { emptyData, loadFeedingData, removeEventById, saveFeedingData } from "./store"
+import { FeedingConfigView, type EditTarget } from "./FeedingConfigView"
 import { C, f } from "./theme"
 import { typeColor as feedTypeColor, typeEmoji, typeLabel } from "./format"
 import { getI18n } from "./i18n"
@@ -33,6 +33,7 @@ type HistoryItem = {
   subtitle: string
   dayIndex?: number
   eventIndex?: number
+  eventId?: string
   measurementIndex?: number
   /** 事件行直接带类型：不再用展示文案反查，否则切英文会全部变默认样式 */
   type?: FeedType
@@ -74,6 +75,7 @@ function flattenData(data: FeedingData): HistoryItem[] {
         subtitle: eventSubtitle(event),
         dayIndex,
         eventIndex,
+        eventId: event.id,
         type: event.type,
       })
     })
@@ -268,6 +270,7 @@ export function DataHistoryView(props: { onChanged?: () => void } = {}) {
   const [data, setData] = useState(emptyData())
   const [isLoaded, setIsLoaded] = useState(false)
   const [editingId, setEditingId] = useState<string | null>(null)
+  const [editingEvent, setEditingEvent] = useState<EditTarget | null>(null)
   const [isAdding, setIsAdding] = useState(false)
   const rows = flattenData(data)
   const editingItem = rows.find(row => row.id === editingId)
@@ -299,12 +302,21 @@ export function DataHistoryView(props: { onChanged?: () => void } = {}) {
   }
 
   async function deleteItem(item: HistoryItem) {
-    const next: FeedingData = JSON.parse(JSON.stringify(data))
     if (item.kind === "event") {
-      const day = next.dailyRecords[item.dayIndex!]
-      day.events.splice(item.eventIndex!, 1)
-      if (day.events.length === 0 && !day.note) next.dailyRecords.splice(item.dayIndex!, 1)
-    } else if (item.kind === "length") {
+      if (!item.eventId || item.dayIndex == null) return
+      const day = data.dailyRecords[item.dayIndex]
+      if (!day) return
+      const filtered = removeEventById(data, day.date, item.eventId)
+      if (filtered === data) return
+      const left = filtered.dailyRecords[item.dayIndex]
+      const cleaned = left && left.events.length === 0 && !left.note
+        ? { ...filtered, dailyRecords: filtered.dailyRecords.filter((_, index) => index !== item.dayIndex) }
+        : filtered
+      await persist(cleaned)
+      return
+    }
+    const next: FeedingData = JSON.parse(JSON.stringify(data))
+    if (item.kind === "length") {
       next.baby.lengthMeasurements?.splice(item.measurementIndex!, 1)
       const latest = next.baby.lengthMeasurements?.[next.baby.lengthMeasurements.length - 1]
       if (latest) {
@@ -321,6 +333,22 @@ export function DataHistoryView(props: { onChanged?: () => void } = {}) {
       }
     }
     await persist(next)
+  }
+
+  function openEditor(item: HistoryItem) {
+    if (item.kind !== "event" || item.dayIndex == null || !item.eventId) {
+      setEditingId(item.id)
+      return
+    }
+    const day = data.dailyRecords[item.dayIndex]
+    const event = day?.events.find(e => e.id === item.eventId)
+    if (!day || !event || !event.id) return
+    setEditingEvent({ date: day.date, id: event.id, event })
+  }
+
+  async function handleEventEdited() {
+    setData(await loadFeedingData({ force: true }))
+    if (props.onChanged) props.onChanged()
   }
 
   if (!isLoaded) {
@@ -346,6 +374,28 @@ export function DataHistoryView(props: { onChanged?: () => void } = {}) {
           primaryAction: <Button title={i18n.common.add} systemImage="plus" action={() => setIsAdding(true)} />,
         }}
         sheet={[
+          {
+            isPresented: editingEvent != null,
+            onChanged: presented => { if (!presented) setEditingEvent(null) },
+            content: editingEvent ? (
+              <NavigationStack>
+                <VStack
+                  frame={{ maxWidth: "infinity", maxHeight: "infinity" }}
+                  navigationTitle={i18n.edit.title}
+                  navigationBarTitleDisplayMode="inline"
+                  toolbar={{
+                    cancellationAction: <Button title={i18n.common.cancel} action={() => setEditingEvent(null)} />,
+                  }}
+                >
+                  <FeedingConfigView
+                    editing={editingEvent}
+                    onSaved={handleEventEdited}
+                    onCancel={() => setEditingEvent(null)}
+                  />
+                </VStack>
+              </NavigationStack>
+            ) : <VStack />,
+          },
           {
             isPresented: editingItem != null,
             onChanged: presented => { if (!presented) setEditingId(null) },
@@ -391,7 +441,7 @@ export function DataHistoryView(props: { onChanged?: () => void } = {}) {
                 <Text font={f(13)} foregroundStyle={C.mutedText}>{item.subtitle}</Text>
               </VStack>
               <HStack spacing={8}>
-                <CircleIconButton title={i18n.common.edit} systemImage="pencil" tint="#2563EB" action={() => setEditingId(item.id)} />
+                <CircleIconButton title={i18n.common.edit} systemImage="pencil" tint="#2563EB" action={() => openEditor(item)} />
                 <CircleIconButton title={i18n.common.delete} systemImage="trash" tint="#DC2626" role="destructive" action={() => deleteItem(item)} />
               </HStack>
             </HStack>

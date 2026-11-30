@@ -53,7 +53,13 @@ export function emptyData(): FeedingData {
 function normalizeFeedingData(data: FeedingData): FeedingData {
   const base = emptyData()
   const sortedRecords = [...(data.dailyRecords ?? [])]
-    .map(day => ({ ...day, events: [...(day.events ?? [])].sort((a, b) => (a.time ?? "99:99").localeCompare(b.time ?? "99:99")) }))
+    .map(day => ({
+      ...day,
+      events: [...(day.events ?? [])]
+        .sort((a, b) => (a.time ?? "99:99").localeCompare(b.time ?? "99:99"))
+        // 旧数据没有 id：用「日期 + 下标 + 内容」算一个稳定值，三端算出来一致，保存后就会固化下来。
+        .map((event, index) => ({ ...event, id: event.id ?? legacyEventId(day.date, event, index) })),
+    }))
     .sort((a, b) => a.date.localeCompare(b.date))
   const recordStartDate = sortedRecords[0]?.date ?? data.metadata?.recordStartDate ?? ""
   const recordEndDate = sortedRecords[sortedRecords.length - 1]?.date ?? data.metadata?.recordEndDate ?? ""
@@ -206,12 +212,92 @@ export function upsertEvent(data: FeedingData, date: string, event: FeedEvent, d
   }
 }
 
-export function removeEventAt(data: FeedingData, date: string, index: number): FeedingData {
+/** 生成新记录 ID。 */
+export function createEventId() {
+  return `ev_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 8)}`
+}
+
+/** 旧记录没有 id 时的稳定回退值（不依赖时间戳，每次算出来一致）。 */
+function legacyEventId(date: string, event: FeedEvent, index: number) {
+  const seed = [
+    date,
+    index,
+    event.time,
+    event.type,
+    event.amount,
+    event.amountMl,
+    event.unit,
+    event.durationMinutes,
+    event.name,
+    event.dose,
+    event.temperature,
+    event.note,
+  ].join("|")
+  let hash = 0
+  for (let i = 0; i < seed.length; i += 1) {
+    hash = (hash * 31 + seed.charCodeAt(i)) | 0
+  }
+  return `ev_${(hash >>> 0).toString(36)}`
+}
+
+function sortByTime(events: FeedEvent[]) {
+  return [...events].sort((a, b) => (a.time ?? "99:99").localeCompare(b.time ?? "99:99"))
+}
+
+/** 删除某天的某条记录（按 id）。找不到时原样返回。 */
+export function removeEventById(data: FeedingData, date: string, id: string): FeedingData {
+  const day = data.dailyRecords.find(item => item.date === date)
+  if (!day || !day.events.some(event => event.id === id)) return data
   return {
     ...data,
-    dailyRecords: data.dailyRecords.map(day =>
-      day.date !== date ? day : { ...day, events: day.events.filter((_, eventIndex) => eventIndex !== index) }
+    dailyRecords: data.dailyRecords.map(item =>
+      item.date !== date ? item : { ...item, events: item.events.filter(event => event.id !== id) }
     ),
+  }
+}
+
+/** 替换某天的某条记录（按 id），时间变化后重新排序。 */
+export function replaceEventById(data: FeedingData, date: string, id: string, next: FeedEvent): FeedingData {
+  const day = data.dailyRecords.find(item => item.date === date)
+  if (!day || !day.events.some(event => event.id === id)) return data
+  return {
+    ...data,
+    dailyRecords: data.dailyRecords.map(item =>
+      item.date !== date
+        ? item
+        : { ...item, events: sortByTime(item.events.map(event => (event.id === id ? next : event))) }
+    ),
+  }
+}
+
+/** 把记录从 fromDate 移到 toDate（按 id）；目标日期不存在时新建一天。 */
+export function moveEventById(data: FeedingData, fromDate: string, id: string, toDate: string, next: FeedEvent): FeedingData {
+  const source = data.dailyRecords.find(day => day.date === fromDate)
+  if (!source || !source.events.some(event => event.id === id)) return data
+  if (fromDate === toDate) return replaceEventById(data, fromDate, id, next)
+  const records = data.dailyRecords.map(day =>
+    day.date !== fromDate ? day : { ...day, events: day.events.filter(event => event.id !== id) }
+  )
+  const target = records.find(day => day.date === toDate)
+  if (target) {
+    return {
+      ...data,
+      dailyRecords: records.map(day =>
+        day.date !== toDate ? day : { ...day, events: sortByTime([...day.events, next]) }
+      ),
+    }
+  }
+  return {
+    ...data,
+    dailyRecords: [
+      ...records,
+      {
+        date: toDate,
+        babyAgeDays: data.baby.birthDate ? daysBetween(data.baby.birthDate, toDate) : 0,
+        sourceImage: null,
+        events: [next],
+      },
+    ].sort((a, b) => a.date.localeCompare(b.date)),
   }
 }
 

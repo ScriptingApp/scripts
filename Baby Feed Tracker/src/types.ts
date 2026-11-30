@@ -27,6 +27,8 @@ export type AmountUnit = "ml" | "g" | "piece"
 export type TemperatureSite = "axillary" | "ear" | "forehead"
 
 export type FeedEvent = {
+  /** 记录唯一 ID：删除/编辑按它定位，不再依赖数组下标。旧数据在读取时会补上。 */
+  id?: string
   time: string | null
   type: FeedType
   /** 通用数量，配合 unit 使用 */

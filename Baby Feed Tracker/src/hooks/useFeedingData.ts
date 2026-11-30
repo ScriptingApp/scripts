@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "scripting"
 import type { FeedingData } from "../types"
-import { emptyData, loadFeedingData, removeEventAt, saveFeedingData } from "../store"
+import { emptyData, loadFeedingData, removeEventById, saveFeedingData } from "../store"
 import { bowelCount, recordsWithToday, todayString, totalDirectMinutes, totalMl, urinationCount } from "../format"
 
 export type FeedingStats = {
@@ -79,11 +79,20 @@ export function useFeedingData(refreshToken: number = 0) {
     }
   }
 
-  async function removeEvent(date: string, index: number) {
-    if (!data) return
-    const next = removeEventAt(data, date, index)
-    setData(next)
+  /**
+   * 按 id 删除。先写云端成功再改界面；失败会抛错，由调用方提示。
+   */
+  async function removeEvent(date: string, id: string) {
+    if (!data) throw new Error("DATA_NOT_LOADED")
+    const next = removeEventById(data, date, id)
+    if (next === data) {
+      // 记录已经不在了：回云端拉一次，让界面回到真相
+      await refresh()
+      return false
+    }
     await saveFeedingData(next)
+    setData(next)
+    return true
   }
 
   return {
