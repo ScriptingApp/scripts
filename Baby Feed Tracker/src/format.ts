@@ -21,6 +21,14 @@ export function timeStringFromTimestamp(timestamp: number) {
   return `${pad(date.getHours())}:${pad(date.getMinutes())}`
 }
 
+/** 时间比较用：兼容 "3:20" 与 "03:20"；空值排到最后。 */
+export function timeMinutes(time?: string | null) {
+  if (!time) return 24 * 60 + 1
+  const [hour, minute] = time.split(":").map(Number)
+  if (!Number.isFinite(hour)) return 24 * 60 + 1
+  return hour * 60 + (Number.isFinite(minute) ? minute : 0)
+}
+
 export function timestampFromDateString(value: string) {
   const [year, month, day] = value.split("-").map(Number)
   if (!year || !month || !day) return Date.now()

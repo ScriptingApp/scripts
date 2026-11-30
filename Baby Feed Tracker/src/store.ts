@@ -1,4 +1,5 @@
 import { Path, Widget } from "scripting"
+import { timeMinutes } from "./format"
 import type { FeedingData, FeedEvent, DayRecord } from "./types"
 import { writeWidgetSnapshot } from "./widget/snapshot"
 
@@ -55,8 +56,7 @@ function normalizeFeedingData(data: FeedingData): FeedingData {
   const sortedRecords = [...(data.dailyRecords ?? [])]
     .map(day => ({
       ...day,
-      events: [...(day.events ?? [])]
-        .sort((a, b) => (a.time ?? "99:99").localeCompare(b.time ?? "99:99"))
+      events: sortByTime(day.events ?? [])
         // 旧数据没有 id：用「日期 + 下标 + 内容」算一个稳定值，三端算出来一致，保存后就会固化下来。
         .map((event, index) => ({ ...event, id: event.id ?? legacyEventId(day.date, event, index) })),
     }))
@@ -118,10 +118,20 @@ export async function loadFeedingData(options: { force?: boolean; strict?: boole
   }
 }
 
-export async function saveFeedingData(data: FeedingData): Promise<void> {
+export async function saveFeedingData(data: FeedingData): Promise<FeedingData> {
+  // 串行化写入：避免两次保存的 put 交错，导致后一次用旧快照覆盖前一次
+  const task = writeQueue.then(() => persistFeedingData(data))
+  writeQueue = task.then(() => undefined, () => undefined)
+  return task
+}
+
+let writeQueue: Promise<void> = Promise.resolve()
+
+async function persistFeedingData(data: FeedingData): Promise<FeedingData> {
   const normalized = normalizeFeedingData(data)
   // 保存才推进更新时间，读取不再改写。
   normalized.metadata.updatedAt = new Date().toISOString()
+  const previous = cachedData
   const existingEntries = await store.entries()
   const nextRecordKeys = new Set(normalized.dailyRecords.map(day => `${recordPrefix}${day.date}`))
   const staleRecordKeys = existingEntries
@@ -131,6 +141,9 @@ export async function saveFeedingData(data: FeedingData): Promise<void> {
   await store.put(babyKey, normalized.baby)
   await store.put(metadataKey, normalized.metadata)
   for (const day of normalized.dailyRecords) {
+    // 只写真正变化的天：一次加/删一条不必重写全部历史
+    const old = previous?.dailyRecords.find(item => item.date === day.date)
+    if (old && JSON.stringify(old) === JSON.stringify(day)) continue
     await store.put(`${recordPrefix}${day.date}`, day)
   }
   for (const key of staleRecordKeys) {
@@ -147,10 +160,12 @@ export async function saveFeedingData(data: FeedingData): Promise<void> {
   } catch (error) {
     console.error("刷新小组件失败", error)
   }
+  // 返回归一化后的数据：调用方用它更新 state，避免内存与云端 id 不一致
+  return normalized
 }
 
 export async function saveDayRecord(day: DayRecord): Promise<void> {
-  await store.put(`${recordPrefix}${day.date}`, { ...day, events: [...(day.events ?? [])].sort((a, b) => (a.time ?? "99:99").localeCompare(b.time ?? "99:99")) })
+  await store.put(`${recordPrefix}${day.date}`, { ...day, events: sortByTime(day.events ?? []) })
 }
 
 export async function deleteDayRecord(date: string): Promise<void> {
@@ -204,7 +219,7 @@ export function upsertEvent(data: FeedingData, date: string, event: FeedEvent, d
   const updatedDay: DayRecord = {
     ...day,
     note: dayNote?.trim() ? dayNote.trim() : day.note,
-    events: [...day.events, event].sort((a, b) => (a.time ?? "99:99").localeCompare(b.time ?? "99:99")),
+    events: sortByTime([...day.events, event]),
   }
   return {
     ...data,
@@ -241,7 +256,7 @@ function legacyEventId(date: string, event: FeedEvent, index: number) {
 }
 
 function sortByTime(events: FeedEvent[]) {
-  return [...events].sort((a, b) => (a.time ?? "99:99").localeCompare(b.time ?? "99:99"))
+  return [...events].sort((a, b) => timeMinutes(a.time) - timeMinutes(b.time))
 }
 
 /** 删除某天的某条记录（按 id）。找不到时原样返回。 */

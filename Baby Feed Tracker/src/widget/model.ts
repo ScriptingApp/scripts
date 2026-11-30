@@ -1,6 +1,6 @@
 import type { DayRecord, FeedEvent, FeedingData, FeedType } from "../types"
 import { daysBetween } from "../store"
-import { amountText, mlOf, shortDate, typeColor, typeEmoji, typeLabel } from "../format"
+import { amountText, mlOf, shortDate, timeMinutes, typeColor, typeEmoji, typeLabel } from "../format"
 import type { WidgetSnapshot } from "./snapshot"
 import { buildWidgetSnapshot } from "./snapshot"
 import { getI18n } from "../i18n"
@@ -162,7 +162,7 @@ function buildModel(snapshot: WidgetSnapshot, now: number, cloudError?: string):
     babyAgeDays: snapshot.babyAgeDays,
     events: snapshot.events ?? [],
   }
-  const events = [...day.events].sort((a, b) => (a.time ?? "99:99").localeCompare(b.time ?? "99:99"))
+  const events = [...day.events].sort((a, b) => timeMinutes(a.time) - timeMinutes(b.time))
   const latest = events[events.length - 1]
   const milk = totalMl(day)
   const yesterday = snapshot.yesterdayMl ?? 0

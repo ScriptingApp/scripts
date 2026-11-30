@@ -571,8 +571,7 @@ export function FeedingConfigView(props: {
       currentHeadCm: kind === "head" ? effectiveHeadCm() : undefined,
       currentHeadMeasuredAt: dateString(recordTimestamp),
     })
-    await saveFeedingData(next)
-    setData(next)
+    setData(await saveFeedingData(next))
     persistDraft()
     setToast(i18n.add.savedGrowth(i18n.growth[kind]))
     if (typeof onSaved === "function") onSaved(dateString(recordTimestamp))
@@ -608,8 +607,7 @@ export function FeedingConfigView(props: {
         if (typeof onCancel === "function") onCancel()
         return
       }
-      await saveFeedingData(next)
-      setData(next)
+      setData(await saveFeedingData(next))
       if (editing) {
         // 编辑：不写 draft，不留在页面，直接关掉
         setToast(i18n.edit.saved)
@@ -620,9 +618,9 @@ export function FeedingConfigView(props: {
       persistDraft()
       clearCommonInputs()
       if (typeof onSaved === "function") onSaved(date)
-      // 新增：保存成功后直接关页；没有关闭回调时（例如历史页）用 toast 反馈
+      // 新增：保存成功后直接关页；没有关闭回调时（例如历史页）不弹 toast，由调用方处理
       if (typeof onCancel === "function") onCancel()
-      else setToast(i18n.add.savedAt(date, selectedOption(addType).label))
+      else if (typeof onSaved !== "function") setToast(i18n.add.savedAt(date, selectedOption(addType).label))
     } catch (error) {
       console.error("保存记录失败", error)
       setToast(i18n.common.saveFailed)
@@ -648,8 +646,7 @@ export function FeedingConfigView(props: {
         if (typeof onCancel === "function") onCancel()
         return
       }
-      await saveFeedingData(next)
-      setData(next)
+      setData(await saveFeedingData(next))
       if (typeof onSaved === "function") onSaved(editing.date)
       if (typeof onCancel === "function") onCancel()
     } catch (error) {

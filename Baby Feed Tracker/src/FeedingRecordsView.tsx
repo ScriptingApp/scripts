@@ -281,7 +281,7 @@ function Detail(props: {
           <VStack alignment="leading" spacing={4}>
             {day.events.map((event, index) => (
               <EventRow
-                key={`${day.date}-${index}`}
+                key={event.id ?? `${day.date}-${index}`}
                 event={event}
                 onTap={() => props.onEdit(day.date, event.id ?? "", event)}
                 onDelete={() => props.onDelete(day.date, event.id ?? "")}
@@ -331,6 +331,8 @@ export default function FeedingRecordsView(props: { refreshKey?: number; onAdd?:
 
   async function handleDeleteEvent(date: string, id: string) {
     if (!id) return
+    // 同时只允许一个删除在途：两个删除都基于同一份快照，先后写入会互相覆盖
+    if (deletingId != null) return
     const confirmed = await Dialog.confirm({
       title: i18n.common.deleteTitle,
       message: i18n.common.deleteMessage,

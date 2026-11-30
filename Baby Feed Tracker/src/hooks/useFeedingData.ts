@@ -90,8 +90,8 @@ export function useFeedingData(refreshToken: number = 0) {
       await refresh()
       return false
     }
-    await saveFeedingData(next)
-    setData(next)
+    const saved = await saveFeedingData(next)
+    setData(saved)
     return true
   }
 

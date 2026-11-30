@@ -17,7 +17,7 @@ import type { FeedEvent, FeedType, FeedingData } from "./types"
 import { emptyData, loadFeedingData, removeEventById, saveFeedingData } from "./store"
 import { FeedingConfigView, type EditTarget } from "./FeedingConfigView"
 import { C, f } from "./theme"
-import { typeColor as feedTypeColor, typeEmoji, typeLabel } from "./format"
+import { typeColor as feedTypeColor, timeMinutes, typeEmoji, typeLabel } from "./format"
 import { getI18n } from "./i18n"
 
 const i18n = getI18n()
@@ -100,7 +100,10 @@ function flattenData(data: FeedingData): HistoryItem[] {
       measurementIndex,
     })
   })
-  return rows.sort((a, b) => `${b.date} ${b.time ?? "99:99"}`.localeCompare(`${a.date} ${a.time ?? "99:99"}`))
+  return rows.sort((a, b) => {
+    if (a.date !== b.date) return b.date.localeCompare(a.date)
+    return timeMinutes(b.time) - timeMinutes(a.time)
+  })
 }
 
 function pad(n: number) {
@@ -289,8 +292,7 @@ export function DataHistoryView(props: { onChanged?: () => void } = {}) {
   }, [])
 
   async function persist(next: FeedingData) {
-    await saveFeedingData(next)
-    setData(await loadFeedingData())
+    setData(await saveFeedingData(next))
     setEditingId(null)
     if (props.onChanged) props.onChanged()
   }
@@ -430,7 +432,7 @@ export function DataHistoryView(props: { onChanged?: () => void } = {}) {
           <Text font={f(13)} foregroundStyle={C.mutedText}>{i18n.history.subtitle(rows.length)}</Text>
         </VStack>
         {rows.map(item => (
-          <Card>
+          <Card key={item.id}>
             <HStack alignment="center" spacing={10}>
               <VStack spacing={2} frame={{ width: 62, alignment: "topLeading" }}>
                 <Text font={f(13)} bold foregroundStyle={C.secondaryText}>{item.date.slice(5)}</Text>
