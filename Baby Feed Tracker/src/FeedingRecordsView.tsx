@@ -29,6 +29,7 @@ import { EmptyState } from "./components/EmptyState"
 import { BottomActionBar } from "./components/BottomActionBar"
 import { GlassIconButton } from "./components/GlassActionButton"
 import { FeedingConfigView, type EditTarget } from "./FeedingConfigView"
+import { isStaleDataError } from "./store"
 import { bowelCount, shortDate, totalDirectMinutes, totalMl, totalSleepMinutes, totalWaterMl, urinationCount, weekday } from "./format"
 import { brand, C, R, S, f } from "./theme"
 import { getI18n } from "./i18n"
@@ -345,7 +346,7 @@ export default function FeedingRecordsView(props: { refreshKey?: number; onAdd?:
       await removeEvent(date, id)
     } catch (error) {
       console.error("删除记录失败", error)
-      setToast(i18n.common.saveFailed)
+      setToast(isStaleDataError(error) ? i18n.common.refreshNeeded : i18n.common.saveFailed)
     } finally {
       setDeletingId(null)
     }

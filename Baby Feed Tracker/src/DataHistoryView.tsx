@@ -15,7 +15,7 @@ import {
   useEffect,
 } from "scripting"
 import type { FeedEvent, FeedType, FeedingData } from "./types"
-import { emptyData, loadFeedingData, removeEventById, saveFeedingData } from "./store"
+import { emptyData, isStaleDataError, loadFeedingData, removeEventById, saveFeedingData } from "./store"
 import { FeedingConfigView, type EditTarget } from "./FeedingConfigView"
 import { C, f } from "./theme"
 import { formatAmount, typeColor as feedTypeColor, timeMinutes, typeEmoji, typeLabel } from "./format"
@@ -286,7 +286,7 @@ export function DataHistoryView(props: { onChanged?: () => void } = {}) {
       await performDelete(item)
     } catch (error) {
       console.error("删除记录失败", error)
-      setToast(i18n.common.saveFailed)
+      setToast(isStaleDataError(error) ? i18n.common.refreshNeeded : i18n.common.saveFailed)
     } finally {
       setDeletingId(null)
     }

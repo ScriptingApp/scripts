@@ -57,6 +57,7 @@ const data = {
     deleteMessage: "Delete this entry?",
     notRecorded: "Not recorded",
     saveFailed: "Couldn't save. Please try again.",
+    refreshNeeded: "Data was updated elsewhere. Pull to refresh, then try again.",
   },
   units: {
     ml: "ml",

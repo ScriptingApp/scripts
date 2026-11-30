@@ -19,7 +19,7 @@ import {
   useEffect,
 } from "scripting"
 import type { FeedEvent, FeedType, FeedingData, TemperatureSite } from "./types"
-import { emptyData, createEventId, loadFeedingData, moveEventById, replaceEventById, removeEventById, saveFeedingData, updateBabyMeasurements, upsertEvent } from "./store"
+import { emptyData, createEventId, isStaleDataError, loadFeedingData, moveEventById, replaceEventById, removeEventById, saveFeedingData, updateBabyMeasurements, upsertEvent } from "./store"
 import { C, brand, f } from "./theme"
 import { type AddDraft, readAddDraft, writeAddDraft } from "./addDraft"
 import { BottomActionBar } from "./components/BottomActionBar"
@@ -576,7 +576,7 @@ export function FeedingConfigView(props: {
         await saveGrowth(addType as "length" | "weight" | "head")
       } catch (error) {
         console.error("保存生长记录失败", error)
-        setToast(i18n.common.saveFailed)
+        setToast(isStaleDataError(error) ? i18n.common.refreshNeeded : i18n.common.saveFailed)
       } finally {
         setIsSaving(false)
       }
@@ -614,7 +614,7 @@ export function FeedingConfigView(props: {
       else if (typeof onSaved !== "function") setToast(i18n.add.savedAt(date, selectedOption(addType).label))
     } catch (error) {
       console.error("保存记录失败", error)
-      setToast(i18n.common.saveFailed)
+      setToast(isStaleDataError(error) ? i18n.common.refreshNeeded : i18n.common.saveFailed)
     } finally {
       setIsSaving(false)
     }
@@ -642,7 +642,7 @@ export function FeedingConfigView(props: {
       if (typeof onCancel === "function") onCancel()
     } catch (error) {
       console.error("删除记录失败", error)
-      setToast(i18n.common.saveFailed)
+      setToast(isStaleDataError(error) ? i18n.common.refreshNeeded : i18n.common.saveFailed)
     } finally {
       setIsDeleting(false)
     }

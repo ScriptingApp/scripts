@@ -145,17 +145,43 @@ export async function loadFeedingData(options: { force?: boolean; strict?: boole
   }
 }
 
-export async function saveFeedingData(data: FeedingData): Promise<FeedingData> {
+/** 远端比本地基准新太多时的错误码：调用方提示刷新，而不是默默覆盖。 */
+const STALE_DATA = "STALE_DATA"
+
+function staleDataError() {
+  const error: any = new Error(STALE_DATA)
+  error.code = STALE_DATA
+  return error
+}
+
+export function isStaleDataError(error: unknown) {
+  return Boolean(error && typeof error === "object" && (error as any).code === STALE_DATA)
+}
+
+/** 允许的时钟偏差；超过它才认为「别处已经写过」。 */
+const STALE_TOLERANCE_MS = 1500
+
+export async function saveFeedingData(data: FeedingData, options: { force?: boolean } = {}): Promise<FeedingData> {
   // 串行化写入：避免两次保存的 put 交错，导致后一次用旧快照覆盖前一次
-  const task = writeQueue.then(() => persistFeedingData(data))
+  const task = writeQueue.then(() => persistFeedingData(data, options))
   writeQueue = task.then(() => undefined, () => undefined)
   return task
 }
 
 let writeQueue: Promise<void> = Promise.resolve()
 
-async function persistFeedingData(data: FeedingData): Promise<FeedingData> {
+async function persistFeedingData(data: FeedingData, options: { force?: boolean } = {}): Promise<FeedingData> {
   const normalized = normalizeFeedingData(data)
+  // 写前校验：如果云端已经被别人（或旧实例）写新了，就不要用旧快照覆盖
+  if (!options.force) {
+    const base = data.metadata?.updatedAt ? Date.parse(data.metadata.updatedAt) : NaN
+    const remoteEntry = await store.get(metadataKey)
+    const remoteRaw = remoteEntry?.value?.updatedAt
+    const remote = remoteRaw ? Date.parse(remoteRaw) : NaN
+    if (Number.isFinite(base) && Number.isFinite(remote) && remote - base > STALE_TOLERANCE_MS) {
+      throw staleDataError()
+    }
+  }
   // 保存才推进更新时间，读取不再改写。
   normalized.metadata.updatedAt = new Date().toISOString()
   const previous = cachedData
@@ -203,7 +229,7 @@ export async function migrateLocalJsonToCloudAndDelete(): Promise<boolean> {
   if (!FileManager.existsSync(dataPath)) return false
   const text = FileManager.readAsStringSync(dataPath)
   const parsed = JSON.parse(text) as FeedingData
-  await saveFeedingData(parsed)
+  await saveFeedingData(parsed, { force: true })
   const loaded = await loadFeedingData()
   if (loaded.dailyRecords.length < (parsed.dailyRecords?.length ?? 0)) {
     throw new Error("CloudSharedData migration check failed: fewer days in cloud than in local JSON")

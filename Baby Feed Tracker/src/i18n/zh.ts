@@ -54,6 +54,7 @@ const data: I18nData = {
     deleteMessage: "确定删除这一条吗？",
     notRecorded: "未记录",
     saveFailed: "保存失败，请重试",
+    refreshNeeded: "数据已在别处更新，请下拉刷新后再试",
   },
   units: {
     ml: "ml",
