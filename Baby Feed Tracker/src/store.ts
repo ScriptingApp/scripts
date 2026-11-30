@@ -63,6 +63,8 @@ function normalizeFeedingData(data: FeedingData): FeedingData {
           id: isUuid(event.id) ? event.id : legacyEventId(day.date, event, index),
         })),
     }))
+    // 没有任何事件、也没有备注的空天不保留（删除/搬走最后一条后不留幽灵日）
+    .filter(day => day.events.length > 0 || Boolean(day.note?.trim()))
     .sort((a, b) => a.date.localeCompare(b.date))
   const recordStartDate = sortedRecords[0]?.date ?? data.metadata?.recordStartDate ?? ""
   const recordEndDate = sortedRecords[sortedRecords.length - 1]?.date ?? data.metadata?.recordEndDate ?? ""
@@ -110,7 +112,7 @@ export async function loadFeedingData(options: { force?: boolean; strict?: boole
       .sort((a, b) => a.date.localeCompare(b.date))
     const normalized = normalizeFeedingData({ baby, metadata, dailyRecords })
     cachedData = normalized
-    cachedAt = now
+    cachedAt = Date.now()
     // 读到的最新数据同步进小组件快照（不主动重载，避免耗刷新配额）
     writeWidgetSnapshot(normalized)
     return normalized
@@ -235,7 +237,8 @@ export function createEventId() {
   return formatUuid(randomHex(32), "4")
 }
 
-function randomHex(length: number) {  let out = ""
+function randomHex(length: number) {
+  let out = ""
   while (out.length < length) out += Math.floor(Math.random() * 16).toString(16)
   return out.slice(0, length)
 }

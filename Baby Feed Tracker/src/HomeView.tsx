@@ -41,7 +41,7 @@ export default function HomeView(props: { showsCloseButton?: boolean }) {
 
   function handleSaved() {
     // 保存后直接关掉弹层；首页刷新后能看到新记录。
-    setRefreshKey(refreshKey + 1)
+    setRefreshKey(key => key + 1)
   }
 
   async function handleShare() {
@@ -103,7 +103,7 @@ export default function HomeView(props: { showsCloseButton?: boolean }) {
                     cancellationAction: <Button title={i18n.app.done} action={() => setIsHistoryOpen(false)} />,
                   }}
                 >
-                  <DataHistoryView onChanged={() => setRefreshKey(refreshKey + 1)} />
+                  <DataHistoryView onChanged={() => setRefreshKey(key => key + 1)} />
                 </VStack>
               </NavigationStack>
             ),

@@ -9,6 +9,8 @@ const i18n = getI18n()
 /** 事件行：内容区可点开编辑，垃圾桶独立在右侧，两个命中区不重叠。 */
 export function EventRow(props: { event: FeedEvent; onDelete?: () => void; onTap?: () => void; deleting?: boolean }) {
   const event = props.event
+  // 大小便这类事件会把类型名写进 note，标题已经展示了，别再重复一行
+  const noteText = event.note && event.note !== typeLabel(event.type) ? event.note : null
 
   const content = (
     <HStack alignment="top" spacing={10} frame={{ maxWidth: "infinity", alignment: "leading" }} contentShape="rect">
@@ -23,10 +25,10 @@ export function EventRow(props: { event: FeedEvent; onDelete?: () => void; onTap
           <Spacer />
           <Text font={f(13)} monospacedDigit foregroundStyle={C.secondaryText}>{amountText(event)}</Text>
         </HStack>
-        {event.note ? (
+        {noteText ? (
           <Text font={f(12)} foregroundStyle={C.mutedText} lineLimit={2} padding={{ horizontal: 8, vertical: 4 }}
             background={{ style: C.cardAlt, shape: { type: "rect", cornerRadius: R.chip } }}>
-            {event.note}
+            {noteText}
           </Text>
         ) : null}
       </VStack>

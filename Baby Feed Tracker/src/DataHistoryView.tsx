@@ -17,7 +17,7 @@ import type { FeedEvent, FeedType, FeedingData } from "./types"
 import { emptyData, loadFeedingData, removeEventById, saveFeedingData } from "./store"
 import { FeedingConfigView, type EditTarget } from "./FeedingConfigView"
 import { C, f } from "./theme"
-import { typeColor as feedTypeColor, timeMinutes, typeEmoji, typeLabel } from "./format"
+import { formatAmount, typeColor as feedTypeColor, timeMinutes, typeEmoji, typeLabel } from "./format"
 import { getI18n } from "./i18n"
 
 const i18n = getI18n()
@@ -46,10 +46,11 @@ function historyEmoji(item: HistoryItem) {
 
 function eventSubtitle(event: FeedEvent) {
   const parts: string[] = []
-  if (event.amountMl != null) parts.push(`${event.amountMl} ${i18n.units.ml}`)
+  const amount = event.amount ?? event.amountMl
+  if (amount != null) parts.push(formatAmount(amount, event.unit))
   if (event.durationMinutes != null) parts.push(i18n.units.minutes(event.durationMinutes))
   if (event.name) parts.push(event.name)
-  if (event.note) parts.push(event.note)
+  if (event.note && event.note !== typeLabel(event.type)) parts.push(event.note)
   return parts.join(" · ") || "—"
 }
 
@@ -67,7 +68,7 @@ function flattenData(data: FeedingData): HistoryItem[] {
   data.dailyRecords.forEach((day, dayIndex) => {
     day.events.forEach((event, eventIndex) => {
       rows.push({
-        id: `event-${dayIndex}-${eventIndex}`,
+        id: `event-${event.id ?? `${dayIndex}-${eventIndex}`}`,
         kind: "event",
         date: day.date,
         time: event.time,
@@ -305,15 +306,18 @@ export function DataHistoryView(props: { onChanged?: () => void } = {}) {
 
   async function deleteItem(item: HistoryItem) {
     if (item.kind === "event") {
-      if (!item.eventId || item.dayIndex == null) return
-      const day = data.dailyRecords[item.dayIndex]
+      if (!item.eventId) return
+      // 按 id 找天：行是快照，dayIndex 可能已经过期
+      const day = data.dailyRecords.find(candidate => candidate.events.some(event => event.id === item.eventId))
       if (!day) return
       const filtered = removeEventById(data, day.date, item.eventId)
       if (filtered === data) return
-      const left = filtered.dailyRecords[item.dayIndex]
-      const cleaned = left && left.events.length === 0 && !left.note
-        ? { ...filtered, dailyRecords: filtered.dailyRecords.filter((_, index) => index !== item.dayIndex) }
-        : filtered
+      const cleaned = {
+        ...filtered,
+        dailyRecords: filtered.dailyRecords.filter(candidate => !(
+          candidate.date === day.date && candidate.events.length === 0 && !candidate.note
+        )),
+      }
       await persist(cleaned)
       return
     }
