@@ -6,6 +6,7 @@ const data: I18nData = {
     name: "宝宝喂养记录",
     close: "关闭",
     share: "分享",
+    shareFailed: "共享暂时不可用，请稍后重试",
     history: "历史",
     addRecord: "添加记录",
     done: "完成",

@@ -242,8 +242,39 @@ export async function shareFeedingStore() {
   return await store.share({ permission: "readWrite" })
 }
 
+const STORE_INFO_TTL_MS = 5 * 60_000
+let cachedStoreInfo: { at: number; value: CloudSharedData.StoreSummary | null } | null = null
+
+/**
+ * 只读查询当前 store 的概要（isOwner / permission / 人数），带 5 分钟进程内缓存。
+ * 先用 accessStatus 做本地判断，未授权时直接返回 null，不在启动时弹框。
+ */
+export async function loadStoreSummary(): Promise<CloudSharedData.StoreSummary | null> {
+  if (cachedStoreInfo && Date.now() - cachedStoreInfo.at < STORE_INFO_TTL_MS) return cachedStoreInfo.value
+  // 旧版 App 可能还没有这两个 API：缺了就当作“查不到”，不要让首页崩。
+  if (typeof (CloudSharedData as any).storeInfo !== "function") return null
+  if (typeof (store as any).accessStatus !== "function") return null
+  try {
+    const status = await store.accessStatus()
+    if (status !== "granted") return null
+    const value = await CloudSharedData.storeInfo(cloudStoreId)
+    cachedStoreInfo = { at: Date.now(), value }
+    return value
+  } catch (error) {
+    console.error("读取 store 概要失败", error)
+    return cachedStoreInfo?.value ?? null
+  }
+}
+
+export function clearStoreSummaryCache() {
+  cachedStoreInfo = null
+}
+
 export async function presentFeedingShareSheet() {
-  await store.presentShareSheet({ permission: "readWrite" })
+  const result = await store.presentShareSheet({ permission: "readWrite", waitForDismissal: true })
+  // 邀请后人数/共享状态可能变了，下次重新查
+  cachedStoreInfo = null
+  return result
 }
 
 export function subscribeFeedingStoreChanges(callback: () => void) {

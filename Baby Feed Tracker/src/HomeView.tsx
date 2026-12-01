@@ -1,8 +1,8 @@
-import { Script, Navigation, NavigationStack, VStack, HStack, Button, useState } from "scripting"
+import { Script, Navigation, NavigationStack, VStack, HStack, Button, useState, useEffect } from "scripting"
 import FeedingRecordsView from "./FeedingRecordsView"
 import { FeedingConfigView, type AddType } from "./FeedingConfigView"
 import { DataHistoryView } from "./DataHistoryView"
-import { presentFeedingShareSheet, shareFeedingStore } from "./store"
+import { loadStoreSummary, presentFeedingShareSheet, shareFeedingStore } from "./store"
 import { getI18n } from "./i18n"
 
 const i18n = getI18n()
@@ -38,6 +38,17 @@ export default function HomeView(props: { showsCloseButton?: boolean }) {
   const [isAdding, setIsAdding] = useState(Boolean(initialType))
   const [isHistoryOpen, setIsHistoryOpen] = useState(false)
   const [refreshKey, setRefreshKey] = useState(0)
+  // 默认显示邀请：只有确认当前账号不是 owner 时才隐藏，避免授权未就绪时把入口藏掉。
+  const [canInvite, setCanInvite] = useState(true)
+  const [toast, setToast] = useState<string | null>(null)
+
+  useEffect(() => {
+    let cancelled = false
+    loadStoreSummary()
+      .then(info => { if (!cancelled && info) setCanInvite(info.isOwner) })
+      .catch(() => { /* 查不到就保持显示 */ })
+    return () => { cancelled = true }
+  }, [])
 
   function handleSaved() {
     // 保存后直接关掉弹层；首页刷新后能看到新记录。
@@ -47,11 +58,20 @@ export default function HomeView(props: { showsCloseButton?: boolean }) {
   async function handleShare() {
     try {
       await presentFeedingShareSheet()
+      const info = await loadStoreSummary()
+      if (info) setCanInvite(info.isOwner)
     } catch (error) {
       console.error("打开共享面板失败，尝试生成共享链接", error)
-      const info = await shareFeedingStore()
-      if (info.url) {
-        await ShareSheet.present([info.url])
+      try {
+        const info = await shareFeedingStore()
+        if (info.url) {
+          await ShareSheet.present([info.url])
+        } else {
+          setToast(i18n.app.shareFailed)
+        }
+      } catch (fallbackError) {
+        console.error("生成共享链接失败", fallbackError)
+        setToast(i18n.app.shareFailed)
       }
     }
   }
@@ -62,11 +82,20 @@ export default function HomeView(props: { showsCloseButton?: boolean }) {
         frame={{ maxWidth: "infinity", maxHeight: "infinity" }}
         navigationTitle={i18n.app.name}
         navigationBarTitleDisplayMode="inline"
+        toast={{
+          isPresented: toast != null,
+          onChanged: value => { if (!value) setToast(null) },
+          message: toast ?? "",
+          position: "top",
+          duration: 2,
+        }}
         toolbar={{
           cancellationAction: props.showsCloseButton === false ? undefined : <Button title={i18n.app.close} action={dismiss} />,
           primaryAction: (
             <HStack spacing={12}>
+              {canInvite ? (
                 <Button title={i18n.app.share} systemImage="person.2" action={handleShare} />
+              ) : null}
               <Button title={i18n.app.history} systemImage="clock" action={() => setIsHistoryOpen(true)} />
             </HStack>
           ),

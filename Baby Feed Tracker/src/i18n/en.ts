@@ -9,6 +9,7 @@ const data = {
     name: "Baby Feed Tracker",
     close: "Close",
     share: "Share",
+    shareFailed: "Sharing isn't available right now. Try again later.",
     history: "History",
     addRecord: "Add Record",
     done: "Done",
