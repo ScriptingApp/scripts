@@ -1,5 +1,5 @@
 import type { FeedingData, FeedEvent } from "../types"
-import { milkMl, todayString } from "../format"
+import { dateString, milkMl, todayString } from "../format"
 
 /**
  * 小组件专用的精简快照。
@@ -31,9 +31,10 @@ const STORAGE_KEY = "widget.snapshot.v2"
 const STORAGE_OPTIONS = { shared: true }
 
 export function buildWidgetSnapshot(data: FeedingData, now = Date.now()): WidgetSnapshot {
-  const today = todayString()
-  const yesterday = new Date(now - 86400000)
-  const yesterdayKey = `${yesterday.getFullYear()}-${pad(yesterday.getMonth() + 1)}-${pad(yesterday.getDate())}`
+  const today = dateString(now)
+  const yesterday = new Date(now)
+  yesterday.setDate(yesterday.getDate() - 1)
+  const yesterdayKey = dateString(yesterday.getTime())
   const day = data.dailyRecords.find(item => item.date === today)
   const yesterdayDay = data.dailyRecords.find(item => item.date === yesterdayKey)
   const sumMl = (target?: typeof day) => (target?.events ?? []).reduce((sum, event) => sum + milkMl(event), 0)
@@ -86,14 +87,12 @@ function signatureOf(core: {
       event.dose,
       event.temperature,
       event.temperatureSite,
+      event.spitLevel,
+      event.spitLevel === null,
       event.isNight,
       event.note,
     ]),
   ])
-}
-
-function pad(n: number) {
-  return n < 10 ? `0${n}` : `${n}`
 }
 
 export function writeWidgetSnapshot(data: FeedingData, now = Date.now()) {

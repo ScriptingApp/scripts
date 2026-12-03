@@ -1,7 +1,7 @@
-import { useEffect, useMemo, useState } from "scripting"
+import { useEffect, useMemo, useRef, useState } from "scripting"
 import type { FeedingData } from "../types"
-import { emptyData, loadFeedingData, removeEventById, saveFeedingData } from "../store"
-import { bowelCount, milkMl, recordsWithToday, todayString, totalDirectMinutes, totalMl, urinationCount } from "../format"
+import { loadFeedingData, removeEventRecord } from "../store"
+import { bowelCount, directMinutesOf, milkMl, recordsWithToday, todayString, totalDirectMinutes, totalMl, urinationCount } from "../format"
 
 export type FeedingStats = {
   eventCount: number
@@ -19,37 +19,53 @@ export type FeedingStats = {
  */
 export function useFeedingData(refreshToken: number = 0) {
   const [data, setData] = useState<FeedingData | null>(null)
-  const [loadError, setLoadError] = useState<string | null>(null)
-  const [reloadCount, setReloadCount] = useState(0)
+  const [loadError, setLoadError] = useState(false)
+  const [isSyncing, setIsSyncing] = useState(true)
+  const request = useRef(0)
+  const [today, setToday] = useState(todayString)
 
   useEffect(() => {
-    let cancelled = false
-    setLoadError(null)
-    loadFeedingData()
-      .then(next => { if (!cancelled) setData(next) })
-      .catch(error => {
-        console.error("加载喂养数据失败", error)
-        if (cancelled) return
-        setLoadError(String(error))
-        setData(emptyData())
-      })
-    return () => { cancelled = true }
-  }, [refreshToken, reloadCount])
+    // Re-read local date after midnight or after foreground timers resume.
+    const timer = setInterval(() => setToday(todayString()), 30_000)
+    return () => clearInterval(timer)
+  }, [])
 
-  const records = useMemo(() => (data ? recordsWithToday(data) : []), [data])
+  async function read(force: boolean) {
+    const id = ++request.current
+    setToday(todayString())
+    setIsSyncing(true)
+    try {
+      const next = await loadFeedingData({ force, strict: true })
+      if (id !== request.current) return
+      setData(next)
+      setLoadError(false)
+    } catch (error) {
+      console.error("加载喂养数据失败", error)
+      if (id === request.current) setLoadError(true)
+    } finally {
+      if (id === request.current) setIsSyncing(false)
+    }
+  }
+
+  useEffect(() => {
+    void read(false)
+    return () => { request.current++ }
+  }, [refreshToken])
+
+  const records = useMemo(() => (data ? recordsWithToday(data, today) : []), [data, today])
   const totals = useMemo(() => records.map(day => totalMl(day)), [records])
   const maxTotal = useMemo(() => Math.max(...totals, 1), [totals])
   const defaultIndex = useMemo(() => {
-    const index = records.findIndex(day => day.date === todayString())
+    const index = records.findIndex(day => day.date === today)
     return index >= 0 ? index : Math.max(0, records.length - 1)
-  }, [records])
+  }, [records, today])
 
   const stats = useMemo<FeedingStats>(() => {
     const events = records.flatMap(day => day.events)
     return {
       eventCount: events.length,
       totalAmount: events.reduce((sum, event) => sum + milkMl(event), 0),
-      totalDirect: events.reduce((sum, event) => sum + (event.durationMinutes ?? 0), 0),
+      totalDirect: events.reduce((sum, event) => sum + directMinutesOf(event), 0),
       bowel: events.filter(event => event.type === "bowel_movement").length,
       urination: events.filter(event => event.type === "urination").length,
       days: records.length,
@@ -58,53 +74,41 @@ export function useFeedingData(refreshToken: number = 0) {
   }, [records, data])
 
   const todayStats = useMemo(() => {
-    const today = records[defaultIndex]
+    const day = records[defaultIndex]
     return {
-      totalMl: today ? totalMl(today) : 0,
-      directMinutes: today ? totalDirectMinutes(today) : 0,
-      bowel: today ? bowelCount(today) : 0,
-      urination: today ? urinationCount(today) : 0,
+      totalMl: day ? totalMl(day) : 0,
+      directMinutes: day ? totalDirectMinutes(day) : 0,
+      bowel: day ? bowelCount(day) : 0,
+      urination: day ? urinationCount(day) : 0,
     }
   }, [records, defaultIndex])
 
   /** 下拉刷新：跳过进程内缓存，直接从 CloudSharedData 拉最新数据。 */
-  async function refresh() {
-    setLoadError(null)
-    try {
-      const next = await loadFeedingData({ force: true })
-      setData(next)
-    } catch (error) {
-      console.error("刷新喂养数据失败", error)
-      setLoadError(String(error))
-    }
-  }
+  async function refresh() { await read(true) }
 
   /**
-   * 按 id 删除。先写云端成功再改界面；失败会抛错，由调用方提示。
+   * 按 id 删除。写前重读云端再删，成功后用回填的新鲜数据刷新界面；失败会抛错，由调用方提示。
    */
   async function removeEvent(date: string, id: string) {
-    if (!data) throw new Error("DATA_NOT_LOADED")
-    const next = removeEventById(data, date, id)
-    if (next === data) {
-      // 记录已经不在了：回云端拉一次，让界面回到真相
-      await refresh()
-      return false
-    }
-    const saved = await saveFeedingData(next)
-    setData(saved)
-    return true
+    if (!data || loadError || isSyncing) throw new Error("DATA_NOT_CURRENT")
+    const saved = await removeEventRecord(date, id)
+    request.current++
+    setData(saved.data)
+    setIsSyncing(false)
+    setLoadError(false)
+    return saved.applied
   }
 
   return {
     data,
     loadError,
+    isSyncing,
     records,
     totals,
     maxTotal,
     stats,
     todayStats,
     defaultIndex,
-    reload: () => setReloadCount(count => count + 1),
     refresh,
     removeEvent,
   }

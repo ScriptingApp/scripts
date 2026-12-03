@@ -36,6 +36,8 @@ export default function HomeView(props: { showsCloseButton?: boolean }) {
   const dismiss = Navigation.useDismiss()
   const initialType = queryInitialType()
   const [isAdding, setIsAdding] = useState(Boolean(initialType))
+  // 弹层里的表单不会被系统重建：每次打开换 key，保证时间与数据快照都是新的
+  const [addSeq, setAddSeq] = useState(0)
   const [isHistoryOpen, setIsHistoryOpen] = useState(false)
   const [refreshKey, setRefreshKey] = useState(0)
   // 默认显示邀请：只有确认当前账号不是 owner 时才隐藏，避免授权未就绪时把入口藏掉。
@@ -104,20 +106,17 @@ export default function HomeView(props: { showsCloseButton?: boolean }) {
           {
             isPresented: isAdding,
             onChanged: setIsAdding,
-            content: (
-              <NavigationStack>
+            content: isAdding ? (
+              <NavigationStack interactiveDismissDisabled>
                 <VStack
                   frame={{ maxWidth: "infinity", maxHeight: "infinity" }}
                   navigationTitle={i18n.app.addRecord}
                   navigationBarTitleDisplayMode="inline"
-                  toolbar={{
-                    cancellationAction: <Button title={i18n.app.done} action={() => setIsAdding(false)} />,
-                  }}
                 >
-                  <FeedingConfigView onSaved={handleSaved} onCancel={() => setIsAdding(false)} initialType={initialType} />
+                  <FeedingConfigView key={`add-${addSeq}`} onSaved={handleSaved} onCancel={() => setIsAdding(false)} initialType={initialType} />
                 </VStack>
               </NavigationStack>
-            ),
+            ) : <VStack />,
           },
           {
             isPresented: isHistoryOpen,
@@ -139,7 +138,7 @@ export default function HomeView(props: { showsCloseButton?: boolean }) {
           },
         ]}
       >
-        <FeedingRecordsView refreshKey={refreshKey} onAdd={() => setIsAdding(true)} onChanged={handleSaved} />
+        <FeedingRecordsView refreshKey={refreshKey} onAdd={() => { setAddSeq(seq => seq + 1); setIsAdding(true) }} onChanged={handleSaved} />
       </VStack>
     </NavigationStack>
   )

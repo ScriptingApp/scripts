@@ -21,7 +21,7 @@ export function SmallWidgetView(props: { model: FeedingWidgetModel }) {
           <Text font={f(10)} foregroundStyle={W.subtext} lineLimit={1}>{model.shortDate} · {i18n.widget.ageDays(model.babyAgeDays)}</Text>
         </VStack>
         <Spacer />
-        <Text font={f(9)} foregroundStyle={W.faint} lineLimit={1}>{model.syncClock}</Text>
+        <Text font={f(9)} foregroundStyle={W.faint} lineLimit={1} minScaleFactor={0.75}>{model.latestSyncText}</Text>
       </HStack>
 
       <HeroAmount value={model.totalMl} caption={model.latestAgoText} />

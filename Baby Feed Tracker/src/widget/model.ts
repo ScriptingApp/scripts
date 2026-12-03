@@ -1,6 +1,5 @@
 import type { DayRecord, FeedEvent, FeedingData, FeedType } from "../types"
-import { daysBetween } from "../store"
-import { amountText, milkMl, shortDate, timeMinutes, typeColor, typeEmoji, typeLabel } from "../format"
+import { amountText, bowelCount, daysBetween, shortDate, timeMinutes, totalDirectMinutes, totalMl, totalSleepMinutes, totalWaterMl, typeColor, typeEmoji, typeLabel, urinationCount } from "../format"
 import type { WidgetSnapshot } from "./snapshot"
 import { buildWidgetSnapshot } from "./snapshot"
 import { getI18n } from "../i18n"
@@ -44,14 +43,13 @@ export type FeedingWidgetModel = {
   latestText: string
   latestAgoText: string
   latestSyncText: string
-  syncClock: string
   currentLengthText: string
   currentWeightText: string
   currentHeadText: string
   metrics: WidgetMetric[]
   timeline: WidgetTimelineItem[]
   hasTodayRecord: boolean
-  cloudError?: string
+  source: "live" | "cached"
 }
 
 export function localDateString(timestamp = Date.now()) {
@@ -85,56 +83,27 @@ export function eventDetail(event: FeedEvent) {
   return text === "—" && event.note ? event.note : text
 }
 
-function totalMl(day: DayRecord) {
-  return day.events.reduce((sum, event) => sum + milkMl(event), 0)
-}
-
-function directMinutes(day: DayRecord) {
-  return day.events.reduce((sum, event) => {
-    if (event.type === "sleep") return sum
-    return sum + (event.durationMinutes ?? 0)
-  }, 0)
-}
-
-function sleepMinutes(day: DayRecord) {
-  return day.events.reduce((sum, event) => {
-    if (event.type !== "sleep") return sum
-    return sum + (event.durationMinutes ?? 0)
-  }, 0)
-}
-
-function waterMl(day: DayRecord) {
-  return day.events.reduce((sum, event) => {
-    if (event.type !== "water") return sum
-    return sum + (event.amount ?? event.amountMl ?? 0)
-  }, 0)
-}
-
-function countType(day: DayRecord, type: FeedType) {
-  return day.events.filter(event => event.type === type).length
-}
-
-function clockOf(event: FeedEvent, fallback: number) {
-  if (!event.time) return null
+function clockOf(event: FeedEvent, day: string) {
+  if (!event.time || !/^\d{1,2}:\d{2}$/.test(event.time)) return null
   const [hour, minute] = event.time.split(":").map(Number)
-  if (!Number.isFinite(hour) || !Number.isFinite(minute)) return null
-  const date = new Date(fallback)
-  date.setHours(hour, minute, 0, 0)
-  return date.getTime()
+  if (hour > 23 || minute > 59) return null
+  const date = new Date(`${day}T00:00:00`)
+  const stamp = date.setHours(hour, minute, 0, 0)
+  return Number.isFinite(stamp) ? stamp : null
 }
 
 /** 距最近一次喂养（奶/辅食）过去了多久。 */
-function latestFeedAgo(events: FeedEvent[], now: number) {
+function latestFeedAgo(events: FeedEvent[], day: string, now: number) {
   const feeds = events.filter(event =>
     event.type === "formula" ||
     event.type === "breast_milk" ||
     event.type === "direct_breastfeeding" ||
     event.type === "solid_food"
   )
-  const stamps = feeds.map(event => clockOf(event, now)).filter((value): value is number => value != null)
-  if (stamps.length === 0) return i18n.widget.noFeedYet
+  const stamps = feeds.map(event => clockOf(event, day)).filter((value): value is number => value != null && value <= now)
+  if (stamps.length === 0) return feeds.length ? i18n.widget.noKnownFeedTime : i18n.widget.noFeedYet
   const latest = Math.max(...stamps)
-  const minutes = Math.max(0, Math.round((now - latest) / 60000))
+  const minutes = Math.floor((now - latest) / 60000)
   if (minutes < 1) return i18n.widget.justFed
   if (minutes < 60) return i18n.widget.minutesAgo(minutes)
   const hours = Math.floor(minutes / 60)
@@ -142,20 +111,12 @@ function latestFeedAgo(events: FeedEvent[], now: number) {
   return i18n.widget.hoursAgo(hours, rest)
 }
 
-function syncParts(updatedAt: string | undefined, savedAt: number) {
-  const fallback = new Date(savedAt)
-  if (updatedAt) {
-    const date = new Date(updatedAt)
-    if (!Number.isNaN(date.getTime())) {
-      const clock = `${pad(date.getHours())}:${pad(date.getMinutes())}`
-      return { text: i18n.widget.updatedAt(clock), clock }
-    }
-  }
-  const clock = `${pad(fallback.getHours())}:${pad(fallback.getMinutes())}`
-  return { text: i18n.widget.cachedAt(clock), clock }
+function updatedText(updatedAt: string | undefined, savedAt: number) {
+  const stamp = updatedAt ? Date.parse(updatedAt) : NaN
+  return i18n.widget.updatedAt(localTimeString(Number.isFinite(stamp) ? stamp : savedAt))
 }
 
-function buildModel(snapshot: WidgetSnapshot, now: number, cloudError?: string): FeedingWidgetModel {
+function buildModel(snapshot: WidgetSnapshot, now: number, source: FeedingWidgetModel["source"]): FeedingWidgetModel {
   const day: DayRecord = {
     date: snapshot.today,
     babyAgeDays: snapshot.babyAgeDays,
@@ -167,13 +128,12 @@ function buildModel(snapshot: WidgetSnapshot, now: number, cloudError?: string):
   const yesterday = snapshot.yesterdayMl ?? 0
   const diff = milk - yesterday
   const deltaText = yesterday > 0 ? i18n.widget.vsYesterday(diff) : i18n.widget.noYesterday
-  const minutes = directMinutes(day)
-  const sleep = sleepMinutes(day)
-  const water = waterMl(day)
-  const pee = countType(day, "urination")
-  const bowel = countType(day, "bowel_movement")
+  const minutes = totalDirectMinutes(day)
+  const sleep = totalSleepMinutes(day)
+  const water = totalWaterMl(day)
+  const pee = urinationCount(day)
+  const bowel = bowelCount(day)
   const age = snapshot.babyAgeDays || (snapshot.birthDate ? daysBetween(snapshot.birthDate, snapshot.today) : 0)
-  const sync = syncParts(snapshot.cloudUpdatedAt, snapshot.savedAt)
 
   const timeline = events.slice(-3).reverse().map((event, index) => ({
     id: `${event.time ?? "--"}-${event.type}-${index}`,
@@ -199,9 +159,8 @@ function buildModel(snapshot: WidgetSnapshot, now: number, cloudError?: string):
     bowelCount: bowel,
     eventCount: events.length,
     latestText: latest ? `${latest.time ?? "--:--"} ${typeEmoji(latest.type)} ${eventDetail(latest)}` : i18n.widget.noRecordsTodayText,
-    latestAgoText: latestFeedAgo(events, now),
-    latestSyncText: cloudError ? i18n.widget.syncFailed : sync.text,
-    syncClock: sync.clock,
+    latestAgoText: latestFeedAgo(events, day.date, now),
+    latestSyncText: source === "cached" ? i18n.widget.cachedAt(localTimeString(snapshot.savedAt)) : updatedText(snapshot.cloudUpdatedAt, snapshot.savedAt),
     currentLengthText: snapshot.currentLengthCm ? `${snapshot.currentLengthCm} cm` : "—",
     currentWeightText: snapshot.currentWeightKg ? `${snapshot.currentWeightKg} kg` : "—",
     currentHeadText: snapshot.currentHeadCm ? `${snapshot.currentHeadCm} cm` : "—",
@@ -215,14 +174,14 @@ function buildModel(snapshot: WidgetSnapshot, now: number, cloudError?: string):
     ],
     timeline,
     hasTodayRecord: events.length > 0,
-    cloudError,
+    source,
   }
 }
 
-export function buildWidgetModel(data: FeedingData, now = Date.now(), cloudError?: string): FeedingWidgetModel {
-  return buildModel(buildWidgetSnapshot(data, now), now, cloudError)
+export function buildWidgetModel(data: FeedingData, now = Date.now()): FeedingWidgetModel {
+  return buildModel(buildWidgetSnapshot(data, now), now, "live")
 }
 
-export function buildWidgetModelFromSnapshot(snapshot: WidgetSnapshot, now = Date.now(), cloudError?: string): FeedingWidgetModel {
-  return buildModel(snapshot, now, cloudError)
+export function buildWidgetModelFromSnapshot(snapshot: WidgetSnapshot, now = Date.now()): FeedingWidgetModel {
+  return buildModel(snapshot, now, "cached")
 }

@@ -30,6 +30,7 @@ import { BottomActionBar } from "./components/BottomActionBar"
 import { GlassIconButton } from "./components/GlassActionButton"
 import { FeedingConfigView, type EditTarget } from "./FeedingConfigView"
 import { isStaleDataError } from "./store"
+import { activeDayIndex } from "./daySelection"
 import { bowelCount, shortDate, totalDirectMinutes, totalMl, totalSleepMinutes, totalWaterMl, urinationCount, weekday } from "./format"
 import { brand, C, R, S, f } from "./theme"
 import { getI18n } from "./i18n"
@@ -71,6 +72,8 @@ function SummaryChip(props: { text: string; background: any }) {
 function BabyCard(props: { baby: BabyInfo }) {
   const [expanded, setExpanded] = useState(false)
   const baby = props.baby
+  const measurement = (value: number | undefined, unit: string) => value != null && Number.isFinite(value) && value > 0 ? `${value} ${unit}` : i18n.common.notRecorded
+  const measuredOn = (date: string | undefined) => date ? i18n.home.measuredOn(date) : undefined
 
   return (
     <SectionCard spacing={10}>
@@ -83,8 +86,8 @@ function BabyCard(props: { baby: BabyInfo }) {
         </HStack>
         <HStack spacing={8}>
           <MiniFact label={i18n.home.birth} value={baby.birthDate} />
-          <MiniFact label={i18n.home.length} value={`${baby.currentLengthCm} ${i18n.units.cm}`} />
-          <MiniFact label={i18n.home.weight} value={`${baby.currentWeightKg} ${i18n.units.kg}`} />
+          <MiniFact label={i18n.home.length} value={measurement(baby.currentLengthCm, i18n.units.cm)} />
+          <MiniFact label={i18n.home.weight} value={measurement(baby.currentWeightKg, i18n.units.kg)} />
         </HStack>
       </VStack>
 
@@ -93,9 +96,9 @@ function BabyCard(props: { baby: BabyInfo }) {
           <Divider />
           <InfoRow label={i18n.home.birthLength} value={`${baby.birthLengthCm} ${i18n.units.cm}`} />
           <InfoRow label={i18n.home.birthWeight} value={i18n.home.birthWeightValue(baby.birthWeightJin, baby.birthWeightKg)} />
-          <InfoRow label={i18n.home.latestLength} value={`${baby.currentLengthCm} ${i18n.units.cm}`} caption={i18n.home.measuredOn(baby.currentLengthMeasuredAt)} />
-          <InfoRow label={i18n.home.latestWeight} value={`${baby.currentWeightKg} ${i18n.units.kg}`} caption={i18n.home.measuredOn(baby.currentWeightMeasuredAt)} />
-          <InfoRow label={i18n.home.head} value={baby.currentHeadCm ? `${baby.currentHeadCm} ${i18n.units.cm}` : i18n.common.notRecorded} caption={baby.currentHeadMeasuredAt ? i18n.home.measuredOn(baby.currentHeadMeasuredAt) : undefined} />
+          <InfoRow label={i18n.home.latestLength} value={measurement(baby.currentLengthCm, i18n.units.cm)} caption={measuredOn(baby.currentLengthMeasuredAt)} />
+          <InfoRow label={i18n.home.latestWeight} value={measurement(baby.currentWeightKg, i18n.units.kg)} caption={measuredOn(baby.currentWeightMeasuredAt)} />
+          <InfoRow label={i18n.home.head} value={measurement(baby.currentHeadCm, i18n.units.cm)} caption={measuredOn(baby.currentHeadMeasuredAt)} />
         </VStack>
       ) : null}
     </SectionCard>
@@ -219,8 +222,8 @@ function Detail(props: {
   maxTotal: number
   selectedIndex: number
   onSelect: (index: number) => void
-  onDelete: (date: string, id: string) => void
-  onEdit: (date: string, id: string, event: FeedEvent) => void
+  onDelete?: (date: string, id: string) => void
+  onEdit?: (date: string, id: string, event: FeedEvent) => void
   deletingId?: string | null
 }) {
   const day = props.records[props.selectedIndex]
@@ -284,8 +287,8 @@ function Detail(props: {
               <EventRow
                 key={event.id ?? `${day.date}-${index}`}
                 event={event}
-                onTap={() => props.onEdit(day.date, event.id ?? "", event)}
-                onDelete={() => props.onDelete(day.date, event.id ?? "")}
+                onTap={props.onEdit ? () => props.onEdit?.(day.date, event.id ?? "", event) : undefined}
+                onDelete={props.onDelete ? () => props.onDelete?.(day.date, event.id ?? "") : undefined}
                 deleting={props.deletingId != null && props.deletingId === event.id}
               />
             ))}
@@ -297,35 +300,20 @@ function Detail(props: {
 }
 
 export default function FeedingRecordsView(props: { refreshKey?: number; onAdd?: () => void; onChanged?: () => void; initialTab?: Tab } = {}) {
-  const { data, loadError, records, totals, maxTotal, stats, todayStats, defaultIndex, refresh, removeEvent } = useFeedingData(props.refreshKey ?? 0)
+  const { data, loadError, isSyncing, records, totals, maxTotal, stats, todayStats, defaultIndex, refresh, removeEvent } = useFeedingData(props.refreshKey ?? 0)
   const [tab, setTab] = useState<Tab>(props.initialTab ?? "detail")
-  // -1 表示「还没选过」，数据到位后落到今天（defaultIndex），之后不再被刷新顶掉。
-  const [selectedIndex, setSelectedIndex] = useState(-1)
+  const [selectedDate, setSelectedDate] = useState<string | null>(null)
   const [editTarget, setEditTarget] = useState<EditTarget | null>(null)
+  // 弹层里的表单不会被系统重建：每次打开换 key，避免复用上一次的时间与数据快照
+  const [editSeq, setEditSeq] = useState(0)
   const [toast, setToast] = useState<string | null>(null)
   const [deletingId, setDeletingId] = useState<string | null>(null)
-  const [pendingDate, setPendingDate] = useState<string | null>(null)
-
-  useEffect(() => {
-    if (records.length === 0) return
-    setSelectedIndex(prev => (prev >= 0 && prev < records.length ? prev : defaultIndex))
-  }, [defaultIndex, records.length])
-
-  // 编辑把记录改到别的日期后，等数据刷完再跳过去。
-  useEffect(() => {
-    if (!pendingDate || records.length === 0) return
-    const index = records.findIndex(day => day.date === pendingDate)
-    if (index >= 0) {
-      setSelectedIndex(index)
-      setPendingDate(null)
-    }
-  }, [pendingDate, records])
-
-  // 数据未就绪时用今天兜底，避免首帧闪一下空状态。
-  const activeIndex = selectedIndex >= 0 && selectedIndex < records.length ? selectedIndex : defaultIndex
+  const activeIndex = activeDayIndex(records, selectedDate, defaultIndex)
+  const selectDay = (index: number) => setSelectedDate(records[index]?.date ?? null)
+  const canMutate = !loadError && !isSyncing
 
   function handleEditSaved(date?: string) {
-    if (date) setPendingDate(date)
+    if (date) setSelectedDate(date)
     setEditTarget(null)
     props.onChanged?.()
   }
@@ -343,7 +331,11 @@ export default function FeedingRecordsView(props: { refreshKey?: number; onAdd?:
     if (!confirmed) return
     setDeletingId(id)
     try {
-      await removeEvent(date, id)
+      const day = records.find(item => item.date === date)
+      const deleted = await removeEvent(date, id)
+      if (deleted && day?.events.length === 1 && !day.note?.trim()) {
+        setSelectedDate(current => current === date ? null : current)
+      }
     } catch (error) {
       console.error("删除记录失败", error)
       if (isStaleDataError(error)) {
@@ -398,7 +390,12 @@ export default function FeedingRecordsView(props: { refreshKey?: number; onAdd?:
           safeAreaInset={{ bottom: { spacing: 0, content: addButton } }}
         >
           <VStack padding={S.page} frame={{ maxWidth: "infinity", minHeight: 480 }} background={C.page}>
-            <EmptyState systemImage="icloud.fill" title={i18n.app.syncing} caption={i18n.app.syncingHint} />
+            {loadError && !isSyncing ? (
+              <VStack spacing={8}>
+                <EmptyState systemImage="icloud.slash" title={i18n.app.syncFailed} caption={i18n.app.syncingHint} />
+                <Button title={i18n.common.retry} action={refresh} />
+              </VStack>
+            ) : <EmptyState systemImage="icloud.fill" title={i18n.app.syncing} caption={i18n.app.syncingHint} />}
           </VStack>
         </ScrollView>
       </ZStack>
@@ -426,16 +423,14 @@ export default function FeedingRecordsView(props: { refreshKey?: number; onAdd?:
             isPresented: editTarget != null,
             onChanged: presented => { if (!presented) setEditTarget(null) },
             content: editTarget ? (
-              <NavigationStack>
+              <NavigationStack interactiveDismissDisabled>
                 <VStack
                   frame={{ maxWidth: "infinity", maxHeight: "infinity" }}
                   navigationTitle={i18n.edit.title}
                   navigationBarTitleDisplayMode="inline"
-                  toolbar={{
-                    cancellationAction: <Button title={i18n.common.cancel} action={() => setEditTarget(null)} />,
-                  }}
                 >
                   <FeedingConfigView
+                    key={`${editTarget.date}-${editTarget.id}-${editSeq}`}
                     editing={editTarget}
                     onSaved={date => handleEditSaved(date)}
                     onCancel={() => setEditTarget(null)}
@@ -447,6 +442,11 @@ export default function FeedingRecordsView(props: { refreshKey?: number; onAdd?:
         ]}
       >
         <VStack alignment="leading" spacing={S.gap} padding={S.page} background={C.page} frame={{ maxWidth: "infinity", alignment: "topLeading" }}>
+        {loadError ? (
+          <SectionCard><Text font={f(13)} foregroundStyle={C.primaryText}>{i18n.app.showingCached}</Text>
+            <Button title={i18n.common.retry} action={refresh} disabled={isSyncing} />
+          </SectionCard>
+        ) : null}
         {tab === "overview" ? (
           <Overview
             data={data}
@@ -456,7 +456,7 @@ export default function FeedingRecordsView(props: { refreshKey?: number; onAdd?:
             totals={totals}
             maxTotal={maxTotal}
             selectedIndex={activeIndex}
-            onSelect={index => { setSelectedIndex(index); setTab("detail") }}
+            onSelect={index => { selectDay(index); setTab("detail") }}
           />
         ) : (
           <Detail
@@ -464,16 +464,13 @@ export default function FeedingRecordsView(props: { refreshKey?: number; onAdd?:
             totals={totals}
             maxTotal={maxTotal}
             selectedIndex={activeIndex}
-            onSelect={setSelectedIndex}
-            onDelete={handleDeleteEvent}
-            onEdit={(date, id, event) => setEditTarget({ date, id, event })}
+            onSelect={selectDay}
+            onDelete={canMutate ? handleDeleteEvent : undefined}
+            onEdit={canMutate ? (date, id, event) => { if (id) { setEditSeq(seq => seq + 1); setEditTarget({ date, id, event }) } } : undefined}
             deletingId={deletingId}
           />
         )}
 
-        {loadError ? (
-          <Text font={f(11)} foregroundStyle={C.faintText}>{i18n.app.syncError(loadError)}</Text>
-        ) : null}
       </VStack>
       </ScrollView>
     </ZStack>

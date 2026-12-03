@@ -4,6 +4,7 @@ import {
   HStack,
   Text,
   TextField,
+  Label,
   DatePicker,
   Button,
   NavigationStack,
@@ -12,18 +13,21 @@ import {
   Image,
   ProgressView,
   useState,
+  useRef,
   useEffect,
 } from "scripting"
-import type { FeedEvent, FeedType, FeedingData } from "./types"
-import { emptyData, isStaleDataError, loadFeedingData, removeEventById, saveFeedingData } from "./store"
+import type { BabyInfo, FeedEvent, FeedType, FeedingData } from "./types"
+import { emptyData, isStaleDataError, loadFeedingData, removeEventRecord, updateBabyRecord } from "./store"
 import { FeedingConfigView, type EditTarget } from "./FeedingConfigView"
 import { C, f } from "./theme"
-import { formatAmount, typeColor as feedTypeColor, timeMinutes, typeEmoji, typeLabel } from "./format"
+import { amountText, displayEventNote, typeColor as feedTypeColor, timeMinutes, typeEmoji, typeLabel } from "./format"
 import { getI18n } from "./i18n"
+import { changeGrowth, growthKinds, growthRows, growthValue, type GrowthKind, type GrowthRow } from "./growth"
+import { SavingButtonLabel } from "./components/GlassActionButton"
 
 const i18n = getI18n()
 
-type HistoryKind = "event" | "length" | "weight"
+type HistoryKind = "event" | GrowthKind
 
 type HistoryItem = {
   id: string
@@ -32,7 +36,6 @@ type HistoryItem = {
   time?: string | null
   title: string
   subtitle: string
-  dayIndex?: number
   eventId?: string
   measurementIndex?: number
   /** 事件行直接带类型：不再用展示文案反查，否则切英文会全部变默认样式 */
@@ -45,53 +48,41 @@ function historyEmoji(item: HistoryItem) {
 }
 
 function eventSubtitle(event: FeedEvent) {
-  const parts: string[] = []
-  const amount = event.amount ?? event.amountMl
-  if (amount != null) parts.push(formatAmount(amount, event.unit))
-  if (event.durationMinutes != null) parts.push(i18n.units.minutes(event.durationMinutes))
-  if (event.name) parts.push(event.name)
-  if (event.note && event.note !== typeLabel(event.type)) parts.push(event.note)
-  return parts.join(" · ") || "—"
+  const detail = amountText(event)
+  const note = displayEventNote(event)
+  return [detail === "—" || detail === typeLabel(event.type) ? undefined : detail, note].filter(Boolean).join(" · ") || "—"
 }
 
 /** 编辑时允许手输：先按当前语言标签匹配，再退化到类型 key。 */
 function flattenData(data: FeedingData): HistoryItem[] {
   const rows: HistoryItem[] = []
-  data.dailyRecords.forEach((day, dayIndex) => {
+  data.dailyRecords.forEach(day => {
     day.events.forEach((event, eventIndex) => {
       rows.push({
-        id: `event-${event.id ?? `${dayIndex}-${eventIndex}`}`,
+        id: `event-${day.date}-${event.id ?? eventIndex}`,
         kind: "event",
         date: day.date,
         time: event.time,
         title: typeLabel(event.type),
         subtitle: eventSubtitle(event),
-        dayIndex,
         eventId: event.id,
         type: event.type,
       })
     })
   })
-  ;(data.baby.lengthMeasurements ?? []).forEach((item, measurementIndex) => {
-    rows.push({
-      id: `length-${measurementIndex}`,
-      kind: "length",
-      date: item.date,
-      title: i18n.growth.length,
-      subtitle: `${item.lengthCm} ${i18n.units.cm}${item.note ? ` · ${item.note}` : ""}`,
-      measurementIndex,
-    })
-  })
-  ;(data.baby.weightMeasurements ?? []).forEach((item, measurementIndex) => {
-    rows.push({
-      id: `weight-${measurementIndex}`,
-      kind: "weight",
-      date: item.date,
-      title: i18n.growth.weight,
-      subtitle: `${item.weightKg ?? ""} ${i18n.units.kg}${item.note ? ` · ${item.note}` : ""}`,
-      measurementIndex,
-    })
-  })
+  for (const kind of growthKinds) {
+    for (const item of growthRows(data.baby, kind)) {
+      const amount = item.value == null ? i18n.common.notRecorded : `${item.value} ${unitForGrowth(kind)}`
+      rows.push({
+        id: `${kind}-${item.index}`,
+        kind,
+        date: item.date,
+        title: i18n.growth[kind],
+        subtitle: item.note ? `${amount} · ${item.note}` : amount,
+        measurementIndex: item.index,
+      })
+    }
+  }
   return rows.sort((a, b) => {
     if (a.date !== b.date) return b.date.localeCompare(a.date)
     return timeMinutes(b.time) - timeMinutes(a.time)
@@ -107,9 +98,20 @@ function dateString(timestamp: number) {
   return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`
 }
 
-function timeString(timestamp: number) {
-  const date = new Date(timestamp)
-  return `${pad(date.getHours())}:${pad(date.getMinutes())}`
+function unitForGrowth(kind: GrowthKind) {
+  return kind === "weight" ? i18n.units.kg : i18n.units.cm
+}
+
+/**
+ * 在刚读到的生长列表里找回同一行：先按原下标核对日期，对不上再按「日期 + 数值」兜底。
+ * 找不到就返回 undefined——宁可提示记录已变化，也不在错行上写。
+ */
+function growthIndexFor(baby: BabyInfo, kind: GrowthKind, row: GrowthRow): number | undefined {
+  const rows = growthRows(baby, kind)
+  const direct = rows[row.index]
+  if (direct && direct.date === row.date) return row.index
+  const fallback = rows.findIndex(item => item.date === row.date && item.value === row.value)
+  return fallback >= 0 ? fallback : undefined
 }
 
 function timestampFromParts(dateValue: string, timeValue?: string | null) {
@@ -117,13 +119,6 @@ function timestampFromParts(dateValue: string, timeValue?: string | null) {
   const [hour, minute] = (timeValue || "00:00").split(":").map(Number)
   if (!year || !month || !day) return Date.now()
   return new Date(year, month - 1, day, hour || 0, minute || 0).getTime()
-}
-
-function numberOrUndefined(value: string) {
-  const trimmed = value.trim()
-  if (!trimmed) return undefined
-  const number = Number(trimmed)
-  return Number.isFinite(number) ? number : undefined
 }
 
 function Card(props: { children: any; color?: string }) {
@@ -162,36 +157,49 @@ function CircleIconButton(props: { title: string; systemImage: string; tint: str
   )
 }
 
-function EditPanel(props: { item: HistoryItem; data: FeedingData; onSave: (data: FeedingData) => void | Promise<void>; onCancel: () => void }) {
+function EditPanel(props: {
+  item: HistoryItem
+  data: FeedingData
+  onSave: (row: GrowthRow, patch: { date: string; value: number; note: string }) => Promise<"saved" | "invalid" | "failed">
+  onCancel: () => void
+}) {
   const item = props.item
-  const length = item.kind === "length" ? props.data.baby.lengthMeasurements?.[item.measurementIndex!] : undefined
-  const weight = item.kind === "weight" ? props.data.baby.weightMeasurements?.[item.measurementIndex!] : undefined
-
+  const kind = item.kind === "event" ? undefined : item.kind
+  const row = kind == null ? undefined : growthRows(props.data.baby, kind).find(entry => entry.index === item.measurementIndex)
   const [timestamp, setTimestamp] = useState(timestampFromParts(item.date))
-  const [note, setNote] = useState(length?.note ?? weight?.note ?? "")
-  const [lengthCm, setLengthCm] = useState(length?.lengthCm != null ? String(length.lengthCm) : "")
-  const [weightKg, setWeightKg] = useState(weight?.weightKg != null ? String(weight.weightKg) : "")
+  const [note, setNote] = useState(row?.note ?? "")
+  const [text, setText] = useState(row?.value != null ? String(row.value) : "")
+  const [invalid, setInvalid] = useState(false)
+  const [saving, setSaving] = useState(false)
+  const savingRef = useRef(false)
+  const [saveError, setSaveError] = useState(false)
+
+  function cancelEdit() {
+    if (!savingRef.current) props.onCancel()
+  }
 
   async function saveEdit() {
-    const next: FeedingData = JSON.parse(JSON.stringify(props.data))
-    if (item.kind === "length") {
-      const target = next.baby.lengthMeasurements![item.measurementIndex!]
-      target.date = dateString(timestamp)
-      target.lengthCm = numberOrUndefined(lengthCm) ?? target.lengthCm
-      if (note.trim()) target.note = note.trim(); else delete target.note
-      next.baby.currentLengthCm = target.lengthCm
-      next.baby.currentLengthMeasuredAt = target.date
-    } else {
-      const target = next.baby.weightMeasurements![item.measurementIndex!]
-      target.date = dateString(timestamp)
-      target.weightKg = numberOrUndefined(weightKg) ?? target.weightKg
-      target.weightGrams = target.weightKg != null ? Math.round(target.weightKg * 1000) : target.weightGrams
-      if (note.trim()) target.note = note.trim(); else delete target.note
-      next.baby.currentWeightKg = target.weightKg ?? next.baby.currentWeightKg
-      next.baby.currentWeightGrams = target.weightGrams ?? next.baby.currentWeightGrams
-      next.baby.currentWeightMeasuredAt = target.date
+    if (!kind || !row || savingRef.current) return
+    const date = dateString(timestamp)
+    const value = growthValue(text)
+    if (value === row.value && date === row.date && note.trim() === (row.note ?? "").trim()) {
+      props.onCancel()
+      return
     }
-    await props.onSave(next)
+    if (value == null) { setInvalid(true); return }
+    setInvalid(false)
+    savingRef.current = true
+    setSaving(true)
+    setSaveError(false)
+    try {
+      const outcome = await props.onSave(row, { date, value, note: note.trim() })
+      if (outcome === "invalid") setInvalid(true)
+      else if (outcome === "failed") setSaveError(true)
+      // "saved" 由调用方关闭弹层
+    } finally {
+      savingRef.current = false
+      setSaving(false)
+    }
   }
 
   return (
@@ -200,8 +208,12 @@ function EditPanel(props: { item: HistoryItem; data: FeedingData; onSave: (data:
       navigationTitle={i18n.history.editRecord}
       navigationBarTitleDisplayMode="inline"
       toolbar={{
-        cancellationAction: <Button title={i18n.common.cancel} action={props.onCancel} />,
-        primaryAction: <Button title={i18n.common.save} systemImage="checkmark" action={saveEdit} />,
+        cancellationAction: <Button title={i18n.common.cancel} action={cancelEdit} disabled={saving} />,
+        primaryAction: (
+          <Button action={saveEdit} disabled={saving}>
+            {saving ? <SavingButtonLabel title={i18n.common.saving} /> : <Label title={i18n.common.save} systemImage="checkmark" />}
+          </Button>
+        ),
       }}
     >
       <ScrollView background={C.page} scrollContentBackground="hidden" navigationContainerBackground={C.page}>
@@ -226,8 +238,9 @@ function EditPanel(props: { item: HistoryItem; data: FeedingData; onSave: (data:
               onChanged={setTimestamp}
               displayedComponents={["date"]}
             />
-            {item.kind === "length" ? <TextField title={i18n.history.lengthCm} value={lengthCm} onChanged={setLengthCm} prompt={i18n.history.promptLength} /> : null}
-            {item.kind === "weight" ? <TextField title={i18n.history.weightKg} value={weightKg} onChanged={setWeightKg} prompt={i18n.history.promptWeight} /> : null}
+            {kind ? <TextField title={`${item.title} (${unitForGrowth(kind)})`} value={text} onChanged={value => { setText(value); setInvalid(false) }} /> : null}
+            {invalid ? <Text foregroundStyle={C.primaryText}>{i18n.growth.invalidValue}</Text> : null}
+            {saveError ? <Text foregroundStyle={C.primaryText}>{i18n.common.saveFailed}</Text> : null}
             <TextField title={i18n.history.note} value={note} onChanged={setNote} prompt={i18n.history.promptOptional} />
           </Card>
         </VStack>
@@ -239,9 +252,14 @@ function EditPanel(props: { item: HistoryItem; data: FeedingData; onSave: (data:
 export function DataHistoryView(props: { onChanged?: () => void } = {}) {
   const [data, setData] = useState(emptyData())
   const [isLoaded, setIsLoaded] = useState(false)
+  const [loadFailed, setLoadFailed] = useState(false)
+  const [isSyncing, setIsSyncing] = useState(true)
   const [editingId, setEditingId] = useState<string | null>(null)
   const [editingEvent, setEditingEvent] = useState<EditTarget | null>(null)
   const [isAdding, setIsAdding] = useState(false)
+  // 弹层里的表单不会被系统重建：每次打开换 key，避免复用上一次的时间与数据快照
+  const [addSeq, setAddSeq] = useState(0)
+  const [editorSeq, setEditorSeq] = useState(0)
   const [deletingId, setDeletingId] = useState<string | null>(null)
   const [toast, setToast] = useState<string | null>(null)
   const rows = flattenData(data)
@@ -249,35 +267,72 @@ export function DataHistoryView(props: { onChanged?: () => void } = {}) {
 
   useEffect(() => {
     let cancelled = false
-    loadFeedingData().then(next => {
+    loadFeedingData({ strict: true }).then(next => {
       if (cancelled) return
       setData(next)
       setIsLoaded(true)
     }).catch(error => {
       console.error("加载历史数据失败", error)
-      if (!cancelled) setIsLoaded(true)
-    })
+      if (!cancelled) setLoadFailed(true)
+    }).finally(() => { if (!cancelled) setIsSyncing(false) })
     return () => { cancelled = true }
   }, [])
 
-  async function persist(next: FeedingData) {
+  async function reloadHistory(force: boolean) {
+    setIsSyncing(true)
     try {
-      setData(await saveFeedingData(next))
-      setEditingId(null)
-      if (props.onChanged) props.onChanged()
+      setData(await loadFeedingData({ force, strict: true }))
+      setIsLoaded(true)
+      setLoadFailed(false)
     } catch (error) {
-      console.error("保存历史数据失败", error)
-      setToast(isStaleDataError(error) ? i18n.common.refreshNeeded : i18n.common.saveFailed)
-      if (isStaleDataError(error)) {
-        try { setData(await loadFeedingData({ force: true })) } catch { /* 忽略二次失败 */ }
+      console.error("加载历史数据失败", error)
+      setLoadFailed(true)
+    } finally {
+      setIsSyncing(false)
+    }
+  }
+
+  /**
+   * 生长记录保存：写前重读云端，在刚读到的列表里按行打补丁，不用页面快照整包覆盖。
+   * 返回 invalid = 读数无效；failed = 错误已提示（含行已被改过的情形）。
+   */
+  async function saveGrowthEdit(
+    item: HistoryItem,
+    row: GrowthRow,
+    patch: { date: string; value: number; note: string },
+  ): Promise<"saved" | "invalid" | "failed"> {
+    if (item.kind === "event") return "failed"
+    const kind = item.kind
+    let located = false
+    try {
+      const saved = await updateBabyRecord(baby => {
+        const index = growthIndexFor(baby, kind, row)
+        if (index == null) return baby
+        located = true
+        return changeGrowth(baby, kind, index, patch)
+      })
+      if (!saved.applied) {
+        if (located) return "invalid"
+        // 这一行已被别处改过/删掉：不按旧下标写，先把页面刷到真相
+        setToast(i18n.common.refreshNeeded)
+        setEditingId(null)
+        await reloadHistory(true)
+        return "failed"
       }
+      setData(saved.data)
+      setEditingId(null)
+      props.onChanged?.()
+      return "saved"
+    } catch (error) {
+      console.error("保存生长记录失败", error)
+      setToast(i18n.common.saveFailed)
+      return "failed"
     }
   }
 
   async function handleAdded() {
-    setData(await loadFeedingData())
-    setIsAdding(false)
-    if (props.onChanged) props.onChanged()
+    props.onChanged?.()
+    await reloadHistory(false)
   }
 
   async function deleteItem(item: HistoryItem) {
@@ -303,54 +358,45 @@ export function DataHistoryView(props: { onChanged?: () => void } = {}) {
   async function performDelete(item: HistoryItem) {
     if (item.kind === "event") {
       if (!item.eventId) return
-      // 按 id 找天：行是快照，dayIndex 可能已经过期
-      const day = data.dailyRecords.find(candidate => candidate.events.some(event => event.id === item.eventId))
-      if (!day) return
-      const filtered = removeEventById(data, day.date, item.eventId)
-      if (filtered === data) return
-      const cleaned = {
-        ...filtered,
-        dailyRecords: filtered.dailyRecords.filter(candidate => !(
-          candidate.date === day.date && candidate.events.length === 0 && !candidate.note
-        )),
-      }
-      await persist(cleaned)
+      // 写前重读云端：只删这一条，不再用页面快照整包覆盖
+      const saved = await removeEventRecord(item.date, item.eventId)
+      setData(saved.data)
+      if (saved.applied) props.onChanged?.()
       return
     }
-    const next: FeedingData = JSON.parse(JSON.stringify(data))
-    if (item.kind === "length") {
-      next.baby.lengthMeasurements?.splice(item.measurementIndex!, 1)
-      const latest = next.baby.lengthMeasurements?.[next.baby.lengthMeasurements.length - 1]
-      if (latest) {
-        next.baby.currentLengthCm = latest.lengthCm
-        next.baby.currentLengthMeasuredAt = latest.date
-      }
-    } else {
-      next.baby.weightMeasurements?.splice(item.measurementIndex!, 1)
-      const latest = next.baby.weightMeasurements?.[next.baby.weightMeasurements.length - 1]
-      if (latest) {
-        next.baby.currentWeightKg = latest.weightKg ?? next.baby.currentWeightKg
-        next.baby.currentWeightGrams = latest.weightGrams ?? Math.round(next.baby.currentWeightKg * 1000)
-        next.baby.currentWeightMeasuredAt = latest.date
-      }
+    const kind = item.kind as GrowthKind
+    if (item.measurementIndex == null) return
+    const row = growthRows(data.baby, kind).find(entry => entry.index === item.measurementIndex)
+    if (!row) return
+    const saved = await updateBabyRecord(baby => {
+      const index = growthIndexFor(baby, kind, row)
+      return index == null ? baby : changeGrowth(baby, kind, index, null)
+    })
+    setData(saved.data)
+    if (!saved.applied) {
+      setToast(i18n.common.refreshNeeded)
+      await reloadHistory(true)
+      return
     }
-    await persist(next)
+    props.onChanged?.()
   }
 
   function openEditor(item: HistoryItem) {
-    if (item.kind !== "event" || item.dayIndex == null || !item.eventId) {
+    setEditorSeq(seq => seq + 1)
+    if (item.kind !== "event") {
       setEditingId(item.id)
       return
     }
-    const day = data.dailyRecords[item.dayIndex]
+    if (!item.eventId) return
+    const day = data.dailyRecords.find(candidate => candidate.date === item.date && candidate.events.some(e => e.id === item.eventId))
     const event = day?.events.find(e => e.id === item.eventId)
     if (!day || !event || !event.id) return
     setEditingEvent({ date: day.date, id: event.id, event })
   }
 
   async function handleEventEdited() {
-    setData(await loadFeedingData({ force: true }))
-    if (props.onChanged) props.onChanged()
+    props.onChanged?.()
+    await reloadHistory(false)
   }
 
   if (!isLoaded) {
@@ -358,7 +404,8 @@ export function DataHistoryView(props: { onChanged?: () => void } = {}) {
       <ScrollView background={C.page} scrollContentBackground="hidden" navigationContainerBackground={C.page}>
         <VStack spacing={12} padding={24} background={C.page} frame={{ maxWidth: "infinity", minHeight: 520, alignment: "center" }}>
           <Image systemName="icloud.fill" font={f(28)} frame={{ width: 28, height: 28 }} renderingMode="template" foregroundStyle="#2563EB" />
-          <Text font={f(17)} bold foregroundStyle={C.primaryText}>{i18n.app.syncingHistory}</Text>
+          <Text font={f(17)} bold foregroundStyle={C.primaryText}>{loadFailed && !isSyncing ? i18n.app.syncFailed : i18n.app.syncingHistory}</Text>
+          {loadFailed && !isSyncing ? <Button title={i18n.common.retry} action={() => reloadHistory(true)} /> : null}
         </VStack>
       </ScrollView>
     )
@@ -384,23 +431,21 @@ export function DataHistoryView(props: { onChanged?: () => void } = {}) {
         background={C.page}
         frame={{ maxWidth: "infinity", minHeight: 760, alignment: "topLeading" }}
         toolbar={{
-          primaryAction: <Button title={i18n.common.add} systemImage="plus" action={() => setIsAdding(true)} />,
+          primaryAction: <Button title={i18n.common.add} systemImage="plus" action={() => { setAddSeq(seq => seq + 1); setIsAdding(true) }} />,
         }}
         sheet={[
           {
             isPresented: editingEvent != null,
             onChanged: presented => { if (!presented) setEditingEvent(null) },
             content: editingEvent ? (
-              <NavigationStack>
+              <NavigationStack interactiveDismissDisabled>
                 <VStack
                   frame={{ maxWidth: "infinity", maxHeight: "infinity" }}
                   navigationTitle={i18n.edit.title}
                   navigationBarTitleDisplayMode="inline"
-                  toolbar={{
-                    cancellationAction: <Button title={i18n.common.cancel} action={() => setEditingEvent(null)} />,
-                  }}
                 >
                   <FeedingConfigView
+                    key={`edit-${editingEvent.date}-${editingEvent.id}-${editorSeq}`}
                     editing={editingEvent}
                     onSaved={handleEventEdited}
                     onCancel={() => setEditingEvent(null)}
@@ -413,28 +458,31 @@ export function DataHistoryView(props: { onChanged?: () => void } = {}) {
             isPresented: editingItem != null,
             onChanged: presented => { if (!presented) setEditingId(null) },
             content: editingItem ? (
-              <NavigationStack>
-                <EditPanel item={editingItem} data={data} onSave={persist} onCancel={() => setEditingId(null)} />
+              <NavigationStack interactiveDismissDisabled>
+                <EditPanel
+                  key={`growth-${editingItem.id}-${editorSeq}`}
+                  item={editingItem}
+                  data={data}
+                  onSave={(row, patch) => saveGrowthEdit(editingItem, row, patch)}
+                  onCancel={() => setEditingId(null)}
+                />
               </NavigationStack>
             ) : <VStack />,
           },
           {
             isPresented: isAdding,
             onChanged: setIsAdding,
-            content: (
-              <NavigationStack>
+            content: isAdding ? (
+              <NavigationStack interactiveDismissDisabled>
                 <VStack
                   frame={{ maxWidth: "infinity", maxHeight: "infinity" }}
                   navigationTitle={i18n.app.addRecord}
                   navigationBarTitleDisplayMode="inline"
-                  toolbar={{
-                    cancellationAction: <Button title={i18n.common.cancel} action={() => setIsAdding(false)} />,
-                  }}
-                            >
-                  <FeedingConfigView onSaved={handleAdded} />
+                >
+                  <FeedingConfigView key={`add-${addSeq}`} onSaved={handleAdded} onCancel={() => setIsAdding(false)} />
                 </VStack>
               </NavigationStack>
-            ),
+            ) : <VStack />,
           },
         ]}
       >
@@ -442,21 +490,25 @@ export function DataHistoryView(props: { onChanged?: () => void } = {}) {
           <Text font={f(28)} bold foregroundStyle={C.primaryText}>{i18n.history.title}</Text>
           <Text font={f(13)} foregroundStyle={C.mutedText}>{i18n.history.subtitle(rows.length)}</Text>
         </VStack>
+        {loadFailed ? <Card>
+          <Text foregroundStyle={C.primaryText}>{i18n.app.showingCached}</Text>
+          <Button title={i18n.common.retry} action={() => reloadHistory(true)} disabled={isSyncing} />
+        </Card> : null}
         {rows.map(item => (
           <Card key={item.id}>
             <HStack alignment="center" spacing={10}>
               <VStack spacing={2} frame={{ width: 62, alignment: "topLeading" }}>
                 <Text font={f(13)} bold foregroundStyle={C.secondaryText}>{item.date.slice(5)}</Text>
-                <Text font={f(11)} foregroundStyle={C.faintText}>{item.time ?? (item.kind === "length" ? i18n.growth.length : i18n.growth.weight)}</Text>
+                <Text font={f(11)} foregroundStyle={C.faintText}>{item.kind === "event" ? item.time ?? "--:--" : i18n.growth[item.kind]}</Text>
               </VStack>
               <VStack alignment="leading" spacing={5} frame={{ maxWidth: "infinity", alignment: "leading" }}>
                 <Text font={f(16)} bold foregroundStyle={feedTypeColor(item.kind === "event" ? (item.type ?? "formula") : item.kind) as any}>{historyEmoji(item)} {item.title}</Text>
                 <Text font={f(13)} foregroundStyle={C.mutedText}>{item.subtitle}</Text>
               </VStack>
-              <HStack spacing={8}>
+              {!loadFailed && !isSyncing ? <HStack spacing={8}>
                 <CircleIconButton title={i18n.common.edit} systemImage="pencil" tint="#2563EB" action={() => openEditor(item)} />
                 <CircleIconButton title={i18n.common.delete} systemImage="trash" tint="#DC2626" role="destructive" busy={deletingId === item.id} action={() => deleteItem(item)} />
-              </HStack>
+              </HStack> : null}
             </HStack>
           </Card>
         ))}

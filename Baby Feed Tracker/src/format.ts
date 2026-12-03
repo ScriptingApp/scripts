@@ -1,14 +1,14 @@
 import type { AmountUnit, BabyInfo, DayRecord, FeedEvent, FeedType } from "./types"
 import { typeColors } from "./theme"
 import { getI18n } from "./i18n"
+import { legacySpitLevel, spitLevelOf } from "./spitUp"
 
 export function pad(n: number) {
   return n < 10 ? `0${n}` : `${n}`
 }
 
 export function todayString() {
-  const date = new Date()
-  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`
+  return dateString(Date.now())
 }
 
 export function dateString(timestamp: number) {
@@ -130,7 +130,10 @@ export function amountText(event: FeedEvent) {
     case "urination": return label
     case "sleep": return event.durationMinutes != null ? i18n.units.minutes(event.durationMinutes) : label
     case "crying": return event.durationMinutes != null ? i18n.units.minutes(event.durationMinutes) : label
-    case "spit_up": return label
+    case "spit_up": {
+      const level = spitLevelOf(event)
+      return level ? i18n.presets.spitLevel[level] : "—"
+    }
     case "temperature": return event.temperature != null
       ? `${event.temperature}${i18n.units.celsius} ${temperatureSiteLabel(event.temperatureSite)}`.trim()
       : label
@@ -145,6 +148,11 @@ export function amountText(event: FeedEvent) {
   if (event.durationMinutes != null) pieces.push(i18n.units.minutes(event.durationMinutes))
   if (event.name) pieces.push(event.name)
   return pieces.length > 0 ? pieces.join(" · ") : "—"
+}
+
+export function displayEventNote(event: FeedEvent): string | undefined {
+  if (legacySpitLevel(event) || event.note === typeLabel(event.type) && (event.type === "urination" || event.type === "bowel_movement")) return undefined
+  return event.note
 }
 
 export function totalMl(day: DayRecord) {
@@ -165,8 +173,20 @@ export function totalSleepMinutes(day: DayRecord) {
   }, 0)
 }
 
+/** Older nursing entries used breast_milk with only a duration. */
+export function isDirectBreastfeeding(event: FeedEvent) {
+  return event.type === "direct_breastfeeding" || (
+    event.type === "breast_milk" && event.amount == null && event.amountMl == null && event.durationMinutes != null
+  )
+}
+
+export function directMinutesOf(event: FeedEvent) {
+  const minutes = event.durationMinutes ?? 0
+  return isDirectBreastfeeding(event) && Number.isFinite(minutes) && minutes > 0 ? minutes : 0
+}
+
 export function totalDirectMinutes(day: DayRecord) {
-  return day.events.reduce((sum, event) => sum + (event.durationMinutes ?? 0), 0)
+  return day.events.reduce((sum, event) => sum + directMinutesOf(event), 0)
 }
 
 export function bowelCount(day: DayRecord) {
@@ -186,8 +206,7 @@ export function milkEvents(day: DayRecord) {
 }
 
 /** 补齐「今天」这一行，保证首页永远能记录当天。 */
-export function recordsWithToday(data: { baby: BabyInfo; dailyRecords: DayRecord[] }) {
-  const today = todayString()
+export function recordsWithToday(data: { baby: BabyInfo; dailyRecords: DayRecord[] }, today = todayString()) {
   const existing = data.dailyRecords.find(day => day.date === today)
   if (existing) return data.dailyRecords
   return [

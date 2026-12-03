@@ -1,5 +1,7 @@
 import { Path, Widget } from "scripting"
 import { timeMinutes } from "./format"
+import { commitEventMove, type EventMove } from "./eventMove"
+import { normalizeGrowth } from "./growth"
 import type { BabyInfo, FeedingData, FeedEvent, DayRecord } from "./types"
 import { writeWidgetSnapshot } from "./widget/snapshot"
 
@@ -93,7 +95,7 @@ function normalizeFeedingData(data: FeedingData): FeedingData {
   return {
     ...base,
     ...data,
-    baby,
+    baby: normalizeGrowth(baby),
     metadata: {
       ...base.metadata,
       ...(data.metadata ?? {}),
@@ -111,38 +113,48 @@ function normalizeFeedingData(data: FeedingData): FeedingData {
  * 读取喂养数据。默认命中 10 秒进程内缓存；force=true 时跳过缓存直接拉云端（下拉刷新用）。
  * strict=true 时拉取失败会抛错，而不是返回空数据——小组件靠它避免把网络异常当成「今天没记录」。
  */
-export async function loadFeedingData(options: { force?: boolean; strict?: boolean } = {}): Promise<FeedingData> {
+export async function loadFeedingData(options: { force?: boolean; strict?: boolean; updateWidgetSnapshot?: boolean } = {}): Promise<FeedingData> {
   const now = Date.now()
   if (!options.force && cachedData && now - cachedAt < CACHE_TTL_MS) return cachedData
   try {
-    if (options.force) {
-      // CloudKit 可能返回本地缓存，先让它同步远端变更（首调用总是 true，成本很低）。
-      try {
-        await store.refresh()
-      } catch (error) {
-        console.error("同步云端变更失败", error)
-      }
-    }
-    const entries = await store.entries()
-    const base = emptyData()
-    const baby = entries.find(entry => entry.key === babyKey)?.value ?? base.baby
-    const metadata = entries.find(entry => entry.key === metadataKey)?.value ?? base.metadata
-    const dailyRecords = entries
-      .filter(entry => entry.key.startsWith(recordPrefix))
-      .map(entry => entry.value as DayRecord)
-      .filter(day => day?.date)
-      .sort((a, b) => a.date.localeCompare(b.date))
-    const normalized = normalizeFeedingData({ baby, metadata, dailyRecords })
+    if (options.force) await store.refresh()
+    const normalized = await readCloudData()
     cachedData = normalized
     cachedAt = Date.now()
     // 读到的最新数据同步进小组件快照（不主动重载，避免耗刷新配额）
-    writeWidgetSnapshot(normalized)
+    if (options.updateWidgetSnapshot !== false) writeWidgetSnapshot(normalized)
     return normalized
   } catch (error) {
     console.error("读取 CloudSharedData 喂养数据失败", error)
+    cachedAt = 0
     if (options.strict) throw error
     return cachedData ?? emptyData()
   }
+}
+
+/** 一次读到的云端状态：归一化数据 + 远端实际存在的键（用于删天）。 */
+type CloudSnapshot = { data: FeedingData; keys: string[] }
+
+async function readCloudSnapshot(): Promise<CloudSnapshot> {
+  const entries = await store.entries()
+  const base = emptyData()
+  const baby = entries.find(entry => entry.key === babyKey)?.value ?? base.baby
+  const metadata = entries.find(entry => entry.key === metadataKey)?.value ?? base.metadata
+  const dailyRecords = entries.filter(entry => entry.key.startsWith(recordPrefix))
+    .map(entry => entry.value as DayRecord).filter(day => day?.date)
+  return {
+    data: normalizeFeedingData({ baby, metadata, dailyRecords }),
+    keys: entries.map(entry => entry.key),
+  }
+}
+
+async function readCloudData(): Promise<FeedingData> {
+  return (await readCloudSnapshot()).data
+}
+
+/** 进程内缓存的数据（可能为空）：离线时让表单至少能打开。 */
+export function cachedFeedingData(): FeedingData | null {
+  return cachedData
 }
 
 /** 远端比本地基准新太多时的错误码：调用方提示刷新，而不是默默覆盖。 */
@@ -163,12 +175,38 @@ const STALE_TOLERANCE_MS = 1500
 
 export async function saveFeedingData(data: FeedingData, options: { force?: boolean } = {}): Promise<FeedingData> {
   // 串行化写入：避免两次保存的 put 交错，导致后一次用旧快照覆盖前一次
-  const task = writeQueue.then(() => persistFeedingData(data, options))
+  return enqueueWrite(() => persistFeedingData(data, options))
+}
+
+let writeQueue: Promise<void> = Promise.resolve()
+
+function enqueueWrite<T>(write: () => Promise<T>): Promise<T> {
+  const task = writeQueue.then(write)
   writeQueue = task.then(() => undefined, () => undefined)
   return task
 }
 
-let writeQueue: Promise<void> = Promise.resolve()
+export function saveEventMove(move: EventMove): Promise<FeedingData | null> {
+  return enqueueWrite(async () => {
+    try {
+      // Re-read on every attempt, including an ambiguous response after a successful write.
+      await store.refresh()
+      const data = await readCloudData()
+      const records = await commitEventMove(data.dailyRecords, data.baby.birthDate, move, {
+        put: day => store.put(`${recordPrefix}${day.date}`, day),
+        remove: date => store.remove(`${recordPrefix}${date}`),
+      })
+      if (!records) return null
+      const next = normalizeFeedingData({ ...data, dailyRecords: records })
+      next.metadata.updatedAt = new Date().toISOString()
+      await store.put(metadataKey, next.metadata)
+      return await publishSavedData(next)
+    } catch (error) {
+      cachedAt = 0
+      throw error
+    }
+  })
+}
 
 async function persistFeedingData(data: FeedingData, options: { force?: boolean } = {}): Promise<FeedingData> {
   const normalized = normalizeFeedingData(data)
@@ -182,17 +220,30 @@ async function persistFeedingData(data: FeedingData, options: { force?: boolean 
       throw staleDataError()
     }
   }
+  return await commitNormalized(normalized, cachedData, { deleteMissingDays: false })
+}
+
+/**
+ * 写入归一化数据：只写真正变化的天，baby 没变就不写。
+ * previous 是「这次写入的基准」——读改写路径传刚读到的云端数据，整包保存路径传进程内缓存。
+ * deleteMissingDays 只给读改写路径用：整包保存拿的是调用方旧快照，拿它删天会误删别处新加的一天。
+ */
+async function commitNormalized(
+  normalized: FeedingData,
+  previous: FeedingData | null,
+  options: { remoteKeys?: string[]; deleteMissingDays?: boolean } = {},
+): Promise<FeedingData> {
   // 保存才推进更新时间，读取不再改写。
   normalized.metadata.updatedAt = new Date().toISOString()
-  const previous = cachedData
-  const existingEntries = await store.entries()
   const nextRecordKeys = new Set(normalized.dailyRecords.map(day => `${recordPrefix}${day.date}`))
-  const staleRecordKeys = existingEntries
-    .map(entry => entry.key)
-    .filter(key => key.startsWith(recordPrefix) && !nextRecordKeys.has(key))
+  const staleRecordKeys = options.deleteMissingDays === false
+    ? []
+    : (options.remoteKeys ?? (await store.entries()).map(entry => entry.key))
+      .filter(key => key.startsWith(recordPrefix) && !nextRecordKeys.has(key))
 
-  await store.put(babyKey, normalized.baby)
-  await store.put(metadataKey, normalized.metadata)
+  if (!previous || JSON.stringify(previous.baby) !== JSON.stringify(normalized.baby)) {
+    await store.put(babyKey, normalized.baby)
+  }
   for (const day of normalized.dailyRecords) {
     // 只写真正变化的天：一次加/删一条不必重写全部历史
     const old = previous?.dailyRecords.find(item => item.date === day.date)
@@ -202,7 +253,95 @@ async function persistFeedingData(data: FeedingData, options: { force?: boolean 
   for (const key of staleRecordKeys) {
     await store.remove(key)
   }
+  // 元数据最后写：它相当于「本次写入已完成」的标记，提前写会让别的设备看到半成品的时间戳
+  await store.put(metadataKey, normalized.metadata)
 
+  return await publishSavedData(normalized)
+}
+
+/**
+ * 读改写：在写队列里先 refresh + 重读云端，再打补丁。
+ * 记录级修改不再依赖调用方打开表单时那份快照，因此不会用旧数据覆盖别处的写入。
+ * mutate 返回 null 表示「没有可写的改动」（例如记录已被别处删掉），此时只把读到的数据回填缓存。
+ */
+export function mutateFeedingData<T>(
+  mutate: (data: FeedingData) => { next: FeedingData; result: T } | null,
+): Promise<{ data: FeedingData; result: T | null }> {
+  return enqueueWrite(async () => {
+    try {
+      await store.refresh()
+      const snapshot = await readCloudSnapshot()
+      const outcome = mutate(snapshot.data)
+      if (!outcome) {
+        cachedData = snapshot.data
+        cachedAt = Date.now()
+        writeWidgetSnapshot(snapshot.data)
+        return { data: snapshot.data, result: null }
+      }
+      const data = await commitNormalized(normalizeFeedingData(outcome.next), snapshot.data, { remoteKeys: snapshot.keys })
+      return { data, result: outcome.result }
+    } catch (error) {
+      cachedAt = 0
+      throw error
+    }
+  })
+}
+
+/**
+ * 新增落库时的幂等规则（保存重试要对同一 id 收敛）：
+ * - id 不在云端：追加一条；
+ * - id 在同一天：用新内容覆盖（上一次其实已落盘，用户可能改了时间/数值）；
+ * - id 在另一天：把同一条搬过去，而不是再追一条。
+ */
+export function appendOrReplaceEvent(data: FeedingData, date: string, event: FeedEvent): FeedingData {
+  const id = event.id
+  const existing = id ? data.dailyRecords.find(day => day.events.some(item => item.id === id)) : undefined
+  if (!id || !existing) return upsertEvent(data, date, event)
+  if (existing.date !== date) return upsertEvent(removeEventById(data, existing.date, id), date, event)
+  return replaceEventById(data, date, id, event)
+}
+
+/** 新增一条记录：重读云端后追加，避免用表单打开时的旧快照覆盖别处写入。 */
+export function addEventRecord(date: string, event: FeedEvent): Promise<FeedingData> {
+  return mutateFeedingData(data => ({ next: appendOrReplaceEvent(data, date, event), result: true }))
+    .then(outcome => outcome.data)
+}
+
+/** 修改一条记录：按 id 在刚读到的云端里替换；记录已不存在时 applied=false。 */
+export function updateEventRecord(
+  originDate: string,
+  id: string,
+  patch: (event: FeedEvent) => FeedEvent | null,
+): Promise<{ data: FeedingData; applied: boolean }> {
+  return mutateFeedingData(data => {
+    const day = data.dailyRecords.find(item => item.date === originDate)
+    const event = day?.events.find(item => item.id === id)
+    if (!day || !event) return null
+    const next = patch(event)
+    if (!next) return null
+    return { next: replaceEventById(data, originDate, id, next), result: true }
+  }).then(outcome => ({ data: outcome.data, applied: outcome.result === true }))
+}
+
+/** 删除一条记录：按 id 在刚读到的云端里删除；记录已不存在时 applied=false。 */
+export function removeEventRecord(date: string, id: string): Promise<{ data: FeedingData; applied: boolean }> {
+  return mutateFeedingData(data => {
+    const next = removeEventById(data, date, id)
+    return next === data ? null : { next, result: true }
+  }).then(outcome => ({ data: outcome.data, applied: outcome.result === true }))
+}
+
+/** 修改宝宝信息/生长数据：同样基于刚读到的云端，避免覆盖别处写入。 */
+export function updateBabyRecord(
+  mutate: (baby: BabyInfo) => BabyInfo,
+): Promise<{ data: FeedingData; applied: boolean }> {
+  return mutateFeedingData(data => {
+    const baby = mutate(data.baby)
+    return baby === data.baby ? null : { next: { ...data, baby }, result: true }
+  }).then(outcome => ({ data: outcome.data, applied: outcome.result === true }))
+}
+
+async function publishSavedData(normalized: FeedingData): Promise<FeedingData> {
   cachedData = normalized
   cachedAt = Date.now()
   writeWidgetSnapshot(normalized)
@@ -399,70 +538,4 @@ export function replaceEventById(data: FeedingData, date: string, id: string, ne
   }
 }
 
-/** 把记录从 fromDate 移到 toDate（按 id）；目标日期不存在时新建一天。 */
-export function moveEventById(data: FeedingData, fromDate: string, id: string, toDate: string, next: FeedEvent): FeedingData {
-  const source = data.dailyRecords.find(day => day.date === fromDate)
-  if (!source || !source.events.some(event => event.id === id)) return data
-  if (fromDate === toDate) return replaceEventById(data, fromDate, id, next)
-  const records = data.dailyRecords.map(day =>
-    day.date !== fromDate ? day : { ...day, events: day.events.filter(event => event.id !== id) }
-  )
-  const target = records.find(day => day.date === toDate)
-  if (target) {
-    return {
-      ...data,
-      dailyRecords: records.map(day =>
-        day.date !== toDate ? day : { ...day, events: sortByTime([...day.events, next]) }
-      ),
-    }
-  }
-  return {
-    ...data,
-    dailyRecords: [
-      ...records,
-      {
-        date: toDate,
-        babyAgeDays: data.baby.birthDate ? daysBetween(data.baby.birthDate, toDate) : 0,
-        sourceImage: null,
-        events: [next],
-      },
-    ].sort((a, b) => a.date.localeCompare(b.date)),
-  }
-}
 
-export function updateBabyMeasurements(data: FeedingData, params: {
-  currentLengthCm?: number
-  currentLengthMeasuredAt?: string
-  currentWeightKg?: number
-  currentWeightMeasuredAt?: string
-  currentHeadCm?: number
-  currentHeadMeasuredAt?: string
-}) {
-  const baby = { ...data.baby }
-  if (params.currentLengthCm && params.currentLengthCm > 0) {
-    baby.currentLengthCm = params.currentLengthCm
-    baby.currentLengthMeasuredAt = params.currentLengthMeasuredAt || baby.currentLengthMeasuredAt
-    baby.lengthMeasurements = [
-      ...(baby.lengthMeasurements ?? []),
-      { date: baby.currentLengthMeasuredAt, lengthCm: baby.currentLengthCm },
-    ]
-  }
-  if (params.currentWeightKg && params.currentWeightKg > 0) {
-    baby.currentWeightKg = params.currentWeightKg
-    baby.currentWeightGrams = Math.round(params.currentWeightKg * 1000)
-    baby.currentWeightMeasuredAt = params.currentWeightMeasuredAt || baby.currentWeightMeasuredAt
-    baby.weightMeasurements = [
-      ...(baby.weightMeasurements ?? []),
-      { date: baby.currentWeightMeasuredAt, weightKg: baby.currentWeightKg, weightGrams: baby.currentWeightGrams },
-    ]
-  }
-  if (params.currentHeadCm && params.currentHeadCm > 0) {
-    baby.currentHeadCm = params.currentHeadCm
-    baby.currentHeadMeasuredAt = params.currentHeadMeasuredAt || baby.currentHeadMeasuredAt
-    baby.headMeasurements = [
-      ...(baby.headMeasurements ?? []),
-      { date: baby.currentHeadMeasuredAt, headCm: baby.currentHeadCm },
-    ]
-  }
-  return { ...data, baby }
-}

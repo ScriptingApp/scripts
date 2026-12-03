@@ -22,6 +22,7 @@ export type FeedType =
 export type AmountUnit = "ml" | "g" | "piece"
 
 export type TemperatureSite = "axillary" | "ear" | "forehead"
+export type SpitLevel = "small" | "medium" | "projectile"
 
 export type FeedEvent = {
   /** 记录唯一 ID：删除/编辑按它定位，不再依赖数组下标。旧数据在读取时会补上。 */
@@ -41,6 +42,8 @@ export type FeedEvent = {
   /** 体温 ℃ */
   temperature?: number
   temperatureSite?: TemperatureSite
+  /** null explicitly means no level; absence reads old localized notes. */
+  spitLevel?: SpitLevel | null
   /** 夜间记录标记 */
   isNight?: boolean
   /** 识别不确定（来自拍照识别） */

@@ -16,10 +16,16 @@ import {
   Spacer,
   Image,
   useState,
+  useRef,
   useEffect,
 } from "scripting"
-import type { FeedEvent, FeedType, FeedingData, TemperatureSite } from "./types"
-import { emptyData, createEventId, isStaleDataError, loadFeedingData, moveEventById, replaceEventById, removeEventById, saveFeedingData, updateBabyMeasurements, upsertEvent } from "./store"
+import type { FeedEvent, FeedingData, TemperatureSite } from "./types"
+import { editEventFields, eventFields } from "./eventForm"
+import { spitLevelValues } from "./spitUp"
+import { emptyData, addEventRecord, cachedFeedingData, createEventId, isStaleDataError, loadFeedingData, removeEventRecord, saveEventMove, updateBabyRecord, updateEventRecord } from "./store"
+import type { EventMove } from "./eventMove"
+import { changeGrowth, growthValue, type GrowthKind } from "./growth"
+import { seedForNewRecord, seedForType, seedFromDraft, seedFromEvent, type AddType, type BreastMilkUnit, type FormSeed } from "./formSeed"
 import { C, brand, f } from "./theme"
 import { type AddDraft, readAddDraft, writeAddDraft } from "./addDraft"
 import { BottomActionBar } from "./components/BottomActionBar"
@@ -29,26 +35,7 @@ import { getI18n } from "./i18n"
 
 const i18n = getI18n()
 
-export type AddType =
-  | "breast_milk"
-  | "formula"
-  | "solid_food"
-  | "water"
-  | "sleep"
-  | "urination"
-  | "bowel_movement"
-  | "medicine"
-  | "spit_up"
-  | "crying"
-  | "temperature"
-  | "vaccine"
-  | "milestone"
-  | "supplement"
-  | "length"
-  | "weight"
-  | "head"
-
-type BreastMilkUnit = "ml" | "minutes"
+export type { AddType } from "./formSeed"
 
 type TypeOption = {
   value: AddType
@@ -81,6 +68,8 @@ const addTypeOptions: TypeOption[] = [
 
 const commonTypes = addTypeOptions.filter(option => option.common)
 const moreTypes = addTypeOptions.filter(option => !option.common)
+/** 编辑已有记录时只展示事件类型：生长项不是事件，选了会保存到错误的链路。 */
+const eventMoreTypes = moreTypes.filter(option => option.value !== "length" && option.value !== "weight" && option.value !== "head")
 
 const solidFoodPresets = i18n.presets.solidFood
 const medicinePresets: string[] = i18n.presets.medicine
@@ -91,10 +80,6 @@ const temperatureSites: Array<{ id: TemperatureSite; title: string }> = [
   { id: "ear", title: i18n.temperatureSites.ear },
   { id: "forehead", title: i18n.temperatureSites.forehead },
 ]
-
-function timeString() {
-  return new Date().toTimeString().slice(0, 5)
-}
 
 function numberOrUndefined(value: string) {
   const trimmed = value.trim()
@@ -107,13 +92,14 @@ function pad(n: number) {
   return n < 10 ? `0${n}` : `${n}`
 }
 
+/** 2.5 这类步进值：不要显示成 2.5000000001，也不四舍五入成 3。 */
+function formatAmount(value: number) {
+  return Number.isInteger(value) ? `${value}` : `${Number(value.toFixed(1))}`
+}
+
 function dateString(timestamp: number) {
   const date = new Date(timestamp)
   return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`
-}
-
-function todayString() {
-  return dateString(Date.now())
 }
 
 function timeStringFromTimestamp(timestamp: number) {
@@ -121,46 +107,15 @@ function timeStringFromTimestamp(timestamp: number) {
   return `${pad(date.getHours())}:${pad(date.getMinutes())}`
 }
 
-function timestampFromDateString(value: string) {
-  const [year, month, day] = value.split("-").map(Number)
-  if (!year || !month || !day) return Date.now()
-  return new Date(year, month - 1, day, new Date().getHours(), new Date().getMinutes()).getTime()
-}
-
-function latestTimestamp(_data: FeedingData) {
-  return timestampFromDateString(todayString())
-}
-
 function selectedOption(type: AddType) {
   return addTypeOptions.find(item => item.value === type) ?? addTypeOptions[0]
 }
 
-/** 事件 → 表单类型：亲喂在表单里是「母乳 + 分钟」。 */
-export function addTypeOfEvent(event: FeedEvent): AddType {
-  if (event.type === "direct_breastfeeding") return "breast_milk"
-  return event.type as AddType
-}
-
-function unitOfEvent(event: FeedEvent): BreastMilkUnit {
-  return event.type === "direct_breastfeeding" ? "minutes" : "ml"
-}
-
 function timestampOfEvent(date: string, time?: string | null) {
   const [year, month, day] = date.split("-").map(Number)
-  const [hour, minute] = (time ?? timeString()).split(":").map(Number)
+  const [hour, minute] = (time ?? "00:00").split(":").map(Number)
   if (!year || !month || !day) return Date.now()
   return new Date(year, month - 1, day, hour || 0, minute || 0).getTime()
-}
-
-/** 各类别默认数量：ml / g 都走同一个 amountValue。 */
-function defaultAmountFor(type: AddType) {
-  if (type === "solid_food") return 30
-  if (type === "water") return 100
-  return 120
-}
-
-function amountUnitLabel(type: AddType) {
-  return type === "solid_food" ? "g" : "ml"
 }
 
 function Card(props: { children: any; spacing?: number }) {
@@ -258,7 +213,7 @@ function QuickOptions(props: { values: number[]; value: number; unit: string; on
   return (
     <HStack spacing={8} frame={{ maxWidth: "infinity", alignment: "leading" }}>
       {props.values.map(value => (
-        <OptionPill key={`${value}`} title={`${value}${props.unit}`} selected={Math.round(props.value) === value} color={props.color} action={() => props.onChanged(value)} />
+        <OptionPill key={`${value}`} title={`${value}${props.unit}`} selected={props.value === value} color={props.color} action={() => props.onChanged(value)} />
       ))}
     </HStack>
   )
@@ -277,8 +232,7 @@ function SliderField(props: {
   caption?: string
   precision?: number
 }) {
-  const factor = props.precision != null ? Math.pow(10, props.precision) : 1
-  const rounded = Math.round((Math.round(props.value / props.step) * props.step) * factor) / factor
+  const displayValue = props.precision == null ? props.value : Number(props.value.toFixed(props.precision))
   return (
     <VStack alignment="leading" spacing={10} frame={{ maxWidth: "infinity", alignment: "leading" }}>
       <HStack>
@@ -291,7 +245,7 @@ function SliderField(props: {
           padding={{ horizontal: 10, vertical: 5 }}
           background={{ style: C.cardAlt, shape: { type: "rect", cornerRadius: 12 } }}
         >
-          {rounded}{props.unit}
+          {displayValue}{props.unit}
         </Text>
       </HStack>
       {props.caption ? <Text font={f(12)} foregroundStyle={C.mutedText}>{props.caption}</Text> : null}
@@ -305,7 +259,7 @@ function SliderField(props: {
         minValueLabel={<Text font={f(11)}>{props.min}</Text>}
         maxValueLabel={<Text font={f(11)}>{props.max}</Text>}
       />
-      {props.quickValues ? <QuickOptions values={props.quickValues} value={rounded} unit={props.unit} onChanged={props.onChanged} color={props.color} /> : null}
+      {props.quickValues ? <QuickOptions values={props.quickValues} value={displayValue} unit={props.unit} onChanged={props.onChanged} color={props.color} /> : null}
     </VStack>
   )
 }
@@ -364,72 +318,117 @@ export function FeedingConfigView(props: {
   const editEvent = editing?.event
   const [data, setData] = useState(emptyData())
   const [isLoaded, setIsLoaded] = useState(false)
+  const [loadFailed, setLoadFailed] = useState(false)
+  const [loadAttempt, setLoadAttempt] = useState(0)
+  const seeded = useRef(false)
   const [toast, setToast] = useState<string | null>(null)
 
-  // 带入上次的设置：类型、单位、奶量、亲喂时长、补充剂名。编辑模式优先用记录本身的值。
+  // 初值：编辑用被点的那条记录；新建先用「上次设置」兜底，data 到位后再换成「上一条记录」。
   const [draft, setDraft] = useState<AddDraft>(() => readAddDraft())
-  const rememberedType: AddType = addTypeOptions.some(option => option.value === draft.addType)
-    ? draft.addType as AddType
-    : "breast_milk"
-  const initialType: AddType = editEvent ? addTypeOfEvent(editEvent) : (props.initialType ?? rememberedType)
-  const initialUnit: BreastMilkUnit = editEvent ? unitOfEvent(editEvent) : draft.breastMilkUnit
-  const initialAmount = editEvent
-    ? (editEvent.amount ?? editEvent.amountMl ?? defaultAmountFor(initialType))
-    : (draft.amounts[initialType] ?? defaultAmountFor(initialType))
-  const initialDuration = editEvent?.durationMinutes ?? draft.durationMinutes
-  const editNote = editEvent?.note ?? ""
-  const spitMatched = editEvent?.type === "spit_up" && spitLevels.includes(editNote)
+  const initialSeed: FormSeed = editEvent ? seedFromEvent(editEvent, draft) : seedFromDraft(draft, props.initialType)
 
-  const [recordTimestamp, setRecordTimestamp] = useState(
-    editing && editEvent ? timestampOfEvent(editing.date, editEvent.time) : latestTimestamp(data)
-  )
-  const [addType, setAddType] = useState<AddType>(initialType)
-  const [showMoreTypes, setShowMoreTypes] = useState(!commonTypes.some(option => option.value === initialType))
-  const [breastMilkUnit, setBreastMilkUnit] = useState<BreastMilkUnit>(initialUnit)
+  // 新建时时间固定为「打开这个表单的时刻」：不跟上一条记录，也不在保存时重算，
+  // 否则用户手选了时间也会被覆盖。
+  const [openedAt] = useState(() => Date.now())
+  // 新增的事件 id 在打开表单时定下：保存重试沿用同一个 id，写前重读时能认出「上次其实已落盘」，不会重置
+  const [newEventId] = useState(() => createEventId())
+  const originalTimestamp = editing ? timestampOfEvent(editing.date, editing.event.time) : openedAt
+  const [recordTimestamp, setRecordTimestamp] = useState(originalTimestamp)
+  const [hasTime, setHasTime] = useState(!editEvent || editEvent.time != null)
+  const [addType, setAddType] = useState<AddType>(initialSeed.addType)
+  const [showMoreTypes, setShowMoreTypes] = useState(!commonTypes.some(option => option.value === initialSeed.addType))
+  const [breastMilkUnit, setBreastMilkUnit] = useState<BreastMilkUnit>(initialSeed.breastMilkUnit)
   const [amountText, setAmountText] = useState("")
-  const [amountValue, setAmountValue] = useState(initialAmount)
+  const [amountValue, setAmountValue] = useState(initialSeed.amount)
   const [durationMinutes, setDurationMinutes] = useState("")
-  const [durationValue, setDurationValue] = useState(initialDuration)
-  const [sleepValue, setSleepValue] = useState(editEvent?.type === "sleep" ? (editEvent.durationMinutes ?? 90) : 90)
-  const [cryingValue, setCryingValue] = useState(editEvent?.type === "crying" ? (editEvent.durationMinutes ?? 10) : 10)
-  const [solidFoodName, setSolidFoodName] = useState(editEvent?.type === "solid_food" && editEvent.name ? editEvent.name : (solidFoodPresets[0] ?? ""))
-  const [medicineName, setMedicineName] = useState(editEvent?.type === "medicine" ? (editEvent.name ?? "") : "")
-  const [medicineDose, setMedicineDose] = useState(editEvent?.type === "medicine" ? (editEvent.dose ?? "") : "")
-  const [temperatureValue, setTemperatureValue] = useState(editEvent?.temperature ?? 37)
-  const [temperatureSite, setTemperatureSite] = useState<TemperatureSite>(editEvent?.temperatureSite ?? "axillary")
-  const [vaccineName, setVaccineName] = useState(editEvent?.type === "vaccine" ? (editEvent.name ?? "") : "")
-  const [vaccineDose, setVaccineDose] = useState(editEvent?.type === "vaccine" ? (editEvent.dose ?? "") : i18n.presets.vaccineDose(1))
-  const [milestoneName, setMilestoneName] = useState(editEvent?.type === "milestone" ? (editEvent.name ?? "") : (milestonePresets[0] ?? ""))
-  const [spitLevel, setSpitLevel] = useState(spitMatched ? editNote : (spitLevels[0] ?? ""))
-  const [supplementName, setSupplementName] = useState(editEvent?.type === "supplement" ? (editEvent.name ?? "") : draft.supplementName)
+  const [durationValue, setDurationValue] = useState(initialSeed.durationMinutes)
+  const [sleepValue, setSleepValue] = useState(initialSeed.sleepMinutes)
+  const [sleepText, setSleepText] = useState("")
+  const [cryingValue, setCryingValue] = useState(initialSeed.cryingMinutes)
+  const [solidFoodName, setSolidFoodName] = useState(initialSeed.solidFoodName)
+  const [medicineName, setMedicineName] = useState(initialSeed.medicineName)
+  const [medicineDose, setMedicineDose] = useState(initialSeed.medicineDose)
+  const [temperatureValue, setTemperatureValue] = useState(initialSeed.temperature)
+  const [temperatureSite, setTemperatureSite] = useState<TemperatureSite | null>(initialSeed.temperatureSite)
+  const [vaccineName, setVaccineName] = useState(initialSeed.vaccineName)
+  const [vaccineDose, setVaccineDose] = useState(initialSeed.vaccineDose)
+  const [milestoneName, setMilestoneName] = useState(initialSeed.milestoneName)
+  const [spitLevel, setSpitLevel] = useState(initialSeed.spitLevel)
+  const [supplementName, setSupplementName] = useState(initialSeed.supplementName)
   const [lengthCm, setLengthCm] = useState("")
   const [lengthValue, setLengthValue] = useState(55)
   const [weightKg, setWeightKg] = useState("")
   const [weightValue, setWeightValue] = useState(4)
   const [headCm, setHeadCm] = useState("")
   const [headValue, setHeadValue] = useState(38)
-  const [note, setNote] = useState(spitMatched ? "" : editNote)
+  const [note, setNote] = useState(initialSeed.note)
   const [isSaving, setIsSaving] = useState(false)
+  const savingRef = useRef(false)
   const [isDeleting, setIsDeleting] = useState(false)
+  const [pendingMove, setPendingMove] = useState<EventMove | null>(null)
+  const isGrowth = addType === "length" || addType === "weight" || addType === "head"
 
   useEffect(() => {
     let cancelled = false
-    loadFeedingData().then(next => {
+    setLoadFailed(false)
+    readForForm().then(next => {
       if (cancelled) return
       setData(next)
-      setLengthCm("")
-      setWeightKg("")
-      setHeadCm("")
-      setLengthValue(next.baby.currentLengthCm || 55)
-      setWeightValue(next.baby.currentWeightKg || 4)
-      setHeadValue(next.baby.currentHeadCm || 38)
+      // Only the first successful read seeds a new form; retries must preserve unsaved input.
+      if (!seeded.current) {
+        seeded.current = true
+        if (!editing) applySeed(seedForNewRecord(next, draft, props.initialType))
+        setLengthValue(next.baby.currentLengthCm || 55)
+        setWeightValue(next.baby.currentWeightKg || 4)
+        setHeadValue(next.baby.currentHeadCm || 38)
+      }
       setIsLoaded(true)
     }).catch(error => {
       console.error("加载喂养数据失败", error)
-      if (!cancelled) setIsLoaded(true)
+      if (!cancelled) setLoadFailed(true)
     })
     return () => { cancelled = true }
-  }, [])
+  }, [loadAttempt])
+
+  /**
+   * 每次打开表单都读一次云端：初值与保存基准都得是最新的真相。
+   * 强制刷新失败（离线）时直接退回进程内缓存，不再多跑一次超时；缓存也没有才报错让用户重试。
+   */
+  async function readForForm(): Promise<FeedingData> {
+    try {
+      return await loadFeedingData({ strict: true, force: true })
+    } catch (error) {
+      console.error("云端读取失败，退回缓存", error)
+      const cached = cachedFeedingData()
+      if (cached) return cached
+      return await loadFeedingData({ strict: true })
+    }
+  }
+
+  /** 回填类型和数值，不重置表单时间。 */
+  function applySeed(seed: FormSeed) {
+    setAddType(seed.addType)
+    setShowMoreTypes(!commonTypes.some(option => option.value === seed.addType))
+    setBreastMilkUnit(seed.breastMilkUnit)
+    setAmountText("")
+    setAmountValue(seed.amount)
+    setDurationMinutes("")
+    setDurationValue(seed.durationMinutes)
+    setSleepValue(seed.sleepMinutes)
+    setSleepText("")
+    setCryingValue(seed.cryingMinutes)
+    setSolidFoodName(seed.solidFoodName)
+    setMedicineName(seed.medicineName)
+    setMedicineDose(seed.medicineDose)
+    setTemperatureValue(seed.temperature)
+    setTemperatureSite(seed.temperatureSite)
+    setVaccineName(seed.vaccineName)
+    setVaccineDose(seed.vaccineDose)
+    setMilestoneName(seed.milestoneName)
+    setSpitLevel(seed.spitLevel)
+    setSupplementName(seed.supplementName)
+    setNote(seed.note)
+  }
 
   function clearCommonInputs() {
     setAmountText("")
@@ -437,19 +436,64 @@ export function FeedingConfigView(props: {
     setNote("")
   }
 
+  /** 切换类型：用该类型最近一条记录回填，没有记录时才用上次设置。 */
   function selectType(next: AddType) {
+    if (next === addType) return
+    const seed = editing && next === initialSeed.addType ? initialSeed : seedForType(data, draft, next)
     setAddType(next)
-    const rememberedAmount = draft.amounts[next]
-    setAmountValue(rememberedAmount ?? defaultAmountFor(next))
-    if (next === "breast_milk") setDurationValue(draft.durationMinutes)
+    setShowMoreTypes(!commonTypes.some(option => option.value === next))
+    setBreastMilkUnit(seed.breastMilkUnit)
+    setAmountText("")
+    setAmountValue(seed.amount)
+    setDurationMinutes("")
+    setDurationValue(seed.durationMinutes)
+    setSleepValue(seed.sleepMinutes)
+    setSleepText("")
+    setCryingValue(seed.cryingMinutes)
+    setSolidFoodName(seed.solidFoodName)
+    setMedicineName(seed.medicineName)
+    setMedicineDose(seed.medicineDose)
+    setTemperatureValue(seed.temperature)
+    setTemperatureSite(seed.temperatureSite)
+    setVaccineName(seed.vaccineName)
+    setVaccineDose(seed.vaccineDose)
+    setMilestoneName(seed.milestoneName)
+    setSpitLevel(seed.spitLevel)
+    setSupplementName(seed.supplementName)
   }
 
   function effectiveAmount() {
-    return numberOrUndefined(amountText) ?? Math.round(amountValue)
+    return numberOrUndefined(amountText) ?? amountValue
   }
 
   function effectiveDuration() {
-    return numberOrUndefined(durationMinutes) ?? Math.round(durationValue)
+    return numberOrUndefined(durationMinutes) ?? durationValue
+  }
+
+  function effectiveSleep() {
+    return numberOrUndefined(sleepText) ?? sleepValue
+  }
+
+  /** 辅食口径：新记录按克；历史记录可能存成「次」或 ml。滑块的最小值与步长同值。 */
+  function solidFoodStep() {
+    if (editEvent?.type !== "solid_food") return 2.5
+    if (editEvent.unit === "piece") return 1
+    if (editEvent.unit === "ml") return 5
+    return 2.5
+  }
+
+  function solidFoodUnit() {
+    if (editEvent?.type !== "solid_food") return i18n.units.g
+    if (editEvent.unit === "piece") return i18n.units.timesUnit
+    if (editEvent.unit === "ml") return i18n.units.ml
+    return i18n.units.g
+  }
+
+  function solidFoodQuickValues() {
+    if (editEvent?.type !== "solid_food") return [2.5, 5, 10, 20]
+    if (editEvent.unit === "piece") return [1, 2, 3, 4]
+    if (editEvent.unit === "ml") return [10, 20, 30, 50]
+    return [2.5, 5, 10, 20]
   }
 
   function effectiveLengthCm() {
@@ -485,72 +529,19 @@ export function FeedingConfigView(props: {
     writeAddDraft(next)
   }
 
-  /** 表单当前选中的类型 → 写入事件的类型（亲喂 = 母乳 + 分钟）。 */
-  function selectedFeedType(): FeedType {
-    if (addType === "breast_milk") return breastMilkUnit === "ml" ? "breast_milk" : "direct_breastfeeding"
-    return addType as FeedType
+  function currentForm(): FormSeed {
+    return {
+      addType, breastMilkUnit, amount: effectiveAmount(), durationMinutes: effectiveDuration(),
+      sleepMinutes: effectiveSleep(), cryingMinutes: cryingValue, solidFoodName, medicineName, medicineDose,
+      temperature: temperatureValue, temperatureSite, vaccineName, vaccineDose, milestoneName,
+      spitLevel, supplementName, note,
+    }
   }
 
-  /** 用当前表单拼事件；新增与编辑共用这一份。 */
-  function eventFromForm(type: FeedType): FeedEvent {
-    const event: FeedEvent = { id: editEvent?.id ?? createEventId(), time: timeStringFromTimestamp(recordTimestamp), type }
-    const noteText = note.trim()
-    if (noteText) event.note = noteText
-    switch (type) {
-      case "breast_milk":
-      case "formula":
-      case "water":
-        event.amount = effectiveAmount()
-        event.unit = "ml"
-        break
-      case "direct_breastfeeding":
-        event.durationMinutes = effectiveDuration()
-        break
-      case "solid_food":
-        event.name = solidFoodName.trim() || i18n.types.solid_food
-        event.amount = effectiveAmount()
-        event.unit = "g"
-        break
-      case "sleep":
-        event.durationMinutes = Math.round(sleepValue)
-        break
-      case "crying":
-        event.durationMinutes = Math.round(cryingValue)
-        break
-      case "urination":
-        if (!noteText) event.note = i18n.types.urination
-        break
-      case "bowel_movement":
-        if (!noteText) event.note = i18n.types.bowel_movement
-        break
-      case "spit_up":
-        if (!noteText) event.note = spitLevel
-        break
-      case "medicine":
-        event.name = medicineName.trim() || i18n.types.medicine
-        if (medicineDose.trim()) event.dose = medicineDose.trim()
-        break
-      case "supplement":
-        event.name = supplementName.trim() || "AD"
-        break
-      case "temperature":
-        event.temperature = Math.round(temperatureValue * 10) / 10
-        event.temperatureSite = temperatureSite
-        break
-      case "vaccine":
-        event.name = vaccineName.trim() || i18n.types.vaccine
-        if (vaccineDose.trim()) event.dose = vaccineDose.trim()
-        break
-      case "milestone":
-        event.name = milestoneName.trim() || i18n.types.milestone
-        break
-      default:
-        break
-    }
-    // 保留原记录上表单不展示的标记
-    if (editEvent?.isNight) event.isNight = true
-    if (editEvent?.uncertain) event.uncertain = true
-    return event
+  function formTime(): string | null {
+    if (!hasTime) return null
+    const time = timeStringFromTimestamp(recordTimestamp)
+    return editEvent?.time != null && time === timeStringFromTimestamp(originalTimestamp) ? editEvent.time : time
   }
 
   /** 保存/删除失败统一提示：版本冲突时顺手回读，避免再点一次仍然失败。 */
@@ -561,65 +552,91 @@ export function FeedingConfigView(props: {
     }
     setToast(i18n.common.refreshNeeded)
     try {
-      setData(await loadFeedingData({ force: true }))
+      setData(await loadFeedingData({ force: true, strict: true }))
     } catch (reloadError) {
       console.error("回读数据失败", reloadError)
+      setIsLoaded(false)
+      setLoadFailed(true)
     }
   }
 
-  async function saveGrowth(kind: "length" | "weight" | "head") {
-    const next = updateBabyMeasurements(data, {
-      currentLengthCm: kind === "length" ? effectiveLengthCm() : undefined,
-      currentLengthMeasuredAt: dateString(recordTimestamp),
-      currentWeightKg: kind === "weight" ? effectiveWeightKg() : undefined,
-      currentWeightMeasuredAt: dateString(recordTimestamp),
-      currentHeadCm: kind === "head" ? effectiveHeadCm() : undefined,
-      currentHeadMeasuredAt: dateString(recordTimestamp),
-    })
-    setData(await saveFeedingData(next))
+  async function saveGrowth(kind: GrowthKind) {
+    const date = dateString(recordTimestamp)
+    const text = kind === "length" ? lengthCm : kind === "weight" ? weightKg : headCm
+    const fallback = kind === "length" ? effectiveLengthCm() : kind === "weight" ? effectiveWeightKg() : effectiveHeadCm()
+    const value = text.trim() ? growthValue(text) : fallback
+    if (value == null) { setToast(i18n.growth.invalidValue); return }
+    // 读改写：生长值基于刚读到的宝宝信息计算，避免用旧快照覆盖别处写入
+    const saved = await updateBabyRecord(baby => changeGrowth(baby, kind, undefined, { date, value, note: note.trim() }))
+    if (!saved.applied) { setToast(i18n.growth.invalidValue); return }
+    setData(saved.data)
     persistDraft()
     setToast(i18n.add.savedGrowth(i18n.growth[kind]))
-    if (typeof onSaved === "function") onSaved(dateString(recordTimestamp))
+    onSaved?.(date)
+    onCancel?.()
+  }
+
+  async function finishMove(move: EventMove) {
+    setPendingMove(move)
+    try {
+      const saved = await saveEventMove(move)
+      setPendingMove(null)
+      if (!saved) {
+        setToast(i18n.edit.missing)
+        return
+      }
+      setData(saved)
+      onSaved?.(move.to)
+      onCancel?.()
+    } catch (error) {
+      console.error("移动记录未完成", error)
+      setToast(i18n.edit.moveIncomplete)
+    }
   }
 
   async function save() {
-    if (isSaving) return
-    if (isGrowth) {
-      setIsSaving(true)
-      try {
-        await saveGrowth(addType as "length" | "weight" | "head")
-      } catch (error) {
-        console.error("保存生长记录失败", error)
-        await reportSaveError(error)
-      } finally {
-        setIsSaving(false)
-      }
-      return
-    }
+    if (savingRef.current || isDeleting) return
+    savingRef.current = true
     setIsSaving(true)
     try {
-      const event = eventFromForm(selectedFeedType())
-      const date = dateString(recordTimestamp)
-      const next = editing
-        ? editing.date === date
-          ? replaceEventById(data, editing.date, editing.id, event)
-          : moveEventById(data, editing.date, editing.id, date, event)
-        : upsertEvent(data, date, event)
-      if (editing && next === data) {
-        // 记录已被其他设备删掉：不要再写回旧快照
-        setToast(i18n.edit.missing)
-        if (typeof onSaved === "function") onSaved(date)
-        if (typeof onCancel === "function") onCancel()
+      if (pendingMove) {
+        await finishMove(pendingMove)
         return
       }
-      setData(await saveFeedingData(next))
+      if (isGrowth) {
+        await saveGrowth(addType as GrowthKind)
+        return
+      }
+      const timestamp = recordTimestamp
+      const date = dateString(timestamp)
+      const form = currentForm()
+      const event = editEvent
+        ? editEventFields(editEvent, initialSeed, form, formTime())
+        : { ...eventFields(form), id: newEventId, time: formTime() }
+      if (editing && date === editing.date && event === editEvent) {
+        onCancel?.()
+        return
+      }
+      if (editing && editing.date !== date) {
+        await finishMove({ from: editing.date, to: date, id: editing.id, event })
+        return
+      }
       if (editing) {
-        // 编辑：不写 draft，不留在页面，直接关掉
+        // 编辑：写前重读云端，只替换这一条；记录已被别处删掉时不要再写回旧快照
+        const saved = await updateEventRecord(editing.date, editing.id, () => event)
+        setData(saved.data)
+        if (!saved.applied) {
+          setToast(i18n.edit.missing)
+          if (typeof onSaved === "function") onSaved(date)
+          if (typeof onCancel === "function") onCancel()
+          return
+        }
         setToast(i18n.edit.saved)
         if (typeof onSaved === "function") onSaved(date)
         if (typeof onCancel === "function") onCancel()
         return
       }
+      setData(await addEventRecord(date, event))
       persistDraft()
       clearCommonInputs()
       if (typeof onSaved === "function") onSaved(date)
@@ -630,28 +647,29 @@ export function FeedingConfigView(props: {
       console.error("保存记录失败", error)
       await reportSaveError(error)
     } finally {
+      savingRef.current = false
       setIsSaving(false)
     }
   }
 
   async function deleteRecord() {
-    if (!editing) return
+    if (!editing || pendingMove || savingRef.current || isDeleting) return
     const confirmed = await Dialog.confirm({
       title: i18n.common.deleteTitle,
       message: i18n.edit.deleteMessage,
       confirmLabel: i18n.common.delete,
       cancelLabel: i18n.common.cancel,
     })
-    if (!confirmed) return
+    if (!confirmed || savingRef.current) return
     setIsDeleting(true)
     try {
-      const next = removeEventById(data, editing.date, editing.id)
-      if (next === data) {
+      const saved = await removeEventRecord(editing.date, editing.id)
+      setData(saved.data)
+      if (!saved.applied) {
         setToast(i18n.edit.missing)
         if (typeof onCancel === "function") onCancel()
         return
       }
-      setData(await saveFeedingData(next))
       if (typeof onSaved === "function") onSaved(editing.date)
       if (typeof onCancel === "function") onCancel()
     } catch (error) {
@@ -662,36 +680,59 @@ export function FeedingConfigView(props: {
     }
   }
 
+  const isBusy = isSaving || isDeleting
+  const cancelToolbar = onCancel ? {
+    cancellationAction: <Button title={i18n.common.cancel} action={cancelForm} disabled={isBusy} />,
+  } : undefined
+
   if (!isLoaded) {
     return (
-      <ZStack frame={{ maxWidth: "infinity", maxHeight: "infinity" }} background={C.page}>
+      <ZStack frame={{ maxWidth: "infinity", maxHeight: "infinity" }} background={C.page}
+        toolbar={cancelToolbar}
+      >
         <Rectangle fill={C.page} ignoresSafeArea />
         <VStack spacing={12} padding={24} frame={{ maxWidth: "infinity", minHeight: 520, alignment: "center" }}>
-          <Image systemName="icloud.fill" font={f(28)} frame={{ width: 28, height: 28 }} renderingMode="template" foregroundStyle="#2563EB" />
-          <Text font={f(17)} bold foregroundStyle={C.primaryText}>{i18n.app.syncing}</Text>
+          <Image systemName={loadFailed ? "icloud.slash" : "icloud.fill"} font={f(28)} frame={{ width: 28, height: 28 }} renderingMode="template" foregroundStyle="#2563EB" />
+          <Text font={f(17)} bold foregroundStyle={C.primaryText}>{loadFailed ? i18n.app.syncFailed : i18n.app.syncing}</Text>
+          {loadFailed ? <Button title={i18n.common.retry} action={() => setLoadAttempt(count => count + 1)} /> : null}
         </VStack>
       </ZStack>
     )
   }
 
   const selected = selectedOption(addType)
-  const isGrowth = addType === "length" || addType === "weight" || addType === "head"
+  /** 编辑已有记录时不能选生长项：它们不是事件。 */
+  const moreOptions = editing ? eventMoreTypes : moreTypes
+
+  async function cancelForm() {
+    if (savingRef.current || isDeleting) return
+    if (pendingMove) {
+      const leave = await Dialog.confirm({
+        title: i18n.edit.leaveMoveTitle,
+        message: i18n.edit.leaveMoveMessage,
+        confirmLabel: i18n.app.close,
+        cancelLabel: i18n.common.cancel,
+      })
+      if (!leave || savingRef.current) return
+    }
+    onCancel?.()
+  }
 
   const saveBar = (
     <BottomActionBar fullWidth>
-      {isSaving ? (
-        <HStack spacing={8} padding={{ vertical: 12 }} frame={{ maxWidth: "infinity", alignment: "center" }}>
-          <ProgressView />
-          <Text font={f(15)} bold foregroundStyle={C.mutedText}>{i18n.common.saving}</Text>
-        </HStack>
-      ) : (
-        <GlassPrimaryButton title={editing ? i18n.edit.save : i18n.common.saveRecord} systemImage="checkmark" action={save} />
-      )}
+      <GlassPrimaryButton
+        title={pendingMove ? i18n.edit.retryMove : editing ? i18n.edit.save : i18n.common.saveRecord}
+        action={save}
+        disabled={isBusy}
+        savingTitle={isSaving ? i18n.common.saving : undefined}
+      />
     </BottomActionBar>
   )
 
   return (
-    <ZStack frame={{ maxWidth: "infinity", maxHeight: "infinity" }} background={C.page}>
+    <ZStack frame={{ maxWidth: "infinity", maxHeight: "infinity" }} background={C.page}
+      toolbar={cancelToolbar}
+    >
       <Rectangle fill={C.page} ignoresSafeArea />
       <ScrollView
         background={C.page}
@@ -707,6 +748,9 @@ export function FeedingConfigView(props: {
         safeAreaInset={{ bottom: { spacing: 0, content: saveBar } }}
       >
         <VStack alignment="leading" spacing={16} padding={16} background={C.page} frame={{ maxWidth: "infinity", minHeight: 760, alignment: "topLeading" }}>
+          {pendingMove ? (
+            <Card><Text foregroundStyle={C.primaryText}>{i18n.edit.moveIncomplete}</Text></Card>
+          ) : <>
           <HeaderCard
             data={data}
             title={editing ? i18n.edit.title : i18n.add.headerTitle}
@@ -720,11 +764,11 @@ export function FeedingConfigView(props: {
             </VStack>
             <TypeGrid options={commonTypes} selectedType={addType} setType={selectType} />
             <HStack spacing={6} frame={{ maxWidth: "infinity" }} contentShape="rect" onTapGesture={() => setShowMoreTypes(!showMoreTypes)}>
-              <Text font={f(12)} bold foregroundStyle={C.mutedText}>{i18n.add.moreTypes(moreTypes.length)}</Text>
+              <Text font={f(12)} bold foregroundStyle={C.mutedText}>{i18n.add.moreTypes(moreOptions.length)}</Text>
               <Image systemName={showMoreTypes ? "chevron.up" : "chevron.down"} font={f(11)} foregroundStyle={C.faintText} />
               <Spacer />
             </HStack>
-            {showMoreTypes ? <TypeGrid options={moreTypes} selectedType={addType} setType={selectType} /> : null}
+            {showMoreTypes ? <TypeGrid options={moreOptions} selectedType={addType} setType={selectType} /> : null}
           </Card>
 
           <Card>
@@ -740,11 +784,17 @@ export function FeedingConfigView(props: {
             </HStack>
             <Divider />
             <DatePicker
-              title={isGrowth ? i18n.add.date : i18n.add.dateTime}
+              title={isGrowth || !hasTime ? i18n.add.date : i18n.add.dateTime}
               value={recordTimestamp}
               onChanged={setRecordTimestamp}
-              displayedComponents={isGrowth ? ["date"] : ["date", "hourAndMinute"]}
+              displayedComponents={isGrowth || !hasTime ? ["date"] : ["date", "hourAndMinute"]}
             />
+            {editing ? (
+              <HStack>
+                {!hasTime ? <Text font={f(12)} foregroundStyle={C.mutedText}>{i18n.edit.unknownTime}</Text> : null}
+                <Button title={hasTime ? i18n.edit.clearTime : i18n.edit.setTime} action={() => setHasTime(!hasTime)} />
+              </HStack>
+            ) : null}
 
             {addType === "breast_milk" ? (
               <VStack alignment="leading" spacing={12} frame={{ maxWidth: "infinity", alignment: "leading" }}>
@@ -777,6 +827,7 @@ export function FeedingConfigView(props: {
             {addType === "water" ? (
               <VStack alignment="leading" spacing={12} frame={{ maxWidth: "infinity", alignment: "leading" }}>
                 <SliderField title={i18n.add.waterAmount} value={amountValue} unit={i18n.units.ml} min={10} max={240} step={10} color="#0EA5E9" onChanged={setAmountValue} quickValues={[30, 60, 90, 120]} />
+                <LabeledTextField label={i18n.add.overrideMl} value={amountText} onChanged={setAmountText} prompt={`${Math.round(amountValue)} ${i18n.units.ml}`} />
               </VStack>
             ) : null}
 
@@ -784,13 +835,26 @@ export function FeedingConfigView(props: {
               <VStack alignment="leading" spacing={12} frame={{ maxWidth: "infinity", alignment: "leading" }}>
                 <PresetChips title={i18n.types.solid_food} values={solidFoodPresets} value={solidFoodName} color="#F97316" onSelected={setSolidFoodName} />
                 <LabeledTextField label={i18n.add.foodName} value={solidFoodName} onChanged={setSolidFoodName} prompt={i18n.add.foodPrompt} />
-                <SliderField title={i18n.add.solidAmount} value={amountValue} unit={i18n.units.g} min={5} max={200} step={5} color="#F97316" onChanged={setAmountValue} quickValues={[20, 30, 50, 80]} />
+                <SliderField title={i18n.add.solidAmount} value={amountValue}
+                   unit={solidFoodUnit()}
+                   min={solidFoodStep()} max={200} step={solidFoodStep()}
+                   color="#F97316" onChanged={setAmountValue}
+                   quickValues={solidFoodQuickValues()} />
+                {solidFoodUnit() === i18n.units.timesUnit ? null : (
+                  <LabeledTextField
+                    label={editEvent?.type === "solid_food" && editEvent.unit === "ml" ? i18n.add.overrideMl : i18n.add.overrideG}
+                    value={amountText}
+                    onChanged={setAmountText}
+                    prompt={`${formatAmount(amountValue)} ${solidFoodUnit()}`}
+                  />
+                )}
               </VStack>
             ) : null}
 
             {addType === "sleep" ? (
               <VStack alignment="leading" spacing={12} frame={{ maxWidth: "infinity", alignment: "leading" }}>
-                <SliderField title={i18n.add.sleepDuration} value={sleepValue} unit={i18n.units.minuteShort} min={10} max={240} step={10} color="#6366F1" onChanged={setSleepValue} quickValues={[30, 60, 90, 120]} caption={i18n.add.sleepCaption} />
+                <SliderField title={i18n.add.sleepDuration} value={sleepValue} unit={i18n.units.minuteShort} min={10} max={240} step={5} color="#6366F1" onChanged={setSleepValue} quickValues={[30, 60, 90, 120]} caption={i18n.add.sleepCaption} />
+                <LabeledTextField label={i18n.add.overrideMin} value={sleepText} onChanged={setSleepText} prompt={`${Math.round(sleepValue)} ${i18n.units.minuteShort}`} />
               </VStack>
             ) : null}
 
@@ -802,7 +866,13 @@ export function FeedingConfigView(props: {
 
             {addType === "spit_up" ? (
               <VStack alignment="leading" spacing={12} frame={{ maxWidth: "infinity", alignment: "leading" }}>
-                <PresetChips title={i18n.add.spitLevel} values={spitLevels} value={spitLevel} color="#FB7185" onSelected={setSpitLevel} />
+                <Text font={f(12)} foregroundStyle={C.mutedText}>{i18n.add.spitLevel}</Text>
+                <HStack spacing={8}>
+                  {spitLevelValues.map(level => (
+                    <OptionPill key={level} title={spitLevels[level]} selected={spitLevel === level} color="#FB7185"
+                      action={() => setSpitLevel(editing && spitLevel === level ? null : level)} />
+                  ))}
+                </HStack>
               </VStack>
             ) : null}
 
@@ -818,10 +888,17 @@ export function FeedingConfigView(props: {
               <VStack alignment="leading" spacing={12} frame={{ maxWidth: "infinity", alignment: "leading" }}>
                 <SegmentedControl
                   items={temperatureSites.map(site => ({ id: site.id, title: site.title }))}
-                  selected={temperatureSite}
-                  onSelected={id => setTemperatureSite(id as TemperatureSite)}
+                  selected={temperatureSite ?? ""}
+                  onSelected={id => setTemperatureSite(editing && id === temperatureSite ? null : id as TemperatureSite)}
                 />
-                <SliderField title={i18n.add.temperature} value={temperatureValue} unit={i18n.units.celsius} min={35} max={41} step={0.1} precision={1} color="#EF4444" onChanged={setTemperatureValue} quickValues={[36.5, 37, 37.5, 38.5]} />
+                {temperatureValue != null ? (
+                  <SliderField title={i18n.add.temperature} value={temperatureValue} unit={i18n.units.celsius} min={35} max={41} step={0.1} precision={1} color="#EF4444" onChanged={value => setTemperatureValue(Math.round(value * 10) / 10)} quickValues={[36.5, 37, 37.5, 38.5]} />
+                ) : (
+                  <HStack>
+                    <PassiveHint title={i18n.add.temperature} value={i18n.common.notRecorded} />
+                    <Button title={i18n.common.add} action={() => setTemperatureValue(37)} />
+                  </HStack>
+                )}
               </VStack>
             ) : null}
 
@@ -890,10 +967,12 @@ export function FeedingConfigView(props: {
                   buttonStyle="borderless"
                   frame={{ maxWidth: "infinity" }}
                   action={deleteRecord}
+                  disabled={isSaving}
                 />
               )
             ) : null}
           </Card>
+          </>}
         </VStack>
       </ScrollView>
     </ZStack>

@@ -1,6 +1,6 @@
 import { HStack, VStack, Text, Spacer, RoundedRectangle, Button, Image, ProgressView } from "scripting"
 import type { FeedEvent } from "../types"
-import { amountText, typeColor, typeEmoji, typeLabel } from "../format"
+import { amountText, displayEventNote, typeColor, typeEmoji, typeLabel } from "../format"
 import { C, R, f } from "../theme"
 import { getI18n } from "../i18n"
 
@@ -9,8 +9,7 @@ const i18n = getI18n()
 /** 事件行：内容区可点开编辑，垃圾桶独立在右侧，两个命中区不重叠。 */
 export function EventRow(props: { event: FeedEvent; onDelete?: () => void; onTap?: () => void; deleting?: boolean }) {
   const event = props.event
-  // 大小便这类事件会把类型名写进 note，标题已经展示了，别再重复一行
-  const noteText = event.note && event.note !== typeLabel(event.type) ? event.note : null
+  const noteText = displayEventNote(event)
 
   const content = (
     <HStack alignment="top" spacing={10} frame={{ maxWidth: "infinity", alignment: "leading" }} contentShape="rect">
