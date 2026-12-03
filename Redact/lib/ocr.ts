@@ -14,11 +14,22 @@ export interface PreparedImage {
 /**
  * Bakes the EXIF orientation into the pixels so Vision boxes and our own pixel
  * work share one coordinate space (top-left origin, pixels).
+ * Optional `maxLongSidePx` caps decoded resolution in memory-constrained Share Extensions.
  */
-export function prepare(image: UIImage): PreparedImage {
+export function prepare(image: UIImage, maxLongSidePx?: number): PreparedImage {
   let upright = image
+  const rawScale = image.scale > 0 ? image.scale : 1
+  const rawLongPx = Math.max(image.width * rawScale, image.height * rawScale)
+  const clampRatio =
+    maxLongSidePx != null && maxLongSidePx > 0 && rawLongPx > maxLongSidePx
+      ? maxLongSidePx / rawLongPx
+      : 1
+
   try {
-    const rendered = image.renderedIn({ width: image.width, height: image.height })
+    const rendered = image.renderedIn({
+      width: Math.max(1, image.width * clampRatio),
+      height: Math.max(1, image.height * clampRatio),
+    })
     if (rendered != null) upright = rendered
   } catch (e) {
     console.warn("normalize image failed", e)

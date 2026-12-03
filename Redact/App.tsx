@@ -9,28 +9,52 @@ import {
   HStack,
   ZStack,
   Image,
-  Rectangle,
+  Circle,
   Capsule,
+  RoundedRectangle,
   Text,
   Spacer,
   GeometryReader,
   Button,
+  Menu,
   Toggle,
   Picker,
   ColorPicker,
   List,
   Section,
+  ProgressView,
+  GlassEffectContainer,
+  type Color,
+  type ShapeStyle,
+  type DynamicShapeStyle,
 } from "scripting"
 
 import { prepare, readLines, type PreparedImage } from "./lib/ocr"
 import { findingsFromLines, findingsFromAi, dedupe, enabledCount } from "./lib/findings"
 import { scanWithAi } from "./lib/semantic"
 import { renderMasked } from "./lib/render"
-import { latestScreenshot, pickFromLibrary, fromClipboard, saveToPhotos, shareImage } from "./lib/intake"
+import {
+  latestScreenshot,
+  pickFromLibrary,
+  fromClipboard,
+  copyToClipboard,
+  saveToPhotos,
+  shareImage,
+} from "./lib/intake"
 import { t } from "./lib/i18n"
 import type { Finding, MaskStyle } from "./lib/types"
 
 const LANGUAGES = ["zh-Hans", "zh-Hant", "en-US"]
+const SHARE_EXT_MAX_LONG_SIDE = 2880
+
+const SUPPORTS_GLASS: boolean = (() => {
+  try {
+    const major = Number.parseInt(String(Device.systemVersion ?? ""), 10)
+    return major >= 26 && typeof UIGlass !== "undefined"
+  } catch {
+    return false
+  }
+})()
 
 const STYLES: { id: MaskStyle; titleKey: string }[] = [
   { id: "mosaic", titleKey: "style_mosaic" },
@@ -38,27 +62,74 @@ const STYLES: { id: MaskStyle; titleKey: string }[] = [
   { id: "blur", titleKey: "style_blur" },
 ]
 
-const COLORS: { id: string; fill: any; ink: any; rgb: [number, number, number] }[] = [
-  { id: "black", fill: "black", ink: "white", rgb: [0, 0, 0] },
-  { id: "white", fill: "white", ink: "black", rgb: [255, 255, 255] },
-  { id: "gray", fill: "systemGray", ink: "white", rgb: [60, 60, 67] },
-  { id: "blue", fill: "systemBlue", ink: "white", rgb: [0, 122, 255] },
+const COLORS: { id: string; labelKey: string; fill: Color; rgb: [number, number, number] }[] = [
+  { id: "black", labelKey: "color_black", fill: "black", rgb: [0, 0, 0] },
+  { id: "white", labelKey: "color_white", fill: "white", rgb: [255, 255, 255] },
+  { id: "gray", labelKey: "color_gray", fill: "systemGray", rgb: [72, 72, 74] },
+  { id: "indigo", labelKey: "color_indigo", fill: "systemIndigo", rgb: [88, 86, 214] },
 ]
 
-const KIND_META: Record<string, { labelKey: string; icon: string }> = {
-  phone: { labelKey: "kind_phone", icon: "phone.fill" },
-  idCard: { labelKey: "kind_idCard", icon: "person.text.rectangle" },
-  bankCard: { labelKey: "kind_bankCard", icon: "creditcard.fill" },
-  email: { labelKey: "kind_email", icon: "envelope.fill" },
-  url: { labelKey: "kind_url", icon: "link" },
-  ip: { labelKey: "kind_ip", icon: "network" },
-  code: { labelKey: "kind_code", icon: "number" },
-  plate: { labelKey: "kind_plate", icon: "car.fill" },
-  otp: { labelKey: "kind_otp", icon: "lock.shield.fill" },
-  secret: { labelKey: "kind_secret", icon: "key.fill" },
-  name: { labelKey: "kind_name", icon: "person.fill" },
-  address: { labelKey: "kind_address", icon: "house.fill" },
-  ai: { labelKey: "kind_ai", icon: "sparkles" },
+const KIND_META: Record<string, { labelKey: string; icon: string; tint: Color }> = {
+  phone: { labelKey: "kind_phone", icon: "phone.fill", tint: "systemBlue" },
+  idCard: { labelKey: "kind_idCard", icon: "person.text.rectangle.fill", tint: "systemIndigo" },
+  bankCard: { labelKey: "kind_bankCard", icon: "creditcard.fill", tint: "systemTeal" },
+  email: { labelKey: "kind_email", icon: "envelope.fill", tint: "systemCyan" },
+  url: { labelKey: "kind_url", icon: "link", tint: "systemBlue" },
+  ip: { labelKey: "kind_ip", icon: "network", tint: "systemMint" },
+  code: { labelKey: "kind_code", icon: "number", tint: "systemGray" },
+  plate: { labelKey: "kind_plate", icon: "car.fill", tint: "systemGreen" },
+  otp: { labelKey: "kind_otp", icon: "lock.fill", tint: "systemOrange" },
+  secret: { labelKey: "kind_secret", icon: "key.fill", tint: "systemRed" },
+  name: { labelKey: "kind_name", icon: "person.fill", tint: "systemIndigo" },
+  address: { labelKey: "kind_address", icon: "house.fill", tint: "systemGreen" },
+  ai: { labelKey: "kind_ai", icon: "sparkles", tint: "systemPurple" },
+}
+
+const STAGE_BG: DynamicShapeStyle = {
+  light: "secondarySystemGroupedBackground",
+  dark: "systemBackground",
+}
+
+const MOSAIC_PREVIEW_FILL: DynamicShapeStyle = {
+  light: "rgba(92, 94, 108, 0.88)",
+  dark: "rgba(68, 70, 84, 0.92)",
+}
+
+const RULE_CANDIDATE_FILL: DynamicShapeStyle = {
+  light: "rgba(255, 149, 0, 0.10)",
+  dark: "rgba(255, 159, 10, 0.16)",
+}
+
+const AI_CANDIDATE_FILL: DynamicShapeStyle = {
+  light: "rgba(175, 82, 222, 0.10)",
+  dark: "rgba(191, 90, 242, 0.16)",
+}
+
+const INDIGO_PILL_BG: DynamicShapeStyle = {
+  light: "rgba(88, 86, 214, 0.12)",
+  dark: "rgba(94, 92, 230, 0.22)",
+}
+
+const PURPLE_PILL_BG: DynamicShapeStyle = {
+  light: "rgba(175, 82, 222, 0.12)",
+  dark: "rgba(191, 90, 242, 0.22)",
+}
+
+const WARN_BANNER_BG: DynamicShapeStyle = {
+  light: "rgba(255, 149, 0, 0.12)",
+  dark: "rgba(255, 159, 10, 0.18)",
+}
+
+function hapticLight() {
+  try {
+    HapticFeedback.lightImpact()
+  } catch {}
+}
+
+function hapticMedium() {
+  try {
+    HapticFeedback.mediumImpact()
+  } catch {}
 }
 
 /** 把 ColorPicker 返回的颜色字符串（hex / rgb() / 关键词）转成 [r,g,b]。 */
@@ -84,11 +155,20 @@ function shortText(text: string, limit: number): string {
   return flat.length > limit ? flat.slice(0, limit) + "…" : flat
 }
 
+function maskSnippet(text: string): string {
+  const flat = text.replace(/\s+/g, " ").trim()
+  if (flat.length <= 4) return flat.slice(0, 1) + "••"
+  const head = flat.slice(0, Math.min(3, Math.floor(flat.length / 3)))
+  const tail = flat.slice(-Math.min(4, Math.floor(flat.length / 3)))
+  return `${head} •••• ${tail}`
+}
+
 export function Screen({
   onClose,
   previewData,
   defaultPanel,
   initialImage,
+  isShareExtension = false,
 }: {
   onClose: () => void
   /** Static seed for layout previews; skips booting and photo access. */
@@ -96,12 +176,14 @@ export function Screen({
   defaultPanel?: "check" | "export"
   /** Image passed from the Share Sheet / Shortcuts; overrides the auto-loaded latest screenshot. */
   initialImage?: UIImage | null
+  /** Running in-place inside the iOS Share Extension (`runInApp: false`). */
+  isShareExtension?: boolean
 }) {
   const [prep, setPrep] = useState<PreparedImage | null>(previewData?.prep ?? null)
   const [findings, setFindings] = useState<Finding[]>(previewData?.findings ?? [])
   const [style, setStyle] = useState<MaskStyle>("mosaic")
   const [colorIndex, setColorIndex] = useState(0)
-  const [customColor, setCustomColor] = useState<any>("#000000")
+  const [customColor, setCustomColor] = useState<Color>("#5856D6")
   const [busy, setBusy] = useState<string | null>(null)
   const [toast, setToast] = useState<string>("")
   const [toastShown, setToastShown] = useState(false)
@@ -109,41 +191,64 @@ export function Screen({
 
   const [showCheck, setShowCheck] = useState(defaultPanel === "check")
   const [showExport, setShowExport] = useState(defaultPanel === "export")
+  const [expandedKinds, setExpandedKinds] = useState<Record<string, boolean>>({})
   const [peeking, setPeeking] = useState(false)
 
-  // The baked image is produced once, when the export sheet opens.
+  // Cached baked output; invalidated whenever findings, style, or solid color changes.
   const [exportImage, setExportImage] = useState<UIImage | null>(null)
 
   const notify = useCallback((message: string) => {
     setToast(message)
     setToastShown(true)
-    setTimeout(() => setToastShown(false), 2000)
+    setTimeout(() => setToastShown(false), 2200)
   }, [])
+
+  const currentSolidRgb = useCallback((): [number, number, number] => {
+    return colorIndex < 0 ? parseColorToRgb(String(customColor)) : COLORS[colorIndex].rgb
+  }, [colorIndex, customColor])
+
+  const bakeNow = useCallback((): UIImage | null => {
+    if (prep == null) return null
+    if (exportImage != null) return exportImage
+    try {
+      const baked = renderMasked(prep, findings, style, currentSolidRgb())
+      setExportImage(baked)
+      return baked
+    } catch (e) {
+      notify(t("generate_failed", { msg: String(e) }))
+      return null
+    }
+  }, [prep, findings, style, currentSolidRgb, exportImage, notify])
 
   const load = useCallback(
     async (raw: UIImage) => {
       setShowCheck(false)
       setShowExport(false)
       setFindings([])
+      setExpandedKinds({})
       setAiNote("")
       setExportImage(null)
       setBusy(t("status_recognizing"))
       try {
-        const prepared = prepare(raw)
+        const prepared = prepare(raw, isShareExtension ? SHARE_EXT_MAX_LONG_SIDE : undefined)
         setPrep(prepared)
         const lines = await readLines(prepared, LANGUAGES)
         const ruleFindings = findingsFromLines(lines)
         setFindings(ruleFindings)
         setBusy(null)
 
-        setAiNote(t("status_ai_scanning"))
-        const hits = await scanWithAi(lines)
-        if (hits.length > 0) {
-          setFindings(prev => dedupe(prev.concat(findingsFromAi(lines, hits))))
-          setAiNote(t("status_ai_added", { n: hits.length }))
-          setTimeout(() => setAiNote(""), 1800)
-        } else {
-          setAiNote("")
+        // Skip heavy AI semantic pass in Share Extension when pixel count is already high.
+        const skipAiForMemory = isShareExtension && prepared.width * prepared.height > 4_800_000
+        if (!skipAiForMemory && lines.length > 0) {
+          setAiNote(t("status_ai_scanning"))
+          const hits = await scanWithAi(lines)
+          if (hits.length > 0) {
+            setFindings(prev => dedupe(prev.concat(findingsFromAi(lines, hits))))
+            setAiNote(t("status_ai_added", { n: hits.length }))
+            setTimeout(() => setAiNote(""), 1800)
+          } else {
+            setAiNote("")
+          }
         }
       } catch (e) {
         setBusy(null)
@@ -151,7 +256,7 @@ export function Screen({
         notify(t("recognize_failed", { msg: String(e) }))
       }
     },
-    [notify],
+    [isShareExtension, notify],
   )
 
   useEffect(() => {
@@ -160,6 +265,12 @@ export function Screen({
     async function boot() {
       if (initialImage != null) {
         await load(initialImage)
+        return
+      }
+      if (isShareExtension) {
+        const pasted = await fromClipboard()
+        if (cancelled) return
+        if (pasted != null) await load(pasted)
         return
       }
       setBusy(t("status_loading"))
@@ -175,22 +286,40 @@ export function Screen({
     return () => {
       cancelled = true
     }
-  }, [load, notify, initialImage])
+  }, [load, notify, initialImage, isShareExtension, previewData])
 
   const toggleOne = useCallback((id: string) => {
+    hapticLight()
     setExportImage(null)
     setFindings(prev => prev.map(f => (f.id === id ? { ...f, enabled: !f.enabled } : f)))
   }, [])
 
   const setKind = useCallback((kind: string, on: boolean) => {
+    hapticLight()
     setExportImage(null)
     setFindings(prev => prev.map(f => (f.kind === kind ? { ...f, enabled: on } : f)))
   }, [])
 
   const setAll = useCallback((on: boolean) => {
+    hapticMedium()
     setExportImage(null)
     setFindings(prev => prev.map(f => ({ ...f, enabled: on })))
   }, [])
+
+  const toggleExpandKind = useCallback((kind: string) => {
+    hapticLight()
+    setExpandedKinds(prev => ({ ...prev, [kind]: !prev[kind] }))
+  }, [])
+
+  const loadLatest = useCallback(async () => {
+    setBusy(t("status_loading"))
+    const recent = await latestScreenshot()
+    if (recent != null) await load(recent)
+    else {
+      setBusy(null)
+      notify(t("no_screenshot"))
+    }
+  }, [load, notify])
 
   const chooseImage = useCallback(async () => {
     const picked = await pickFromLibrary()
@@ -203,36 +332,79 @@ export function Screen({
     else notify(t("clipboard_empty"))
   }, [load, notify])
 
+  const flashPeek = useCallback(() => {
+    hapticLight()
+    setPeeking(true)
+    setTimeout(() => setPeeking(false), 950)
+  }, [])
+
+  const doQuickCopy = useCallback(async () => {
+    if (prep == null || enabledCount(findings) === 0) {
+      notify(t("nothing_selected"))
+      return
+    }
+    const baked = bakeNow()
+    if (baked == null) return
+    const ok = await copyToClipboard(baked)
+    if (ok) {
+      hapticMedium()
+      notify(t("copied"))
+      if (isShareExtension) {
+        setTimeout(() => onClose(), 420)
+      }
+    } else {
+      notify(t("copy_failed"))
+    }
+  }, [prep, findings, bakeNow, isShareExtension, notify, onClose])
+
+  const doQuickSaveInExt = useCallback(async () => {
+    if (prep == null || enabledCount(findings) === 0) {
+      notify(t("nothing_selected"))
+      return
+    }
+    const baked = bakeNow()
+    if (baked == null) return
+    const ok = await saveToPhotos(baked)
+    if (ok) {
+      hapticMedium()
+      notify(t("saved"))
+      setTimeout(() => onClose(), 480)
+    } else {
+      notify(t("save_failed_ext"))
+    }
+  }, [prep, findings, bakeNow, notify, onClose])
+
   const openExport = useCallback(() => {
     if (prep == null || enabledCount(findings) === 0) {
       notify(t("nothing_selected"))
       return
     }
+    hapticLight()
     setShowExport(true)
     if (exportImage == null) {
-      // Defer the heavy pixel pass so the sheet slides up first.
+      // Defer pixel baking slightly so the sheet slides up smoothly first.
       setTimeout(() => {
         try {
-          const rgb: [number, number, number] = colorIndex < 0 ? parseColorToRgb(customColor) : COLORS[colorIndex].rgb
-          setExportImage(renderMasked(prep, findings, style, rgb))
+          setExportImage(renderMasked(prep, findings, style, currentSolidRgb()))
         } catch (e) {
           notify(t("generate_failed", { msg: String(e) }))
           setShowExport(false)
         }
-      }, 80)
+      }, 70)
     }
-  }, [prep, findings, style, colorIndex, customColor, exportImage, notify])
+  }, [prep, findings, style, currentSolidRgb, exportImage, notify])
 
   const doSave = useCallback(async () => {
     if (exportImage == null) return
     const ok = await saveToPhotos(exportImage)
     if (ok) {
+      hapticMedium()
       setShowExport(false)
       notify(t("saved"))
     } else {
-      notify(t("save_failed"))
+      notify(isShareExtension ? t("save_failed_ext") : t("save_failed"))
     }
-  }, [exportImage, notify])
+  }, [exportImage, isShareExtension, notify])
 
   const doShare = useCallback(async () => {
     if (exportImage == null) return
@@ -242,59 +414,186 @@ export function Screen({
 
   const groups = useMemo(() => {
     const order: string[] = []
-    const map: Record<string, { kind: string; total: number; on: number }> = {}
+    const map: Record<string, { kind: string; total: number; on: number; items: Finding[] }> = {}
     for (const f of findings) {
       if (map[f.kind] == null) {
-        map[f.kind] = { kind: f.kind, total: 0, on: 0 }
+        map[f.kind] = { kind: f.kind, total: 0, on: 0, items: [] }
         order.push(f.kind)
       }
       map[f.kind].total++
       if (f.enabled) map[f.kind].on++
+      map[f.kind].items.push(f)
     }
     return order.map(kind => map[kind])
   }, [findings])
 
   const enabled = enabledCount(findings)
   const allOn = findings.length > 0 && enabled === findings.length
-  const status =
-    busy != null
-      ? busy
-      : peeking
-        ? t("status_original")
-        : aiNote.length > 0
-          ? aiNote
-          : findings.length > 0
-            ? t("status_count", { on: enabled, total: findings.length })
-            : null
 
-  function overlayFill(f: Finding): any {
-    if (!f.enabled) return "clear"
-    if (style === "solid") return colorIndex < 0 ? customColor : COLORS[colorIndex].fill
-    if (style === "blur") return "systemGray4"
-    return "systemGray3"
+  const solidFill: Color = colorIndex < 0 ? customColor : COLORS[colorIndex].fill
+
+  function renderMaskOverlay(f: Finding, k: number, ox: number, oy: number) {
+    const w = Math.max(6, f.rect.width * k)
+    const h = Math.max(6, f.rect.height * k)
+    const rx = Math.min(5, Math.max(3, Math.round(h * 0.22)))
+    const cx = ox + f.rect.x * k + w / 2
+    const cy = oy + f.rect.y * k + h / 2
+
+    if (!f.enabled) {
+      const isAi = f.source === "ai"
+      const strokeTone: Color = isAi ? "systemPurple" : "systemOrange"
+      return (
+        <RoundedRectangle
+          key={f.id}
+          cornerRadius={rx}
+          style="continuous"
+          fill={isAi ? AI_CANDIDATE_FILL : RULE_CANDIDATE_FILL}
+          stroke={{ shapeStyle: strokeTone, strokeStyle: { lineWidth: 1.5, dash: [5, 3] } }}
+          frame={{ width: w, height: h }}
+          position={{ x: cx, y: cy }}
+          onTapGesture={() => toggleOne(f.id)}
+        />
+      )
+    }
+
+    if (style === "blur") {
+      return (
+        <RoundedRectangle
+          key={f.id}
+          cornerRadius={rx}
+          style="continuous"
+          fill="regularMaterial"
+          stroke="separator"
+          frame={{ width: w, height: h }}
+          position={{ x: cx, y: cy }}
+          onTapGesture={() => toggleOne(f.id)}
+        />
+      )
+    }
+
+    if (style === "solid") {
+      return (
+        <RoundedRectangle
+          key={f.id}
+          cornerRadius={rx}
+          style="continuous"
+          fill={solidFill}
+          stroke="separator"
+          frame={{ width: w, height: h }}
+          position={{ x: cx, y: cy }}
+          onTapGesture={() => toggleOne(f.id)}
+        />
+      )
+    }
+
+    return (
+      <RoundedRectangle
+        key={f.id}
+        cornerRadius={rx}
+        style="continuous"
+        fill={MOSAIC_PREVIEW_FILL}
+        stroke={{ shapeStyle: "rgba(255, 255, 255, 0.28)", strokeStyle: { lineWidth: 0.8, dash: [3, 2] } }}
+        frame={{ width: w, height: h }}
+        position={{ x: cx, y: cy }}
+        onTapGesture={() => toggleOne(f.id)}
+      />
+    )
+  }
+
+  function renderEmptyState(size: { width: number; height: number }) {
+    return (
+      <VStack
+        spacing={20}
+        padding={{ horizontal: 28 }}
+        frame={{ width: size.width, height: size.height }}
+      >
+        <Spacer />
+
+        <ZStack frame={{ width: 84, height: 84 }}>
+          <RoundedRectangle
+            cornerRadius={24}
+            style="continuous"
+            fill="systemIndigo"
+            frame={{ width: 78, height: 78 }}
+            shadow={{ color: "rgba(88, 86, 214, 0.30)", radius: 14, y: 6 }}
+          />
+          <Image systemName="eye.slash.fill" font="title" foregroundStyle="white" />
+          <ZStack
+            frame={{ width: 28, height: 28 }}
+            position={{ x: 68, y: 68 }}
+          >
+            <Circle fill="systemGreen" frame={{ width: 26, height: 26 }} />
+            <Image systemName="lock.fill" font="caption2" fontWeight="bold" foregroundStyle="white" />
+          </ZStack>
+        </ZStack>
+
+        <VStack spacing={8}>
+          <Text font="title3" fontWeight="bold" foregroundStyle="label" multilineTextAlignment="center">
+            {t("empty_title")}
+          </Text>
+          <Text font="subheadline" foregroundStyle="secondaryLabel" multilineTextAlignment="center">
+            {t("empty_hint")}
+          </Text>
+        </VStack>
+
+        <VStack spacing={10} padding={{ top: 4 }} frame={{ maxWidth: 300 }}>
+          {!isShareExtension ? (
+            <Button
+              action={chooseImage}
+              buttonStyle="borderedProminent"
+              buttonBorderShape="roundedRectangle"
+              controlSize="large"
+              tint="systemIndigo"
+              frame={{ maxWidth: "infinity" }}
+            >
+              <HStack spacing={8}>
+                <Spacer />
+                <Image systemName="photo.badge.plus" font="subheadline" fontWeight="semibold" />
+                <Text font="body" fontWeight="semibold">{t("pick_photo")}</Text>
+                <Spacer />
+              </HStack>
+            </Button>
+          ) : null}
+
+          <Button
+            action={pasteImage}
+            buttonStyle={isShareExtension ? "borderedProminent" : "bordered"}
+            buttonBorderShape="roundedRectangle"
+            controlSize="large"
+            tint="systemIndigo"
+            frame={{ maxWidth: "infinity" }}
+          >
+            <HStack spacing={8}>
+              <Spacer />
+              <Image systemName="doc.on.clipboard" font="subheadline" fontWeight="semibold" />
+              <Text font="body" fontWeight="semibold">{t("paste")}</Text>
+              <Spacer />
+            </HStack>
+          </Button>
+        </VStack>
+
+        <Spacer />
+
+        <HStack spacing={5} padding={{ bottom: 12 }}>
+          <Image systemName="sparkles" font="caption" foregroundStyle="tertiaryLabel" />
+          <Text font="caption" foregroundStyle="tertiaryLabel">
+            {t("empty_share_tip")}
+          </Text>
+        </HStack>
+      </VStack>
+    )
   }
 
   function renderCanvas(size: { width: number; height: number }) {
     if (prep == null) {
-      return (
-        <VStack spacing={12} frame={{ width: size.width, height: size.height }}>
-          <Spacer />
-          <Image systemName="photo.on.rectangle.angled" font="largeTitle" foregroundStyle="tertiaryLabel" />
-          <Text font="headline" foregroundStyle="label">{t("empty_title")}</Text>
-          <Text font="footnote" foregroundStyle="secondaryLabel" multilineTextAlignment="center">
-            {t("empty_hint")}
-          </Text>
-          <HStack spacing={10} padding={{ top: 6 }}>
-            <Button title={t("pick_photo")} action={chooseImage} buttonStyle="bordered" />
-            <Button title={t("paste")} action={pasteImage} buttonStyle="bordered" />
-          </HStack>
-          <Spacer />
-        </VStack>
-      )
+      return renderEmptyState(size)
     }
 
-    const inset = 24
-    const k = Math.min((size.width - inset * 2) / prep.width, (size.height - inset * 2) / prep.height)
+    const insetX = 20
+    const insetY = 14
+    const availW = Math.max(40, size.width - insetX * 2)
+    const availH = Math.max(40, size.height - insetY * 2)
+    const k = Math.min(availW / prep.width, availH / prep.height)
     const dispW = prep.width * k
     const dispH = prep.height * k
     const ox = (size.width - dispW) / 2
@@ -306,6 +605,16 @@ export function Screen({
           image={prep.image}
           resizable={true}
           frame={{ width: dispW, height: dispH }}
+          clipShape={{ type: "rect", cornerRadius: 14, style: "continuous" }}
+          overlay={
+            <RoundedRectangle
+              cornerRadius={14}
+              style="continuous"
+              fill="clear"
+              stroke="separator"
+            />
+          }
+          shadow={{ color: "rgba(0, 0, 0, 0.20)", radius: 16, y: 6 }}
           position={{ x: size.width / 2, y: size.height / 2 }}
           onLongPressGesture={{
             onPressingChanged: (pressed: boolean) => setPeeking(pressed),
@@ -313,210 +622,185 @@ export function Screen({
           }}
         />
 
-        {peeking
-          ? null
-          : findings.map(f => {
-              const w = Math.max(2, f.rect.width * k)
-              const h = Math.max(2, f.rect.height * k)
-              return (
-                <Rectangle
-                  key={f.id}
-                  fill={overlayFill(f)}
-                  opacity={f.enabled && style !== "solid" ? 0.9 : 1}
-                  stroke={(f.enabled ? "clear" : "systemOrange") as any}
-                  frame={{ width: w, height: h }}
-                  position={{ x: ox + f.rect.x * k + w / 2, y: oy + f.rect.y * k + h / 2 }}
-                  onTapGesture={() => toggleOne(f.id)}
-                />
-              )
-            })}
+        {peeking ? null : findings.map(f => renderMaskOverlay(f, k, ox, oy))}
       </ZStack>
     )
   }
 
-  function checkSheet() {
-    return (
-      <List
-        listStyle="insetGroup"
-        presentationDetents={["medium", "large"] as any}
-        presentationDragIndicator="visible"
-      >
-        <Section>
-          <VStack spacing={4} padding={{ top: 4, bottom: 4 }}>
-            <Text font="title2" fontWeight="bold" foregroundStyle="label">
-              {t("check_summary", { on: enabled, total: findings.length })}
-            </Text>
-            <Text font="footnote" foregroundStyle="secondaryLabel">
-              {t("check_hint")}
-            </Text>
-          </VStack>
-        </Section>
+  function wrapStatusCapsule(content: JSX.Element, highlightPeek = false) {
+    if (highlightPeek) {
+      return (
+        <HStack
+          spacing={6}
+          padding={{ horizontal: 14, vertical: 7 }}
+          background={{ style: "systemOrange", shape: "capsule" }}
+          shadow={{ color: "rgba(0, 0, 0, 0.18)", radius: 8, y: 3 }}
+        >
+          {content}
+        </HStack>
+      )
+    }
 
-        {groups.length > 0 ? (
-          <Section header={<Text>{t("check_section")}</Text>}>
-            {groups.map(group => {
-              const meta = KIND_META[group.kind] ?? { labelKey: group.kind, icon: "questionmark" }
-              return (
-                <Toggle
-                  key={group.kind}
-                  value={group.on > 0}
-                  onChanged={value => setKind(group.kind, value)}
-                >
-                  <HStack spacing={12}>
-                    <Image systemName={meta.icon} font="body" frame={{ width: 26 }} />
-                    <VStack spacing={1} frame={{ maxWidth: "infinity", alignment: "leading" }}>
-                      <Text font="body" foregroundStyle="label">{t(meta.labelKey)}</Text>
-                      <Text font="caption" foregroundStyle="tertiaryLabel">
-                        {group.total > 1
-                          ? t("group_sub", { on: group.on, total: group.total })
-                          : shortText(findings.find(f => f.kind === group.kind)?.text ?? "", 20)}
-                      </Text>
-                    </VStack>
-                  </HStack>
-                </Toggle>
-              )
-            })}
-          </Section>
-        ) : (
-          <Section>
-            <Text font="footnote" foregroundStyle="secondaryLabel">{t("check_none")}</Text>
-          </Section>
-        )}
-
-        <Section>
-          <Button
-            title={allOn ? t("uncover_all") : t("cover_all")}
-            action={() => setAll(!allOn)}
-            buttonStyle="borderless"
-          />
-        </Section>
-      </List>
-    )
-  }
-
-  function exportSheet() {
-    const maxSide = 220
-    const ratio = prep == null ? 0.72 : prep.height / prep.width
-    const thumbW = ratio > 1 ? Math.round(maxSide / ratio) : maxSide
-    const thumbH = Math.round(thumbW * ratio)
-    const risky = style !== "solid"
+    if (SUPPORTS_GLASS) {
+      return (
+        <HStack
+          spacing={6}
+          padding={{ horizontal: 14, vertical: 7 }}
+          glassEffect={{ glass: UIGlass.regular().interactive(false), shape: "capsule" }}
+        >
+          {content}
+        </HStack>
+      )
+    }
 
     return (
-      <VStack
-        spacing={0}
-        frame={{ maxWidth: "infinity", maxHeight: "infinity" }}
-        background="systemGroupedBackground"
-        presentationDetents={["medium"] as any}
-        presentationDragIndicator="visible"
+      <HStack
+        spacing={6}
+        padding={{ horizontal: 14, vertical: 7 }}
+        background={{ style: "ultraThinMaterial", shape: "capsule" }}
+        overlay={<Capsule fill="clear" stroke="separator" />}
       >
-        <VStack spacing={14} padding={{ horizontal: 20, top: 12, bottom: 28 }} frame={{ maxWidth: "infinity" }}>
-          <VStack spacing={6}>
-            <Text font="headline" fontWeight="semibold" foregroundStyle="label">{t("export_title")}</Text>
-            <Text font="footnote" foregroundStyle="secondaryLabel">
-              {t("export_meta", { n: enabled })}
-            </Text>
-          </VStack>
-
-          <VStack
-            spacing={8}
-            frame={{ maxWidth: "infinity" }}
-            background={{ style: "secondarySystemGroupedBackground", shape: { type: "rect", cornerRadius: 16 } }}
-            padding={{ vertical: 16 }}
-          >
-            {exportImage != null ? (
-              <Image
-                image={exportImage}
-                resizable={true}
-                frame={{ width: thumbW, height: thumbH }}
-                clipShape={{ type: "rect", cornerRadius: 8 }}
-              />
-            ) : (
-              <VStack spacing={10} frame={{ width: thumbW, height: Math.min(thumbH, 240) }}>
-                <Spacer />
-                <Text font="footnote" foregroundStyle="secondaryLabel">{t("generating")}</Text>
-                <Spacer />
-              </VStack>
-            )}
-            {risky && exportImage != null ? (
-              <HStack spacing={6} padding={{ horizontal: 16 }}>
-                <Image systemName="exclamationmark.triangle.fill" font="caption" foregroundStyle="systemOrange" />
-                <Text font="caption" foregroundStyle="secondaryLabel" frame={{ maxWidth: "infinity", alignment: "leading" }}>
-                  {t("risky_hint")}
-                </Text>
-              </HStack>
-            ) : null}
-          </VStack>
-
-          <VStack spacing={10} frame={{ maxWidth: "infinity" }}>
-            <Button
-              title={t("save_photos")}
-              systemImage="square.and.arrow.down"
-              action={doSave}
-              buttonStyle="borderedProminent"
-              frame={{ maxWidth: "infinity", height: 50 }}
-              disabled={exportImage == null}
-            />
-            <Button
-              title={t("share")}
-              systemImage="square.and.arrow.up"
-              action={doShare}
-              buttonStyle="bordered"
-              frame={{ maxWidth: "infinity", height: 50 }}
-              disabled={exportImage == null}
-            />
-          </VStack>
-        </VStack>
-      </VStack>
+        {content}
+      </HStack>
     )
   }
 
   function renderTopBar() {
-    if (status == null) return <></>
+    if (prep == null && busy == null) return null
+
+    if (peeking) {
+      return (
+        <HStack frame={{ maxWidth: "infinity" }} padding={{ top: 4, bottom: 2 }}>
+          <Spacer />
+          {wrapStatusCapsule(
+            <>
+              <Image systemName="eye.fill" font="caption" fontWeight="semibold" foregroundStyle="black" />
+              <Text font="footnote" fontWeight="semibold" foregroundStyle="black" lineLimit={1}>
+                {t("status_original")}
+              </Text>
+            </>,
+            true,
+          )}
+          <Spacer />
+        </HStack>
+      )
+    }
+
+    if (busy != null) {
+      return (
+        <HStack frame={{ maxWidth: "infinity" }} padding={{ top: 4, bottom: 2 }}>
+          <Spacer />
+          {wrapStatusCapsule(
+            <>
+              <ProgressView progressViewStyle="circular" scaleEffect={0.75} />
+              <Text font="footnote" fontWeight="medium" foregroundStyle="label" lineLimit={1}>
+                {busy}
+              </Text>
+            </>,
+          )}
+          <Spacer />
+        </HStack>
+      )
+    }
+
+    if (aiNote.length > 0) {
+      return (
+        <HStack frame={{ maxWidth: "infinity" }} padding={{ top: 4, bottom: 2 }}>
+          <Spacer />
+          {wrapStatusCapsule(
+            <>
+              <Image systemName="sparkles" font="caption" foregroundStyle="systemPurple" />
+              <Text font="footnote" fontWeight="medium" foregroundStyle="label" lineLimit={1}>
+                {aiNote}
+              </Text>
+            </>,
+          )}
+          <Spacer />
+        </HStack>
+      )
+    }
+
+    if (findings.length > 0) {
+      return (
+        <HStack frame={{ maxWidth: "infinity" }} padding={{ top: 4, bottom: 2 }}>
+          <Spacer />
+          {wrapStatusCapsule(
+            <>
+              <Image
+                systemName="checkmark.shield.fill"
+                font="caption"
+                foregroundStyle={isShareExtension ? "systemGreen" : "systemIndigo"}
+              />
+              <Text font="footnote" fontWeight="medium" foregroundStyle="label" lineLimit={1} monospacedDigit={true}>
+                {isShareExtension
+                  ? t("status_ext_ready", { on: enabled })
+                  : t("status_count", { on: enabled })}
+              </Text>
+              {!isShareExtension ? (
+                <Text font="caption" foregroundStyle="tertiaryLabel" lineLimit={1}>
+                  {t("status_peek_hint")}
+                </Text>
+              ) : null}
+            </>,
+          )}
+          <Spacer />
+        </HStack>
+      )
+    }
+
     return (
-      <HStack frame={{ maxWidth: "infinity" }}>
+      <HStack frame={{ maxWidth: "infinity" }} padding={{ top: 4, bottom: 2 }}>
         <Spacer />
-        <Text
-          font="subheadline"
-          fontWeight="medium"
-          foregroundStyle="label"
-          padding={{ horizontal: 14, vertical: 6 }}
-          glassEffect={{ glass: UIGlass.regular().interactive(false), shape: "capsule" }}
-          lineLimit={1}
-        >
-          {status}
-        </Text>
+        {wrapStatusCapsule(
+          <>
+            <Image systemName="checkmark.circle" font="caption" foregroundStyle="secondaryLabel" />
+            <Text font="footnote" foregroundStyle="secondaryLabel" lineLimit={1}>
+              {t("status_none_found")}
+            </Text>
+          </>,
+        )}
         <Spacer />
       </HStack>
     )
   }
 
-  function renderBottomBar() {
+  function renderDockContent() {
     return (
-      <VStack spacing={10} frame={{ maxWidth: "infinity" }} padding={{ horizontal: 16, top: 8, bottom: 4 }}>
+      <VStack spacing={10} padding={12} frame={{ maxWidth: "infinity" }}>
         {style === "solid" ? (
-          <HStack spacing={12} frame={{ maxWidth: "infinity" }}>
-            <Text font="footnote" foregroundStyle="secondaryLabel">{t("color_label")}</Text>
+          <HStack spacing={10} frame={{ maxWidth: "infinity" }} padding={{ horizontal: 2 }}>
+            <Text font="footnote" fontWeight="medium" foregroundStyle="secondaryLabel">
+              {t("color_label")}
+            </Text>
+            <Spacer />
             {COLORS.map((item, index) => {
               const selected = colorIndex === index
               return (
                 <ZStack
                   key={item.id}
                   frame={{ width: 32, height: 32 }}
+                  contentShape="rect"
+                  accessibilityLabel={t(item.labelKey)}
                   onTapGesture={() => {
+                    hapticLight()
                     setExportImage(null)
                     setColorIndex(index)
                   }}
                 >
-                  <Capsule
+                  <Circle
                     fill="clear"
                     stroke={
                       selected
-                        ? ({ shapeStyle: "systemTeal", strokeStyle: { lineWidth: 2 } } as any)
+                        ? { shapeStyle: "systemIndigo", strokeStyle: { lineWidth: 2 } }
                         : "separator"
                     }
-                    frame={{ width: 32, height: 32 }}
+                    frame={{ width: 30, height: 30 }}
                   />
-                  <Capsule fill={item.fill} frame={{ width: 24, height: 24 }} />
+                  <Circle
+                    fill={item.fill}
+                    stroke="separator"
+                    frame={{ width: 22, height: 22 }}
+                  />
                 </ZStack>
               )
             })}
@@ -530,40 +814,456 @@ export function Screen({
                 setColorIndex(-1)
               }}
             />
-            <Spacer />
           </HStack>
         ) : null}
 
-        <Picker
-          title={t("style_label")}
-          value={style}
-          onChanged={(value: string) => {
-            setExportImage(null)
-            setStyle(value as MaskStyle)
-          }}
-          pickerStyle="segmented"
-        >
-          {STYLES.map(item => (
-            <Text key={item.id} tag={item.id}>{t(item.titleKey)}</Text>
-          ))}
-        </Picker>
+        <HStack spacing={8} frame={{ maxWidth: "infinity" }}>
+          <Picker
+            title={t("style_label")}
+            value={style}
+            onChanged={(value: string) => {
+              hapticLight()
+              setExportImage(null)
+              setStyle(value as MaskStyle)
+            }}
+            pickerStyle="segmented"
+          >
+            {STYLES.map(item => (
+              <Text key={item.id} tag={item.id}>{t(item.titleKey)}</Text>
+            ))}
+          </Picker>
 
-        <Button
-          action={openExport}
-          buttonStyle="borderedProminent"
-          buttonBorderShape="capsule"
-          controlSize="large"
-          tint="systemTeal"
-          frame={{ maxWidth: "infinity" }}
-          disabled={prep == null || enabled === 0}
-        >
-          <HStack>
-            <Spacer />
-            <Text font="body" fontWeight="semibold">{t("export")}</Text>
-            <Spacer />
-          </HStack>
-        </Button>
+          <ZStack
+            frame={{ width: 40, height: 32 }}
+            contentShape="rect"
+            accessibilityLabel={t("peek_label")}
+            background={{
+              style: peeking ? "systemOrange" : "tertiarySystemFill",
+              shape: { type: "rect", cornerRadius: 9, style: "continuous" },
+            }}
+            onTapGesture={flashPeek}
+            onLongPressGesture={{
+              onPressingChanged: (pressed: boolean) => setPeeking(pressed),
+              perform: () => {},
+            }}
+          >
+            <Image
+              systemName={peeking ? "eye.fill" : "eye"}
+              font="subheadline"
+              fontWeight="medium"
+              foregroundStyle={peeking ? "black" : "label"}
+            />
+          </ZStack>
+        </HStack>
+
+        <HStack spacing={10} frame={{ maxWidth: "infinity" }}>
+          <Button
+            action={doQuickCopy}
+            buttonStyle="bordered"
+            buttonBorderShape="capsule"
+            controlSize="large"
+            tint="systemIndigo"
+            disabled={prep == null || enabled === 0}
+          >
+            <HStack spacing={5} padding={{ horizontal: 4 }}>
+              <Image systemName="doc.on.doc" font="subheadline" fontWeight="semibold" />
+              <Text font="subheadline" fontWeight="semibold">
+                {isShareExtension ? t("copy_done") : t("copy")}
+              </Text>
+            </HStack>
+          </Button>
+
+          <Button
+            action={isShareExtension ? doQuickSaveInExt : openExport}
+            buttonStyle="borderedProminent"
+            buttonBorderShape="capsule"
+            controlSize="large"
+            tint="systemIndigo"
+            frame={{ maxWidth: "infinity" }}
+            disabled={prep == null || enabled === 0}
+          >
+            <HStack spacing={6}>
+              <Spacer />
+              <Image
+                systemName={isShareExtension ? "square.and.arrow.down" : "square.and.arrow.up"}
+                font="subheadline"
+                fontWeight="semibold"
+              />
+              <Text font="body" fontWeight="semibold" monospacedDigit={true}>
+                {enabled > 0
+                  ? isShareExtension
+                    ? t("save_ext_count", { n: enabled })
+                    : t("export_count", { n: enabled })
+                  : t("export")}
+              </Text>
+              <Spacer />
+            </HStack>
+          </Button>
+        </HStack>
       </VStack>
+    )
+  }
+
+  function renderBottomBar() {
+    if (prep == null) return null
+
+    if (SUPPORTS_GLASS) {
+      return (
+        <VStack padding={{ horizontal: 14, top: 4, bottom: 6 }} frame={{ maxWidth: "infinity" }}>
+          <GlassEffectContainer>
+            <VStack
+              frame={{ maxWidth: "infinity" }}
+              glassEffect={{
+                glass: UIGlass.regular(),
+                shape: { type: "rect", cornerRadius: 26, style: "continuous" },
+              }}
+            >
+              {renderDockContent()}
+            </VStack>
+          </GlassEffectContainer>
+        </VStack>
+      )
+    }
+
+    return (
+      <VStack padding={{ horizontal: 14, top: 4, bottom: 6 }} frame={{ maxWidth: "infinity" }}>
+        <VStack
+          frame={{ maxWidth: "infinity" }}
+          background={{
+            style: "regularMaterial",
+            shape: { type: "rect", cornerRadius: 26, style: "continuous" },
+          }}
+          overlay={
+            <RoundedRectangle
+              cornerRadius={26}
+              style="continuous"
+              fill="clear"
+              stroke="separator"
+            />
+          }
+          shadow={{ color: "rgba(0, 0, 0, 0.14)", radius: 14, y: 4 }}
+        >
+          {renderDockContent()}
+        </VStack>
+      </VStack>
+    )
+  }
+
+  function checkSheet() {
+    return (
+      <NavigationStack>
+        <List
+          listStyle="insetGroup"
+          navigationTitle={t("checklist")}
+          navigationBarTitleDisplayMode="inline"
+          presentationDetents={["medium", "large"] as any}
+          presentationDragIndicator="visible"
+          toolbar={{
+            confirmationAction: (
+              <Button title={t("done")} action={() => setShowCheck(false)} fontWeight="semibold" />
+            ),
+          }}
+        >
+          <Section>
+            <HStack spacing={12} padding={{ vertical: 4 }}>
+              <VStack spacing={3} alignment="leading" frame={{ maxWidth: "infinity", alignment: "leading" }}>
+                <HStack spacing={6}>
+                  <Image systemName="checkmark.shield.fill" font="subheadline" foregroundStyle="systemIndigo" />
+                  <Text font="headline" fontWeight="bold" foregroundStyle="label" monospacedDigit={true}>
+                    {t("check_summary", { on: enabled, total: findings.length })}
+                  </Text>
+                </HStack>
+                <Text font="caption" foregroundStyle="secondaryLabel">
+                  {t("check_sub")}
+                </Text>
+              </VStack>
+
+              {findings.length > 0 ? (
+                <Button
+                  title={allOn ? t("uncover_all") : t("cover_all")}
+                  action={() => setAll(!allOn)}
+                  buttonStyle="bordered"
+                  buttonBorderShape="capsule"
+                  controlSize="small"
+                  tint="systemIndigo"
+                />
+              ) : null}
+            </HStack>
+          </Section>
+
+          {groups.length > 0 ? (
+            <Section header={<Text>{t("check_section")}</Text>} footer={<Text>{t("check_hint")}</Text>}>
+              {groups.flatMap(group => {
+                const meta = KIND_META[group.kind] ?? {
+                  labelKey: group.kind,
+                  icon: "eye.slash.fill",
+                  tint: "systemIndigo" as Color,
+                }
+                const multi = group.total > 1
+                const expanded = multi && Boolean(expandedKinds[group.kind])
+                const hasAi = group.items.some(i => i.source === "ai")
+
+                const headerRow = (
+                  <HStack key={`grp-${group.kind}`} spacing={12} padding={{ vertical: 2 }}>
+                    <HStack
+                      spacing={12}
+                      frame={{ maxWidth: "infinity", alignment: "leading" }}
+                      contentShape="rect"
+                      onTapGesture={() => {
+                        if (multi) toggleExpandKind(group.kind)
+                        else setKind(group.kind, !(group.on > 0))
+                      }}
+                    >
+                      <ZStack frame={{ width: 28, height: 28 }}>
+                        <RoundedRectangle
+                          cornerRadius={7}
+                          style="continuous"
+                          fill={meta.tint}
+                          frame={{ width: 28, height: 28 }}
+                        />
+                        <Image systemName={meta.icon} font="caption" fontWeight="semibold" foregroundStyle="white" />
+                      </ZStack>
+
+                      <VStack spacing={2} alignment="leading" frame={{ maxWidth: "infinity", alignment: "leading" }}>
+                        <HStack spacing={6}>
+                          <Text font="body" fontWeight="medium" foregroundStyle="label">
+                            {t(meta.labelKey)}
+                          </Text>
+                          {hasAi ? (
+                            <Text
+                              font="caption2"
+                              fontWeight="semibold"
+                              foregroundStyle="systemPurple"
+                              padding={{ horizontal: 5, vertical: 1 }}
+                              background={{ style: PURPLE_PILL_BG, shape: "capsule" }}
+                            >
+                              {t("ai_badge")}
+                            </Text>
+                          ) : null}
+                          {multi ? (
+                            <Image
+                              systemName={expanded ? "chevron.up" : "chevron.down"}
+                              font="caption2"
+                              fontWeight="semibold"
+                              foregroundStyle="tertiaryLabel"
+                            />
+                          ) : null}
+                        </HStack>
+
+                        <Text font="caption" foregroundStyle="secondaryLabel" monospacedDigit={true}>
+                          {multi
+                            ? t("group_sub", { on: group.on, total: group.total })
+                            : maskSnippet(group.items[0]?.text ?? "")}
+                        </Text>
+                      </VStack>
+                    </HStack>
+
+                    <Toggle
+                      value={group.on > 0}
+                      onChanged={value => setKind(group.kind, value)}
+                      labelsHidden={true}
+                    />
+                  </HStack>
+                )
+
+                if (!expanded) return [headerRow]
+
+                const subRows = group.items.map(item => (
+                  <Button
+                    key={`sub-${item.id}`}
+                    action={() => toggleOne(item.id)}
+                    buttonStyle="plain"
+                  >
+                    <HStack
+                      spacing={10}
+                      padding={{ leading: 40, vertical: 2 }}
+                      frame={{ maxWidth: "infinity" }}
+                      contentShape="rect"
+                    >
+                      <Text
+                        font="footnote"
+                        fontDesign="monospaced"
+                        foregroundStyle="label"
+                        lineLimit={1}
+                        frame={{ maxWidth: "infinity", alignment: "leading" }}
+                      >
+                        {shortText(item.text, 28)}
+                      </Text>
+                      <Text
+                        font="caption"
+                        fontWeight="semibold"
+                        foregroundStyle={item.enabled ? "systemGreen" : "systemOrange"}
+                      >
+                        {item.enabled ? t("item_covered") : t("item_kept")}
+                      </Text>
+                    </HStack>
+                  </Button>
+                ))
+
+                return [headerRow, ...subRows]
+              })}
+            </Section>
+          ) : (
+            <Section>
+              <Text font="subheadline" foregroundStyle="secondaryLabel">
+                {t("check_none")}
+              </Text>
+            </Section>
+          )}
+        </List>
+      </NavigationStack>
+    )
+  }
+
+  function exportSheet() {
+    const maxSide = 216
+    const ratio = prep == null ? 0.72 : prep.height / prep.width
+    const thumbW = ratio > 1 ? Math.round(maxSide / ratio) : maxSide
+    const thumbH = Math.round(thumbW * ratio)
+    const risky = style !== "solid"
+
+    return (
+      <VStack
+        spacing={0}
+        frame={{ maxWidth: "infinity", maxHeight: "infinity" }}
+        background="systemGroupedBackground"
+        presentationDetents={["medium", "large"] as any}
+        presentationDragIndicator="visible"
+      >
+        <VStack spacing={14} padding={{ horizontal: 20, top: 18, bottom: 24 }} frame={{ maxWidth: "infinity" }}>
+          <VStack spacing={6}>
+            <Text font="headline" fontWeight="bold" foregroundStyle="label">
+              {t("export_title")}
+            </Text>
+            <HStack
+              spacing={5}
+              padding={{ horizontal: 10, vertical: 4 }}
+              background={{ style: INDIGO_PILL_BG, shape: "capsule" }}
+            >
+              <Image systemName="lock.fill" font="caption2" foregroundStyle="systemIndigo" />
+              <Text font="caption" fontWeight="medium" foregroundStyle="systemIndigo" monospacedDigit={true}>
+                {t("export_meta", { n: enabled })}
+              </Text>
+            </HStack>
+          </VStack>
+
+          <VStack
+            spacing={10}
+            frame={{ maxWidth: "infinity" }}
+            background={{
+              style: "secondarySystemGroupedBackground",
+              shape: { type: "rect", cornerRadius: 18, style: "continuous" },
+            }}
+            padding={{ vertical: 16, horizontal: 14 }}
+          >
+            {exportImage != null ? (
+              <Image
+                image={exportImage}
+                resizable={true}
+                frame={{ width: thumbW, height: thumbH }}
+                clipShape={{ type: "rect", cornerRadius: 10, style: "continuous" }}
+                overlay={
+                  <RoundedRectangle cornerRadius={10} style="continuous" fill="clear" stroke="separator" />
+                }
+                shadow={{ color: "rgba(0, 0, 0, 0.16)", radius: 10, y: 4 }}
+              />
+            ) : (
+              <VStack spacing={10} frame={{ width: thumbW, height: Math.min(thumbH, 220) }}>
+                <Spacer />
+                <ProgressView progressViewStyle="circular" />
+                <Text font="footnote" foregroundStyle="secondaryLabel">{t("generating")}</Text>
+                <Spacer />
+              </VStack>
+            )}
+
+            {risky && exportImage != null ? (
+              <HStack
+                spacing={8}
+                padding={{ horizontal: 12, vertical: 8 }}
+                frame={{ maxWidth: "infinity" }}
+                background={{
+                  style: WARN_BANNER_BG,
+                  shape: { type: "rect", cornerRadius: 12, style: "continuous" },
+                }}
+              >
+                <Image systemName="exclamationmark.triangle.fill" font="caption" foregroundStyle="systemOrange" />
+                <Text font="caption" foregroundStyle="secondaryLabel" frame={{ maxWidth: "infinity", alignment: "leading" }}>
+                  {t("risky_hint")}
+                </Text>
+              </HStack>
+            ) : null}
+          </VStack>
+
+          <HStack spacing={10} frame={{ maxWidth: "infinity" }}>
+            <Button
+              action={doSave}
+              buttonStyle="borderedProminent"
+              buttonBorderShape="roundedRectangle"
+              controlSize="large"
+              tint="systemIndigo"
+              frame={{ maxWidth: "infinity" }}
+              disabled={exportImage == null}
+            >
+              <HStack spacing={6}>
+                <Spacer />
+                <Image systemName="square.and.arrow.down" font="subheadline" fontWeight="semibold" />
+                <Text font="subheadline" fontWeight="semibold">{t("save_photos")}</Text>
+                <Spacer />
+              </HStack>
+            </Button>
+
+            <Button
+              action={doShare}
+              buttonStyle="bordered"
+              buttonBorderShape="roundedRectangle"
+              controlSize="large"
+              tint="systemIndigo"
+              frame={{ maxWidth: "infinity" }}
+              disabled={exportImage == null}
+            >
+              <HStack spacing={6}>
+                <Spacer />
+                <Image systemName="square.and.arrow.up" font="subheadline" fontWeight="semibold" />
+                <Text font="subheadline" fontWeight="semibold">{t("share")}</Text>
+                <Spacer />
+              </HStack>
+            </Button>
+          </HStack>
+        </VStack>
+      </VStack>
+    )
+  }
+
+  const topPill = renderTopBar()
+  const bottomDock = renderBottomBar()
+
+  const trailingItems: JSX.Element[] = []
+  if (!isShareExtension) {
+    trailingItems.push(
+      <Menu key="source-menu" title={t("source_menu")} systemImage="photo.badge.plus">
+        <Button title={t("source_latest")} systemImage="sparkles.rectangle.stack" action={loadLatest} />
+        <Button title={t("source_library")} systemImage="photo.on.rectangle" action={chooseImage} />
+        <Button title={t("source_paste")} systemImage="doc.on.clipboard" action={pasteImage} />
+      </Menu>,
+    )
+  }
+  if (prep != null) {
+    trailingItems.push(
+      <Button
+        key="check-btn"
+        action={() => setShowCheck(true)}
+        tint="systemIndigo"
+        accessibilityLabel={t("checklist")}
+      >
+        <HStack spacing={4}>
+          <Image systemName="checklist" font="subheadline" fontWeight="semibold" />
+          {findings.length > 0 ? (
+            <Text font="subheadline" fontWeight="semibold" monospacedDigit={true}>
+              {`${enabled}/${findings.length}`}
+            </Text>
+          ) : null}
+        </HStack>
+      </Button>,
     )
   }
 
@@ -571,24 +1271,18 @@ export function Screen({
     <VStack
       spacing={0}
       frame={{ maxWidth: "infinity", maxHeight: "infinity" }}
-      background="systemBackground"
+      background={STAGE_BG as ShapeStyle | DynamicShapeStyle}
       navigationTitle={t("app_name")}
       navigationBarTitleDisplayMode="inline"
       toolbar={{
-        topBarLeading: (
-          <Button action={onClose} buttonStyle="plain">
+        topBarLeading: isShareExtension ? (
+          <Button title={t("done")} action={onClose} fontWeight="semibold" />
+        ) : (
+          <Button action={onClose} buttonStyle="plain" accessibilityLabel={t("close")}>
             <Image systemName="xmark" font="subheadline" fontWeight="semibold" />
           </Button>
         ),
-        topBarTrailing: [
-          <Button title={t("change_photo")} systemImage="photo.on.rectangle" action={chooseImage} buttonStyle="borderless" />,
-          <Button
-            title={t("checklist")}
-            systemImage="checklist"
-            action={() => setShowCheck(true)}
-            buttonStyle="borderless"
-          />,
-        ],
+        topBarTrailing: trailingItems,
       }}
       sheet={[
         { isPresented: showCheck, onChanged: setShowCheck, content: checkSheet() },
@@ -602,8 +1296,8 @@ export function Screen({
         position: "bottom",
       }}
       safeAreaInset={{
-        ...(status != null ? { top: { spacing: 0, content: renderTopBar() } } : {}),
-        bottom: { content: renderBottomBar() },
+        ...(topPill != null ? { top: { spacing: 0, content: topPill } } : {}),
+        ...(bottomDock != null ? { bottom: { spacing: 0, content: bottomDock } } : {}),
       }}
     >
       <GeometryReader>{({ size }) => renderCanvas(size)}</GeometryReader>
@@ -611,11 +1305,21 @@ export function Screen({
   )
 }
 
-export default function App({ initialImage }: { initialImage?: UIImage | null }) {
+export default function App({
+  initialImage,
+  isShareExtension = false,
+}: {
+  initialImage?: UIImage | null
+  isShareExtension?: boolean
+}) {
   const dismiss = Navigation.useDismiss()
   return (
     <NavigationStack>
-      <Screen onClose={dismiss} initialImage={initialImage} />
+      <Screen
+        onClose={dismiss}
+        initialImage={initialImage}
+        isShareExtension={isShareExtension}
+      />
     </NavigationStack>
   )
 }
