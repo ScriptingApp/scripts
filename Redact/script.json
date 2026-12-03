@@ -1,0 +1,17 @@
+{
+  "name": "Redact",
+  "icon": "eye.slash.fill",
+  "color": "rgba(88, 86, 214, 1)",
+  "version": "0.1.0",
+  "description": "Screenshot privacy redaction: auto-detects phone numbers, ID numbers, bank cards and more, then covers them on-device.",
+  "localizedNames": {
+    "zh": "隐码",
+    "en": "Redact"
+  },
+  "localizedDescriptions": {
+    "zh": "截图隐私遮盖：自动识别手机号、身份证、银行卡等敏感信息并打码，全程在设备本地完成。",
+    "en": "Screenshot privacy redaction: auto-detects phone numbers, ID numbers, bank cards and more, then covers them on-device."
+  },
+  "runInApp": true,
+  "intentInputTypes": ["Images"]
+}
