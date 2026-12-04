@@ -19,7 +19,9 @@ import {
   Spacer,
   GeometryReader,
   Button,
+  Link,
   Menu,
+  Script,
   Toggle,
   Picker,
   ColorPicker,
@@ -34,6 +36,16 @@ import {
 } from "scripting"
 
 import { prepare, readLines, detectFaceRects, recognizeRegionText, type PreparedImage } from "./lib/ocr"
+import {
+  MAIN_APP_PREPARE_LIMITS,
+  SHARE_EXT_PREPARE_LIMITS,
+  cleanupHandoffFileIfOwned,
+  formatHandoffSummary,
+  isWithinShareBudget,
+  loadPreparedFromPath,
+  probeImageFile,
+  stageHandoffUrl,
+} from "./lib/handoff"
 import {
   findingsFromLines,
   findingsFromFaces,
@@ -67,7 +79,6 @@ import { t, setLanguagePreference } from "./lib/i18n"
 import type { Finding, MaskStyle, PixelRect } from "./lib/types"
 
 const LANGUAGES = ["zh-Hans", "zh-Hant", "en-US"]
-const SHARE_EXT_MAX_LONG_SIDE = 2880
 
 const SUPPORTS_GLASS: boolean = (() => {
   try {
@@ -299,11 +310,23 @@ function maskSnippet(f: Finding): string {
 function Screen({
   onClose,
   initialImage,
+  initialPrepared,
+  initialPath,
+  initialHandoffUrl,
+  initialHandoffDetail,
   isShareExtension = false,
 }: {
   onClose: () => void
   /** Image passed explicitly from Share Sheet / Shortcuts. */
   initialImage?: UIImage | null
+  /** Pre-normalized image prepared in Share Extension without holding raw full-res bitmap. */
+  initialPrepared?: PreparedImage | null
+  /** File path passed from Share Sheet (or Main App handoff). */
+  initialPath?: string | null
+  /** Deep link URL to resume this image in the Main App when Share Sheet exceeds memory limits. */
+  initialHandoffUrl?: string | null
+  /** Human-readable pixel/size summary for the staged handoff image. */
+  initialHandoffDetail?: string | null
   /** Running in-place inside the iOS Share Extension (`runInApp: false`). */
   isShareExtension?: boolean
 }) {
@@ -338,12 +361,38 @@ function Screen({
 
   // Cached baked output; invalidated whenever findings, style, or solid color changes.
   const [exportImage, setExportImage] = useState<UIImage | null>(null)
+  const [handoffUrl, setHandoffUrl] = useState<string | null>(initialHandoffUrl ?? null)
+  const [handoffDetail, setHandoffDetail] = useState<string>(initialHandoffDetail ?? "")
+  const sourcePathRef = useRef<string | null>(null)
 
   const notify = useCallback((message: string) => {
     setToast(message)
     setToastShown(true)
     setTimeout(() => setToastShown(false), 2200)
   }, [])
+
+  const triggerExtensionHandoff = useCallback(async (): Promise<boolean> => {
+    const src = sourcePathRef.current
+    if (!isShareExtension || src == null) return false
+    const meta = await probeImageFile(src)
+    const url = await stageHandoffUrl(src)
+    if (url == null) return false
+    try {
+      if (await Safari.openURL(url)) {
+        onClose()
+        return true
+      }
+    } catch (e) {
+      console.warn("Safari.openURL fallback failed", e)
+    }
+    setPrep(null)
+    setExportImage(null)
+    setBusy(null)
+    setAiNote("")
+    setHandoffDetail(formatHandoffSummary(meta))
+    setHandoffUrl(url)
+    return true
+  }, [isShareExtension, onClose])
 
   const currentSolidRgb = useCallback((): [number, number, number] => {
     return colorIndex < 0 ? parseColorToRgb(String(customColor)) : COLORS[colorIndex].rgb
@@ -357,13 +406,17 @@ function Screen({
       setExportImage(baked)
       return baked
     } catch (e) {
+      if (isShareExtension && sourcePathRef.current != null) {
+        void triggerExtensionHandoff()
+        return null
+      }
       notify(t("generate_failed", { msg: String(e) }))
       return null
     }
-  }, [prep, findings, style, currentSolidRgb, exportImage, notify])
+  }, [prep, findings, style, currentSolidRgb, exportImage, isShareExtension, triggerExtensionHandoff, notify])
 
-  const load = useCallback(
-    async (raw: UIImage) => {
+  const runDetection = useCallback(
+    async (prepared: PreparedImage) => {
       setShowCheck(false)
       setShowExport(false)
       setManualMode(false)
@@ -372,25 +425,29 @@ function Screen({
       setExpandedKinds({})
       setAiNote("")
       setExportImage(null)
+      setHandoffUrl(null)
       setBusy(t("status_recognizing"))
       try {
-        const prepared = prepare(raw, isShareExtension ? SHARE_EXT_MAX_LONG_SIDE : undefined)
         setPrep(prepared)
         setAmbient(extractAmbientPalette(prepared.image))
 
-        const [lines, faceRects] = await Promise.all([
-          readLines(prepared, LANGUAGES),
-          detectFaceRects(prepared),
-        ])
+        // In Share Extensions (~120 MB Jetsam cap), run Vision text OCR and face detection sequentially
+        // so cold-start ML model & pixel buffers don't peak concurrently on first run.
+        const lines = isShareExtension
+          ? await readLines(prepared, LANGUAGES)
+          : undefined
+        const [finalLines, faceRects] = isShareExtension
+          ? [lines!, await detectFaceRects(prepared)]
+          : await Promise.all([readLines(prepared, LANGUAGES), detectFaceRects(prepared)])
         const curSettings = settingsRef.current
         const faceHits = findingsFromFaces(faceRects, curSettings, t("kind_face"))
-        const ruleHits = findingsFromLines(lines, curSettings)
+        const ruleHits = findingsFromLines(finalLines, curSettings)
         let merged = dedupe(faceHits.concat(ruleHits))
 
         // If a physical ID card was detected but full-image OCR missed the name (e.g. wavy guilloche or vertical framing),
         // re-OCR the cropped/upscaled ID Name slot and fall back to the standard GB Name-slot region if unreadable.
         if (!merged.some(f => f.kind === "name")) {
-          const idNameSlot = inferIdCardNameSlot(lines, faceRects, {
+          const idNameSlot = inferIdCardNameSlot(finalLines, faceRects, {
             width: prepared.width,
             height: prepared.height,
           })
@@ -404,12 +461,12 @@ function Screen({
         setBusy(null)
 
         const skipAiForMemory = isShareExtension && prepared.width * prepared.height > 4_800_000
-        if (isAiAvailable() && !skipAiForMemory && lines.length > 0) {
+        if (isAiAvailable() && !skipAiForMemory && finalLines.length > 0) {
           setAiNote(t("status_ai_scanning"))
-          const hits = await scanWithAi(lines)
+          const hits = await scanWithAi(finalLines)
           if (hits.length > 0) {
             const latestSettings = settingsRef.current
-            setFindings(prev => dedupe(prev.concat(findingsFromAi(lines, hits, latestSettings))))
+            setFindings(prev => dedupe(prev.concat(findingsFromAi(finalLines, hits, latestSettings))))
             setAiNote(t("status_ai_added", { n: hits.length }))
             setTimeout(() => setAiNote(""), 1800)
           } else {
@@ -419,10 +476,58 @@ function Screen({
       } catch (e) {
         setBusy(null)
         setAiNote("")
+        if (isShareExtension && sourcePathRef.current != null) {
+          if (await triggerExtensionHandoff()) return
+        }
         notify(t("recognize_failed", { msg: String(e) }))
       }
     },
-    [isShareExtension, notify],
+    [isShareExtension, triggerExtensionHandoff, notify],
+  )
+
+  const load = useCallback(
+    async (raw: UIImage) => {
+      try {
+        const prepared = prepare(
+          raw,
+          isShareExtension ? SHARE_EXT_PREPARE_LIMITS : MAIN_APP_PREPARE_LIMITS,
+        )
+        await runDetection(prepared)
+      } catch (e) {
+        setBusy(null)
+        setAiNote("")
+        if (isShareExtension && sourcePathRef.current != null) {
+          if (await triggerExtensionHandoff()) return
+        }
+        notify(t("recognize_failed", { msg: String(e) }))
+      }
+    },
+    [isShareExtension, runDetection, triggerExtensionHandoff, notify],
+  )
+
+  const loadFromPath = useCallback(
+    async (path: string) => {
+      if (isShareExtension) sourcePathRef.current = path
+      setBusy(t("status_loading"))
+      try {
+        const constraints = isShareExtension ? SHARE_EXT_PREPARE_LIMITS : MAIN_APP_PREPARE_LIMITS
+        const prepared = await loadPreparedFromPath(path, constraints)
+        if (!isShareExtension) cleanupHandoffFileIfOwned(path)
+        if (prepared != null && (!isShareExtension || isWithinShareBudget(prepared))) {
+          await runDetection(prepared)
+          return
+        }
+        if (isShareExtension && (await triggerExtensionHandoff())) return
+        setBusy(null)
+        notify(t("recognize_failed", { msg: "unreadable image" }))
+      } catch (e) {
+        if (!isShareExtension) cleanupHandoffFileIfOwned(path)
+        setBusy(null)
+        if (isShareExtension && (await triggerExtensionHandoff())) return
+        notify(t("recognize_failed", { msg: String(e) }))
+      }
+    },
+    [isShareExtension, runDetection, triggerExtensionHandoff, notify],
   )
 
   const bootedRef = useRef(false)
@@ -432,6 +537,15 @@ function Screen({
     let cancelled = false
 
     async function boot() {
+      if (initialHandoffUrl != null) return
+      if (initialPrepared != null) {
+        await runDetection(initialPrepared)
+        return
+      }
+      if (initialPath != null && initialPath.length > 0) {
+        await loadFromPath(initialPath)
+        return
+      }
       if (initialImage != null) {
         await load(initialImage)
         return
@@ -456,7 +570,17 @@ function Screen({
     return () => {
       cancelled = true
     }
-  }, [load, initialImage, isShareExtension])
+  }, [initialHandoffUrl, initialPrepared, initialPath, initialImage, isShareExtension, load, loadFromPath, runDetection])
+
+  useEffect(() => {
+    if (isShareExtension || typeof Script?.onResume !== "function") return
+    return Script.onResume(event => {
+      const next = event?.queryParameters?.handoffPath
+      if (typeof next === "string" && next.length > 0) {
+        void loadFromPath(next)
+      }
+    })
+  }, [isShareExtension, loadFromPath])
 
   const updateLanguage = useCallback((lang: LanguagePreference) => {
     hapticLight()
@@ -938,62 +1062,140 @@ function Screen({
 
         <Spacer />
 
-        <VStack spacing={10}>
-          <ZStack
-            frame={{ width: 64, height: 64 }}
-            background={{
-              style: "systemIndigo",
-              shape: { type: "rect", cornerRadius: 18, style: "continuous" },
-            }}
-            shadow={{ color: "rgba(88, 86, 214, 0.34)", radius: 14, y: 6 }}
-          >
-            <Image systemName="eye.slash.fill" font="title2" fontWeight="bold" foregroundStyle="white" />
-          </ZStack>
+        {handoffUrl != null ? (
+          <>
+            <VStack spacing={10}>
+              <ZStack
+                frame={{ width: 64, height: 64 }}
+                background={{
+                  style: "systemIndigo",
+                  shape: { type: "rect", cornerRadius: 18, style: "continuous" },
+                }}
+                shadow={{ color: "rgba(88, 86, 214, 0.34)", radius: 14, y: 6 }}
+              >
+                <Image
+                  systemName="arrow.up.forward.app.fill"
+                  font="title2"
+                  fontWeight="bold"
+                  foregroundStyle="white"
+                />
+              </ZStack>
 
-          <Text font="title" fontWeight="bold" foregroundStyle="label">
-            {t("app_name")}
-          </Text>
+              <Text font="title3" fontWeight="bold" foregroundStyle="label">
+                {t("handoff_title")}
+              </Text>
 
-          <Text
-            font="subheadline"
-            fontWeight="medium"
-            foregroundStyle="secondaryLabel"
-            multilineTextAlignment="center"
-            padding={{ horizontal: 16 }}
-          >
-            {t("empty_subtitle")}
-          </Text>
-        </VStack>
+              <Text
+                font="subheadline"
+                fontWeight="medium"
+                foregroundStyle="secondaryLabel"
+                multilineTextAlignment="center"
+                padding={{ horizontal: 20 }}
+              >
+                {t("handoff_subtitle")}
+              </Text>
 
-        <VStack spacing={11} padding={{ top: 6 }}>
-          {!isShareExtension
-            ? renderHomeActionButton({
-                icon: "photo.badge.plus",
-                title: t("pick_photo"),
-                prominent: true,
+              {handoffDetail.length > 0 ? (
+                <Text
+                  font="caption"
+                  fontWeight="semibold"
+                  foregroundStyle="secondaryLabel"
+                  padding={{ horizontal: 10, vertical: 5 }}
+                  background={{
+                    style: "regularMaterial",
+                    shape: "capsule",
+                  }}
+                >
+                  {handoffDetail}
+                </Text>
+              ) : null}
+            </VStack>
+
+            <VStack spacing={11} padding={{ top: 8 }}>
+              <Link url={handoffUrl}>
+                <HStack
+                  alignment="center"
+                  spacing={8}
+                  frame={{ width: innerBtnWidth + 24, height: 48, alignment: "center" }}
+                  background={{
+                    style: "systemIndigo",
+                    shape: "capsule",
+                  }}
+                  shadow={{ color: "rgba(88, 86, 214, 0.30)", radius: 12, y: 4 }}
+                >
+                  <Image
+                    systemName="arrow.up.forward.app.fill"
+                    font="subheadline"
+                    fontWeight="semibold"
+                    foregroundStyle="white"
+                  />
+                  <Text font="body" fontWeight="semibold" foregroundStyle="white" lineLimit={1}>
+                    {t("handoff_open_app")}
+                  </Text>
+                </HStack>
+              </Link>
+            </VStack>
+          </>
+        ) : (
+          <>
+            <VStack spacing={10}>
+              <ZStack
+                frame={{ width: 64, height: 64 }}
+                background={{
+                  style: "systemIndigo",
+                  shape: { type: "rect", cornerRadius: 18, style: "continuous" },
+                }}
+                shadow={{ color: "rgba(88, 86, 214, 0.34)", radius: 14, y: 6 }}
+              >
+                <Image systemName="eye.slash.fill" font="title2" fontWeight="bold" foregroundStyle="white" />
+              </ZStack>
+
+              <Text font="title" fontWeight="bold" foregroundStyle="label">
+                {t("app_name")}
+              </Text>
+
+              <Text
+                font="subheadline"
+                fontWeight="medium"
+                foregroundStyle="secondaryLabel"
+                multilineTextAlignment="center"
+                padding={{ horizontal: 16 }}
+              >
+                {t("empty_subtitle")}
+              </Text>
+            </VStack>
+
+            <VStack spacing={11} padding={{ top: 6 }}>
+              {!isShareExtension
+                ? renderHomeActionButton({
+                    icon: "photo.badge.plus",
+                    title: t("pick_photo"),
+                    prominent: true,
+                    innerWidth: innerBtnWidth,
+                    action: chooseImage,
+                  })
+                : null}
+
+              {renderHomeActionButton({
+                icon: "doc.on.clipboard",
+                title: t("paste"),
+                prominent: isShareExtension,
                 innerWidth: innerBtnWidth,
-                action: chooseImage,
-              })
-            : null}
+                action: pasteImage,
+              })}
 
-          {renderHomeActionButton({
-            icon: "doc.on.clipboard",
-            title: t("paste"),
-            prominent: isShareExtension,
-            innerWidth: innerBtnWidth,
-            action: pasteImage,
-          })}
-
-          {!isShareExtension
-            ? renderHomeActionButton({
-                icon: "sparkles.rectangle.stack",
-                title: t("source_latest"),
-                prominent: false,
-                innerWidth: innerBtnWidth,
-                action: loadLatest,
-              })
-            : null}
-        </VStack>
+              {!isShareExtension
+                ? renderHomeActionButton({
+                    icon: "sparkles.rectangle.stack",
+                    title: t("source_latest"),
+                    prominent: false,
+                    innerWidth: innerBtnWidth,
+                    action: loadLatest,
+                  })
+                : null}
+            </VStack>
+          </>
+        )}
 
         <Spacer />
 
@@ -1002,14 +1204,14 @@ function Screen({
             <ProgressView progressViewStyle="circular" scaleEffect={0.72} />
             <Text font="caption" fontWeight="medium" foregroundStyle="label">{busy}</Text>
           </HStack>
-        ) : (
+        ) : handoffUrl == null ? (
           <HStack spacing={5}>
             <Image systemName="sparkles" font="caption" foregroundStyle="secondaryLabel" />
             <Text font="caption" fontWeight="medium" foregroundStyle="secondaryLabel">
               {t("empty_share_tip")}
             </Text>
           </HStack>
-        )}
+        ) : null}
       </VStack>
     )
   }
@@ -2215,9 +2417,17 @@ function Screen({
 
 export default function App({
   initialImage,
+  initialPrepared,
+  initialPath,
+  initialHandoffUrl,
+  initialHandoffDetail,
   isShareExtension = false,
 }: {
   initialImage?: UIImage | null
+  initialPrepared?: PreparedImage | null
+  initialPath?: string | null
+  initialHandoffUrl?: string | null
+  initialHandoffDetail?: string | null
   isShareExtension?: boolean
 }) {
   const dismiss = Navigation.useDismiss()
@@ -2225,6 +2435,10 @@ export default function App({
     <Screen
       onClose={dismiss}
       initialImage={initialImage}
+      initialPrepared={initialPrepared}
+      initialPath={initialPath}
+      initialHandoffUrl={initialHandoffUrl}
+      initialHandoffDetail={initialHandoffDetail}
       isShareExtension={isShareExtension}
     />
   )

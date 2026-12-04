@@ -11,29 +11,138 @@ export interface PreparedImage {
   scale: number
 }
 
-/**
- * Bakes the EXIF orientation into the pixels so Vision boxes and our own pixel
- * work share one coordinate space (top-left origin, pixels).
- * Optional `maxLongSidePx` caps decoded resolution in memory-constrained Share Extensions.
- */
-export function prepare(image: UIImage, maxLongSidePx?: number): PreparedImage {
-  let upright = image
-  const rawScale = image.scale > 0 ? image.scale : 1
-  const rawLongPx = Math.max(image.width * rawScale, image.height * rawScale)
-  const clampRatio =
-    maxLongSidePx != null && maxLongSidePx > 0 && rawLongPx > maxLongSidePx
-      ? maxLongSidePx / rawLongPx
-      : 1
+export interface PrepareConstraints {
+  maxLongSidePx?: number
+  maxPixels?: number
+}
 
-  try {
-    const rendered = image.renderedIn({
-      width: Math.max(1, image.width * clampRatio),
-      height: Math.max(1, image.height * clampRatio),
-    })
-    if (rendered != null) upright = rendered
-  } catch (e) {
-    console.warn("normalize image failed", e)
+const MAX_PIXEL_BUFFER_BYTES = 64 * 1024 * 1024
+
+function resolveClampRatio(
+  rawW: number,
+  rawH: number,
+  constraints?: number | PrepareConstraints,
+): number {
+  const maxLongSidePx = typeof constraints === "number" ? constraints : constraints?.maxLongSidePx
+  const maxPixels = typeof constraints === "number" ? undefined : constraints?.maxPixels
+  const rawLongPx = Math.max(rawW, rawH)
+  const rawPixels = rawW * rawH
+  let ratio = 1
+  if (maxLongSidePx != null && maxLongSidePx > 0 && rawLongPx > maxLongSidePx) {
+    ratio = Math.min(ratio, maxLongSidePx / rawLongPx)
   }
+  if (maxPixels != null && maxPixels > 0 && rawPixels > maxPixels) {
+    ratio = Math.min(ratio, Math.sqrt(maxPixels / rawPixels))
+  }
+  return ratio
+}
+
+/**
+ * Downsamples large images with UIImage.preparingThumbnail so ImageIO can sub-sample
+ * JPEG/HEIF frames without decompressing a multi-megapixel bitmap into RAM first.
+ */
+function downsampleThumbnail(image: UIImage, targetLongPx: number, rawLongPx: number): UIImage | null {
+  if (typeof image.preparingThumbnail !== "function") return null
+  try {
+    const first = image.preparingThumbnail({ width: targetLongPx, height: targetLongPx })
+    if (first == null) return null
+    const s1 = first.scale > 0 ? first.scale : 1
+    const long1 = Math.max(first.width * s1, first.height * s1)
+    if (long1 > targetLongPx * 1.25) {
+      // If UIKit multiplied `size` by screen scale (e.g. 3x) and clamped against rawLongPx,
+      // step down by the 3x factor directly instead of deriving a ratio from the clamped size.
+      const clampedAtSource = rawLongPx > 0 && long1 >= rawLongPx * 0.98
+      const adjusted = Math.max(
+        1,
+        Math.round(clampedAtSource ? targetLongPx / 3 : (targetLongPx * targetLongPx) / long1),
+      )
+      return image.preparingThumbnail({ width: adjusted, height: adjusted }) ?? first
+    }
+    return first
+  } catch (e) {
+    console.warn("preparingThumbnail failed", e)
+    return null
+  }
+}
+
+function normalizeViaPixels(image: UIImage, targetScale = 1): UIImage | null {
+  if (typeof image.toPixels !== "function" || typeof UIImage.fromPixels !== "function") {
+    return null
+  }
+  try {
+    const scale = image.scale > 0 ? image.scale : 1
+    const estBytes = Math.round(image.width * scale) * Math.round(image.height * scale) * 4
+    if (estBytes > MAX_PIXEL_BUFFER_BYTES) return null
+    const px = image.toPixels({ colorSpace: "sRGB" })
+    if (px == null || px.width * px.height * 4 > MAX_PIXEL_BUFFER_BYTES) return null
+    return UIImage.fromPixels({
+      width: px.width,
+      height: px.height,
+      data: px.data,
+      colorSpace: "sRGB",
+      scale: targetScale,
+    })
+  } catch (e) {
+    console.warn("normalizeViaPixels failed", e)
+    return null
+  }
+}
+
+/**
+ * Bakes EXIF orientation into upright RGBA8 sRGB pixels so Vision boxes and pixel
+ * edits share one top-left coordinate space, while avoiding oversized intermediate
+ * canvases in memory-constrained Share Extensions.
+ */
+export function prepare(
+  image: UIImage,
+  constraints?: number | PrepareConstraints,
+): PreparedImage {
+  const rawScale = image.scale > 0 ? image.scale : 1
+  const rawW = Math.max(1, image.width * rawScale)
+  const rawH = Math.max(1, image.height * rawScale)
+  const clampRatio = resolveClampRatio(rawW, rawH, constraints)
+  const orientation = image.imageOrientation ?? "up"
+
+  let upright = image
+
+  if (clampRatio >= 0.999 && orientation === "up") {
+    // Fast path for upright screenshots within pixel budget: avoid duplicating bitmap.
+    const scale = upright.scale > 0 ? upright.scale : 1
+    return {
+      image: upright,
+      width: Math.max(1, Math.round(upright.width * scale)),
+      height: Math.max(1, Math.round(upright.height * scale)),
+      scale,
+    }
+  }
+
+  let working: UIImage = image
+  if (clampRatio < 0.999) {
+    const rawLong = Math.max(rawW, rawH)
+    const targetLongPx = Math.max(1, Math.round(rawLong * clampRatio))
+    const thumb = downsampleThumbnail(image, targetLongPx, rawLong)
+    if (thumb != null) working = thumb
+  }
+
+  const normalized = normalizeViaPixels(working, 1)
+  if (normalized != null) {
+    upright = normalized
+  } else {
+    try {
+      const workScale = working.scale > 0 ? working.scale : 1
+      const ratio = working === image ? clampRatio : 1
+      const rendered = working.renderedIn({
+        width: Math.max(1, (working.width * ratio) / (working === image ? 1 : workScale)),
+        height: Math.max(1, (working.height * ratio) / (working === image ? 1 : workScale)),
+      })
+      if (rendered != null) upright = rendered
+      else upright = working
+    } catch (e) {
+      console.warn("normalize image failed", e)
+      upright = working
+    }
+  }
+
   const scale = upright.scale > 0 ? upright.scale : 1
   return {
     image: upright,
@@ -48,6 +157,8 @@ const VISION_LONG_SIDE = 3000
 function downscaledForVision(prep: PreparedImage): UIImage {
   const long = Math.max(prep.width, prep.height)
   if (long <= VISION_LONG_SIDE) return prep.image
+  const thumb = downsampleThumbnail(prep.image, VISION_LONG_SIDE, long)
+  if (thumb != null) return thumb
   const k = VISION_LONG_SIDE / long
   try {
     const smaller = prep.image.renderedIn({
@@ -86,13 +197,14 @@ function visionBoxToPixels(
 /** Runs Vision OCR and maps every line box into full-resolution pixels. */
 export async function readLines(prep: PreparedImage, languages: string[]): Promise<TextLine[]> {
   const target = downscaledForVision(prep)
-  const result = await Vision.recognizeText(target, {
+  const recognizeOptions = {
     recognitionLevel: "accurate",
     recognitionLanguages: languages,
     usesLanguageCorrection: false,
     minimumTextHeight: 0.01,
     includeRangeGeometry: true,
-  })
+  } as RecognizeTextOptions
+  const result = await Vision.recognizeText(target, recognizeOptions)
 
   const lines: TextLine[] = []
   for (const candidate of result.candidates) {
@@ -101,15 +213,20 @@ export async function readLines(prep: PreparedImage, languages: string[]): Promi
     const rect = visionBoxToPixels(box, prep)
     if (rect.width < 2 || rect.height < 2) continue
 
+    const rangeFn = (candidate as {
+      boundingBoxForRange?: (range: { location: number; length: number }) => {
+        boundingBox?: { x: number; y: number; width: number; height: number }
+      } | null
+    }).boundingBoxForRange
     let rangeRect: ((start: number, end: number) => PixelRect | null) | undefined
-    if (typeof candidate.boundingBoxForRange === "function") {
+    if (typeof rangeFn === "function") {
       const textLen = candidate.content.length
       rangeRect = (start: number, end: number): PixelRect | null => {
         try {
           const s = Math.max(0, Math.min(textLen, Math.trunc(start)))
           const e = Math.max(s, Math.min(textLen, Math.trunc(end)))
           if (e <= s) return null
-          const quad = candidate.boundingBoxForRange!({ location: s, length: e - s })
+          const quad = rangeFn({ location: s, length: e - s })
           if (quad == null || quad.boundingBox == null) return null
           const raw = visionBoxToPixels(quad.boundingBox, prep)
           if (raw.width < 2 || raw.height < 2) return null

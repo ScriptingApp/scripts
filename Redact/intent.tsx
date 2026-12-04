@@ -1,59 +1,34 @@
-import { Navigation, Script, Intent } from "scripting"
+import { Navigation, Script } from "scripting"
 import App from "./App"
+import { formatHandoffSummary, resolveShareExtensionEntry } from "./lib/handoff"
 
-function normalizeLocalPath(raw: string): string {
-  const s = raw.trim()
-  if (s.startsWith("file://")) {
-    try {
-      return decodeURIComponent(s.replace(/^file:\/\//, ""))
-    } catch {
-      return s.replace(/^file:\/\//, "")
-    }
-  }
-  return s
-}
-
-function loadImageAtPath(rawPath: string): UIImage | null {
-  const path = normalizeLocalPath(rawPath)
-  if (path.length === 0) return null
-  const direct = UIImage.fromFile(path)
-  if (direct != null) return direct
-  try {
-    const data = Data.fromFile(path)
-    if (data != null) return UIImage.fromData(data)
-  } catch {}
-  return null
-}
-
-// 从系统「分享」面板 / 快捷指令原地接收图片并直接弹出隐码卡片（runInApp: false，不跳转主应用）。
-// 优先按文件路径按需读取（兼容相册图片 Images 及文件管理器/微信等传来的 JPEG/PNG/HEIC 文件 FileURLs/Files），
-// 避免访问 Intent.imagesParameter 在分享扩展内额外缓存整张解码大图。
-function readSharedImage(): UIImage | null {
-  try {
-    if (Intent?.imagePathsParameter && Intent.imagePathsParameter.length > 0) {
-      const fromPath = loadImageAtPath(Intent.imagePathsParameter[0])
-      if (fromPath != null) return fromPath
-    }
-    if (Intent?.fileURLsParameter && Intent.fileURLsParameter.length > 0) {
-      const fromFile = loadImageAtPath(Intent.fileURLsParameter[0])
-      if (fromFile != null) return fromFile
-    }
-    const sc = (Intent as any)?.shortcutParameter
-    if (sc != null && typeof sc.value === "string") {
-      const fromShortcut = loadImageAtPath(sc.value)
-      if (fromShortcut != null) return fromShortcut
-    }
-    if (Intent?.imagesParameter && Intent.imagesParameter.length > 0) {
-      return Intent.imagesParameter[0]
-    }
-  } catch (e) {
-    console.warn("read intent input failed", e)
-  }
-  return null
-}
-
+// 优先直接在系统「分享」面板 / 快捷指令原地加载并打码（runInApp: false）。
+// 若图片分辨率/体积超过扩展内存安全上限则跳过解码、直接拉起主应用；
+// 正常范围的图片立即挂载界面并在扩展内异步降采样与顺序识别，降低首次冷启动并发峰值。
 async function run() {
-  const initialImage = readSharedImage()
+  const entry = await resolveShareExtensionEntry()
+
+  if (entry.kind === "handoff") {
+    let opened = false
+    try {
+      opened = await Safari.openURL(entry.url)
+    } catch (e) {
+      console.warn("Safari.openURL handoff failed", e)
+    }
+    if (opened) {
+      Script.exit()
+      return
+    }
+    await Navigation.present(
+      <App
+        initialHandoffUrl={entry.url}
+        initialHandoffDetail={formatHandoffSummary(entry.meta)}
+        isShareExtension={Script.env === "intent"}
+      />,
+    )
+    Script.exit()
+    return
+  }
 
   // 分享扩展内不会弹出授权窗；若主应用此前已授过相册权限则可直接用于保存。
   try {
@@ -63,7 +38,11 @@ async function run() {
   }
 
   await Navigation.present(
-    <App initialImage={initialImage} isShareExtension={Script.env === "intent"} />,
+    <App
+      initialPath={entry.kind === "path" ? entry.path : null}
+      initialPrepared={entry.kind === "prepared" ? entry.prepared : null}
+      isShareExtension={Script.env === "intent"}
+    />,
   )
   Script.exit()
 }
