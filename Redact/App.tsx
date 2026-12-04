@@ -863,15 +863,17 @@ function Screen({
           SUPPORTS_GLASS || prominent ? undefined : { style: "regularMaterial", shape: "capsule" }
         }
       >
-        <HStack alignment="center" spacing={8} frame={{ width: innerWidth, height: 26 }}>
-          <ZStack frame={{ width: 24, height: 24 }}>
-            <Image
-              systemName={icon}
-              font="subheadline"
-              fontWeight="semibold"
-              foregroundStyle={iconFg}
-            />
-          </ZStack>
+        <HStack
+          alignment="center"
+          spacing={8}
+          frame={{ width: innerWidth, height: 26, alignment: "center" }}
+        >
+          <Image
+            systemName={icon}
+            font="subheadline"
+            fontWeight="semibold"
+            foregroundStyle={iconFg}
+          />
 
           <Text
             font="body"
@@ -879,13 +881,9 @@ function Screen({
             foregroundStyle={fg}
             lineLimit={1}
             minScaleFactor={0.82}
-            multilineTextAlignment="center"
-            frame={{ maxWidth: "infinity", height: 26, alignment: "center" }}
           >
             {title}
           </Text>
-
-          <Rectangle fill="clear" frame={{ width: 24, height: 24 }} />
         </HStack>
       </Button>
     )
