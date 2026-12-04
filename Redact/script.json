@@ -13,5 +13,5 @@
     "en": "Screenshot privacy redaction: auto-detects phone numbers, ID numbers, bank cards and more, then covers them on-device."
   },
   "runInApp": false,
-  "intentInputTypes": ["Images"]
+  "intentInputTypes": ["Images", "FileURLs", "Files"]
 }

@@ -26,6 +26,59 @@ function fillRect(
   }
 }
 
+const RAINBOW_STOPS: [number, [number, number, number]][] = [
+  [0.0, [255, 59, 48]],
+  [0.17, [255, 149, 0]],
+  [0.34, [255, 204, 0]],
+  [0.52, [52, 199, 89]],
+  [0.7, [0, 148, 255]],
+  [0.86, [88, 86, 214]],
+  [1.0, [175, 82, 222]],
+]
+
+function sampleRainbow(t: number): [number, number, number] {
+  const clamped = Math.max(0, Math.min(1, t))
+  for (let i = 0; i < RAINBOW_STOPS.length - 1; i++) {
+    const [t0, c0] = RAINBOW_STOPS[i]
+    const [t1, c1] = RAINBOW_STOPS[i + 1]
+    if (clamped <= t1) {
+      const u = t1 > t0 ? (clamped - t0) / (t1 - t0) : 0
+      return [
+        Math.round(c0[0] + (c1[0] - c0[0]) * u),
+        Math.round(c0[1] + (c1[1] - c0[1]) * u),
+        Math.round(c0[2] + (c1[2] - c0[2]) * u),
+      ]
+    }
+  }
+  return RAINBOW_STOPS[RAINBOW_STOPS.length - 1][1]
+}
+
+function rainbowRect(
+  out: Uint8Array,
+  width: number,
+  box: { x0: number; y0: number; x1: number; y1: number },
+) {
+  const dw = Math.max(1, box.x1 - box.x0)
+  const rowLut = new Uint8Array(dw * 3)
+  const denom = Math.max(1, dw - 1)
+  for (let x = 0; x < dw; x++) {
+    const [r, g, b] = sampleRainbow(x / denom)
+    const o = x * 3
+    rowLut[o] = r
+    rowLut[o + 1] = g
+    rowLut[o + 2] = b
+  }
+  for (let y = box.y0; y < box.y1; y++) {
+    let i = (y * width + box.x0) * 4
+    for (let x = 0, o = 0; x < dw; x++, i += 4, o += 3) {
+      out[i] = rowLut[o]
+      out[i + 1] = rowLut[o + 1]
+      out[i + 2] = rowLut[o + 2]
+      out[i + 3] = 255
+    }
+  }
+}
+
 function mosaicRect(
   out: Uint8Array,
   width: number,
@@ -71,7 +124,6 @@ function blurRect(
   prep: PreparedImage,
   out: Uint8Array,
   width: number,
-  height: number,
   rect: PixelRect,
   box: { x0: number; y0: number; x1: number; y1: number },
   radiusPx: number,
@@ -134,14 +186,25 @@ export function renderMasked(
   const kx = width / Math.max(1, prep.width)
   const ky = height / Math.max(1, prep.height)
 
-  // Cell size from the median text height, so a small font does not become a smear.
-  const heights = enabled.map(f => f.rect.height).sort((a, b) => a - b)
+  // Base cell size from median text height; faces and large manual regions scale up proportionally.
+  const textFindings = enabled.filter(f => f.kind !== "face" && f.kind !== "manual")
+  const heights = (textFindings.length > 0 ? textFindings : enabled)
+    .map(f => f.rect.height)
+    .sort((a, b) => a - b)
   const median = heights[Math.floor(heights.length / 2)] || 16
-  const cell = Math.max(6, Math.min(48, Math.round(median * 0.55)))
-  const radius = Math.max(6, Math.round(median * 0.9))
+  const baseCell = Math.max(6, Math.min(48, Math.round(median * 0.55)))
+  const baseRadius = Math.max(6, Math.round(median * 0.9))
 
   for (const finding of enabled) {
     const box = clampRect(finding.rect, width, height, kx, ky)
+    const boxShortSide = Math.min(box.x1 - box.x0, box.y1 - box.y0)
+    const isAreaRegion = finding.kind === "face" || finding.kind === "manual"
+    const cell = isAreaRegion
+      ? Math.max(baseCell, Math.min(64, Math.round(boxShortSide * 0.16)))
+      : baseCell
+    const radius = isAreaRegion
+      ? Math.max(baseRadius, Math.min(72, Math.round(boxShortSide * 0.24)))
+      : baseRadius
     const rect: PixelRect = {
       x: box.x0 / kx,
       y: box.y0 / ky,
@@ -150,10 +213,12 @@ export function renderMasked(
     }
     if (style === "solid") {
       fillRect(out, width, box, color)
+    } else if (style === "rainbow") {
+      rainbowRect(out, width, box)
     } else if (style === "blur") {
       let ok = false
       try {
-        ok = blurRect(prep, out, width, height, rect, box, radius)
+        ok = blurRect(prep, out, width, rect, box, radius)
       } catch (e) {
         console.warn("blur failed, falling back to mosaic", e)
       }
@@ -164,9 +229,4 @@ export function renderMasked(
   }
 
   return UIImage.fromRGBA(width, height, out)
-}
-
-export function encode(image: UIImage, asJpeg: boolean): Data | null {
-  if (asJpeg) return image.toJPEGData(0.92)
-  return image.toPNGData()
 }
