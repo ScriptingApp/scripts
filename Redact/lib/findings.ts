@@ -15,7 +15,7 @@ import {
 } from "./rules"
 import { scanWithSystemNlp } from "./ner"
 import { shouldAutoEnableKind, type RedactSettings, DEFAULT_SETTINGS } from "./settings"
-import type { Finding, FindingKind, PixelRect, TextLine } from "./types"
+import type { BarcodeObservation, Finding, FindingKind, PixelRect, TextLine } from "./types"
 import type { AiHit } from "./semantic"
 
 const MAX_FINDINGS = 180
@@ -825,6 +825,25 @@ export function findingsFromFaces(
     lineIndex: -1,
     enabled: autoOn,
     source: "face",
+  }))
+}
+
+/** Turns located QR / barcode observations into findings; payload is not shown (covered). */
+export function findingsFromBarcodes(
+  observations: BarcodeObservation[],
+  settings: RedactSettings = DEFAULT_SETTINGS,
+  label = "二维码",
+): Finding[] {
+  const autoOn = shouldAutoEnableKind("barcode", settings, false)
+  return observations.map((obs, index) => ({
+    id: `barcode-${index}`,
+    kind: "barcode",
+    label,
+    text: `${label} #${index + 1}`,
+    rect: obs.rect,
+    lineIndex: -1,
+    enabled: autoOn,
+    source: "barcode",
   }))
 }
 

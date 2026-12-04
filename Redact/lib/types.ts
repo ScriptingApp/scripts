@@ -31,6 +31,7 @@ export type FindingKind =
   | "birthDate"
   | "address"
   | "face"
+  | "barcode"
   | "ai"
   | "manual"
 
@@ -53,7 +54,14 @@ export interface Finding {
   rect: PixelRect
   lineIndex: number
   enabled: boolean
-  source: "rule" | "ai" | "face" | "manual"
+  source: "rule" | "ai" | "face" | "barcode" | "manual"
+}
+
+/** One located machine-readable code (QR / barcode). */
+export interface BarcodeObservation {
+  rect: PixelRect
+  payload: string | null
+  symbology: string
 }
 
 export type MaskStyle = "mosaic" | "solid" | "blur" | "rainbow"

@@ -1,4 +1,4 @@
-import type { PixelRect, TextLine } from "./types"
+import type { BarcodeObservation, PixelRect, TextLine } from "./types"
 
 export interface PreparedImage {
   /** Upright image, EXIF orientation already baked in. */
@@ -345,6 +345,39 @@ export async function detectFaceRects(prep: PreparedImage): Promise<PixelRect[]>
     return rects
   } catch (e) {
     console.warn("detectFaces failed", e)
+    return []
+  }
+}
+
+/** Detects QR codes & barcodes via Vision and returns padded pixel rectangles with payloads. */
+export async function detectBarcodeRects(prep: PreparedImage): Promise<BarcodeObservation[]> {
+  try {
+    if (typeof Vision === "undefined" || typeof Vision.detectBarcodes !== "function") return []
+    const target = downscaledForVision(prep)
+    const observations = await Vision.detectBarcodes(target)
+    const out: BarcodeObservation[] = []
+    for (const obs of observations) {
+      if (obs == null || obs.boundingBox == null) continue
+      const raw = visionBoxToPixels(obs.boundingBox, prep)
+      if (raw.width < 8 || raw.height < 8) continue
+      const padX = Math.min(6, raw.width * 0.06)
+      const padY = Math.min(6, raw.height * 0.06)
+      const x = Math.max(0, raw.x - padX)
+      const y = Math.max(0, raw.y - padY)
+      out.push({
+        rect: {
+          x,
+          y,
+          width: Math.min(prep.width - x, raw.width + padX * 2),
+          height: Math.min(prep.height - y, raw.height + padY * 2),
+        },
+        payload: obs.payload,
+        symbology: String(obs.symbology ?? "barcode"),
+      })
+    }
+    return out
+  } catch (e) {
+    console.warn("detectBarcodes failed", e)
     return []
   }
 }
