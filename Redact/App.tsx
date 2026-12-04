@@ -35,7 +35,7 @@ import {
   type DynamicShapeStyle,
 } from "scripting"
 
-import { prepare, readLines, detectFaceRects, recognizeRegionText, type PreparedImage } from "./lib/ocr"
+import { prepare, readLines, detectFaceRects, detectBarcodeRects, recognizeRegionText, type PreparedImage } from "./lib/ocr"
 import {
   MAIN_APP_PREPARE_LIMITS,
   SHARE_EXT_PREPARE_LIMITS,
@@ -49,6 +49,7 @@ import {
 import {
   findingsFromLines,
   findingsFromFaces,
+  findingsFromBarcodes,
   findingsFromAi,
   inferIdCardNameSlot,
   findingFromIdNameRoi,
@@ -108,6 +109,7 @@ const COLORS: { id: string; labelKey: string; fill: Color; rgb: [number, number,
 
 const KIND_META: Record<string, { labelKey: string; icon: string; tint: Color }> = {
   face: { labelKey: "kind_face", icon: "person.crop.square.fill", tint: "systemPink" },
+  barcode: { labelKey: "kind_barcode", icon: "qrcode", tint: "systemGray" },
   phone: { labelKey: "kind_phone", icon: "phone.fill", tint: "systemBlue" },
   idCard: { labelKey: "kind_idCard", icon: "person.text.rectangle.fill", tint: "systemIndigo" },
   bankCard: { labelKey: "kind_bankCard", icon: "creditcard.fill", tint: "systemTeal" },
@@ -299,7 +301,7 @@ function shortText(text: string, limit: number): string {
 }
 
 function maskSnippet(f: Finding): string {
-  if (f.kind === "face" || f.kind === "manual") return f.text
+  if (f.kind === "face" || f.kind === "barcode" || f.kind === "manual") return f.text
   const flat = f.text.replace(/\s+/g, " ").trim()
   if (flat.length <= 4) return flat.slice(0, 1) + "••"
   const head = flat.slice(0, Math.min(3, Math.floor(flat.length / 3)))
@@ -436,13 +438,14 @@ function Screen({
         const lines = isShareExtension
           ? await readLines(prepared, LANGUAGES)
           : undefined
-        const [finalLines, faceRects] = isShareExtension
-          ? [lines!, await detectFaceRects(prepared)]
-          : await Promise.all([readLines(prepared, LANGUAGES), detectFaceRects(prepared)])
+        const [finalLines, faceRects, barcodeRects] = isShareExtension
+          ? [lines!, await detectFaceRects(prepared), await detectBarcodeRects(prepared)]
+          : await Promise.all([readLines(prepared, LANGUAGES), detectFaceRects(prepared), detectBarcodeRects(prepared)])
         const curSettings = settingsRef.current
         const faceHits = findingsFromFaces(faceRects, curSettings, t("kind_face"))
+        const barcodeHits = findingsFromBarcodes(barcodeRects, curSettings, t("kind_barcode"))
         const ruleHits = findingsFromLines(finalLines, curSettings)
-        let merged = dedupe(faceHits.concat(ruleHits))
+        let merged = dedupe(faceHits.concat(barcodeHits).concat(ruleHits))
 
         // If a physical ID card was detected but full-image OCR missed the name (e.g. wavy guilloche or vertical framing),
         // re-OCR the cropped/upscaled ID Name slot and fall back to the standard GB Name-slot region if unreadable.
