@@ -119,6 +119,45 @@ function mosaicRect(
   }
 }
 
+/** Reads independent RGBA8 top-left bytes for an image, avoiding extra Data wrappers when toPixels is available. */
+function readRgbaPixels(image: UIImage): {
+  width: number
+  height: number
+  scale: number
+  colorSpace: "sRGB" | "displayP3"
+  bytes: Uint8Array
+} | null {
+  if (typeof image.toPixels === "function") {
+    try {
+      const px = image.toPixels({ colorSpace: "sRGB" })
+      if (px != null && px.data != null) {
+        return {
+          width: px.width,
+          height: px.height,
+          scale: px.scale > 0 ? px.scale : 1,
+          colorSpace: px.colorSpace,
+          bytes: px.data,
+        }
+      }
+    } catch (e) {
+      console.warn("toPixels failed, falling back to getPixelData", e)
+    }
+  }
+  const src = image.getPixelData()
+  if (src == null) return null
+  const raw = src.data.toUint8Array()
+  if (raw == null) return null
+  const copy = new Uint8Array(raw.length)
+  copy.set(raw)
+  return {
+    width: src.width,
+    height: src.height,
+    scale: image.scale > 0 ? image.scale : 1,
+    colorSpace: "sRGB",
+    bytes: copy,
+  }
+}
+
 /** Blurs the region on a real copy of the image, then copies those pixels back. */
 function blurRect(
   prep: PreparedImage,
@@ -138,10 +177,8 @@ function blurRect(
   if (crop == null) return false
   const blurred = crop.blurred(Math.max(2, radiusPx / scale))
   if (blurred == null) return false
-  const src = blurred.getPixelData()
+  const src = readRgbaPixels(blurred)
   if (src == null) return false
-  const bytes = src.data.toUint8Array()
-  if (bytes == null) return false
 
   const dw = box.x1 - box.x0
   const dh = box.y1 - box.y0
@@ -151,9 +188,9 @@ function blurRect(
       const sx = Math.min(src.width - 1, Math.floor((x * src.width) / dw))
       const s = (sy * src.width + sx) * 4
       const d = ((box.y0 + y) * width + box.x0 + x) * 4
-      out[d] = bytes[s]
-      out[d + 1] = bytes[s + 1]
-      out[d + 2] = bytes[s + 2]
+      out[d] = src.bytes[s]
+      out[d + 1] = src.bytes[s + 1]
+      out[d + 2] = src.bytes[s + 2]
       out[d + 3] = 255
     }
   }
@@ -173,15 +210,9 @@ export function renderMasked(
   const enabled = findings.filter(f => f.enabled)
   if (enabled.length === 0) return prep.image
 
-  const pixels = prep.image.getPixelData()
-  if (pixels == null) return prep.image
-  const width = pixels.width
-  const height = pixels.height
-  const source = pixels.data.toUint8Array()
-  if (source == null) return prep.image
-
-  const out = new Uint8Array(source.length)
-  out.set(source)
+  const surface = readRgbaPixels(prep.image)
+  if (surface == null) return prep.image
+  const { width, height, bytes: out } = surface
 
   const kx = width / Math.max(1, prep.width)
   const ky = height / Math.max(1, prep.height)
@@ -228,5 +259,18 @@ export function renderMasked(
     }
   }
 
+  if (typeof UIImage.fromPixels === "function") {
+    try {
+      return UIImage.fromPixels({
+        width,
+        height,
+        data: out,
+        colorSpace: surface.colorSpace,
+        scale: surface.scale,
+      })
+    } catch (e) {
+      console.warn("UIImage.fromPixels failed, falling back to fromRGBA", e)
+    }
+  }
   return UIImage.fromRGBA(width, height, out)
 }

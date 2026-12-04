@@ -2,7 +2,7 @@
   "name": "Redact",
   "icon": "eye.slash.fill",
   "color": "rgba(88, 86, 214, 1)",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Screenshot privacy redaction: auto-detects phone numbers, ID numbers, bank cards and more, then covers them on-device.",
   "localizedNames": {
     "zh": "隐码",
@@ -13,5 +13,10 @@
     "en": "Screenshot privacy redaction: auto-detects phone numbers, ID numbers, bank cards and more, then covers them on-device."
   },
   "runInApp": false,
-  "intentInputTypes": ["Images", "FileURLs", "Files"]
+  "intentInputTypes": ["Images", "FileURLs", "Files"],
+  "remoteResource": {
+  "url": "https://github.com/ScriptingApp/scripts/tree/main/Redact",
+  "hash": "",
+  "autoUpdateInterval": 86400
+},
 }

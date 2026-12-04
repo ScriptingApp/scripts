@@ -101,6 +101,9 @@ const zh: Table = {
   settings_low_footer: "关闭默认打码的类别仍会被识别并在图上标出虚线框，需要时点一下即可遮盖。「AI 疑似补充项」仅控制不太确定的 AI 提示是否自动打码，并非 AI 总开关；支持 Apple Intelligence 的设备会自动启用 AI 辅助识别。身份证、银行卡、手机号、验证码、出生日期与密码始终受保护。",
   settings_reset: "恢复默认设置",
   settings_reset_done: "已恢复默认设置",
+  handoff_title: "请在主应用中继续处理",
+  handoff_subtitle: "分享面板内存有限，当前大图已无损暂存，点下方按钮直接进入隐码主应用完成打码。",
+  handoff_open_app: "在隐码中打开原图",
 }
 
 const en: Table = {
@@ -202,6 +205,9 @@ const en: Table = {
   settings_low_footer: "Turned-off categories are still detected as dashed candidates you can tap anytime. 'AI uncertain hints' only controls auto-cover for lower-confidence AI guesses (Apple Intelligence runs automatically on eligible devices). Phones, IDs, bank cards, OTPs, and passwords stay protected.",
   settings_reset: "Reset to Defaults",
   settings_reset_done: "Defaults restored",
+  handoff_title: "Continue in Redact App",
+  handoff_subtitle: "This image exceeds the Share Sheet memory budget. Your original file is staged—tap below to open it directly in Redact.",
+  handoff_open_app: "Open in Redact",
 }
 
 const systemTag: string =

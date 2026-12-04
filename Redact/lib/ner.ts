@@ -63,8 +63,16 @@ export function scanWithSystemNlp(lines: TextLine[]): NativeSpanHit[] {
 
   // 1. Apple Foundation NSDataDetector address pass (supports Chinese, English & multi-line addresses)
   try {
-    if (typeof TextChecking !== "undefined" && typeof TextChecking.detect === "function") {
-      const matches = TextChecking.detect(doc, ["address"])
+    const tc = (globalThis as {
+      TextChecking?: {
+        detect?: (
+          text: string,
+          types: string[],
+        ) => { range?: { location: number; length: number } }[]
+      }
+    }).TextChecking
+    if (tc != null && typeof tc.detect === "function") {
+      const matches = tc.detect(doc, ["address"])
       for (const m of matches) {
         if (m == null || m.range == null || m.range.length < 4) continue
         const mStart = m.range.location

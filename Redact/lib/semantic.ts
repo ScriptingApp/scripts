@@ -22,41 +22,45 @@ const INSTRUCTIONS = [
   "Use the 0-based line index shown in brackets.",
 ].join(" ")
 
-const SCHEMA: LanguageModelJSONObjectSchema = {
+const SCHEMA: JSONSchemaObject = {
   type: "object",
   description: "Sensitive entities found in the OCR lines",
+  required: true,
   properties: {
     entities: {
       type: "array",
       description: "one entry per sensitive item",
+      required: true,
       items: {
         type: "object",
         description: "a sensitive item",
+        required: true,
         properties: {
-          lineIndex: { type: "number", description: "0-based line index shown in [brackets]" },
-          exactText: { type: "string", description: "verbatim substring copied from that line, label excluded" },
+          lineIndex: {
+            type: "number",
+            required: true,
+            description: "0-based line index shown in [brackets]",
+          },
+          exactText: {
+            type: "string",
+            required: true,
+            description: "verbatim substring copied from that line, label excluded",
+          },
           category: {
             type: "string",
-            enum: [
-              "personName",
-              "address",
-              "organization",
-              "accountHandle",
-              "orderCode",
-            ],
-            description: "entity category",
+            required: true,
+            description:
+              "entity category: personName | address | organization | accountHandle | orderCode",
           },
           confidence: {
             type: "string",
-            enum: ["high", "medium"],
-            description: "high or medium",
+            required: true,
+            description: "confidence level: high or medium",
           },
         },
-        required: ["lineIndex", "exactText", "category", "confidence"],
       },
     },
   },
-  required: ["entities"],
 }
 
 export function isAiAvailable(): boolean {
