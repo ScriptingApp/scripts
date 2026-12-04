@@ -27,6 +27,30 @@ export function estimateRect(line: TextLine, start: number, end: number): PixelR
   const text = line.text
   const from = Math.max(0, Math.min(text.length, start))
   const to = Math.max(from, Math.min(text.length, end))
+  const padY = Math.max(1, line.rect.height * 0.12)
+
+  // Whole-line match: use Vision's full-line box directly without character-subrange approximation
+  if (from === 0 && to >= text.length) {
+    return {
+      x: line.rect.x,
+      y: Math.max(0, line.rect.y - padY * 0.5),
+      width: Math.max(3, line.rect.width),
+      height: line.rect.height + padY,
+    }
+  }
+
+  if (line.rangeRect != null && to > from) {
+    const exact = line.rangeRect(from, to)
+    if (
+      exact != null &&
+      exact.width >= 3 &&
+      exact.x >= line.rect.x - line.rect.height &&
+      exact.x + exact.width <= line.rect.x + line.rect.width + line.rect.height
+    ) {
+      return exact
+    }
+  }
+
   const total = Math.max(0.001, widthOf(text))
   const before = widthOf(text.substring(0, from))
   const span = widthOf(text.substring(from, to))
@@ -39,8 +63,6 @@ export function estimateRect(line: TextLine, start: number, end: number): PixelR
   const left = Math.max(line.rect.x, x - pad)
   const right = Math.min(line.rect.x + line.rect.width, x + width + pad)
 
-  // Vision's line box is already tight; grow it slightly to cover descenders.
-  const padY = Math.max(1, line.rect.height * 0.12)
   return {
     x: left,
     y: Math.max(0, line.rect.y - padY * 0.5),

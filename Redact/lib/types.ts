@@ -12,6 +12,8 @@ export interface TextLine {
   text: string
   rect: PixelRect
   confidence: number
+  /** Native Vision character-range box resolver when `includeRangeGeometry` is supported. */
+  rangeRect?: (start: number, end: number) => PixelRect | null
 }
 
 export type FindingKind =
@@ -26,8 +28,11 @@ export type FindingKind =
   | "otp"
   | "secret"
   | "name"
+  | "birthDate"
   | "address"
+  | "face"
   | "ai"
+  | "manual"
 
 export interface RuleHit {
   kind: FindingKind
@@ -48,7 +53,7 @@ export interface Finding {
   rect: PixelRect
   lineIndex: number
   enabled: boolean
-  source: "rule" | "ai"
+  source: "rule" | "ai" | "face" | "manual"
 }
 
-export type MaskStyle = "mosaic" | "solid" | "blur"
+export type MaskStyle = "mosaic" | "solid" | "blur" | "rainbow"
