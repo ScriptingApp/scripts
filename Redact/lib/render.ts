@@ -218,7 +218,7 @@ export function renderMasked(
   const ky = height / Math.max(1, prep.height)
 
   // Base cell size from median text height; faces and large manual regions scale up proportionally.
-  const textFindings = enabled.filter(f => f.kind !== "face" && f.kind !== "manual")
+  const textFindings = enabled.filter(f => f.kind !== "face" && f.kind !== "manual" && f.kind !== "barcode")
   const heights = (textFindings.length > 0 ? textFindings : enabled)
     .map(f => f.rect.height)
     .sort((a, b) => a - b)
