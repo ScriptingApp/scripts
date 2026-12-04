@@ -22,40 +22,36 @@ const INSTRUCTIONS = [
   "Use the 0-based line index shown in brackets.",
 ].join(" ")
 
-const SCHEMA: JSONSchemaObject = {
+const SCHEMA: LanguageModelJSONSchema = {
   type: "object",
   description: "Sensitive entities found in the OCR lines",
-  required: true,
+  required: ["entities"],
   properties: {
     entities: {
       type: "array",
       description: "one entry per sensitive item",
-      required: true,
       items: {
         type: "object",
         description: "a sensitive item",
-        required: true,
+        required: ["lineIndex", "exactText", "category", "confidence"],
         properties: {
           lineIndex: {
-            type: "number",
-            required: true,
+            type: "integer",
             description: "0-based line index shown in [brackets]",
           },
           exactText: {
             type: "string",
-            required: true,
             description: "verbatim substring copied from that line, label excluded",
           },
           category: {
             type: "string",
-            required: true,
-            description:
-              "entity category: personName | address | organization | accountHandle | orderCode",
+            enum: ["personName", "address", "organization", "accountHandle", "orderCode"],
+            description: "entity category",
           },
           confidence: {
             type: "string",
-            required: true,
-            description: "confidence level: high or medium",
+            enum: ["high", "medium"],
+            description: "confidence level",
           },
         },
       },
