@@ -12,17 +12,17 @@ const WINDOW = 40
 const INSTRUCTIONS = [
   "You are an on-device privacy assistant for a screenshot redaction tool.",
   "You are given numbered OCR lines from one screenshot.",
-  "Find values a person would not want to publish: full names, street addresses,",
-  "companies or schools tied to a person, account handles, order / tracking numbers,",
-  "balances and amounts, one-time codes, passwords, license plates.",
-  "Never report generic UI text, dates, section titles, phone numbers or ID numbers",
-  "(other rules already cover digits-heavy values).",
-  "Return the exact substring copied verbatim from the line, without its label",
-  "(for '姓名: 张三' return only '张三').",
+  "Find values a person would not want to publish: personal names (even when unlabeled without '姓名:'),",
+  "street/building/room addresses (including wrapped continuation lines),",
+  "companies or schools tied to a specific person, personal account handles, and order / tracking numbers.",
+  "Never report generic UI text, dates, birth dates, watermarks, uppercase logos/acronyms (e.g. CHSI, PDF, VIP, APP),",
+  "section titles, phone numbers, passwords, or 18-digit ID numbers.",
+  "Return the exact substring copied verbatim from the line, without its field label",
+  "(for '姓名: 张三' return only '张三'; for unlabeled '李明轩' return '李明轩').",
   "Use the 0-based line index shown in brackets.",
 ].join(" ")
 
-const SCHEMA = {
+const SCHEMA: LanguageModelJSONObjectSchema = {
   type: "object",
   description: "Sensitive entities found in the OCR lines",
   properties: {
@@ -37,27 +37,39 @@ const SCHEMA = {
           exactText: { type: "string", description: "verbatim substring copied from that line, label excluded" },
           category: {
             type: "string",
-            description: "one of personName, address, organization, accountHandle, orderCode, financial, secret, plate, otp",
+            enum: [
+              "personName",
+              "address",
+              "organization",
+              "accountHandle",
+              "orderCode",
+            ],
+            description: "entity category",
           },
-          confidence: { type: "string", description: "high or medium" },
+          confidence: {
+            type: "string",
+            enum: ["high", "medium"],
+            description: "high or medium",
+          },
         },
+        required: ["lineIndex", "exactText", "category", "confidence"],
       },
     },
   },
-  required: true,
+  required: ["entities"],
 }
 
-function available(): boolean {
+export function isAiAvailable(): boolean {
   try {
     return typeof LanguageModelSession !== "undefined" && LanguageModelSession.isAvailable === true
-  } catch (e) {
+  } catch {
     return false
   }
 }
 
 /** Apple Intelligence pass. Returns an empty array when the model is unavailable. */
 export async function scanWithAi(lines: TextLine[]): Promise<AiHit[]> {
-  if (!available() || lines.length === 0) return []
+  if (!isAiAvailable() || lines.length === 0) return []
 
   const hits: AiHit[] = []
   let session: LanguageModelSession | null = null
@@ -74,7 +86,7 @@ export async function scanWithAi(lines: TextLine[]): Promise<AiHit[]> {
       const reply = await session.respond<{ entities?: AiHit[] }>(prompt, {
         temperature: 0.1,
         maxResponseTokens: 900,
-        schema: SCHEMA as JSONSchemaObject,
+        schema: SCHEMA,
       })
       const payload = reply.json
       if (payload != null && Array.isArray(payload.entities)) {

@@ -41,6 +41,18 @@ export async function fromClipboard(): Promise<UIImage | null> {
   }
 }
 
+export async function copyToClipboard(image: UIImage): Promise<boolean> {
+  try {
+    const png = image.toPNGData()
+    const clean = png != null ? (UIImage.fromData(png) ?? image) : image
+    await Pasteboard.setImage(clean)
+    return true
+  } catch (e) {
+    console.warn("clipboard write failed", e)
+    return false
+  }
+}
+
 export async function saveToPhotos(image: UIImage): Promise<boolean> {
   const data = image.toPNGData()
   if (data == null) return false
