@@ -11,7 +11,7 @@
   "color" : "rgba(10, 132, 255, 1)",
   "version" : "2.0.0",
   "remoteResource" : {
-    "url" : "",
+    "url" : "https:\/\/github.com\/BlackCCCat\/Scripting-Scripts\/tree\/main\/Loopback",
     "hash" : "",
     "autoUpdateInterval" : 86400
   },
@@ -19,6 +19,7 @@
     "vpn",
     "localDevVPN",
     "pythonExecution",
+    "shellExecution",
     "fileSystem"
   ],
   "name" : "Loopback",
