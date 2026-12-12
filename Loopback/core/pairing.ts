@@ -4,6 +4,7 @@
 // .mobiledevicepairing（plist，字段 identifier / private_key / public_key / alt_irk）。
 // 也可以由脚本自己配对（见 pair_setup.ts）：广播一个可配对主机，用 PIN 走 SRP。
 
+import { tx } from "./i18n";
 import { fromBase64, fromHex, toHex } from "./bytes";
 import { decodeBplist, encodeBplist, isBplist, type PlistValue } from "./bplist";
 
@@ -300,21 +301,21 @@ export const PAIRING_EXPORT_FORMATS: {
   {
     id: "xml",
     label: "XML plist",
-    detail: "纯文本，认这套字段名的工具都能读。迁移用这个最稳。",
+    get detail() { return tx("纯文本，便于在工具之间迁移。", "Plain text for transfers between tools."); },
     extension: "mobiledevicepairing",
     text: true,
   },
   {
     id: "binary",
-    label: "二进制 plist",
-    detail: "体积小，和设备自己生成的格式一致。",
+    get label() { return tx("二进制 plist", "Binary plist"); },
+    get detail() { return tx("体积小，和设备自己生成的格式一致。", "Compact, in the device’s own format."); },
     extension: "mobiledevicepairing",
     text: false,
   },
   {
     id: "json",
     label: "JSON",
-    detail: "十六进制字段，便于人工核对。只有本脚本能读。",
+    get detail() { return tx("十六进制字段，便于人工核对。", "Hexadecimal fields for manual inspection."); },
     extension: "json",
     text: true,
   },

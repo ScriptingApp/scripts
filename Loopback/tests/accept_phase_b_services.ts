@@ -1,7 +1,8 @@
 import { Script } from "scripting";
+import { attachLoopbackTunnel } from "../client/loopback";
 
 async function main() {
-  const tunnel = await VPN.localDevVPN.attachRSDTunnel();
+  const tunnel = await attachLoopbackTunnel();
   if (!tunnel) {
     Script.exit({ error: "no ready tunnel" });
     return;

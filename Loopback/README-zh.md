@@ -1,34 +1,31 @@
 # 回环（Loopback）
 
-回环是一个 Scripting 脚本，用于配对 iOS 设备，并为其他脚本准备可共享的原生 RSD 隧道。
+回环是一个 Scripting 脚本，用于配对 iOS 设备，并为其他脚本准备原生 RSD 或 Python CDTunnel 连接。
 
 配对凭据**只保存在回环脚本自己的 Keychain**。回环不会向其他脚本返回配对记录、私钥、PSK 或配对文件。
 
 ## 用户使用方式
 
-从 Scripting 手动运行“回环”，或通过 `Script.run` 启动，即可打开配对页面。已有配对记录时，页面会显示当前记录和连接控制。页面支持 PIN 配对，以及配对文件的导入和导出。
+直接从 Scripting 运行“回环”，即可打开配对页面。已有配对记录时，页面会显示当前记录和连接控制。页面支持 PIN 配对，以及配对文件的导入和导出。
 
-启动、恢复与配对行为：
+已有配对记录后：
 
-- ScriptSession 冷启动和服务来源的 resume 不会自动打开 UI。
-- 只有用户来源的恢复才会按需重新打开页面；已有页面仍在显示时直接复用，不重复打开。
-- 关闭页面只关闭 UI，不退出脚本；脚本会继续提供 ScriptSession 服务。
-- 已有配对记录时，`ensureTunnel` 按需直接开启隧道，不打开 UI。
-- 未配对时，`ensureTunnel` 打开或复用配对页面，最多等待 120 秒，待配对记录成功保存后再开启隧道；配对成功无需关闭页面。
-- 仍未配对就关闭页面时，等待中的 `ensureTunnel` 返回 `not_paired`。
-- 配对完成后可以关闭页面，其他脚本直接调用 `ensureTunnel`，再 attach 自己的 RSD 隧道句柄。
-- `status` 和 `releaseTunnel` 从不打开 UI。
+- `ensureTunnel` 需要时直接开启隧道。
+- 已配对的设备不会因为开启隧道而打开页面。
+- 直接运行 Loopback 会打开入口页面；已有配对时，由 `ScriptSession` 冷启动通常直接连接，不显示页面。
+- 调用方可在 `ensureTunnel` 消息中传入 `minimizeAfterConnect: true`，连接成功后自动收起已打开的 Loopback 页面。
+- 左上角 × 退出脚本，− 最小化并继续提供服务。在「状态」中选择「RSD 连接方式」，下方内容随实际使用的方式切换。
+- 脚本恢复运行时会先判断页面是否仍在显示。页面已关闭时重新打开；页面仍在显示时不会重复打开。
+- 配对完成后可以最小化，其他脚本调用 `ensureTunnel` 后通过客户端取得自己的连接。
+- `status` 和 `releaseTunnel` 不会额外展示页面。
 
-UI 根据 `Device.systemLocale` 选择语言：以 `zh` 开头时使用简体中文，其他语言回退英文。
+页面底部可选择跟随系统、中文或英文。跟随系统时，中文以外的语言使用英文。
 
-## VPN 准备
+首页的「RSD 连接方式」默认自动，优先选择 `DeviceServices`，其次使用旧版 `VPN.localDevVPN`。原生 RSD 能力不足时使用 Python CDTunnel。也可以手动选择「原生 RSD」或「Python · CDTunnel」，选择会保留到下次运行。
 
-在连接设置中选择隧道来源：
+两种方式共用「连接设置」中的回环来源、地址和配对服务端口。使用外部 VPN 时选择「代理工具提供」。更改连接方式或设置前请先断开。配对后选择「连接并保持」即可查看 RSD 服务，并供其他脚本复用。「验证一次」在测试结束后释放测试连接。Python 模式还提供依赖检测和隧道测速。
 
-- **Scripting 自身**：新建设备会话前检查 LocalDevVPN，未启用则启用；Scripting VPN 未连接时按需启动，最多等待 30 秒使本机开发 VPN 就绪。首次可能需要系统 VPN 授权，启动 Scripting VPN 可能替换当前外部 VPN。
-- **代理工具提供**：不启动、停止或修改 Scripting VPN；请自行在代理工具中配置本机反射。
-
-已有存活会话或 ready RSD 隧道优先复用，不为复用修改 VPN。新配对记录的连接验证也走统一 VPN 准备流程。关闭页面或释放自身 RSD 句柄不会停止 VPN。状态 API 只能报告 Scripting 自己的 VPN，不能判断任意第三方 VPN 的状态。等待超时不会撤销原生侧已经接受的操作。
+Python 首次运行时检查 OpenSSL 和内置依赖。独立 Probe 的配对记录可以导出为文件并导入回环。开发者镜像的下载与缓存适用于两种方式，挂载需要原生 RSD。
 
 ## ScriptSession 服务
 
@@ -37,43 +34,28 @@ UI 根据 `Device.systemLocale` 选择语言：以 `zh` 开头时使用简体中
 | 命令 | 结果 | 是否打开 UI |
 | --- | --- | --- |
 | `status` | `paired`、`tunnel_open` 或 `not_paired` | 从不打开 |
-| `ensureTunnel` | 确保回环自己的隧道句柄可用；未配对时最多等待 120 秒，待配对记录成功保存后再开隧道；仍未配对就关闭页面时返回 `not_paired` | 未配对时打开或复用配对页，成功无需关页；已配对时不打开 UI |
+| `ensureTunnel` | 确保回环自己的隧道句柄可用 | 只有没有配对记录时打开配对页 |
 | `releaseTunnel` | 释放回环自己的句柄 | 从不打开 |
-| `developerImageStatus` | 返回开发者镜像缓存状态；不连设备 | 从不打开 |
-| `downloadDeveloperImage` | 启动或复用后台下载并立即返回；进度用 `developerImageStatus` 查询 | 从不打开 |
-| `ensureDeveloperImage` | 需要镜像时自动下载并安装；未配对返回 `not_paired` | 从不打开 |
+| `listServices` | 返回服务名到端口的映射，`refresh: true` 可刷新目录 | 从不打开 |
+| `openServiceChannel` | 按已公布的服务名或端口取得连接信息，由客户端处理 | 从不打开 |
 
-客户端建议总超时为 `180000` 毫秒，为配对及隧道准备留出时间。服务串行处理命令，并发调用还会排队；客户端超时不会取消回环已经接受的工作。
+`status` 和 `ensureTunnel` 返回 `backend`（`native` 或 `python`），连接成功时还包含 `sessionId`。Python 连接使用一次性本机通道，Loopback 退出或释放会话时关闭。普通调用方只需关闭自己的客户端句柄。
 
-### 版本兼容（商店版）
+### IPA Tool 与设备服务客户端
 
-`VPN`、`VPN.localDevVPN`、`VPNRSDTunnel` 属于 VPN 功能接口，部分发行版（商店版、旧版）没有。回环在动手前先探测，缺接口时**不连设备、不弹配对页**，直接把这些命令回成“当前版本不支持”：
+需要设备服务的脚本请一起复制 `client/` 中的三个文件。用 `attachDeviceTunnel(state)` 接收 `ensureTunnel` 的结果，保留本次的 `backend`、`sessionId` 和 `plistChannel`。每个操作独立创建并关闭自己的句柄。`connect` 支持字节和 Data 读写，`openSession(plist)` 需要能构建二进制 plist、解析 XML 和二进制 plist 的编解码器。
 
-```json
-{
-  "status": "unsupported",
-  "supported": false,
-  "ready": false,
-  "missing": ["VPN.localDevVPN.openRSDTunnel"],
-  "message": "当前 Scripting 版本不支持开发者通道相关 API（缺 VPN.localDevVPN.openRSDTunnel）……"
-}
-```
+原生模式直接使用 Scripting 的 RSD 会话。Python 模式通过一次性本机通道访问设备，优先使用 `DeviceServices.connect` 和宿主的 AFC 上传。缺少该 API 时，使用脚本实现的分块 AFC 上传，仅按原文件字节传输，不转换 ZIP 中的 LZFSE 条目。流式安装使用独立的控制和数据连接。安装结果未知时，请先核对手机上的安装状态，避免重复提交。
 
-- 受影响命令：`status`、`ensureTunnel`、`releaseTunnel`、`ensureDeveloperImage`；最后一条额外带 `stage: "api"` 和当时的 `cache`。
-- `developerImageStatus` / `downloadDeveloperImage` 不受影响：它们只走 HTTPS 与文件系统，商店版仍能下载、删除和查看进度。
-- 只缺 `cancelRSDTunnelOpening` 不算不支持：连接照常建立，只是跳过“取消正在打开的那次请求”。
-- 客户端可先用 `client/loopback.ts` 里的 `loopbackSupport()` 问一句；`attachLoopbackTunnel()` 在该版本返回 `null`，不抛 `ReferenceError`。
-
-其他脚本示例：
+以下示例仅适用于需要 `DeviceServices.openRSDSession` 的原生服务。
 
 ```ts
-// 脚本 B：ScriptSession、VPN、DeviceServices 都是全局 API，不需要导入。
+import { attachNativeLoopbackTunnel } from "./kit/loopback";
 async function main() {
   const state = await ScriptSession.call<{
-    status: "paired" | "tunnel_open" | "not_paired" | "unsupported" | "error";
+    status: "paired" | "tunnel_open" | "not_paired" | "error";
+    backend?: "native" | "python";
     ready?: boolean;
-    supported?: boolean;
-    missing?: string[];
     message?: string;
   }>({
     name: "Loopback",
@@ -81,18 +63,13 @@ async function main() {
     timeout: 180000,
   });
 
-  // 当前版本没有 VPN / RSD 接口：直接展示回环给的说明，不要继续 attach。
-  if (state.status === "unsupported") {
-    console.log(state.message, state.missing);
-    return;
-  }
-
   if (state.status !== "tunnel_open" || state.ready !== true) {
     throw new Error(state.message ?? `回环未就绪：${state.status}`);
   }
 
   // 返回值只是确认；B 要取得自己的原生句柄。
-  const tunnel = await VPN.localDevVPN.attachRSDTunnel();
+  if (state.backend === "python") throw new Error("此示例需要原生 RSD");
+  const tunnel = await attachNativeLoopbackTunnel();
   if (!tunnel) throw new Error("隧道在 B attach 前已不可用");
 
   try {
@@ -141,38 +118,14 @@ let state = await loopbackStatus();
 if (state.status !== "tunnel_open") state = await openLoopback();
 if (state.status !== "tunnel_open") throw new Error(state.message ?? state.status);
 
-const tunnel = await attachLoopbackTunnel();
+const tunnel = await attachLoopbackTunnel(state);
 if (!tunnel) throw new Error("回环隧道不可用");
+try {
+  console.log(await tunnel.listServices());
+} finally {
+  await tunnel.close();
+}
 ```
-
-## 开发者镜像（缓存、下载与安装）
-
-回环管理开发者镜像的五个文件（BuildManifest、Image.dmg、trustcache、cryptex_info、root_hash），并在需要时安装。入口在首页「开发者镜像」：
-
-- 文件缓存到 app Documents 下的 `Loopback/DDI`，与 SideInstaller 等脚本的 `Documents/DDI` 隔离；下载由 DownloadManager 后台队列完成。
-- 页面显示 `n/5`、总大小和下载进度；可以删除缓存文件，删除不会卸载设备上已安装的镜像。
-- 默认来源与 SideInstaller 相同；页面可以覆盖为任意 `https://` 镜像源，改源只清理旧下载记录，不删除已下载文件。
-- 下载默认不走蜂窝网络。
-- **安装需要 iOS 26.4+**。缺文件时 `ensureDeveloperImage` 会自动下载，再依次检查已安装/已挂载、读取设备识别码、请求 Apple 票据、安装并验证。安装后镜像持续到设备重启，并刷新 RSD 服务表。
-
-其他脚本需要镜像时，直接调用自动入口，不要提示用户去页面点按钮：
-
-```ts
-import { ensureLoopbackImageFiles, ensureLoopbackDeveloperImage } from "./kit/loopback";
-
-// 只准备缓存：缺文件时自动下载并轮询到完成。
-const cache = await ensureLoopbackImageFiles();
-
-// 检查并安装：缺文件时也会自动下载；timeout 建议 300000。
-const image = await ensureLoopbackDeveloperImage();
-if (!image.ready) throw new Error(image.message ?? image.status);
-```
-
-`ensureDeveloperImage` 会串行占用 Loopback 的服务，执行期间其他命令排队；安装成功后调用方仍应自己 `tunnel.listServices({ refresh: true })`。需要进度或只想后台预取时，可单独用 `developerImageStatus` / `downloadDeveloperImage`。
-
-文件系统需要在「按脚本授权」开启时允许 `fileSystem`；兼容性自检、下载/删除和安装动作都会请求。
-
-注意：如果 Loopback 是通过 `Script.run({ singleMode: true })` 或其他脚本以“无权限运行”启动的，本次实例可能仍然读不了文件；请从 Scripting 手动打开 Loopback，并在脚本权限里允许 `fileSystem`。授权只需做一次，之后其他脚本调用会自动下载。
 
 ## 所有权与清理
 
@@ -190,7 +143,7 @@ if (!image.ready) throw new Error(image.message ?? image.status);
 
 ## 安全边界
 
-配对记录包含私密凭据，只保存在回环脚本的 Keychain，由回环自己的配对和隧道模块使用。其他脚本只收到状态，并通过原生 attach，不需要配对数据。
+配对记录包含私密凭据，只保存在回环脚本的 Keychain，由回环自己的配对和隧道模块使用。其他脚本通过统一客户端接入，无需配对数据。
 
 shared Storage 可以保存非敏感的连接设置和隧道占用提示，但不得保存配对凭据。
 
@@ -202,11 +155,6 @@ shared Storage 可以保存非敏感的连接设置和隧道占用提示，但�
 - `core/pairing.ts`：仅 Keychain 的配对存储及导入导出。
 - `kit/session.ts`：配对、隧道创建和原生 RSD 服务发现。
 - `kit/hub.ts`：回环唯一持有的设备会话。
-- `kit/ddi/cache.ts`：开发者镜像文件清单、缓存检测、下载队列与镜像源。
-- `kit/ddi/install.ts`：检查/下载/票据/安装/验证的编排。
-- `kit/ddi/manifest.ts`、`tss.ts`、`cryptexd.ts`、`mounter.ts`：镜像协议实现。
-- `kit/remoteXpc.ts`、`core/http2frames.ts`：服务端口 RemoteXPC 与流控。
-- `kit/developerImage.ts`：页面和服务共用的镜像缓存/安装状态机。
-- `pages/`：配对、自检、设置、开发者镜像和通用 UI。
+- `pages/`：配对、自检、设置和通用 UI。
 
 英文文档见 [README.md](README.md)。

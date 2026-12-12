@@ -59,7 +59,7 @@ async function main() {
   const emptyLocal = vpnSupportOf({ localDevVPN: {} });
   check(
     "empty localDevVPN lists every member",
-    !emptyLocal.supported && emptyLocal.missing.length === 4 && emptyLocal.missing.every((item) => item.startsWith("VPN.localDevVPN.")),
+    !emptyLocal.supported && emptyLocal.missing.join() === "VPN.localDevVPN.getState,VPN.localDevVPN.setEnabled,DeviceServices.openRSDTunnel,DeviceServices.attachRSDTunnel",
     JSON.stringify(emptyLocal.missing),
   );
 
@@ -68,7 +68,7 @@ async function main() {
   const partialSupport = vpnSupportOf(partial);
   check(
     "single missing member is named",
-    !partialSupport.supported && partialSupport.missing.join() === "VPN.localDevVPN.openRSDTunnel",
+    !partialSupport.supported && partialSupport.missing.join() === "DeviceServices.openRSDTunnel",
     JSON.stringify(partialSupport.missing),
   );
 
@@ -81,11 +81,38 @@ async function main() {
   const noCancelSupport = vpnSupportOf(noCancel);
   check(
     "cancelRSDTunnelOpening is optional only",
-    noCancelSupport.supported && noCancelSupport.optional.join() === "VPN.localDevVPN.cancelRSDTunnelOpening",
+    noCancelSupport.supported && noCancelSupport.optional.join() === "DeviceServices.cancelRSDTunnelOpening",
     JSON.stringify(noCancelSupport),
   );
 
   check("requireVpnSupport returns the api", requireVpnSupport(full).api !== undefined);
+
+  const calls: string[] = [];
+  const denied = new Error("permission denied");
+  const modern = {
+    async openRSDTunnel() {
+      check("modern open retains its receiver", this === modern);
+      calls.push("open");
+    },
+    async attachRSDTunnel() {
+      check("modern attach retains its receiver", this === modern);
+      calls.push("attach");
+      return null;
+    },
+    async cancelRSDTunnelOpening() {
+      check("modern cancel retains its receiver", this === modern);
+      calls.push("cancel");
+      throw denied;
+    },
+  };
+  const modernOnly = { ...full, localDevVPN: { getState: full.localDevVPN.getState, setEnabled: full.localDevVPN.setEnabled } };
+  check("modern RSD needs no deprecated VPN methods", vpnSupportOf(modernOnly, modern).supported);
+  const preferred = vpnSupportOf(full, modern).rsd;
+  check("capability detection does not call native APIs", calls.length === 0);
+  await preferred.openRSDTunnel!({ host: "unused", port: 0, preSharedKey: new Uint8Array() });
+  check("modern null does not use the legacy method", await preferred.attachRSDTunnel!() === null);
+  await preferred.cancelRSDTunnelOpening!().catch(error => check("native rejection is preserved", error === denied));
+  check("all three methods prefer the modern entry points", calls.join() === "open,attach,cancel");
 
   // 商店版模拟：注入一份“什么也没有”的能力表，走的就是真机上的同一条分支。
   // （离线运行时会把 VPN 垫成万用桓，所以不能靠无参探测来模拟缺失。）

@@ -5,15 +5,22 @@ import { Button, List, Picker, Section, Text, TextField, Toggle, useState } from
 import { clearDebugLog, debugEcho, debugLogCount, debugLogText, setDebugEcho } from "../core/debug";
 import { copyWithFeedback } from "./common";
 import { tx } from "../core/i18n";
-import { deviceHub } from "../kit/hub";
+import { canManageVPN } from "../kit/backend";
+import { connectionLocked, Row, useSession } from "./TunnelState";
 import {
   DEFAULT_HOST,
   loadConnectionSettings,
+  pairingPort,
+  savePairingPort,
   saveConnectionSettings,
   type ConnectionSettings,
 } from "../kit/settings";
 
-export function SettingsPage() {
+export function SettingsPage({ onChanged }: { onChanged: () => void }) {
+  const { active, busy } = useSession();
+  const disabled = !!active || busy;
+  const [port, setPort] = useState(pairingPort);
+  const [portError, setPortError] = useState("");
   const [settings, setSettings] = useState<ConnectionSettings>(() => loadConnectionSettings());
   const [note, setNote] = useState("");
   const [echo, setEcho] = useState(() => debugEcho());
@@ -21,10 +28,32 @@ export function SettingsPage() {
   const [count, setCount] = useState(() => debugLogCount());
 
   function update(patch: Partial<ConnectionSettings>) {
+    if (connectionLocked() || (patch.source === "builtIn" && !canManageVPN())) return;
     const next = { ...settings, ...patch };
     setSettings(next);
     saveConnectionSettings(next);
-    void deviceHub.disconnect();
+    onChanged();
+  }
+
+  async function editPort() {
+    if (connectionLocked()) return;
+    const input = await Dialog.prompt({
+      title: tx("配对服务端口", "Pairing Service Port"),
+      message: tx("默认端口为 49152。", "The default port is 49152."),
+      defaultValue: String(port),
+      keyboardType: "numberPad",
+      selectAll: true,
+    });
+    if (input === null || connectionLocked()) return;
+    const next = Number(input);
+    if (!/^\d{1,5}$/.test(input.trim()) || next < 1 || next > 65535) {
+      setPortError(tx("请输入 1 到 65535 之间的端口号。", "Enter a port from 1 to 65535."));
+      return;
+    }
+    savePairingPort(next);
+    setPort(next);
+    setPortError("");
+    onChanged();
   }
 
   return (
@@ -33,17 +62,21 @@ export function SettingsPage() {
         header={<Text>{tx("隧道来源", "Tunnel Source")}</Text>}
         footer={
           <Text foregroundStyle="tertiaryLabel">
-            {tx("Scripting 自身：新建连接前自动启用本机开发 VPN、按需启动 Scripting VPN 并等待就绪；首次可能需要系统授权，可能替换当前外部 VPN。代理工具提供：由 Surge / Loon 等提供反射，不改动 VPN。释放 RSD 隧道不会停止 VPN。", "Scripting: enable LocalDevVPN, start Scripting VPN as needed, and wait for readiness before a new connection. This may require permission and replace an external VPN. External VPN: supply reflection through Surge, Loon, or another tool; VPN settings are left untouched. Releasing an RSD tunnel does not stop the VPN.")}
+            {disabled ? tx("请在空闲且断开连接后修改来源、地址和端口。", "Disconnect and wait for pending operations to finish before editing the source, address or port.")
+              : !canManageVPN() ? tx("此版本无法管理 Scripting VPN，请用外部 VPN 提供回环。", "This build cannot manage Scripting VPN. Use an external VPN for loopback.")
+              : tx("两种 RSD 方式共用此设置。Scripting 按需启动本机开发 VPN，可能请求授权并替换外部 VPN。选择代理工具时请自行开启回环。断开隧道不会停止 VPN。",
+                "Both RSD methods share this setting. Scripting can start LocalDevVPN and may request permission or replace an external VPN. With External VPN, enable loopback in your proxy app. Disconnecting leaves the VPN running.")}
           </Text>
         }
       >
         <Picker
           title={tx("隧道来源", "Tunnel Source")}
           pickerStyle="segmented"
+          disabled={disabled}
           value={settings.source}
           onChanged={(value: string) => update({ source: value === "proxyApp" ? "proxyApp" : "builtIn" })}
         >
-          <Text tag="builtIn">{tx("Scripting 自身", "Scripting")}</Text>
+          <Text tag="builtIn" disabled={!canManageVPN()}>{tx("Scripting 自身", "Scripting")}</Text>
           <Text tag="proxyApp">{tx("代理工具提供", "External VPN")}</Text>
         </Picker>
       </Section>
@@ -52,18 +85,23 @@ export function SettingsPage() {
         header={<Text>{tx("对端地址", "Remote Address")}</Text>}
         footer={
           <Text foregroundStyle="tertiaryLabel">
-            {`设备配对服务所在的回环地址，默认 ${DEFAULT_HOST}。填错或留空会自动退回默认值。\n\n` +
-              "这一节的两项写在共享域里，认这套配置的脚本都跟着走。"}
+            {tx(`设备配对服务的回环地址。留空或输入无效时使用 ${DEFAULT_HOST}。两种连接方式共用此地址。`,
+              `Both methods use this pairing address. An empty or invalid address defaults to ${DEFAULT_HOST}.`)}
           </Text>
         }
       >
         <TextField
           title=""
+          disabled={disabled}
           value={settings.host}
           prompt={DEFAULT_HOST}
           keyboardType="numbersAndPunctuation"
           onChanged={(value: string) => update({ host: value })}
         />
+        <Button disabled={disabled} action={editPort}>
+          <Row label={tx("配对服务端口", "Pairing Service Port")} value={String(port)} color="systemBlue" />
+        </Button>
+        {portError ? <Text font="footnote" foregroundStyle="systemRed">{portError}</Text> : null}
       </Section>
 
       <Section
@@ -71,8 +109,7 @@ export function SettingsPage() {
         footer={
           <Text foregroundStyle="tertiaryLabel">
             {note ||
-              "日志一直在后台记着，开关只管要不要同时往终端刷——不开也能复制。" +
-                "复制出来的已经打码，不含密钥和地址。反馈卡顿、连不上时附上这个。"}
+              tx("开关仅控制终端输出。复制日志时会隐藏密钥和地址。", "This switch controls terminal output. Copied logs hide keys and addresses.")}
           </Text>
         }
       >
@@ -83,16 +120,16 @@ export function SettingsPage() {
           onChanged={(on: boolean) => {
             setDebugEcho(on);
             setEcho(on);
-            setNote(on ? "✓ 新日志会同时打到 scripting-cli 的终端" : "✓ 已停止往终端刷");
+            setNote(on ? tx("✓ 终端输出已开启", "✓ Terminal output on") : tx("✓ 终端输出已关闭", "✓ Terminal output off"));
           }}
         />
         <Button
-          title={`复制日志（${count} 条）`}
+          title={tx(`复制日志（${count} 条）`, `Copy Log (${count})`)}
           systemImage="doc.on.doc"
           disabled={count === 0}
           action={() => {
             copyWithFeedback(debugLogText());
-            setNote("✓ 已复制");
+            setNote(tx("✓ 已复制", "✓ Copied"));
           }}
         />
         <Button
@@ -103,7 +140,7 @@ export function SettingsPage() {
           action={() => {
             clearDebugLog();
             setCount(0);
-            setNote("✓ 已清空");
+            setNote(tx("✓ 已清空", "✓ Cleared"));
           }}
         />
       </Section>

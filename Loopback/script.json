@@ -1,27 +1,45 @@
 {
-  "name": "Loopback",
-  "localizedNames": {
-    "zh": "回环",
-    "en": "Loopback"
+  "localizedDescriptions" : {
+    "zh" : "共用配对记录，自动选择原生 RSD 或 Python CDTunnel，为其他脚本提供设备服务。",
+    "en" : "Share device services through native RSD or Python CDTunnel with a single pairing."
   },
-  "description": "Pair once, then let other scripts use ScriptSession and native tunnel handles; includes compatibility checks and optional developer image preparation.",
-  "localizedDescriptions": {
-    "zh": "配对一次，其他脚本通过 ScriptSession 和原生隧道句柄接入；附带兼容性自检与可选的开发者镜像准备",
-    "en": "Pair once, then let other scripts use ScriptSession and native tunnel handles; includes compatibility checks and optional developer image preparation"
+  "icon" : "point.3.connected.trianglepath.dotted",
+  "remoteDefinitionId" : null,
+  "runInApp" : true,
+  "description" : "Share device services through native RSD or Python CDTunnel with a single pairing.",
+  "entry" : "index.tsx",
+  "color" : "rgba(10, 132, 255, 1)",
+  "version" : "2.0.0",
+  "remoteResource" : {
+    "url" : "",
+    "hash" : "",
+    "autoUpdateInterval" : 86400
   },
-  "version": "1.3.1",
-  "author": {
-    "name": "ios151",
-    "email": null,
-    "homepage": "https://github.com/ios151"
-  },
-  "icon": "point.3.connected.trianglepath.dotted",
-  "color": "rgba(10, 132, 255, 1)",
-  "entry": "index.tsx",
-  "permissions": [
+  "permissions" : [
     "vpn",
     "localDevVPN",
+    "pythonExecution",
     "fileSystem"
   ],
-  "runInApp": true
+  "name" : "Loopback",
+  "localizedNames" : {
+    "zh" : "回环",
+    "en" : "Loopback"
+  },
+  "intentInputTypes" : [
+
+  ],
+  "author" : {
+    "email" : null,
+    "name" : "ios151",
+    "homepage" : "https:\/\/github.com\/ios151"
+  },
+  "contributors" : [
+     {
+       "email" : null,
+       "homepage" : "https:\/\/github.com\/BlackCCCat\/Scripting-Scripts",
+       "name" : "BlackCCCat"
+     }
+   ],
+  "iconImage" : null
 }
