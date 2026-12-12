@@ -40,7 +40,7 @@ export function useDeviceTask<T>(task: (session: DeviceSession, log: StatusRepor
     setError("");
     setUnsupported(false);
     try {
-      const session = await deviceHub.get(setStatus);
+      const session = await deviceHub.getNative(setStatus);
       setStatus("读取中…");
       setData(await taskRef.current(session, setStatus));
     } catch (failure) {

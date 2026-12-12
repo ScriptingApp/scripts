@@ -1,6 +1,6 @@
 # Loopback
 
-Loopback is a Scripting script for pairing an iOS device and keeping a shared native RSD tunnel ready for other scripts.
+Loopback is a Scripting script for pairing an iOS device and keeping a native RSD or Python CDTunnel connection ready for other scripts.
 
 The script stores pairing credentials **only in its own Keychain**. It never returns a pairing record, private key, PSK, or pairing file to another script.
 
@@ -12,14 +12,14 @@ Invocation and pairing behavior:
 
 - A ScriptSession cold start or a service-originated resume does not automatically open the UI.
 - Only a user-originated resume reopens the page when needed; an already visible page is reused rather than duplicated.
-- Closing the page only dismisses the UI; the script remains alive and keeps serving ScriptSession commands.
+- Use − to minimize and keep serving clients. × exits the script. Choose **RSD Method** under **Status**. The controls below follow the active method.
 - For an already paired device, `ensureTunnel` opens a tunnel directly when needed without opening the UI.
 - If no pairing exists, `ensureTunnel` opens or reuses the pairing page and waits up to 120 seconds for the pairing record to be saved successfully before opening the tunnel. Successful pairing does not require closing the page.
 - Closing the page while still unpaired returns `not_paired` to the waiting `ensureTunnel` call.
-- After pairing, close the page if desired. Other scripts can call `ensureTunnel` and then attach their own RSD tunnel handle.
+- After pairing, minimize the page if desired. Other scripts can call `ensureTunnel` and then attach their own RSD tunnel handle.
 - `status` and `releaseTunnel` never open the UI.
 
-The UI chooses Simplified Chinese when `Device.systemLocale` starts with `zh`; all other locales fall back to English.
+The language picker is at the bottom of the home page. System Default selects Chinese for Chinese locales and English otherwise.
 
 ## VPN preparation
 
@@ -39,6 +39,8 @@ Loopback registers one serial public service with `ScriptSession.serve`. Command
 | `status` | `paired`, `tunnel_open`, or `not_paired` | Never opens UI |
 | `ensureTunnel` | Ensures Loopback's own tunnel handle is ready; if unpaired, waits up to 120 seconds for a successfully saved pairing record before opening the tunnel; closing the page while unpaired returns `not_paired` | If unpaired, opens or reuses the pairing page; success does not require closing it. If paired, never opens UI |
 | `releaseTunnel` | Releases Loopback's own handle | Never opens UI |
+| `listServices` | Returns the service directory. Set `refresh: true` to refresh it. | Never opens UI |
+| `openServiceChannel` | Resolves an advertised service for the client. | Never opens UI |
 | `developerImageStatus` | Returns the developer-image cache state; no device connection | Never opens UI |
 | `downloadDeveloperImage` | Starts or reuses a background download and returns immediately; poll `developerImageStatus` for progress | Never opens UI |
 | `ensureDeveloperImage` | Downloads when needed and installs the image; returns `not_paired` when not paired | Never opens UI |
@@ -47,31 +49,31 @@ The recommended total client timeout is `180000` ms to allow for pairing and tun
 
 ### Build compatibility
 
-`VPN`, `VPN.localDevVPN`, and `VPNRSDTunnel` are VPN-family APIs that some builds (App Store, older versions) do not ship. Loopback probes before acting; when they are missing it connects to nothing, never opens the pairing page, and answers the affected commands with "this build is not supported":
+**Automatic** is the default. It uses `DeviceServices` first, then legacy `VPN.localDevVPN` methods. Missing native RSD capabilities trigger Python CDTunnel. Select **Native RSD** or **Python · CDTunnel** to override automatic selection. Loopback remembers your selection.
 
-```json
-{
-  "status": "unsupported",
-  "supported": false,
-  "ready": false,
-  "missing": ["VPN.localDevVPN.openRSDTunnel"],
-  "message": "This Scripting build does not provide the developer-channel APIs (missing VPN.localDevVPN.openRSDTunnel)..."
-}
-```
+Both methods share the VPN source, address and pairing port in **Connection Settings**. Choose **External VPN** for external reflection. Disconnect before changing the method or these settings. After pairing, **Connect and Keep Open** shows the service directory and lets other scripts reuse the tunnel. **Verify Once** releases the test connection when finished. Python mode also offers package checks and a tunnel speed test.
 
-- Affected commands: `status`, `ensureTunnel`, `releaseTunnel`, `ensureDeveloperImage` (the last one also carries `stage: "api"` and the current `cache`).
-- `developerImageStatus` / `downloadDeveloperImage` are unaffected: they only use HTTPS and the filesystem, so cache download and deletion still work.
-- A build that only lacks `cancelRSDTunnelOpening` still counts as supported; the connection is opened and only the cancel step is skipped.
-- Clients can ask first with `loopbackSupport()` from `client/loopback.ts`; `attachLoopbackTunnel()` returns `null` on such builds instead of throwing `ReferenceError`.
+The home page checks dependencies automatically on first use of Python mode. A sheet opens for missing packages and shows how many are ready. Reopen it under **Status** if you hide it. It closes on success and offers **Retry** on failure. Checks reuse verified legacy cache files and matching local packages. For missing packages, Loopback runs `pip install` through `Shell.run` with pinned versions and SHA-256 hashes, then verifies imports in the tunnel's Python interpreter. Initial installation requires network access and Shell permission. The private installation works offline. Native RSD requires no Python packages.
 
-Example client:
+`status` and `ensureTunnel` report `backend` and an active `sessionId`. Copy `client/loopback.ts` into your script. Pass the result of `openLoopback()` to `attachLoopbackTunnel(state)` for directory lookup and byte streams on both backends. Close the client handle when finished. Python channels end when Loopback exits or releases its session. Image installation and the following `DeviceServices.openRSDSession` example require native RSD.
+
+### Device services and IPA Tool
+
+Copy all three files in `client/` for the device service adapter. Pass the full `ensureTunnel` response to `attachDeviceTunnel(state)`. Close each operation's handle independently. Use `connect` for bytes or Data and `openSession(plist)` with a codec supporting binary output and XML/binary input.
+
+Native RSD uses the host session directly. Python CDTunnel authenticates a local channel once per service. It uses `DeviceServices.connect` and host AFC upload where available. The portable AFC fallback uploads chunks unchanged, without converting LZFSE ZIP entries. Streaming uses separate control and data connections. If the installation result is unknown, check the device before retrying.
+
+Example native client:
 
 ```ts
-// Script B: no import is needed for ScriptSession, VPN, or DeviceServices.
+import { attachNativeLoopbackTunnel } from "./loopback";
+
+// Script B: copy client/loopback.ts first. ScriptSession and DeviceServices are globals.
 async function main() {
   const state = await ScriptSession.call<{
     status: "paired" | "tunnel_open" | "not_paired" | "unsupported" | "error";
     ready?: boolean;
+    backend?: "native" | "python";
     supported?: boolean;
     missing?: string[];
     message?: string;
@@ -92,7 +94,8 @@ async function main() {
   }
 
   // The reply is only an acknowledgement. B owns a separate native handle.
-  const tunnel = await VPN.localDevVPN.attachRSDTunnel();
+  if (state.backend === "python") throw new Error("Native RSD required");
+  const tunnel = await attachNativeLoopbackTunnel();
   if (!tunnel) throw new Error("The tunnel is no longer ready");
 
   try {
@@ -141,8 +144,13 @@ let state = await loopbackStatus();
 if (state.status !== "tunnel_open") state = await openLoopback();
 if (state.status !== "tunnel_open") throw new Error(state.message ?? state.status);
 
-const tunnel = await attachLoopbackTunnel();
+const tunnel = await attachLoopbackTunnel(state);
 if (!tunnel) throw new Error("Loopback tunnel unavailable");
+try {
+  console.log(await tunnel.listServices());
+} finally {
+  await tunnel.close();
+}
 ```
 
 ## Developer image (cache, download and install)
@@ -190,7 +198,7 @@ Loopback owns the handle it creates or attaches. A client script owns the handle
 
 ## Security boundary
 
-Pairing records contain private credentials. They remain in Loopback's Keychain and are used only by Loopback's pairing/tunnel implementation. Client scripts receive status only and use native attach; they never need pairing data.
+Pairing records contain private credentials. They remain in Loopback's Keychain and are used only by Loopback's pairing/tunnel implementation. Clients use the shared client wrapper and never need pairing data.
 
 The shared Storage domain may contain non-secret connection settings and an informational tunnel-holder marker, but it must not contain pairing credentials.
 

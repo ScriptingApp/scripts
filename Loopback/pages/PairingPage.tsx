@@ -1,6 +1,7 @@
 // Pairing UI. Credentials are stored only in this script's Keychain.
 
 import { Button, HStack, Image, List, Script, Section, Spacer, Text, VStack, useState } from "scripting";
+import { PAIRING_DISPLAY_NAME } from "../core/bonjour";
 import { utf8 } from "../core/bytes";
 import { describeError } from "../core/debug";
 import { createHostIdentity, createPIN, pairThisDevice } from "../core/pair_setup";
@@ -30,7 +31,6 @@ export function PairingPage({ onChanged, onPaired, onClose }: { onChanged: () =>
   const [isError, setIsError] = useState(false);
   const [pin, setPin] = useState("");
   const [busy, setBusy] = useState(false);
-  /** 共享域里有没有一份。配完、导入完、删完都要重新读。 */
 
   function report(message: string, error = false) {
     setStatus(message);
@@ -43,7 +43,8 @@ export function PairingPage({ onChanged, onPaired, onClose }: { onChanged: () =>
     let lease = false;
     let pinNoticeStarted = false;
     try {
-      const permissions = ["localDevVPN", "vpn", "fileSystem"] as const;
+      const permissions = deviceHub.backend === "python" && loadConnectionSettings().source === "proxyApp"
+        ? ["fileSystem"] as const : ["localDevVPN", "fileSystem"] as const;
       const granted = await Script.requestAccess([...permissions]);
       const missing = permissions.filter(permission => !granted.includes(permission));
       if (missing.length > 0) {
@@ -76,11 +77,12 @@ export function PairingPage({ onChanged, onPaired, onClose }: { onChanged: () =>
       const paired = await pairThisDevice(host, code, (message) => report(message));
 
       // 先用新记录真的连一次，过了才落盘——免得一份连不上的记录覆盖掉能用的那份。
-      report("验证新配对记录…");
+      report(tx("验证新配对记录…", "Verifying pairing…"));
       await deviceHub.openWith(paired, (message) => report(message));
-      savePairing(paired);
+      try { savePairing(paired); }
+      catch (error) { await deviceHub.disconnect(); throw error; }
       setRecord(paired);
-       onPaired?.(paired);
+      onPaired?.(paired);
       onChanged();
       report(tx("✓ 配对完成，已连上设备。现在可以关闭此页面，其他脚本会通过命令开启隧道并连接。", "✓ Pairing complete and the device is connected. You can close this page now; other scripts can open the tunnel and connect through ScriptSession."));
     } catch (error) {
@@ -145,7 +147,7 @@ export function PairingPage({ onChanged, onPaired, onClose }: { onChanged: () =>
   async function importFromClipboard() {
     const text = await Pasteboard.getString();
     if (!text) {
-      report("剪贴板为空", true);
+      report(tx("剪贴板为空", "Clipboard is empty"), true);
       return;
     }
     importBytes(utf8(text));
@@ -187,8 +189,8 @@ export function PairingPage({ onChanged, onPaired, onClose }: { onChanged: () =>
           header={<Text>{tx("输入这个 PIN", "Enter this PIN")}</Text>}
           footer={
             <Text foregroundStyle="secondaryLabel">
-              打开「设置 → 隐私与安全性 → 开发者 → 配对」，选中本机。{PIN_ORDER_HINT}
-              这个 PIN 已经推成一条通知，切过去也看得到，不用来回切。
+              {tx(`打开「设置 → 隐私与安全性 → 开发者 → 配对」，选择 ${PAIRING_DISPLAY_NAME}。${PIN_ORDER_HINT}`,
+                `In Settings → Privacy & Security → Developer → Pairing, select ${PAIRING_DISPLAY_NAME}. Enter the device passcode first, then the PIN.`)}
             </Text>
           }
         >
@@ -206,7 +208,7 @@ export function PairingPage({ onChanged, onPaired, onClose }: { onChanged: () =>
         header={<Text>{tx("配对这台设备", "Pair This Device")}</Text>}
         footer={
           <Text foregroundStyle="tertiaryLabel">
-            需要先打开开发者模式（设置 → 隐私与安全性 → 开发者模式）。点开始后，本页会显示一个 PIN。
+            {tx("请先打开开发者模式。点开始后，本页会显示一个 PIN。", "Enable Developer Mode first. Tap Start Pairing to display a PIN.")}
           </Text>
         }
       >
@@ -217,8 +219,7 @@ export function PairingPage({ onChanged, onPaired, onClose }: { onChanged: () =>
         header={<Text>{tx("导入配对文件", "Import Pairing File")}</Text>}
         footer={
           <Text foregroundStyle="tertiaryLabel">
-            这台设备在别的工具里配过的话，把那份配对记录导出来，在这儿导入就不用重新输 PIN。
-            导入后同样会写进共享域。支持 XML / 二进制 plist 和 JSON。
+            {tx("导入已有记录后，两种连接方式共用本脚本钥匙串中的记录。支持 XML、二进制 plist 和 JSON。", "Both methods share this script’s Keychain. Import XML, binary plist or JSON.")}
           </Text>
         }
       >
@@ -228,10 +229,10 @@ export function PairingPage({ onChanged, onPaired, onClose }: { onChanged: () =>
 
       {record ? (
         <Section
-          header={<Text>导出配对记录</Text>}
+          header={<Text>{tx("导出配对记录", "Export Pairing Record")}</Text>}
           footer={
             <Text foregroundStyle="tertiaryLabel">
-              搬到别的设备、或者给别的工具用。导出来的是连本机的凭据，拿到它就能走开发者通道连这台设备，别随手发群里。
+              {tx("导出的文件含有配对私钥，请妥善保存。", "The exported file contains the private key. Store it securely.")}
             </Text>
           }
         >

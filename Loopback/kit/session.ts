@@ -9,6 +9,7 @@
 // 一个会话持有**整个 App 唯一的那条隧道**（文档：最多一个隧道、四个 TCP 连接）。
 // RSD 取完服务表就关，剩下的名额留给各个服务，由这里的信号量分配。
 
+import { tx } from "../core/i18n";
 import { debugLog, describeError } from "../core/debug";
 import { discoverPairingService } from "../core/bonjour";
 import type { PairingRecord } from "../core/pairing";
@@ -16,9 +17,11 @@ import { PairVerifyRejected, RemotePairingClient, RpPairingSocket } from "../cor
 import { withTimeout, type ByteStream } from "../core/stream";
 import { connectTCP, probeTCP } from "../core/tcp";
 import { PlistServiceClient } from "./lockdown";
-// RSD 服务目录由原生 VPNRSDTunnel.listServices 提供。
+import type { Backend } from "./backend";
+import type { Tunnel } from "./bridge";
+import { checkPython, startPython } from "./python";
 import { requireTunnel, requireVpnSupport } from "./apiSupport";
-import type { ConnectionSettings } from "./settings";
+import { pairingPort, type ConnectionSettings } from "./settings";
 import { prepareVPN } from "./vpn";
 
 export type StatusReporter = (message: string) => void;
@@ -31,13 +34,6 @@ const TARGET_CACHE_KEY = "devicekit_pairing_target_v1";
 /** 隧道 4 个连接，RSD 用完即关，再给配对之外的意外留一个余量。 */
 const MAX_SERVICE_CONNECTIONS = 3;
 const TUNNEL_OPEN_TIMEOUT_MS = 15_000;
-
-/** 取消可能还挂在原生侧的"正在打开"；旧版本没有这个方法，缺了就跳过。 */
-async function cancelPendingTunnel(localDev: VPNLocalDevAPI): Promise<void> {
-  const cancel = localDev.cancelRSDTunnelOpening;
-  if (typeof cancel !== "function") return;
-  await cancel.call(localDev).catch(() => undefined);
-}
 
 // 底层 VPN 准备集中在 kit/vpn.ts，必须在查找配对服务之前完成。
 
@@ -84,7 +80,7 @@ async function tryTargets(targets: Target[], log: StatusReporter): Promise<{ hit
       stream = await connectTCP(target.host, target.port, 4000);
       const client = new RemotePairingClient(new RpPairingSocket(stream));
       await withTimeout(client.attemptPairVerify(), 6000, `${target.host}:${target.port} 握手超时`);
-      log(`配对服务：${target.port}`);
+      log(tx(`配对服务：${target.port}`, `Pairing service: ${target.port}`));
       Storage.set(TARGET_CACHE_KEY, target);
       return { hit: { stream, client, host: target.host }, lastError: null };
     } catch (error) {
@@ -116,10 +112,12 @@ function describeFailure(settings: ConnectionSettings, error: unknown): string {
 }
 
 async function openPairing(settings: ConnectionSettings, record: PairingRecord, log: StatusReporter): Promise<PairingConnection> {
-  log("查找配对服务…");
+  log(tx("查找配对服务…", "Finding the pairing service…"));
   const first: Target[] = [];
+  const configuredPort = pairingPort();
+  if (configuredPort !== 49152) pushTarget(first, { host: settings.host, port: configuredPort });
   const cached = Storage.get<Target>(TARGET_CACHE_KEY);
-  if (cached && typeof cached.host === "string" && Number(cached.port) > 0) {
+  if (cached && cached.host === settings.host && Number(cached.port) > 0) {
     pushTarget(first, { host: cached.host, port: Number(cached.port) });
   }
   let announced: string[] = [];
@@ -138,6 +136,7 @@ async function openPairing(settings: ConnectionSettings, record: PairingRecord, 
     }
   }
 
+  pushTarget(first, { host: settings.host, port: configuredPort });
   const firstTry = await tryTargets(first, log);
   if (firstTry.hit) return firstTry.hit;
 
@@ -153,7 +152,7 @@ async function openPairing(settings: ConnectionSettings, record: PairingRecord, 
   }
 
   Storage.remove(TARGET_CACHE_KEY);
-  log("公告的端口连不上，扫一遍…");
+  log(tx("正在查找可用的配对端口…", "Looking for the pairing port…"));
   const ports = await scanPorts(settings.host);
   const second = await tryTargets(
     ports.map((port) => ({ host: settings.host, port })),
@@ -182,6 +181,8 @@ function shortServiceName(name: string): string {
 }
 
 export class DeviceSession {
+  readonly backend = "native";
+  readonly id = crypto.randomUUID();
   private activeServices = 0;
   private readonly waiting: (() => void)[] = [];
   private statePending: Promise<boolean> | null = null;
@@ -200,7 +201,7 @@ export class DeviceSession {
     try {
       // 句柄级探测：`listServices` 是后加的，旧版本上这里会抛 TypeError。
       requireTunnel(tunnel);
-      log("查询设备服务…");
+      log(tx("查询设备服务…", "Reading RSD services…"));
       const services = new Map<string, number>();
       const advertised = await withTimeout(tunnel.listServices({ refresh: true, timeout: 20_000 }), 20_000, "查询服务列表超时");
       for (const service of advertised) {
@@ -209,7 +210,7 @@ export class DeviceSession {
       debugLog("rsd", `原生服务发现 ${services.size} 项`);
       return new DeviceSession(tunnel, services, {});
     } catch (error) {
-      await tunnel.close().catch(() => undefined);
+      await tunnel.close?.().catch(() => undefined);
       throw error;
     }
   }
@@ -232,19 +233,18 @@ export class DeviceSession {
   /**
    * 建立会话。任一步失败都会把已经建立的连接收干净再抛错，不留半开的隧道。
    */
-  static async open(record: PairingRecord, settings: ConnectionSettings, log: StatusReporter = () => {}): Promise<DeviceSession> {
-    // 没有 VPN / RSD 接口（商店版、旧版）就在这里停：不准备 VPN、不找配对服务、不握手。
-    const support = requireVpnSupport();
-    const localDev = support.api!.localDevVPN;
+  static async open(record: PairingRecord, settings: ConnectionSettings, backend: Backend, log: StatusReporter): Promise<DeviceSession | Tunnel> {
+    const rsd = backend === "native" ? requireVpnSupport().rsd : null;
+    if (!rsd) await checkPython();
     await prepareVPN(settings, log);
     const pairing = await openPairing(settings, record, log);
 
     let port: number;
     let preSharedKey: Uint8Array;
     try {
-      log("校验配对记录…");
+      log(tx("校验配对记录…", "Verifying pairing…"));
       await withTimeout(pairing.client.validatePairing(record), 20000, "pair-verify 超时");
-      log("申请隧道端口…");
+      log(tx("申请隧道端口…", "Requesting a tunnel port…"));
       port = await withTimeout(pairing.client.createTcpListener({ peerConnectionsInfo: false }), 15000, "申请隧道端口超时");
       preSharedKey = pairing.client.preSharedKey;
       debugLog("pair", `隧道端口 ${port}，PSK ${preSharedKey.length} 字节`);
@@ -256,10 +256,21 @@ export class DeviceSession {
       throw error;
     }
 
-    log("建立加密隧道…");
+    log(tx("建立加密隧道…", "Opening the secure tunnel…"));
+    if (!rsd) {
+      try {
+        const tunnel = await startPython(pairing.host, port, preSharedKey);
+        const release = () => pairing.client.close().catch(() => undefined);
+        void tunnel.finished.then(release, release);
+        return tunnel;
+      } catch (error) {
+        await pairing.client.close().catch(() => undefined);
+        throw error;
+      }
+    }
     let tunnel: VPNRSDTunnel;
     try {
-      tunnel = await localDev.openRSDTunnel({
+      tunnel = await rsd.openRSDTunnel!({
         host: pairing.host,
         port,
         preSharedKey,
@@ -267,7 +278,7 @@ export class DeviceSession {
       });
     } catch (error) {
       // 那次「正在打开」可能还挂在原生侧，主动收掉，免得下次重试撞上它。
-      await cancelPendingTunnel(localDev);
+      await rsd.cancelRSDTunnelOpening?.().catch(() => undefined);
       await pairing.client.close().catch(() => undefined);
       throw new Error(`建立加密隧道失败：${error instanceof Error ? error.message : String(error)}`);
     }
@@ -277,7 +288,6 @@ export class DeviceSession {
       await pairing.client.close();
       return session;
     } catch (error) {
-      await tunnel.close().catch(() => undefined);
       await pairing.client.close().catch(() => undefined);
       throw error;
     }

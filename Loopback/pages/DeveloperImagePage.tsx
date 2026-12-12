@@ -19,7 +19,7 @@ import { tx } from "../core/i18n";
 import { DEFAULT_DDI_BASE_URL, loadDdiBaseUrl, supportsCryptexImage, type DdiStage } from "../kit/ddi";
 import { developerImage, megabytes } from "../kit/developerImage";
 import { deviceHub } from "../kit/hub";
-import { currentVpnApi, unsupportedMessage, vpnSupportOf } from "../kit/apiSupport";
+import { unsupportedMessage, vpnSupport } from "../kit/apiSupport";
 
 const STAGE_LABEL: Record<DdiStage, [string, string]> = {
   check: ["检查", "Checking"],
@@ -48,7 +48,7 @@ export function DeveloperImagePage() {
   const install = state.install;
   const supported = supportsCryptexImage(Device.systemVersion);
   // 下载/删除只靠 HTTP 与文件系统，商店版照旧；只有"检查并安装"需要开发者通道。
-  const channel = vpnSupportOf(currentVpnApi());
+  const channel = vpnSupport();
 
   async function removeFiles() {
     const confirmed = await Dialog.confirm(
@@ -66,7 +66,7 @@ export function DeveloperImagePage() {
     setInstallError("");
     setNote("");
     try {
-      const session = await deviceHub.get();
+      const session = await deviceHub.getNative();
       await developerImage.ensure(session);
       setNote(tx("✓ 开发者镜像已就绪", "✓ Developer image is ready"));
     } catch (error) {
@@ -246,12 +246,14 @@ export function DeveloperImagePage() {
         <Button
           title={install.busy ? tx("安装中…", "Installing…") : tx("检查并安装", "Check and Install")}
           systemImage="wrench.and.screwdriver"
-          disabled={install.busy || state.busy || !supported || !channel.supported}
+          disabled={install.busy || state.busy || !supported || !channel.supported || deviceHub.backend !== "native"}
           action={() => {
             void installImage();
           }}
         />
-        {!channel.supported ? (
+        {deviceHub.backend === "python" ? (
+          <Text foregroundStyle="secondaryLabel">{tx("挂载镜像需要切换到原生 RSD。", "Switch to native RSD to install the image.")}</Text>
+        ) : !channel.supported ? (
           <Text font="caption" foregroundStyle="systemOrange">
             {unsupportedMessage(channel.missing)}
           </Text>

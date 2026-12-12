@@ -1,7 +1,6 @@
 // 兼容性自检。进页面跑一遍，也能手动再跑。
 //
-// 只查本地问得出来的，不连设备、不开隧道——所以几百毫秒就有结果，
-// 用户不用先配对才知道这台机器到底行不行。
+// 不连接设备。Python 模式额外检查 OpenSSL 和所需依赖。
 
 import {
   Button,
@@ -33,7 +32,13 @@ import {
   type CheckState,
 } from "../kit/capability";
 import { LINK_LABEL, classifyLink, linkHint, needsAttention, type LinkKind } from "../kit/network";
-import { currentVpnApi, vpnSupportOf } from "../kit/apiSupport";
+import { deviceHub } from "../kit/hub";
+import { checkPython, serial, snapshot } from "../kit/python";
+import { connectionLocked, useSession } from "./TunnelState";
+import { PythonPackages } from "./PythonPackages";
+import { missingBackend } from "../kit/backend";
+import { loadConnectionSettings } from "../kit/settings";
+import { vpnSupport } from "../kit/apiSupport";
 import { tx } from "../core/i18n";
 
 const STATE_SYMBOL: Record<CheckState, string> = {
@@ -66,26 +71,37 @@ function checkHolder(): Check {
 }
 
 export function CheckPage() {
-  const [checks, setChecks] = useState<Check[] | null>(null);
+  const { busy: sessionBusy, active, note, preparing, preflight } = useSession();
+  const python = deviceHub.backend === "python";
+  const [baseChecks, setChecks] = useState<Check[] | null>(null);
   const [busy, setBusy] = useState(false);
 
-  async function run() {
+  async function run(recheck = false) {
     if (busy) return;
     setBusy(true);
     try {
       /*
         权限要先问：`requestAccess` 在「按脚本授权」开着时会弹窗，
         而弹窗必须由用户的动作引出来，不能等到后面再补。
-        版本没有 VPN 接口时只请求 fileSystem：不要为一个不存在的权限弹窗。
+        按当前连接方式和回环来源请求权限。
       */
-      const support = vpnSupportOf(currentVpnApi());
+      const permissions: ("fileSystem" | "localDevVPN" | "pythonExecution")[] = ["fileSystem"];
+      if (python && !missingBackend("python").length) permissions.push("pythonExecution");
+      if ((!python && vpnSupport().supported) || loadConnectionSettings().source === "builtIn") permissions.push("localDevVPN");
       let granted: string[] = [];
       try {
-        granted = await Script.requestAccess(support.supported ? ["localDevVPN", "vpn", "fileSystem"] : ["fileSystem"]);
+        granted = await Script.requestAccess(permissions);
       } catch (error) {
         debugLog("check", "requestAccess 失败", describeError(error));
       }
 
+      if (python && snapshot().preparing) {
+        await checkPython().catch(() => undefined);
+      } else if (python && !connectionLocked() &&
+          (recheck || !snapshot().preflight) && granted.includes("pythonExecution")) {
+        // 检测失败时仍展示逐个包的结果和具体原因。
+        await serial(checkPython).catch(() => undefined);
+      }
       let link: LinkKind = "unknown";
       try {
         link = classifyLink(await Device.getNetworkState());
@@ -95,8 +111,7 @@ export function CheckPage() {
 
       setChecks([
         checkSystem(Device.systemVersion, Device.systemName),
-        checkTunnelApi(currentVpnApi(), Device.appVersion),
-        checkAccess(granted, support.supported),
+        checkAccess(granted, permissions),
         checkBonjour(typeof Bonjour !== "undefined"),
         checkSharedDomain(),
         checkLink(link),
@@ -113,6 +128,19 @@ export function CheckPage() {
     void run();
   }, []);
 
+  // A retry from the sheet can finish after the other checks.
+  const checks: Check[] | null = baseChecks && [
+    baseChecks[0],
+    python ? {
+      label: "Python · CDTunnel",
+      state: missingBackend("python").length ? "fail" : !preflight ? "unknown" : preflight.ok ? "ok" : "fail",
+      detail: missingBackend("python").length ? tx("缺少 Python.runFile", "Python.runFile unavailable")
+        : !preflight ? tx("等待检测", "Awaiting checks")
+        : preflight.ok ? tx("Python 包和 OpenSSL 已就绪", "Python packages and OpenSSL are ready")
+        : tx("运行环境检测失败，详见下方", "Runtime checks failed. See details below."),
+    } : checkTunnelApi(vpnSupport(), Device.appVersion),
+    ...baseChecks.slice(1),
+  ];
   const state = checks ? verdict(checks) : "unknown";
 
   return (
@@ -121,20 +149,22 @@ export function CheckPage() {
       navigationBarTitleDisplayMode="inline"
       listStyle="insetGroup"
       toolbar={{
-        topBarTrailing: <Button title={tx("重新检查", "Check Again")} systemImage="arrow.clockwise" disabled={busy} action={() => void run()} />,
+        topBarTrailing: <Button title={tx("重新检查", "Check Again")} systemImage="arrow.clockwise" disabled={busy || (python && (sessionBusy || !!active))} action={() => void run(true)} />,
       }}
     >
       <Section
         footer={
           <Text foregroundStyle="tertiaryLabel">
-            只查本地问得出来的，不连设备、不开隧道。「开发者模式」这类要连上才知道的，这里只能提醒。
+            {python ? active ? tx("显示建立当前隧道时的检测结果。", "Showing the checks from this connection.")
+              : tx("优先复用本机已有的依赖。缺少所需版本时，自动通过 Shell 运行 pip install。", "Reuses local packages and runs pip install through Shell for missing versions.")
+              : tx("仅检查本机能力。开发者模式需要连接设备才能确认。", "Local checks only. Confirming Developer Mode requires a device connection.")}
           </Text>
         }
       >
-        {busy && !checks ? (
+        {busy ? (
           <HStack spacing={10}>
             <ProgressView />
-            <Text foregroundStyle="secondaryLabel">{tx("检查中…", "Checking…")}</Text>
+            <Text foregroundStyle="secondaryLabel">{python && sessionBusy && note ? note : tx("检查中…", "Checking…")}</Text>
           </HStack>
         ) : (
           <HStack spacing={10}>
@@ -166,6 +196,7 @@ export function CheckPage() {
           ))}
         </Section>
       ) : null}
+      {python && preflight && !preparing ? <PythonPackages report={preflight} preparing={false} details /> : null}
     </List>
   );
 }

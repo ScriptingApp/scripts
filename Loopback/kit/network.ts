@@ -9,6 +9,7 @@
 //
 // 判断只看系统给的默认路径（`Device.getNetworkState`），不发任何探测请求。
 
+import { tx } from "../core/i18n";
 import { describeError } from "../core/debug";
 
 export type LinkKind = "wifi" | "cellular" | "wired" | "offline" | "unknown";
@@ -26,10 +27,10 @@ export function classifyLink(state: Device.NetworkState | null | undefined): Lin
 
 export const LINK_LABEL: Record<LinkKind, string> = {
   wifi: "Wi‑Fi",
-  cellular: "蜂窝数据",
-  wired: "有线",
-  offline: "没有网络",
-  unknown: "未知",
+  get cellular() { return tx("蜂窝数据", "Cellular"); },
+  get wired() { return tx("有线", "Ethernet"); },
+  get offline() { return tx("没有网络", "Offline"); },
+  get unknown() { return tx("未知", "Unknown"); },
 };
 
 /** 蜂窝下建会话前要先做的事。文案按动作顺序写，照着做一遍就行。 */
@@ -49,8 +50,8 @@ export function needsAttention(link: LinkKind): boolean {
 }
 
 export function linkHint(link: LinkKind): string {
-  if (link === "cellular") return CELLULAR_HINT;
-  if (link === "offline") return OFFLINE_HINT;
+  if (link === "cellular") return tx(CELLULAR_HINT, "Pairing discovery may be unavailable on cellular. Connect to Wi-Fi and retry.");
+  if (link === "offline") return tx(OFFLINE_HINT, "Reconnect to the network and retry.");
   return "";
 }
 

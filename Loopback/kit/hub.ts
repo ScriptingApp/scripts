@@ -9,6 +9,9 @@
 // 各功能页进来都会顺手建会话，首页靠 subscribe 跟着刷新「已连接 / 未连接」，
 // 不然从功能页回来，首页还显示进去之前的状态。
 
+import { markIncompleteNative, mode, selectedBackend, missingBackend, type Backend } from "./backend";
+import type { Tunnel } from "./bridge";
+import { ended } from "./python";
 import { VpnUnsupportedError, vpnSupport } from "./apiSupport";
 import { debugLog, describeError } from "../core/debug";
 import { loadPairing, type PairingRecord } from "../core/pairing";
@@ -20,9 +23,31 @@ import { VPNPreparationError } from "./vpn";
 
 type ConnectionListener = (connected: boolean) => void;
 
+export type Session = DeviceSession | Tunnel;
+
 class DeviceHub {
-  private session: DeviceSession | null = null;
-  private opening: Promise<DeviceSession> | null = null;
+  private session: Session | null = null;
+  private pending = 0;
+  private queue = Promise.resolve();
+
+  get current() { return this.session; }
+  get busy() { return this.pending > 0; }
+  get backend() { return this.session?.backend ?? selectedBackend(); }
+
+  private notify() {
+    for (const listener of this.listeners) listener(this.connected);
+  }
+
+  private enqueue<T>(job: () => Promise<T>): Promise<T> {
+    this.pending++;
+    const result = this.queue.then(job).finally(() => {
+      this.pending--;
+      this.notify();
+    });
+    this.queue = result.then(() => undefined, () => undefined);
+    this.notify();
+    return result;
+  }
   private readonly listeners = new Set<ConnectionListener>();
   /** 占用标记的续租定时器。 */
   private lease: number | null = null;
@@ -40,11 +65,19 @@ class DeviceHub {
     };
   }
 
-  private setSession(session: DeviceSession | null): void {
+  private setSession(session: Session | null): void {
     this.session = session;
     if (session) this.startLease();
     else this.stopLease();
-    for (const listener of this.listeners) listener(session !== null);
+    if (session?.backend === "python") {
+      const finish = (error?: unknown) => {
+        if (this.session !== session) return;
+        this.setSession(null);
+        ended(error);
+      };
+      void session.finished.then(() => finish(), finish);
+    }
+    this.notify();
   }
 
   /**
@@ -67,38 +100,58 @@ class DeviceHub {
     releaseHolder(selfName());
   }
 
-  async get(log: StatusReporter = () => {}): Promise<DeviceSession> {
-    if (this.session) {
-      if (await this.session.isAlive()) return this.session;
-      debugLog("hub", "隧道已不在，重建会话");
-      await this.disconnect();
-    }
-    if (!this.opening) {
-      this.opening = this.open(log).finally(() => {
-        this.opening = null;
-      });
-    }
-    return this.opening;
+  get(log: StatusReporter = () => {}, preferred?: Backend): Promise<Session> {
+    return this.enqueue(async () => {
+      await this.checkCurrent();
+      if (this.session) {
+        if (preferred && this.session.backend !== preferred) throw new Error("请先断开当前隧道 / Disconnect the current tunnel first");
+        return this.session;
+      }
+      return this.open(log, preferred);
+    });
   }
 
-  private async open(log: StatusReporter): Promise<DeviceSession> {
+  verify(log: StatusReporter) {
+    return this.enqueue(async () => {
+      await this.checkCurrent();
+      if (this.session) return;
+      await this.open(log);
+      await this.closeCurrent();
+    });
+  }
+
+  async getNative(log: StatusReporter = () => {}) {
+    if (this.backend !== "native") throw new Error("此操作需要原生 RSD / Native RSD required");
+    const session = await this.get(log, "native");
+    if (session.backend !== "native") throw new Error("Native RSD unavailable");
+    return session;
+  }
+
+  private async open(log: StatusReporter, preferred?: Backend, candidate?: PairingRecord): Promise<Session> {
+    const backend = preferred ?? selectedBackend();
+    const missing = missingBackend(backend);
+    if (missing.length) throw new VpnUnsupportedError(missing);
     try {
-      // 先判版本能力：商店版没有 VPN / RSD 接口，别把"没有接口"说成"网络不通"。
-      const support = vpnSupport();
-      if (!support.supported) throw new VpnUnsupportedError(support.missing);
-      const api = support.api!;
-      const existing = await api.localDevVPN.attachRSDTunnel();
-      if (existing) {
-        const session = await DeviceSession.attach(existing, log);
-        this.setSession(session);
-        return session;
+      if (!candidate && backend === "native") {
+        const existing = await vpnSupport().rsd.attachRSDTunnel!();
+        if (existing) {
+          const session = await DeviceSession.attach(existing, log);
+          this.setSession(session);
+          return session;
+        }
       }
-      const record = loadPairing();
-      if (!record) throw new Error("还没有配对。先在首页「配对」里配对这台设备，或导入配对文件。");
-      const session = await DeviceSession.open(record, loadConnectionSettings(), log);
+      const record = candidate ?? loadPairing();
+      if (!record) throw new Error("请先配对 / Pair the device first");
+      const session = await DeviceSession.open(record, loadConnectionSettings(), backend, log);
       this.setSession(session);
       return session;
     } catch (error) {
+      // A partial native handle is only discoverable after attach/open.
+      if (error instanceof VpnUnsupportedError && backend === "native" && !preferred &&
+          mode() === "auto" && error.missing.some(name => name.startsWith("VPNRSDTunnel."))) {
+        markIncompleteNative();
+        return this.open(log, "python", candidate);
+      }
       // Preparation/permission/version failures must not be disguised as a stale holder warning.
       if (error instanceof VPNPreparationError || error instanceof VpnUnsupportedError) throw error;
       /*
@@ -116,32 +169,37 @@ class DeviceHub {
    * 用一份**尚未保存**的配对记录建会话——配对完成后先验证再落盘，
    * 免得一份连不上的记录把钥匙串里能用的那份覆盖掉。
    */
-  async openWith(record: PairingRecord, log: StatusReporter): Promise<DeviceSession> {
-    await this.disconnect();
-    const session = await DeviceSession.open(record, loadConnectionSettings(), log);
-    this.setSession(session);
-    return session;
+  openWith(record: PairingRecord, log: StatusReporter) {
+    return this.enqueue(async () => {
+      await this.closeCurrent();
+      return this.open(log, undefined, record);
+    });
   }
 
-  /**
-   * 核对隧道还在不在，不在就改成「未连接」。**不重连。**
-   *
-   * 给首页 Tab 用：那个界面常驻，切走的几分钟里隧道可能被系统收掉，
-   * 切回来不核对的话会一直显示「已连接」，点进功能页才发现不是。
-   */
-  async refresh(): Promise<void> {
+  private async checkCurrent() {
     const current = this.session;
-    if (!current || (await current.isAlive())) return;
-    debugLog("hub", "回到前台核对：隧道已不在");
-    await this.disconnect();
+    if (current?.backend === "native" && !await current.isAlive()) await this.closeCurrent();
   }
 
-  async disconnect(): Promise<void> {
+  refresh() {
+    if (!this.busy && this.session?.backend !== "native") return Promise.resolve();
+    return this.enqueue(() => this.checkCurrent());
+  }
+
+  disconnect(sessionId?: string) {
+    return this.enqueue(async () => {
+      if (sessionId && this.session?.id !== sessionId) return false;
+      await this.closeCurrent();
+      return true;
+    });
+  }
+
+  private async closeCurrent() {
     const current = this.session;
     if (!current) return;
-    // 先通知再关：界面立刻显示未连接，不用等隧道收完
     this.setSession(null);
-    await current.close().catch((error) => debugLog("hub", "关闭会话出错", describeError(error)));
+    if (current.backend === "python") ended();
+    await current.close().catch(error => debugLog("hub", "关闭会话出错", describeError(error)));
   }
 }
 

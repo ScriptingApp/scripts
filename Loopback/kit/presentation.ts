@@ -12,6 +12,8 @@ export class PageCoordinator {
     private readonly hasPairing: () => boolean,
   ) {}
 
+  get visible() { return this.presentation !== null; }
+
   open(pairingOnly = false): Promise<void> {
     if (this.presentation) return this.presentation;
     // Assign before invoking native presentation, including synchronous/reentrant calls.
