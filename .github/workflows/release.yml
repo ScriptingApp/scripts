@@ -1,4 +1,4 @@
-name: Release script ZIPs
+name: Release .scripting packages
 on:
   push:
     branches: [main]
@@ -50,8 +50,8 @@ jobs:
             fi
           }
           trap discard_draft EXIT
-          gh release upload "$tag" "$dir"/*.zip
-          (cd "$dir" && sha256sum *.zip | sort) > "$RUNNER_TEMP/expected"
+          gh release upload "$tag" "$dir"/*.scripting
+          (cd "$dir" && sha256sum *.scripting | sort) > "$RUNNER_TEMP/expected"
           gh api --paginate "$repo/releases/$id/assets?per_page=100" \
             --jq '.[] | select(.state == "uploaded") | (.digest | ltrimstr("sha256:")) + "  " + .name' \
             | sort > "$RUNNER_TEMP/uploaded"
@@ -60,11 +60,11 @@ jobs:
           if [[ "$head" != "$GITHUB_SHA" ]]; then echo 'Skipping superseded draft'; exit 0; fi
           gh api -X PATCH "$repo/releases/$id" -F draft=false -f make_latest=true --silent
           trap - EXIT
-          for file in "$dir"/*.zip; do
+          for file in "$dir"/*.scripting; do
             url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/releases/latest/download/${file##*/}"
             for delay in 0 3 10 20; do
               sleep "$delay"
-              if curl -fsSL --max-time 90 "$url" -o "$RUNNER_TEMP/check.zip" && cmp -s "$file" "$RUNNER_TEMP/check.zip"; then
+              if curl -fsSL --max-time 90 "$url" -o "$RUNNER_TEMP/check.scripting" && cmp -s "$file" "$RUNNER_TEMP/check.scripting"; then
                 break
               fi
               if [[ $delay == 20 ]]; then echo "Failed to verify $url"; exit 1; fi

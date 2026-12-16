@@ -47,7 +47,7 @@ def build(root, output):
         entry = metadata.get('entry') or 'index.tsx'
         if entry not in files:
             raise ValueError(f'{directory}: missing {entry}')
-        archive = output / f'{slug}.zip'
+        archive = output / f'{slug}.scripting'
         with ZipFile(archive, 'x') as z:
             for name, data in files.items():
                 info = ZipInfo(name, (1980, 1, 1, 0, 0, 0))
