@@ -1,6 +1,6 @@
 # Scripting App Scripts
 
-A curated collection of scripts for the **[Scripting app](https://scripting.fun/)**. Each directory is a ready-to-import script project that can run natively on iPhone and iPad.
+A curated collection of scripts for the **[Scripting app](https://scripting.fun/)**. Each directory is a ready-to-import script project that can run natively in Scripting on iPhone, iPad, or Mac.
 
 ## Available Scripts
 
@@ -13,6 +13,7 @@ A curated collection of scripts for the **[Scripting app](https://scripting.fun/
 | [Xcode Localizable Translation](./Xcode%20Localizable%20Translation) | Translate Xcode `Localizable.xcstrings` files in-app, or expose the same AI provider through a local HTTP API (plain text, full file, async jobs). Supports background/headless `Script.run` mode and Chinese/English UI. | [Import](https://scripting.fun/import_scripts?urls=%5B%22https%3A%2F%2Fgithub.com%2FScriptingApp%2Fscripts%2Freleases%2Flatest%2Fdownload%2Fxcode-localizable-translation.scripting%22%5D) |
 | [Baby Feed Tracker](./Baby%20Feed%20Tracker) | Log 17 kinds of baby care events — milk, nursing, solids, sleep, diapers, spit-up, crying, medicine, temperature, vaccines, milestones and growth — with a type-aware form that remembers your last setup. Records sync through a shared iCloud store so several phones can log for the same baby, a home-screen widget shows today's totals, a timeline and quick-add shortcuts, and the UI supports Chinese and English, with English as the fallback. | [Import](https://scripting.fun/import_scripts?urls=%5B%22https%3A%2F%2Fgithub.com%2FScriptingApp%2Fscripts%2Freleases%2Flatest%2Fdownload%2Fbaby-feed-tracker.scripting%22%5D) |
 | [Redact](./Redact) | Redact sensitive info in screenshots before sharing — Vision OCR plus local rules (phone, ID, bank card, email, URL, plate…) and optional on-device Apple Intelligence, covered with mosaic / solid / blur. Fully on-device; supports Share Sheet input and Chinese / English UI. | [Import](https://scripting.fun/import_scripts?urls=%5B%22https%3A%2F%2Fgithub.com%2FScriptingApp%2Fscripts%2Freleases%2Flatest%2Fdownload%2Fredact.scripting%22%5D) |
+| [Script Quick Search](./Script%20Quick%20Search) | A global-shortcut floating launcher for Scripting for Mac. Search installed scripts by name with fuzzy and multi-word matching, then run one with the keyboard or a click; each row shows the script’s own color and SF Symbol icon. An empty query shows up to three recently used scripts (with a Clear button) above the full list. The Liquid Glass search field doubles as the drag handle, and the panel remembers where you moved it. | [Import](https://scripting.fun/import_scripts?urls=%5B%22https%3A%2F%2Fgithub.com%2FScriptingApp%2Fscripts%2Freleases%2Flatest%2Fdownload%2Fscript-quick-search.scripting%22%5D) |
 
 ## Loopback quick start
 
@@ -60,6 +61,10 @@ The beam is one GPU pass: `shaders/BorderBeam.iphoneos.metallib` runs through Sw
 After editing `shaders/BorderBeam.metal`, rebuild the library with
 [metal-shader-build](https://github.com/thomfang/metal-shader-build); see
 [Border Beam/README.md](./Border%20Beam/README.md) for the full prop list.
+
+## Script Quick Search quick start
+
+Script Quick Search is a Mac launcher. After importing, right-click its script card and choose **Set Global Shortcut** to record a shortcut. Keep Scripting running, then press the shortcut from any app to open the search field. Type to filter installed scripts; `↑` / `↓` select, `Return` runs, and `Esc` or clicking outside closes. Drag the search field to move the panel; its position is remembered. With an empty query, the three most recently used scripts appear above the full list and can be cleared. On first use, allow **Files** access for script icons and **Objective-C Runtime** access for dragging.
 
 ## Importing Scripts
 
