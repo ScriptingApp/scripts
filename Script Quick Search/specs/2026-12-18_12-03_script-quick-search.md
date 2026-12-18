@@ -1,6 +1,6 @@
 # 脚本速搜（Script Quick Search）
 
-路径：`<scripts>/脚本速搜/`　版本：1.2.0
+路径：`<scripts>/脚本速搜/`　版本：1.3.0
 
 ## 背景
 
@@ -15,10 +15,12 @@
 | `matcher.ts` | 纯函数：规范化、子串/前缀/子序列模糊打分、多词 AND、按使用记录排序、最近使用前 N 个 |
 | `metadata.ts` | 纯函数：`script.json` 的 icon/color 规范化、颜色亮度判断 |
 | `catalog.ts` | `Script.list()` 刷新、文件权限、读取各脚本 `script.json` 的图标/颜色、Storage 缓存、使用记录与清空、面板位置持久化 |
+| `i18n.ts` | 中英文界面文案；按系统语言选择，非中文系统一律回退英文 |
 
 ## 决策
 
 - **唤起方式**：Mac 桌面脚本全局快捷键（脚本卡片右键 → Set Global Shortcut），快捷键直接运行 `index.tsx`。
+- **i18n**：参考 Redact / Apply Scripting TestFlight 的做法，文案集中在 `i18n.ts` 的 `zh` / `en` 两张表（相同的 `CopyKey` 集合），`t(key, params)` 做 `{n}` 等占位符替换。语言检测依次读 `Device.systemLanguageTag`、`Device.systemLocale`、`Device.systemLanguageCode`，以小写 `zh` 开头选中文，其余语言（包括空值/异常）一律回退英文。界面上的提示、按钮、页脚、可访问性标签与运行失败弹窗均已本地化；内部 console 日志保持中文。
 - **液态玻璃设计**：
   - 整个视图容器不做任何背景/玻璃（透明面板窗口），内容为一个透明根 `VStack(spacing: 10)`；不使用 `GlassEffectContainer`（其会把两个玻璃区域合成一层灰色底）。
   - 顶部是独立的圆角矩形搜索输入框卡片：`glassEffect={{ glass: UIGlass.regular(), shape: { type: "rect", cornerRadius: 18 } }}`，宽度撑满，可拖动。
@@ -42,10 +44,11 @@
 ## 验证
 
 - `scripting-ts project "脚本速搜" --check`：`No TypeScript diagnostics.`
-- 组件/权限相关静态检查：GlassEffectContainer、glassEffect、UIGlass、buttonStyle="glass"、DragGesture、AppKit getClass/NSObject 均通过类型检查。
+- 组件/权限相关静态检查：glassEffect、UIGlass、buttonStyle="glass"、DragGesture、AppKit getClass/NSObject 均通过类型检查。
 - 面板冒烟：`scripting-ts project "脚本速搜" --timeout 12` 保持展示直至超时，无异常日志（玻璃视觉无法由自动化截图验证）。
 - 早前已验证：`matcher.ts` 15 项、`metadata.ts` + `recentEntries` 30 项断言通过；缓存 313 条全部含 icon/color；`Script.run` 生命周期探针正常。
 - 本次新增的 `clearUsage` / `loadPanelPosition` / `savePanelPosition` 存储测试（临时副本运行，已删除）：记录后清空 usage 为空、位置保存取整为 {x:12,y:31}，全部通过；`objcRuntime` 在自动化环境中实测返回 `granted: []`（权限未授予/被拒），因此拖动链路需在 App 设置中允许后人工验收。
+- i18n 单元测试（临时副本运行，已删除）：`resolveLocale` 对 `zh_CN`/`zh-Hans-CN`/`zh-Hant-TW`/`ZH` 返回 zh，对 `en_US`/`ja_JP`/`fr-FR`/空串/undefined/null 返回 en；当前设备（`zh_CN`）下 `t()` 与占位符替换输出正确，全部通过。
 
 ## 已知限制
 
@@ -53,5 +56,11 @@
 - `Script.list()` 与图标/颜色缓存 5 分钟内新增/修改的脚本需刷新或等过期才更新。
 - 首次读取图标颜色需允许文件访问权限；拒绝时降级为首字母色块。
 - 搜索不覆盖脚本描述，不支持拼音首字母。
+- 界面仅提供简体中文与英文两套文案；中文系统（含繁体地区）使用中文文案，其他所有语言均使用英文文案，暂无手动切换入口。
 - 首次运行某个目标脚本可能弹出一次脚本调用确认。
 - 面板位置按拖动位移相对初始位置保存，多显示器/分辨率变化后可能被夹到主屏可见范围内。
+
+## 发布
+
+- 2026-12-18 已发布到 `ScriptingApp/scripts` main：目录 `Script Quick Search`，稳定 ID `script-quick-search`，提交 `fd3c3c52a8f32711a52219b3850cd6af26bb89f2`（作者 `Scripting Agent <agent@scripting.fun>`）。发布工作流 run 50234717450 已生成 release `scripts-50234717450-1`，包含 8 个 `.scripting` 资产，`latest/download/script-quick-search.scripting` 可下载（17112 字节）。
+- 同步更新根 `README.md`（Available Scripts 表格行、Mac 简介、Script Quick Search quick start）与 `distribution.json`；脚本目录内附英文 `README.md`。

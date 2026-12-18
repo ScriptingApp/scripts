@@ -37,6 +37,7 @@ import {
 } from "./catalog"
 import { filterEntries, recentEntries, type ScriptEntry, type UsageMap } from "./matcher"
 import { isLightColor } from "./metadata"
+import { t } from "./i18n"
 
 type KeyPressResult = "handled" | "ignored"
 type MousePoint = { x: number, y: number }
@@ -344,13 +345,13 @@ function SearchPanel(props: { initialX: number, initialY: number }) {
   const initialLoading = entries.length === 0 && !loadError && (refreshing || !initialCache)
   const hasVisualMeta = entries.some(entry => entry.icon || entry.color)
   const statusText = trimmedQuery
-    ? `找到 ${results.length} 个脚本`
-    : `输入关键字搜索 ${entries.length} 个脚本`
+    ? t("statusFound", { n: results.length })
+    : t("statusSearch", { n: entries.length })
   const hints: string[] = []
-  if (refreshing && entries.length > 0) hints.push("更新中…")
-  else if (loadError && entries.length > 0) hints.push("更新失败，显示缓存")
-  if (entries.length > 0 && !hasVisualMeta && !refreshing) hints.push("允许文件访问可显示图标")
-  if (dragDenied) hints.push("允许 ObjC 运行时权限可拖动")
+  if (refreshing && entries.length > 0) hints.push(t("updating"))
+  else if (loadError && entries.length > 0) hints.push(t("updateFailedCache"))
+  if (entries.length > 0 && !hasVisualMeta && !refreshing) hints.push(t("allowFilesForIcons"))
+  if (dragDenied) hints.push(t("allowObjCToDrag"))
   const statusSuffix = hints.length ? ` · ${hints.join(" · ")}` : ""
 
   return (
@@ -367,15 +368,15 @@ function SearchPanel(props: { initialX: number, initialY: number }) {
           glassEffect={{ glass: UIGlass.regular(), shape: CARD_SHAPE }}
           contentShape="rect"
           highPriorityGesture={DragGesture({ minDistance: 4 }).onChanged(dragChanged).onEnded(dragEnded)}
-          help="拖动面板"
+          help={t("dragPanel")}
         >
           <Image systemName="magnifyingglass" foregroundStyle="secondaryLabel" />
           <TextField
             key={`search-${focusTick}`}
-            title="搜索脚本"
+            title={t("searchTitle")}
             labelsHidden
             autofocus
-            prompt="输入关键字搜索脚本…"
+            prompt={t("searchPrompt")}
             textFieldStyle="plain"
             font="title3"
             value={query}
@@ -391,7 +392,7 @@ function SearchPanel(props: { initialX: number, initialY: number }) {
               systemImage="xmark.circle.fill"
               buttonStyle="plain"
               foregroundStyle="secondaryLabel"
-              accessibilityLabel="清空搜索"
+              accessibilityLabel={t("clearSearch")}
               action={clearSearch}
             />
           ) : null}
@@ -417,11 +418,11 @@ function SearchPanel(props: { initialX: number, initialY: number }) {
                           frame={{ maxWidth: "infinity", alignment: "leading" }}
                         >
                           <Text font="caption" fontWeight="medium" foregroundStyle="secondaryLabel">
-                            最近使用
+                            {t("recent")}
                           </Text>
                           <Spacer />
                           <Button
-                            title="清空"
+                            title={t("clear")}
                             buttonStyle="glass"
                             controlSize="small"
                             action={clearRecent}
@@ -444,7 +445,7 @@ function SearchPanel(props: { initialX: number, initialY: number }) {
                           padding={{ horizontal: 4, top: 6, bottom: 2 }}
                           frame={{ maxWidth: "infinity", alignment: "leading" }}
                         >
-                          全部脚本
+                          {t("allScripts")}
                         </Text>
                       ) : null}
                     </>
@@ -469,28 +470,28 @@ function SearchPanel(props: { initialX: number, initialY: number }) {
             {initialLoading ? (
               <>
                 <ProgressView />
-                <Text font="callout" foregroundStyle="secondaryLabel">正在读取脚本列表…</Text>
+                <Text font="callout" foregroundStyle="secondaryLabel">{t("loadingList")}</Text>
               </>
             ) : loadError && entries.length === 0 ? (
               <>
                 <Image systemName="exclamationmark.triangle" font={22} foregroundStyle="systemOrange" />
                 <Text font="callout" foregroundStyle="secondaryLabel" multilineTextAlignment="center" lineLimit={3}>
-                  读取脚本列表失败
+                  {t("loadFailed")}
                 </Text>
-                <Button title="重试" action={manualRefresh} />
+                <Button title={t("retry")} action={manualRefresh} />
               </>
             ) : trimmedQuery ? (
               <>
                 <Image systemName="magnifyingglass" font={22} foregroundStyle="secondaryLabel" />
-                <Text font="callout" foregroundStyle="secondaryLabel">没有匹配的脚本</Text>
-                <Text font="caption" foregroundStyle="secondaryLabel">换个关键字试试</Text>
+                <Text font="callout" foregroundStyle="secondaryLabel">{t("noMatches")}</Text>
+                <Text font="caption" foregroundStyle="secondaryLabel">{t("tryAnother")}</Text>
               </>
             ) : (
               <>
                 <Image systemName="magnifyingglass" font={22} foregroundStyle="secondaryLabel" />
-                <Text font="callout" foregroundStyle="secondaryLabel">输入关键字搜索脚本</Text>
+                <Text font="callout" foregroundStyle="secondaryLabel">{t("searchHint")}</Text>
                 <Text font="caption" foregroundStyle="secondaryLabel" multilineTextAlignment="center" lineLimit={2}>
-                  已安装 {entries.length} 个脚本
+                  {t("installedCount", { n: entries.length })}
                 </Text>
               </>
             )}
@@ -503,13 +504,13 @@ function SearchPanel(props: { initialX: number, initialY: number }) {
             </Text>
             <Spacer />
             <Text font="caption" foregroundStyle="secondaryLabel" lineLimit={1}>
-              ↑↓ 选择 · ↵ 运行 · esc 关闭
+              {t("footerKeys")}
             </Text>
             <Button
               buttonStyle="glass"
               controlSize="small"
-              help="刷新脚本列表"
-              accessibilityLabel="刷新脚本列表"
+              help={t("refreshList")}
+              accessibilityLabel={t("refreshList")}
               action={manualRefresh}
             >
               <Image systemName="arrow.clockwise" font={12} />
@@ -572,7 +573,7 @@ async function main() {
     if (failure) {
       console.error("[脚本速搜] 运行脚本失败", failure)
       const message = failure instanceof Error ? failure.message : String(failure)
-      await Dialog.alert({ title: "脚本速搜", message: `无法运行「${selected}」：${message}` }).catch(() => {})
+      await Dialog.alert({ title: t("appName"), message: t("runFailed", { name: selected, message }) }).catch(() => {})
     }
   }
 

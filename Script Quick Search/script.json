@@ -1,17 +1,17 @@
 {
-  "name": "脚本速搜",
+  "name": "Script Quick Search",
   "entry": "index.tsx",
-  "version": "1.2.0",
+  "version": "1.3.0",
   "icon": "magnifyingglass",
   "color": "systemIndigo",
   "permissions": ["fileSystem", "objcRuntime"],
-  "description": "Search and run installed Scripting scripts from a draggable Liquid Glass floating panel.",
+  "description": "Search and run installed Scripting scripts from a draggable Liquid Glass floating panel. The UI supports Chinese and English; other languages fall back to English.",
   "localizedNames": {
     "zh": "脚本速搜",
     "en": "Script Quick Search"
   },
   "localizedDescriptions": {
-    "zh": "用快捷键唤起可拖动的液态玻璃浮动面板，搜索并运行已安装脚本；空输入时展示可清空的最近使用 3 个脚本与完整脚本列表。",
-    "en": "Open a draggable Liquid Glass floating panel with a global shortcut, search and run installed scripts; empty input shows the three most recently used scripts (clearable) followed by the full script list."
+    "zh": "用快捷键唤起可拖动的液态玻璃浮动面板，搜索并运行已安装脚本；空输入时展示可清空的最近使用 3 个脚本与完整脚本列表。界面支持中文和英文，其他语言使用英文。",
+    "en": "Open a draggable Liquid Glass floating panel with a global shortcut, search and run installed scripts; empty input shows the three most recently used scripts (clearable) followed by the full script list. The UI supports Chinese and English; other languages fall back to English."
   }
 }

@@ -3,6 +3,7 @@
 A global-shortcut floating launcher for **Scripting for Mac**. Press a shortcut from any app to search installed Scripting scripts by name, then run one by click or keyboard.
 
 - English name **Script Quick Search**, Chinese name **脚本速搜**.
+- UI supports Chinese and English; other languages fall back to English.
 - Requires the Mac app with Liquid Glass support (macOS 26 or later) for the glass cards.
 
 ## Features
@@ -34,6 +35,7 @@ Script Quick Search/
   index.tsx        entry: panel placement, Liquid Glass UI, input/keyboard/drag handling, run selected script
   matcher.ts       fuzzy scoring, filtering and recent-entry selection
   metadata.ts      icon/color normalization and luminance helper
+  i18n.ts          Chinese/English UI strings; non-Chinese languages fall back to English
   catalog.ts       Script.list cache, metadata loading, usage history and panel position persistence
   specs/           implementation notes and verification records
 ```
