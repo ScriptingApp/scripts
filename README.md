@@ -78,6 +78,41 @@ https://github.com/ScriptingApp/scripts/releases/latest/download/video-to-live-p
 
 Paste the URL into [Import Scripts](https://scripting.fun/import_scripts), generate the link, open it in Scripting, and confirm the import. Keep `latest/download` in the URL rather than copying a version-specific or redirected download link. Existing installations linked to a GitHub directory do not switch automatically; change the remote source in the script’s settings to use the `.scripting` package.
 
+## Machine-readable registry
+
+Every release also contains `registry.json`, generated from `distribution.json` and each script's `script.json` (schema version 1). Discovery clients can fetch:
+
+```text
+https://github.com/ScriptingApp/scripts/releases/latest/download/registry.json
+```
+
+Each entry records the stable `slug`, display/localized names and summaries, icon and color, author, version, capabilities, license, trust level (`official`), the `.scripting` package URL with its SHA-256 and size, and a deterministic `treeSha256` of the script directory. `distribution.json` remains the source of truth for stable IDs; the registry is rebuilt and verified on every push to `main` by [Release .scripting packages](./.github/workflows/release.yml), alongside the packages.
+
+## Community discovery (unofficial)
+
+Third-party scripts do not need a pull request. A scheduled workflow scans GitHub for repositories tagged with the topic **`scripting-script`** and publishes an unverified index at:
+
+```text
+https://raw.githubusercontent.com/ScriptingApp/scripts/discover/discover.json
+```
+
+To be discovered, a repository must be public, not a fork and not archived, and:
+
+- **Single script** — put `script.json` and its entry file (default `index.tsx`) at the repository root; or
+- **Multiple scripts** — add a root `scripting-repo.json` listing each script directory:
+
+```json
+{
+  "schemaVersion": 1,
+  "scripts": [
+    { "slug": "focus-timer", "path": "scripts/focus-timer" },
+    { "slug": "notes", "path": "scripts/notes" }
+  ]
+}
+```
+
+Each listed directory has its own `script.json`, entry file and optional capability files. The scanner validates every script, computes its `treeSha256`, marks it `trust: "unverified"`, and never merges it into the official `registry.json`. Entries from this file are sorted by repository stars; examine the source before installing. Discovery runs at most every 30 minutes via [Discover community scripts](./.github/workflows/discover.yml).
+
 ## Contributing
 
 Each script is a self-contained directory with at least:

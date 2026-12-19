@@ -1,0 +1,74 @@
+name: Discover community scripts
+
+on:
+  schedule:
+    - cron: "*/30 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: scripts-discover
+  cancel-in-progress: false
+
+jobs:
+  discover:
+    if: github.repository == 'ScriptingApp/scripts'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Scan GitHub topic
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          export LC_ALL=C
+          prev="$RUNNER_TEMP/previous-discover.json"
+          curl -fsSL --max-time 60 \
+            "https://raw.githubusercontent.com/${GITHUB_REPOSITORY}/discover/discover.json" \
+            -o "$prev" || rm -f "$prev"
+          python3.12 .github/scripts/discover.py \
+            --token "$GITHUB_TOKEN" --repo "$GITHUB_REPOSITORY" \
+            --topic scripting-script \
+            --version "$GITHUB_RUN_NUMBER" \
+            --generated-at "$(date -u +%Y-%m-%dT%H:%M:%SZ)" \
+            --previous "$prev" \
+            --output "$RUNNER_TEMP/discover.json"
+      - name: Publish discover branch
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          export LC_ALL=C
+          work="$RUNNER_TEMP/discover-branch"
+          rm -rf "$work"
+          remote="https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          if git clone --depth 1 --branch discover "$remote" "$work" 2>/dev/null; then
+            :
+          else
+            mkdir -p "$work"
+            git -C "$work" init -b discover
+            git -C "$work" remote add origin "$remote"
+          fi
+          cp "$RUNNER_TEMP/discover.json" "$work/discover.json"
+          cd "$work"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add discover.json
+          if git diff --cached --quiet; then
+            echo "discover.json unchanged"
+            exit 0
+          fi
+          git commit -m "Update discovered scripts"
+          for attempt in 1 2 3; do
+            if git push origin discover; then
+              exit 0
+            fi
+            git pull --rebase origin discover || true
+            sleep $((attempt * 5))
+          done
+          exit 1

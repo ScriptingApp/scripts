@@ -37,6 +37,10 @@ jobs:
           tag="scripts-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
           dir="$RUNNER_TEMP/packages"
           tool=.github/scripts/package.py
+          python3.12 .github/scripts/registry.py --root . --packages "$dir" \
+            --repo "$GITHUB_REPOSITORY" --version "$GITHUB_RUN_NUMBER" \
+            --generated-at "$(date -u +%Y-%m-%dT%H:%M:%SZ)" \
+            --output "$dir/registry.json"
           head_sha() { gh api "$repo/commits/main" --jq .sha; }
           head=$(head_sha)
           if [[ "$head" != "$GITHUB_SHA" ]]; then echo 'Skipping outdated run'; exit 0; fi
@@ -50,8 +54,8 @@ jobs:
             fi
           }
           trap discard_draft EXIT
-          gh release upload "$tag" "$dir"/*.scripting
-          (cd "$dir" && sha256sum *.scripting | sort) > "$RUNNER_TEMP/expected"
+          gh release upload "$tag" "$dir"/*.scripting "$dir/registry.json"
+          (cd "$dir" && sha256sum *.scripting registry.json | sort) > "$RUNNER_TEMP/expected"
           gh api --paginate "$repo/releases/$id/assets?per_page=100" \
             --jq '.[] | select(.state == "uploaded") | (.digest | ltrimstr("sha256:")) + "  " + .name' \
             | sort > "$RUNNER_TEMP/uploaded"
@@ -60,7 +64,7 @@ jobs:
           if [[ "$head" != "$GITHUB_SHA" ]]; then echo 'Skipping superseded draft'; exit 0; fi
           gh api -X PATCH "$repo/releases/$id" -F draft=false -f make_latest=true --silent
           trap - EXIT
-          for file in "$dir"/*.scripting; do
+          for file in "$dir"/*.scripting "$dir/registry.json"; do
             url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/releases/latest/download/${file##*/}"
             for delay in 0 3 10 20; do
               sleep "$delay"
