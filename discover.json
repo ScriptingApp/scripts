@@ -1,12 +1,1215 @@
 {
   "schemaVersion": 1,
-  "version": 4,
-  "generatedAt": "2026-12-19T12:12:58Z",
+  "version": 5,
+  "generatedAt": "2026-12-19T18:16:43Z",
   "topic": "scripting-script",
   "source": "https://github.com/topics/scripting-script",
   "name": "Scripting App Unofficial Scripts",
   "homepage": "https://scripting.fun",
   "scripts": [
+    {
+      "slug": "blackcccat-ai-dashboard",
+      "name": "AI Dashboard",
+      "localizedNames": {
+        "zh": "AI 额度看板",
+        "zh-Hant": "AI 額度看板",
+        "en": "AI Dashboard"
+      },
+      "summary": {
+        "zh": "纯客户端直连查询 78 家 AI 供应商的订阅配额与 API 钱包余额",
+        "zh-Hant": "純客戶端直連查詢 78 家 AI 供應商的訂閱配額與 API 錢包餘額",
+        "en": "Client-side quota and wallet balance dashboard for 78 AI providers"
+      },
+      "icon": {
+        "symbol": "chart.bar.doc.horizontal.fill",
+        "color": "rgba(255, 149, 0, 1)"
+      },
+      "author": {
+        "name": "BlackCCCat",
+        "github": "BlackCCCat",
+        "url": "https://github.com/BlackCCCat"
+      },
+      "version": "2.3.6",
+      "path": "AI-Dashboard",
+      "repo": "BlackCCCat/Scripting-Scripts",
+      "ref": "main",
+      "sha256": "a9bd15d3a3e41b3b959bc83d726b3f276d1dcd5d5bcf8a2bac0fde16e37f503e",
+      "capabilities": [
+        "widget",
+        "intent",
+        "app_intents",
+        "home_screen"
+      ],
+      "permissions": [],
+      "tags": [
+        "ai",
+        "dashboard",
+        "monitor"
+      ],
+      "license": "MIT",
+      "trust": "unverified",
+      "addedAt": "2026-12-19T18:16:43Z",
+      "updatedAt": "2026-12-19T16:34:30Z",
+      "repoStars": 64,
+      "repoPushedAt": "2026-12-19T16:34:30Z",
+      "sourceUrl": "https://github.com/BlackCCCat/Scripting-Scripts/tree/main/AI-Dashboard"
+    },
+    {
+      "slug": "blackcccat-awake",
+      "name": "Awake",
+      "localizedNames": {},
+      "summary": {
+        "en": "从菜单栏和 iPhone 管理 Mac 唤醒会话"
+      },
+      "icon": {
+        "symbol": "cup.and.saucer.fill",
+        "color": "#008F86"
+      },
+      "author": {
+        "name": "BlackCCCat",
+        "github": "BlackCCCat",
+        "url": "https://github.com/BlackCCCat/Scripting-Scripts"
+      },
+      "version": "2.2.1",
+      "path": "Awake",
+      "repo": "BlackCCCat/Scripting-Scripts",
+      "ref": "main",
+      "sha256": "16435e1a5d767fa3baa3bde1de98894943b0d242057dde885c18b90267bbf09d",
+      "capabilities": [],
+      "permissions": [
+        "shellExecution",
+        "fileSystem",
+        "cloudSharedData"
+      ],
+      "tags": [
+        "macos",
+        "sleep",
+        "utility"
+      ],
+      "license": "MIT",
+      "trust": "unverified",
+      "addedAt": "2026-12-19T18:16:43Z",
+      "updatedAt": "2026-12-19T16:34:30Z",
+      "repoStars": 64,
+      "repoPushedAt": "2026-12-19T16:34:30Z",
+      "sourceUrl": "https://github.com/BlackCCCat/Scripting-Scripts/tree/main/Awake"
+    },
+    {
+      "slug": "blackcccat-cais",
+      "name": "CAIS",
+      "localizedNames": {
+        "en": "CAIS",
+        "zh": "CAIS"
+      },
+      "summary": {
+        "en": "Clipboard all in Scripting",
+        "zh": "Clipboard all in Scripting"
+      },
+      "icon": {
+        "symbol": "doc.on.clipboard.fill",
+        "color": "rgba(88, 86, 214,1)"
+      },
+      "author": {
+        "name": "BlackCCCat",
+        "github": "BlackCCCat",
+        "url": "https://github.com/BlackCCCat"
+      },
+      "version": "3.3.0",
+      "path": "CAIS",
+      "repo": "BlackCCCat/Scripting-Scripts",
+      "ref": "main",
+      "sha256": "825205e2653cb813242952d00ad5fd639000d231a60fb25dc4f5acc2406962df",
+      "capabilities": [
+        "keyboard",
+        "home_screen"
+      ],
+      "permissions": [],
+      "tags": [
+        "clipboard",
+        "ocr",
+        "utility"
+      ],
+      "license": "MIT",
+      "trust": "unverified",
+      "addedAt": "2026-12-19T18:16:43Z",
+      "updatedAt": "2026-12-19T16:34:30Z",
+      "repoStars": 64,
+      "repoPushedAt": "2026-12-19T16:34:30Z",
+      "sourceUrl": "https://github.com/BlackCCCat/Scripting-Scripts/tree/main/CAIS"
+    },
+    {
+      "slug": "blackcccat-calendar-pomodoro",
+      "name": "Calendar Pomodoro",
+      "localizedNames": {},
+      "summary": {
+        "en": "Calendar Pomodoro"
+      },
+      "icon": {
+        "symbol": "calendar.badge.clock",
+        "image": "https://raw.githubusercontent.com/BlackCCCat/Scripting-Scripts/refs/heads/main/src/CalendarTomatoLogger.PNG",
+        "color": "rgba(252, 124, 93,1)"
+      },
+      "author": {
+        "name": "BlackCCCat",
+        "github": "BlackCCCat",
+        "url": "https://github.com/BlackCCCat"
+      },
+      "version": "3.0.6",
+      "path": "Calendar-Pomodoro",
+      "repo": "BlackCCCat/Scripting-Scripts",
+      "ref": "main",
+      "sha256": "556560ae45c32c82ac25f425429c9413b49994a8417850419f20bef28abf2b90",
+      "capabilities": [
+        "live_activity",
+        "app_intents",
+        "home_screen"
+      ],
+      "permissions": [],
+      "tags": [
+        "calendar",
+        "productivity",
+        "timer"
+      ],
+      "license": "MIT",
+      "trust": "unverified",
+      "addedAt": "2026-12-19T18:16:43Z",
+      "updatedAt": "2026-12-19T16:34:30Z",
+      "repoStars": 64,
+      "repoPushedAt": "2026-12-19T16:34:30Z",
+      "sourceUrl": "https://github.com/BlackCCCat/Scripting-Scripts/tree/main/Calendar-Pomodoro"
+    },
+    {
+      "slug": "blackcccat-custom-alarm",
+      "name": "Custom Alarm",
+      "localizedNames": {
+        "en": "Custom Alarm",
+        "zh": "自定义闹钟"
+      },
+      "summary": {
+        "en": "Create and manage one-time, daily, and weekly custom alarms.",
+        "zh": "创建和管理单次、每日、每周的自定义闹钟。"
+      },
+      "icon": {
+        "symbol": "clock",
+        "color": "rgba(255, 149, 0,1)"
+      },
+      "author": {
+        "name": "BlackCCCat",
+        "github": "BlackCCCat",
+        "url": "https://github.com/BlackCCCat"
+      },
+      "version": "3.1.0",
+      "path": "Custom-Alarm",
+      "repo": "BlackCCCat/Scripting-Scripts",
+      "ref": "main",
+      "sha256": "c769f630145f7d7710c246f14f8c7263878c6d3fdf0e5f7903068ae5cd18fcab",
+      "capabilities": [
+        "alarm_live_activity",
+        "app_intents"
+      ],
+      "permissions": [],
+      "tags": [
+        "alarm",
+        "holiday",
+        "utility"
+      ],
+      "license": "MIT",
+      "trust": "unverified",
+      "addedAt": "2026-12-19T18:16:43Z",
+      "updatedAt": "2026-12-19T16:34:30Z",
+      "repoStars": 64,
+      "repoPushedAt": "2026-12-19T16:34:30Z",
+      "sourceUrl": "https://github.com/BlackCCCat/Scripting-Scripts/tree/main/Custom-Alarm"
+    },
+    {
+      "slug": "blackcccat-device-toolbox",
+      "name": "Device Toolbox",
+      "localizedNames": {
+        "en": "Device Toolbox",
+        "zh": "设备工具箱",
+        "zh-Hant": "裝置工具箱"
+      },
+      "summary": {
+        "en": "Connect through Loopback to monitor battery health, storage and live performance. Search processes, sort by CPU or memory usage and view live charts for each process. Tap the storage card to manage apps and see which apps are using more space over time. Share App Store links in batches, one per lin…",
+        "zh": "通过 Loopback 连接本机，在首页查看电池健康、存储用量和实时性能。搜索进程，按 CPU 或内存占用排序，查看单个进程的实时曲线。轻点存储卡片即可管理应用、查看存储增长排行。可批量分享 App Store 链接，每行一个，未获取到链接的应用会在末尾列出名称。应用列表分批加载，应用管理与主屏布局共享图标缓存，减少重复读取。支持自动记录充电曲线、筛选系统日志、查看崩溃报告、检查开发者镜像与签名，以及管理 AFC 文件、主屏布局和描述文件。可自定义常用工具，界面默认跟随系统，支持简体中文、繁体中文和英文。",
+        "zh-Hant": "透過 Loopback 連線至本機，在首頁查看電池健康度、儲存空間用量與即時效能。搜尋程序，依 CPU 或記憶體用量排序，查看單一程序的即時曲線。點一下儲存空間卡片即可管理 App、查看儲存空間成長排行。可批次分享 App Store 連結，每行一筆，未取得連結的 App 會在末尾列出名稱。App 列表分批載入，App 管理與主畫面佈局共用圖示快取，減少重複讀取。支援自動記錄充電曲線、篩選系統記錄、查看當機報告、檢查開發者映像檔與簽名，以及管理 AFC 檔案、主畫面佈局和描述檔。可自訂常用工具，介面預設跟隨系統，支援簡體中文、繁體中文和英文。"
+      },
+      "icon": {
+        "symbol": "wrench.and.screwdriver.fill",
+        "color": "rgba(88, 86, 214, 1)"
+      },
+      "author": {
+        "name": "BlackCCCat",
+        "github": "BlackCCCat",
+        "url": "https://github.com/BlackCCCat/Scripting-Scripts"
+      },
+      "version": "2.4.3",
+      "path": "Device-Toolbox",
+      "repo": "BlackCCCat/Scripting-Scripts",
+      "ref": "main",
+      "sha256": "7e004d6ddb826c0bfc073f1340e6a547d437aa2ca7d3bc5c492dbc7def480304",
+      "capabilities": [
+        "live_activity",
+        "home_screen"
+      ],
+      "permissions": [
+        ""
+      ],
+      "tags": [
+        "device",
+        "diagnostics",
+        "utility"
+      ],
+      "license": "MIT",
+      "trust": "unverified",
+      "addedAt": "2026-12-19T18:16:43Z",
+      "updatedAt": "2026-12-19T16:34:30Z",
+      "repoStars": 64,
+      "repoPushedAt": "2026-12-19T16:34:30Z",
+      "contributors": [
+        {
+          "name": "ios151",
+          "github": "ios151",
+          "url": "https://github.com/ios151"
+        },
+        {
+          "name": "Waa404"
+        },
+        {
+          "name": "BlackCCCat",
+          "github": "BlackCCCat",
+          "url": "https://github.com/BlackCCCat/Scripting-Scripts"
+        }
+      ],
+      "sourceUrl": "https://github.com/BlackCCCat/Scripting-Scripts/tree/main/Device-Toolbox"
+    },
+    {
+      "slug": "blackcccat-filestore",
+      "name": "FileStore",
+      "localizedNames": {},
+      "summary": {
+        "zh": "File Store, 文件挂载、预览各种文件类型",
+        "en": "File Store, browse and preview various file types"
+      },
+      "icon": {
+        "symbol": "folder.fill",
+        "color": "rgba(0, 0, 0, 1.00)"
+      },
+      "author": {
+        "name": "Keywos",
+        "github": "Keywos",
+        "url": "https://github.com/Keywos"
+      },
+      "version": "3.1.1",
+      "path": "FileStore",
+      "repo": "BlackCCCat/Scripting-Scripts",
+      "ref": "main",
+      "sha256": "1496762b207507b16f2bb17209530be0a0a5a44c55340348c5215125c71777a4",
+      "capabilities": [
+        "intent",
+        "home_screen"
+      ],
+      "permissions": [],
+      "tags": [
+        "files",
+        "storage",
+        "utility"
+      ],
+      "license": "MIT",
+      "trust": "unverified",
+      "addedAt": "2026-12-19T18:16:43Z",
+      "updatedAt": "2026-12-19T16:34:30Z",
+      "repoStars": 64,
+      "repoPushedAt": "2026-12-19T16:34:30Z",
+      "contributors": [
+        {
+          "name": "BlackCCCat",
+          "github": "BlackCCCat",
+          "url": "https://github.com/BlackCCCat/Scripting-Scripts"
+        }
+      ],
+      "sourceUrl": "https://github.com/BlackCCCat/Scripting-Scripts/tree/main/FileStore"
+    },
+    {
+      "slug": "blackcccat-fonts-installer",
+      "name": "Fonts Installer",
+      "localizedNames": {},
+      "summary": {
+        "en": "批量导入、验证、预览并通过 iOS 配置描述文件逐个安装 TrueType 与 OpenType 字体。支持私有字体历史，以及从快捷指令或分享表单直接传入单个…"
+      },
+      "icon": {
+        "symbol": "textformat",
+        "color": "rgba(79, 70, 229, 1.00)"
+      },
+      "author": {
+        "name": "BlackCCCat",
+        "github": "BlackCCCat",
+        "url": "https://github.com/BlackCCCat"
+      },
+      "version": "3.0.1",
+      "path": "Fonts-Installer",
+      "repo": "BlackCCCat/Scripting-Scripts",
+      "ref": "main",
+      "sha256": "0bcd6d2a9cccd764652d3359d248a71e61bc1a2fb49a9865d94e43dc42db9982",
+      "capabilities": [
+        "intent"
+      ],
+      "permissions": [],
+      "tags": [
+        "fonts",
+        "utility",
+        "system"
+      ],
+      "license": "MIT",
+      "trust": "unverified",
+      "addedAt": "2026-12-19T18:16:43Z",
+      "updatedAt": "2026-12-19T16:34:30Z",
+      "repoStars": 64,
+      "repoPushedAt": "2026-12-19T16:34:30Z",
+      "sourceUrl": "https://github.com/BlackCCCat/Scripting-Scripts/tree/main/Fonts-Installer"
+    },
+    {
+      "slug": "blackcccat-gas-info",
+      "name": "今日油价",
+      "localizedNames": {},
+      "summary": {
+        "en": "今日油价"
+      },
+      "icon": {
+        "symbol": "fuelpump.fill",
+        "color": "rgba(235, 141, 0, 1.00)"
+      },
+      "author": {
+        "name": "BlackCCCat",
+        "github": "BlackCCCat",
+        "url": "https://github.com/BlackCCCat/Scripting-Scripts"
+      },
+      "version": "3.0.4",
+      "path": "Gas-Info",
+      "repo": "BlackCCCat/Scripting-Scripts",
+      "ref": "main",
+      "sha256": "82a5e46e39eb1d96f8aabc264a422286cdef3c74a83b7f484c8177e5b52e601e",
+      "capabilities": [
+        "widget"
+      ],
+      "permissions": [],
+      "tags": [
+        "fuel",
+        "navigation",
+        "utility"
+      ],
+      "license": "MIT",
+      "trust": "unverified",
+      "addedAt": "2026-12-19T18:16:43Z",
+      "updatedAt": "2026-12-19T16:34:30Z",
+      "repoStars": 64,
+      "repoPushedAt": "2026-12-19T16:34:30Z",
+      "sourceUrl": "https://github.com/BlackCCCat/Scripting-Scripts/tree/main/Gas-Info"
+    },
+    {
+      "slug": "blackcccat-loopback",
+      "name": "Loopback",
+      "localizedNames": {
+        "zh": "回环",
+        "en": "Loopback"
+      },
+      "summary": {
+        "zh": "共用配对记录，自动选择 WASM、Python CDTunnel、rsd-sdk 或原生 RSD，为其他脚本提供设备服务。",
+        "en": "Share device services through WASM, Python CDTunnel, rsd-sdk or native RSD with a single pairing."
+      },
+      "icon": {
+        "symbol": "point.3.connected.trianglepath.dotted",
+        "color": "rgba(10, 132, 255, 1)"
+      },
+      "author": {
+        "name": "ios151",
+        "github": "ios151",
+        "url": "https://github.com/ios151"
+      },
+      "version": "2.5.10",
+      "path": "Loopback",
+      "repo": "BlackCCCat/Scripting-Scripts",
+      "ref": "main",
+      "sha256": "1e94fab13941d1cf64c3c47c4a952d89f8e78e1b5375d6f0fbfbb094977a0ee4",
+      "capabilities": [
+        "live_activity",
+        "home_screen"
+      ],
+      "permissions": [
+        "vpn",
+        "localDevVPN",
+        "pythonExecution",
+        "location",
+        "shellExecution",
+        "fileSystem"
+      ],
+      "tags": [
+        "developer",
+        "network",
+        "tunnel"
+      ],
+      "license": "MIT",
+      "trust": "unverified",
+      "addedAt": "2026-12-19T18:16:43Z",
+      "updatedAt": "2026-12-19T16:34:30Z",
+      "repoStars": 64,
+      "repoPushedAt": "2026-12-19T16:34:30Z",
+      "contributors": [
+        {
+          "name": "BlackCCCat",
+          "github": "BlackCCCat",
+          "url": "https://github.com/BlackCCCat/Scripting-Scripts"
+        }
+      ],
+      "sourceUrl": "https://github.com/BlackCCCat/Scripting-Scripts/tree/main/Loopback"
+    },
+    {
+      "slug": "blackcccat-media-downloader",
+      "name": "Media Downloader",
+      "localizedNames": {
+        "zh": "媒体下载",
+        "en": "Media Downloader"
+      },
+      "summary": {
+        "en": "Receive Douyin, YouTube, or m3u8 links, download media with the matching downloader, and save to Photos or export to Files.",
+        "zh": "从分享菜单接收抖音、YouTube 或 m3u8 链接，自动选择对应下载器下载媒体，可保存到相册或导出到文件。"
+      },
+      "icon": {
+        "symbol": "square.and.arrow.down",
+        "color": "rgba(30, 144, 255, 1)"
+      },
+      "author": {
+        "name": "OpenAI Assistant"
+      },
+      "version": "3.1.1",
+      "path": "Media-Downloader",
+      "repo": "BlackCCCat/Scripting-Scripts",
+      "ref": "main",
+      "sha256": "d6113561f4fd72fb0441fa62fc90f49182ab37aa7a405f62fdc6e622f0e099ff",
+      "capabilities": [
+        "intent"
+      ],
+      "permissions": [],
+      "tags": [
+        "media",
+        "download",
+        "video"
+      ],
+      "license": "MIT",
+      "trust": "unverified",
+      "addedAt": "2026-12-19T18:16:43Z",
+      "updatedAt": "2026-12-19T16:34:30Z",
+      "repoStars": 64,
+      "repoPushedAt": "2026-12-19T16:34:30Z",
+      "contributors": [
+        {
+          "name": "BlackCCCat",
+          "github": "BlackCCCat",
+          "url": "https://github.com/BlackCCCat/Scripting-Scripts"
+        }
+      ],
+      "sourceUrl": "https://github.com/BlackCCCat/Scripting-Scripts/tree/main/Media-Downloader"
+    },
+    {
+      "slug": "blackcccat-memory-days",
+      "name": "Memory Days",
+      "localizedNames": {
+        "zh": "时光纪念",
+        "en": "Memory Days"
+      },
+      "summary": {
+        "en": "Track important people and dates with anniversary cards for birthdays, meetings, relationships, and more.",
+        "zh": "记录重要的人与日子，用尺寸卡片呈现生日、相识、恋爱和更多珍贵时刻。"
+      },
+      "icon": {
+        "symbol": "heart.text.square.fill",
+        "color": "rgba(174, 109, 216,1)"
+      },
+      "author": {
+        "name": "BlackCCCat",
+        "github": "BlackCCCat",
+        "url": "https://github.com/BlackCCCat"
+      },
+      "version": "3.0.1",
+      "path": "Memory-Days",
+      "repo": "BlackCCCat/Scripting-Scripts",
+      "ref": "main",
+      "sha256": "021323dc9a516e36d72b530b2e8fb232a25c6a2b836d9b89f866ab1b6e099b4c",
+      "capabilities": [
+        "widget",
+        "app_intents"
+      ],
+      "permissions": [],
+      "tags": [
+        "calendar",
+        "widget",
+        "reminder"
+      ],
+      "license": "MIT",
+      "trust": "unverified",
+      "addedAt": "2026-12-19T18:16:43Z",
+      "updatedAt": "2026-12-19T16:34:30Z",
+      "repoStars": 64,
+      "repoPushedAt": "2026-12-19T16:34:30Z",
+      "sourceUrl": "https://github.com/BlackCCCat/Scripting-Scripts/tree/main/Memory-Days"
+    },
+    {
+      "slug": "blackcccat-package-helper",
+      "name": "快递小助手",
+      "localizedNames": {},
+      "summary": {
+        "en": "修改自：https://raw.githubusercontent.com/1085481057/Scripting/refs/heads/main/快递小助…"
+      },
+      "icon": {
+        "symbol": "shippingbox.circle.fill",
+        "color": "rgba(102, 196, 235, 1)"
+      },
+      "author": {
+        "name": "BlackCCCat",
+        "github": "BlackCCCat",
+        "url": "https://github.com/BlackCCCat"
+      },
+      "version": "3.0.0",
+      "path": "Package-Helper",
+      "repo": "BlackCCCat/Scripting-Scripts",
+      "ref": "main",
+      "sha256": "c383dd8205928d8c337e79105a28f84b90e3165f0956ec876a73895fa474712b",
+      "capabilities": [
+        "widget",
+        "intent",
+        "app_intents"
+      ],
+      "permissions": [],
+      "tags": [
+        "delivery",
+        "messages",
+        "utility"
+      ],
+      "license": "MIT",
+      "trust": "unverified",
+      "addedAt": "2026-12-19T18:16:43Z",
+      "updatedAt": "2026-12-19T16:34:30Z",
+      "repoStars": 64,
+      "repoPushedAt": "2026-12-19T16:34:30Z",
+      "sourceUrl": "https://github.com/BlackCCCat/Scripting-Scripts/tree/main/Package-Helper"
+    },
+    {
+      "slug": "blackcccat-password-generator",
+      "name": "Password Generator",
+      "localizedNames": {
+        "en": "Password Generator",
+        "zh": "密码生成器"
+      },
+      "summary": {
+        "en": "Generate secure passwords in app or keyboard mode.",
+        "zh": "支持 App 与自定义键盘的密码生成器"
+      },
+      "icon": {
+        "symbol": "lock.circle.fill",
+        "color": "rgba(124, 76, 179,1)"
+      },
+      "author": {
+        "name": "BlackCCCat",
+        "github": "BlackCCCat",
+        "url": "https://github.com/BlackCCCat"
+      },
+      "version": "3.0.1",
+      "path": "Password-Generator",
+      "repo": "BlackCCCat/Scripting-Scripts",
+      "ref": "main",
+      "sha256": "193d3394d61207c797906753bd3430795ec172502abbf675a5aa7b55ded54aec",
+      "capabilities": [
+        "keyboard"
+      ],
+      "permissions": [],
+      "tags": [
+        "password",
+        "security",
+        "utility"
+      ],
+      "license": "MIT",
+      "trust": "unverified",
+      "addedAt": "2026-12-19T18:16:43Z",
+      "updatedAt": "2026-12-19T16:34:30Z",
+      "repoStars": 64,
+      "repoPushedAt": "2026-12-19T16:34:30Z",
+      "sourceUrl": "https://github.com/BlackCCCat/Scripting-Scripts/tree/main/Password-Generator"
+    },
+    {
+      "slug": "blackcccat-pdfhelper",
+      "name": "PDFHelper",
+      "localizedNames": {},
+      "summary": {
+        "en": "图片转PDF、PDF按页选择合并"
+      },
+      "icon": {
+        "symbol": "doc.text",
+        "color": "rgba(0, 198, 165,1)"
+      },
+      "author": {
+        "name": "BlackCCCat",
+        "github": "BlackCCCat",
+        "url": "https://github.com/BlackCCCat"
+      },
+      "version": "3.0.6",
+      "path": "PDFHelper",
+      "repo": "BlackCCCat/Scripting-Scripts",
+      "ref": "main",
+      "sha256": "68508dbcb08174a97c041cacc3e639db3dd4ad0a7f47b84cc1adde6f8c88e1dc",
+      "capabilities": [],
+      "permissions": [],
+      "tags": [
+        "pdf",
+        "documents",
+        "utility"
+      ],
+      "license": "MIT",
+      "trust": "unverified",
+      "addedAt": "2026-12-19T18:16:43Z",
+      "updatedAt": "2026-12-19T16:34:30Z",
+      "repoStars": 64,
+      "repoPushedAt": "2026-12-19T16:34:30Z",
+      "sourceUrl": "https://github.com/BlackCCCat/Scripting-Scripts/tree/main/PDFHelper"
+    },
+    {
+      "slug": "blackcccat-photoslide",
+      "name": "PhotoSlide",
+      "localizedNames": {},
+      "summary": {
+        "en": "A card-style photo cleanup tool with all-photo, album, and screenshot filters. Swipe left or right to switch between photos, swipe up or down to queue deletion, mark favorites, and move photos into albums.",
+        "zh": "卡片式照片整理工具，支持全部照片、相簿和截图筛选，左右滑切换照片，上下滑待删、收藏标记和移动到相簿。"
+      },
+      "icon": {
+        "symbol": "photo.on.rectangle",
+        "color": "rgba(230, 190, 1,1)"
+      },
+      "author": {
+        "name": "BlackCCCat",
+        "github": "BlackCCCat",
+        "url": "https://github.com/BlackCCCat"
+      },
+      "version": "3.0.4",
+      "path": "PhotoSlide",
+      "repo": "BlackCCCat/Scripting-Scripts",
+      "ref": "main",
+      "sha256": "c851539c6b50724e82e3452803bbadf8828b6afd583057f10c2265207d7eb781",
+      "capabilities": [],
+      "permissions": [
+        "photos"
+      ],
+      "tags": [
+        "photos",
+        "albums",
+        "utility"
+      ],
+      "license": "MIT",
+      "trust": "unverified",
+      "addedAt": "2026-12-19T18:16:43Z",
+      "updatedAt": "2026-12-19T16:34:30Z",
+      "repoStars": 64,
+      "repoPushedAt": "2026-12-19T16:34:30Z",
+      "sourceUrl": "https://github.com/BlackCCCat/Scripting-Scripts/tree/main/PhotoSlide"
+    },
+    {
+      "slug": "blackcccat-regex-tester",
+      "name": "Regex Tester",
+      "localizedNames": {},
+      "summary": {
+        "en": "Regex Tester"
+      },
+      "icon": {
+        "symbol": "square.2.layers.3d.fill",
+        "image": "https://raw.githubusercontent.com/BlackCCCat/Scripting-Scripts/refs/heads/main/src/regex-logo-new.png",
+        "color": "rgba(233, 123, 199,1)"
+      },
+      "author": {
+        "name": "BlackCCCat",
+        "github": "BlackCCCat",
+        "url": "https://github.com/BlackCCCat"
+      },
+      "version": "3.0.2",
+      "path": "Regex-Tester",
+      "repo": "BlackCCCat/Scripting-Scripts",
+      "ref": "main",
+      "sha256": "92c37a45613c4e6a777f988e758327d5aa3da54d44ad8b3f44fb5bcc1ec2198e",
+      "capabilities": [],
+      "permissions": [],
+      "tags": [
+        "regex",
+        "developer",
+        "utility"
+      ],
+      "license": "MIT",
+      "trust": "unverified",
+      "addedAt": "2026-12-19T18:16:43Z",
+      "updatedAt": "2026-12-19T16:34:30Z",
+      "repoStars": 64,
+      "repoPushedAt": "2026-12-19T16:34:30Z",
+      "sourceUrl": "https://github.com/BlackCCCat/Scripting-Scripts/tree/main/Regex-Tester"
+    },
+    {
+      "slug": "blackcccat-rime-wanxiang-updater",
+      "name": "万象方案助手",
+      "localizedNames": {},
+      "summary": {
+        "en": "万象方案下载更新"
+      },
+      "icon": {
+        "symbol": "keyboard.fill",
+        "image": "https://raw.githubusercontent.com/BlackCCCat/Scripting-Scripts/refs/heads/main/src/wanxiang_logo.PNG",
+        "color": "rgba(238, 92, 98,1)"
+      },
+      "author": {
+        "name": "BlackCCCat",
+        "github": "BlackCCCat",
+        "url": "https://github.com/BlackCCCat"
+      },
+      "version": "3.0.4",
+      "path": "Rime-Wanxiang-Updater",
+      "repo": "BlackCCCat/Scripting-Scripts",
+      "ref": "main",
+      "sha256": "7b1d40d1fd151786a557afcb5a0a1fc0dee31cd60cd34828eea5f404663f20b2",
+      "capabilities": [
+        "keyboard"
+      ],
+      "permissions": [],
+      "tags": [
+        "rime",
+        "input",
+        "utility"
+      ],
+      "license": "MIT",
+      "trust": "unverified",
+      "addedAt": "2026-12-19T18:16:43Z",
+      "updatedAt": "2026-12-19T16:34:30Z",
+      "repoStars": 64,
+      "repoPushedAt": "2026-12-19T16:34:30Z",
+      "sourceUrl": "https://github.com/BlackCCCat/Scripting-Scripts/tree/main/Rime-Wanxiang-Updater"
+    },
+    {
+      "slug": "blackcccat-scripting-rime-keyboard",
+      "name": "Scripting Rime Keyboard",
+      "localizedNames": {},
+      "summary": {
+        "en": "Scripting Rime Keyboard"
+      },
+      "icon": {
+        "symbol": "keyboard.fill",
+        "image": "https://raw.githubusercontent.com/BlackCCCat/Scripting-Scripts/refs/heads/main/src/scripting-rime-keyboard.png",
+        "color": "rgba(0, 0, 0,1)"
+      },
+      "author": {
+        "name": "BlackCCCat",
+        "github": "BlackCCCat",
+        "url": "https://github.com/BlackCCCat/Scripting-Scripts"
+      },
+      "version": "4.2.0",
+      "path": "Scripting-Rime-Keyboard",
+      "repo": "BlackCCCat/Scripting-Scripts",
+      "ref": "main",
+      "sha256": "8f98e5f230ec317a077c8db85b8d432e88322221407e8ae220d7809c99bbca39",
+      "capabilities": [
+        "keyboard"
+      ],
+      "permissions": [],
+      "tags": [
+        "keyboard",
+        "rime",
+        "input"
+      ],
+      "license": "MIT",
+      "trust": "unverified",
+      "addedAt": "2026-12-19T18:16:43Z",
+      "updatedAt": "2026-12-19T16:34:30Z",
+      "repoStars": 64,
+      "repoPushedAt": "2026-12-19T16:34:30Z",
+      "sourceUrl": "https://github.com/BlackCCCat/Scripting-Scripts/tree/main/Scripting-Rime-Keyboard"
+    },
+    {
+      "slug": "blackcccat-scriptingport",
+      "name": "ScriptingPort",
+      "localizedNames": {},
+      "summary": {
+        "en": "从 iPhone 连接 Mac 上的 Teleport，选点、模拟和恢复设备位置。"
+      },
+      "icon": {
+        "symbol": "location.viewfinder",
+        "color": "systemBlue"
+      },
+      "author": {
+        "name": "BlackCCCat",
+        "github": "BlackCCCat"
+      },
+      "version": "1.3.1",
+      "path": "ScriptingPort",
+      "repo": "BlackCCCat/Scripting-Scripts",
+      "ref": "main",
+      "sha256": "3bd2e9a6b451b247dcc1369ef98cc9e4940bdee763c29d8b98b38006d4cc4e42",
+      "capabilities": [
+        "live_activity",
+        "intent",
+        "app_intents"
+      ],
+      "permissions": [
+        "location"
+      ],
+      "tags": [
+        "location",
+        "macos",
+        "utility"
+      ],
+      "license": "MIT",
+      "trust": "unverified",
+      "addedAt": "2026-12-19T18:16:43Z",
+      "updatedAt": "2026-12-19T16:34:30Z",
+      "repoStars": 64,
+      "repoPushedAt": "2026-12-19T16:34:30Z",
+      "sourceUrl": "https://github.com/BlackCCCat/Scripting-Scripts/tree/main/ScriptingPort"
+    },
+    {
+      "slug": "blackcccat-sleep-tracker",
+      "name": "Sleep Tracker",
+      "localizedNames": {
+        "en": "Sleep Tracker",
+        "zh": "睡眠追踪"
+      },
+      "summary": {
+        "en": "Read sleep data from Health, show trends and widgets.",
+        "zh": "读取健康中的睡眠数据，展示趋势统计和小组件。"
+      },
+      "icon": {
+        "symbol": "moon",
+        "color": "rgba(2, 0, 79, 1.00)"
+      },
+      "author": {
+        "name": "BlackCCCat",
+        "github": "BlackCCCat",
+        "url": "https://github.com/BlackCCCat"
+      },
+      "version": "3.0.0",
+      "path": "Sleep-Tracker",
+      "repo": "BlackCCCat/Scripting-Scripts",
+      "ref": "main",
+      "sha256": "cd7484a5617f5bd338ba461645612e4866d4d5642cb93c222b3d6c8a5f6d5976",
+      "capabilities": [
+        "widget"
+      ],
+      "permissions": [],
+      "tags": [
+        "sleep",
+        "health",
+        "widget"
+      ],
+      "license": "MIT",
+      "trust": "unverified",
+      "addedAt": "2026-12-19T18:16:43Z",
+      "updatedAt": "2026-12-19T16:34:30Z",
+      "repoStars": 64,
+      "repoPushedAt": "2026-12-19T16:34:30Z",
+      "sourceUrl": "https://github.com/BlackCCCat/Scripting-Scripts/tree/main/Sleep-Tracker"
+    },
+    {
+      "slug": "blackcccat-surge-module-manager",
+      "name": "Surge模块管理",
+      "localizedNames": {},
+      "summary": {
+        "en": "Manage, categorize, download, and update Surge .sgmodule files. Supports recursive folders, custom link prefixes, local modules, concurrent updates, and HTTP remote module toggles. Shortcuts: run this script from Scripting to update modules. Examples: 1. No input, or all: update all remote modules.…",
+        "zh": "Surge 模块管理：管理、分类、下载/更新 Surge .sgmodule 模块，支持递归子文件夹、链接格式识别、本地模块、并发更新和 HTTP 远程开关控制。 快捷指令：可用 Scripting 的“运行脚本”调用本脚本来更新模块。 参数示例： 1. 不传参数，或传 all / 全部：更新全部远程模块。 2. 传分类名，例如 广告拦截：只更新该分类。 3. 传 JSON：{\"category\":\"广告拦截\",\"dir\":\"子文件夹名称\",\"name\":\"模块名称\"} 4. 传多个模块名：{\"names\":[\"模块1\",\"模块2\"]} 注意：需要先在设置页选择有效书签文件夹；如果书签权限失…"
+      },
+      "icon": {
+        "symbol": "square.grid.2x2.fill",
+        "image": "https://raw.githubusercontent.com/BlackCCCat/Scripting-Scripts/refs/heads/main/src/Surge-Module-Manager.PNG",
+        "color": "rgba(28, 140, 255,1)"
+      },
+      "author": {
+        "name": "BlackCCCat",
+        "github": "BlackCCCat",
+        "url": "https://github.com/BlackCCCat"
+      },
+      "version": "3.1.4",
+      "path": "Surge-Module-Manager",
+      "repo": "BlackCCCat/Scripting-Scripts",
+      "ref": "main",
+      "sha256": "ddb489883ccadbf3fd72aac70e179b072a30ea754e0ea6c14c8ec089e2a11e97",
+      "capabilities": [
+        "intent"
+      ],
+      "permissions": [],
+      "tags": [
+        "surge",
+        "network",
+        "utility"
+      ],
+      "license": "MIT",
+      "trust": "unverified",
+      "addedAt": "2026-12-19T18:16:43Z",
+      "updatedAt": "2026-12-19T16:34:30Z",
+      "repoStars": 64,
+      "repoPushedAt": "2026-12-19T16:34:30Z",
+      "sourceUrl": "https://github.com/BlackCCCat/Scripting-Scripts/tree/main/Surge-Module-Manager"
+    },
+    {
+      "slug": "blackcccat-sysinfo",
+      "name": "SysInfo",
+      "localizedNames": {},
+      "summary": {
+        "en": "macOS 系统监视器 · 实时性能、传感器与设备详情"
+      },
+      "icon": {
+        "symbol": "gauge.with.dots.needle.67percent",
+        "color": "rgba(0, 122, 255, 1)"
+      },
+      "author": {
+        "name": "BlackCCCat",
+        "github": "BlackCCCat",
+        "url": "https://github.com/BlackCCCat"
+      },
+      "version": "1.0.0",
+      "path": "SysInfo",
+      "repo": "BlackCCCat/Scripting-Scripts",
+      "ref": "main",
+      "sha256": "8fe269a7d52ff3b4e9f92b650c32ae3ce854b030d436f4caefcfd5fd5d0da3c3",
+      "capabilities": [
+        "home_screen"
+      ],
+      "permissions": [],
+      "tags": [
+        "macos",
+        "system",
+        "monitor"
+      ],
+      "license": "MIT",
+      "trust": "unverified",
+      "addedAt": "2026-12-19T18:16:43Z",
+      "updatedAt": "2026-12-19T16:34:30Z",
+      "repoStars": 64,
+      "repoPushedAt": "2026-12-19T16:34:30Z",
+      "sourceUrl": "https://github.com/BlackCCCat/Scripting-Scripts/tree/main/SysInfo"
+    },
+    {
+      "slug": "blackcccat-tg-stickers-keyboard",
+      "name": "TG Stickers Keyboard",
+      "localizedNames": {
+        "zh": "TG 贴纸键盘",
+        "en": "TG Stickers Keyboard"
+      },
+      "summary": {
+        "zh": "导入 Telegram 贴纸包，在自定义键盘中按分组使用。",
+        "en": "Import Telegram sticker sets and use them from a custom keyboard."
+      },
+      "icon": {
+        "symbol": "face.smiling",
+        "color": "rgba(28, 140, 255,1)"
+      },
+      "author": {
+        "name": "BlackCCCat",
+        "github": "BlackCCCat",
+        "url": "https://github.com/BlackCCCat/Scripting-Scripts"
+      },
+      "version": "3.0.3",
+      "path": "TG-Stickers-Keyboard",
+      "repo": "BlackCCCat/Scripting-Scripts",
+      "ref": "main",
+      "sha256": "88b8ad6ce15b4490f08fd80c8411fcedba504d7df85c00c89b01db77d8a29441",
+      "capabilities": [
+        "keyboard"
+      ],
+      "permissions": [],
+      "tags": [
+        "telegram",
+        "stickers",
+        "keyboard"
+      ],
+      "license": "MIT",
+      "trust": "unverified",
+      "addedAt": "2026-12-19T18:16:43Z",
+      "updatedAt": "2026-12-19T16:34:30Z",
+      "repoStars": 64,
+      "repoPushedAt": "2026-12-19T16:34:30Z",
+      "sourceUrl": "https://github.com/BlackCCCat/Scripting-Scripts/tree/main/TG-Stickers-Keyboard"
+    },
+    {
+      "slug": "blackcccat-translator",
+      "name": "Translator",
+      "localizedNames": {
+        "en": "Translator",
+        "zh": "翻译器"
+      },
+      "summary": {
+        "en": "A translation script with system translation, Apple Intelligence, Google web translation, and configurable AI APIs.",
+        "zh": "一个支持系统翻译、Apple Intelligence、Google 网页翻译和可配置 AI 接口的翻译脚本。"
+      },
+      "icon": {
+        "symbol": "translate",
+        "color": "systemBlue"
+      },
+      "author": {
+        "name": "BlackCCCat",
+        "github": "BlackCCCat"
+      },
+      "version": "3.1.6",
+      "path": "Translator",
+      "repo": "BlackCCCat/Scripting-Scripts",
+      "ref": "main",
+      "sha256": "8e57a24f01f6e9534d665c663d414baf84d5f8ffedadb08f48cf84b949d2d822",
+      "capabilities": [
+        "intent",
+        "translation_ui_provider"
+      ],
+      "permissions": [],
+      "tags": [
+        "translation",
+        "ai",
+        "language"
+      ],
+      "license": "MIT",
+      "trust": "unverified",
+      "addedAt": "2026-12-19T18:16:43Z",
+      "updatedAt": "2026-12-19T16:34:30Z",
+      "repoStars": 64,
+      "repoPushedAt": "2026-12-19T16:34:30Z",
+      "sourceUrl": "https://github.com/BlackCCCat/Scripting-Scripts/tree/main/Translator"
+    },
+    {
+      "slug": "blackcccat-wloc",
+      "name": "WLOC",
+      "localizedNames": {
+        "en": "WLOC",
+        "zh": "WLOC 虚拟定位"
+      },
+      "summary": {
+        "en": "Simulate this device's location using Loopback and Apple's developer interface. UI based on BlackCCCat's script",
+        "zh": "通过 Loopback 调用苹果开发者接口模拟本机定位。界面基于 BlackCCCat 的同名脚本"
+      },
+      "icon": {
+        "symbol": "location.fill",
+        "image": "https://raw.githubusercontent.com/ios151/-/main/wloc-day.png",
+        "color": "rgba(52, 199, 89,1)"
+      },
+      "author": {
+        "name": "ios151",
+        "github": "ios151",
+        "url": "https://github.com/ios151"
+      },
+      "version": "2.8.0",
+      "path": "WLOC",
+      "repo": "BlackCCCat/Scripting-Scripts",
+      "ref": "main",
+      "sha256": "1c143ffb95c89ff27104fef48587e81e9f53a9960ba1f721d569b72910ab95e5",
+      "capabilities": [
+        "live_activity",
+        "intent",
+        "app_intents",
+        "home_screen"
+      ],
+      "permissions": [
+        "localDevVPN",
+        "location"
+      ],
+      "tags": [
+        "location",
+        "developer",
+        "utility"
+      ],
+      "license": "MIT",
+      "trust": "unverified",
+      "addedAt": "2026-12-19T18:16:43Z",
+      "updatedAt": "2026-12-19T16:34:30Z",
+      "repoStars": 64,
+      "repoPushedAt": "2026-12-19T16:34:30Z",
+      "contributors": [
+        {
+          "name": "ios151",
+          "github": "ios151",
+          "url": "https://github.com/ios151"
+        },
+        {
+          "name": "BlackCCCat",
+          "github": "BlackCCCat",
+          "url": "https://github.com/BlackCCCat/Scripting-Scripts"
+        }
+      ],
+      "sourceUrl": "https://github.com/BlackCCCat/Scripting-Scripts/tree/main/WLOC"
+    },
+    {
+      "slug": "blackcccat-workbuddy2api",
+      "name": "WorkBuddy2API",
+      "localizedNames": {},
+      "summary": {
+        "en": "在 iPhone 的 Scripting 中直接授权 WorkBuddy / CodeBuddy 账号，签到并查看积分余额和到期日程，并提供本机或局域网 OpenAI 兼容 HTTP 接口。无需另行部署面板。"
+      },
+      "icon": {
+        "symbol": "slider.horizontal.3",
+        "color": "rgba(124, 92, 255, 1.00)"
+      },
+      "author": {
+        "name": "BlackCCCat",
+        "github": "BlackCCCat",
+        "url": "https://github.com/BlackCCCat/Scripting-Scripts"
+      },
+      "version": "2.0.9",
+      "path": "Workbuddy2API",
+      "repo": "BlackCCCat/Scripting-Scripts",
+      "ref": "main",
+      "sha256": "8fff92a058db79acdd6aab5678295cc1e8f5511395d124311bbaa5cc58fa28e7",
+      "capabilities": [
+        "live_activity",
+        "app_intents"
+      ],
+      "permissions": [],
+      "tags": [
+        "api",
+        "workbuddy",
+        "utility"
+      ],
+      "license": "MIT",
+      "trust": "unverified",
+      "addedAt": "2026-12-19T18:16:43Z",
+      "updatedAt": "2026-12-19T16:34:30Z",
+      "repoStars": 64,
+      "repoPushedAt": "2026-12-19T16:34:30Z",
+      "sourceUrl": "https://github.com/BlackCCCat/Scripting-Scripts/tree/main/Workbuddy2API"
+    },
+    {
+      "slug": "blackcccat-zdict",
+      "name": "ZDict",
+      "localizedNames": {
+        "zh": "汉典"
+      },
+      "summary": {
+        "en": "汉典"
+      },
+      "icon": {
+        "symbol": "book.closed.fill",
+        "color": "rgba(238, 92, 98,1)"
+      },
+      "author": {
+        "name": "BlackCCCat",
+        "github": "BlackCCCat",
+        "url": "https://github.com/BlackCCCat/Scripting-Scripts"
+      },
+      "version": "3.0.2",
+      "path": "ZDict",
+      "repo": "BlackCCCat/Scripting-Scripts",
+      "ref": "main",
+      "sha256": "750558740582f8cd295c0adb10d41924ab393290c01f5cdacd80da43c571a001",
+      "capabilities": [
+        "translation_ui_provider"
+      ],
+      "permissions": [],
+      "tags": [
+        "dictionary",
+        "chinese",
+        "utility"
+      ],
+      "license": "MIT",
+      "trust": "unverified",
+      "addedAt": "2026-12-19T18:16:43Z",
+      "updatedAt": "2026-12-19T16:34:30Z",
+      "repoStars": 64,
+      "repoPushedAt": "2026-12-19T16:34:30Z",
+      "sourceUrl": "https://github.com/BlackCCCat/Scripting-Scripts/tree/main/ZDict"
+    },
     {
       "slug": "app",
       "name": "App多区价格查询",
