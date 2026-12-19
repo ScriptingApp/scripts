@@ -1,0 +1,334 @@
+{
+  "schemaVersion": 1,
+  "version": 7,
+  "generatedAt": "2026-12-19T09:47:07Z",
+  "officialUpdatedAt": "2026-12-19T09:47:07Z",
+  "name": "Scripting App Scripts",
+  "homepage": "https://scripting.fun",
+  "scripts": [
+    {
+      "slug": "apply-scripting-testflight",
+      "name": "Apply for Scripting TestFlight",
+      "localizedNames": {
+        "zh": "申请 Scripting TestFlight",
+        "en": "Apply for Scripting TestFlight"
+      },
+      "summary": {
+        "zh": "通过购买收据、Pro 状态页面和 App Store 五星短评截图申请 Scripting TestFlight 测试资格。收据 OCR 会识别 Apple ID 邮箱和订单号，并生成包含全部附件的邮件草稿。",
+        "en": "Apply for Scripting TestFlight access with a purchase receipt, Pro status screenshot, and App Store five-star review screenshot. Receipt OCR extracts the Apple ID email and order number, then prepares a Mail draft with all required attachments."
+      },
+      "icon": {
+        "symbol": "airplane.departure",
+        "color": "rgba(28, 140, 255,1)"
+      },
+      "author": {
+        "name": "Scripting App",
+        "github": "ScriptingApp"
+      },
+      "contributors": [],
+      "version": "1.0.1",
+      "path": "Apply Scripting TestFlight",
+      "sha256": "d1c784d80ebd828bdce87020f64abed2e0ee8338fd7327dcd6c412c57f4c353a",
+      "package": {
+        "url": "https://github.com/ScriptingApp/scripts/releases/latest/download/apply-scripting-testflight.scripting",
+        "sha256": "5ce283a8f8ef0eaf637d97ed4bff43c64f71002ca1b901a0707b2ef63d428499",
+        "size": 10621
+      },
+      "capabilities": [],
+      "permissions": [],
+      "tags": [],
+      "license": "GPL-3.0-only",
+      "trust": "official",
+      "reviewedAt": "2026-12-19T09:47:07Z",
+      "addedAt": "2026-12-19T09:47:07Z",
+      "updatedAt": "2026-12-19T09:47:07Z",
+      "sourceUrl": "https://github.com/ScriptingApp/scripts/tree/main/Apply%20Scripting%20TestFlight"
+    },
+    {
+      "slug": "baby-feed-tracker",
+      "name": "Baby Feed Tracker",
+      "localizedNames": {
+        "zh": "宝宝喂养记录",
+        "en": "Baby Feed Tracker"
+      },
+      "summary": {
+        "zh": "查看宝宝喂养趋势，并配置宝宝信息、追加喂养/大便/补充剂记录。",
+        "en": "Track baby feeding, sleep, diapers and growth, synced with iCloud and shown in a home screen widget."
+      },
+      "icon": {
+        "symbol": "figure.and.child.holdinghands",
+        "color": "#EC4899"
+      },
+      "author": {
+        "name": "Scripting App",
+        "github": "ScriptingApp"
+      },
+      "contributors": [],
+      "version": "1.1.0",
+      "path": "Baby Feed Tracker",
+      "sha256": "8103011c59e973883dcd79736e0123fab427742e760fb1f9ef84c5c18bed47c4",
+      "package": {
+        "url": "https://github.com/ScriptingApp/scripts/releases/latest/download/baby-feed-tracker.scripting",
+        "sha256": "e242ed1d1f1c80399e0178ff721c6cf55660f38aee9b4911dd9c51cfbba42ec4",
+        "size": 78094
+      },
+      "capabilities": [
+        "widget",
+        "home_screen"
+      ],
+      "permissions": [
+        "cloudSharedData"
+      ],
+      "tags": [],
+      "license": "GPL-3.0-only",
+      "trust": "official",
+      "reviewedAt": "2026-12-19T09:47:07Z",
+      "addedAt": "2026-12-19T09:47:07Z",
+      "updatedAt": "2026-12-19T09:47:07Z",
+      "sourceUrl": "https://github.com/ScriptingApp/scripts/tree/main/Baby%20Feed%20Tracker"
+    },
+    {
+      "slug": "border-beam",
+      "name": "Border Beam",
+      "localizedNames": {
+        "zh": "边框流光"
+      },
+      "summary": {
+        "zh": "沿着任意视图边框运行的光束，使用 Canvas 绘制。",
+        "en": "An animated comet of light that travels around the border of any view, drawn wi…"
+      },
+      "icon": {
+        "symbol": "sparkles.rectangle.stack",
+        "color": "rgba(90, 140, 255, 1)"
+      },
+      "author": {
+        "name": "Scripting Agent"
+      },
+      "contributors": [],
+      "version": "1.0.0",
+      "path": "Border Beam",
+      "sha256": "a7c202e97bd1faa724284fe32e5ae6c072d771d86a6593739056267e1340bf7c",
+      "package": {
+        "url": "https://github.com/ScriptingApp/scripts/releases/latest/download/border-beam.scripting",
+        "sha256": "6447d621e205dddae8329773f55a358d95ef628646978c1ce1653be78980054d",
+        "size": 20511
+      },
+      "capabilities": [],
+      "permissions": [],
+      "tags": [],
+      "license": "GPL-3.0-only",
+      "trust": "official",
+      "reviewedAt": "2026-12-19T09:47:07Z",
+      "addedAt": "2026-12-19T09:47:07Z",
+      "updatedAt": "2026-12-19T09:47:07Z",
+      "sourceUrl": "https://github.com/ScriptingApp/scripts/tree/main/Border%20Beam"
+    },
+    {
+      "slug": "loopback",
+      "name": "Loopback",
+      "localizedNames": {
+        "zh": "回环",
+        "en": "Loopback"
+      },
+      "summary": {
+        "zh": "共用配对记录，自动选择 WASM、Python CDTunnel、rsd-sdk 或原生 RSD，为其他脚本提供设备服务。",
+        "en": "Share device services through WASM, Python CDTunnel, rsd-sdk or native RSD with a single pairing."
+      },
+      "icon": {
+        "symbol": "point.3.connected.trianglepath.dotted",
+        "color": "rgba(10, 132, 255, 1)"
+      },
+      "author": {
+        "name": "ios151",
+        "github": "ios151",
+        "url": "https://github.com/ios151"
+      },
+      "contributors": [
+        {
+          "name": "BlackCCCat",
+          "github": "BlackCCCat",
+          "url": "https://github.com/BlackCCCat/Scripting-Scripts"
+        }
+      ],
+      "version": "2.4.3",
+      "path": "Loopback",
+      "sha256": "46e5a79f0d7ea65ff90f83fcecab159251f7c35efe8012367bb07053ca2dd22c",
+      "package": {
+        "url": "https://github.com/ScriptingApp/scripts/releases/latest/download/loopback.scripting",
+        "sha256": "816a96cedf82170a815a85831d60b3ecbb1b3efe1247463878b5ae5986bb14dc",
+        "size": 289461
+      },
+      "capabilities": [
+        "live_activity",
+        "home_screen"
+      ],
+      "permissions": [
+        "vpn",
+        "localDevVPN",
+        "pythonExecution",
+        "location",
+        "shellExecution",
+        "fileSystem"
+      ],
+      "tags": [],
+      "license": "GPL-3.0-only",
+      "trust": "official",
+      "reviewedAt": "2026-12-19T09:47:07Z",
+      "addedAt": "2026-12-19T09:47:07Z",
+      "updatedAt": "2026-12-19T09:47:07Z",
+      "sourceUrl": "https://github.com/ScriptingApp/scripts/tree/main/Loopback"
+    },
+    {
+      "slug": "redact",
+      "name": "Redact",
+      "localizedNames": {
+        "en": "Redact",
+        "zh": "隐码"
+      },
+      "summary": {
+        "en": "Screenshot privacy redaction: auto-detects phone numbers, ID numbers, bank cards and more, then covers them on-device.",
+        "zh": "截图隐私遮盖：自动识别手机号、身份证、银行卡等敏感信息并打码，全程在设备本地完成。"
+      },
+      "icon": {
+        "symbol": "eye.slash.fill",
+        "color": "rgba(88, 86, 214, 1)"
+      },
+      "author": {
+        "name": "Scripting App",
+        "github": "ScriptingApp"
+      },
+      "contributors": [],
+      "version": "0.2.0",
+      "path": "Redact",
+      "sha256": "a65813e0d2260b75a205023a2fde6467ba44634155e200983c17272d8cb146ca",
+      "package": {
+        "url": "https://github.com/ScriptingApp/scripts/releases/latest/download/redact.scripting",
+        "sha256": "86b278306469a3b165d6d4cb6528558a9bacda5d3af13af90b8df636e52343c9",
+        "size": 77368
+      },
+      "capabilities": [
+        "intent"
+      ],
+      "permissions": [],
+      "tags": [],
+      "license": "MIT",
+      "trust": "official",
+      "reviewedAt": "2026-12-19T09:47:07Z",
+      "addedAt": "2026-12-19T09:47:07Z",
+      "updatedAt": "2026-12-19T09:47:07Z",
+      "sourceUrl": "https://github.com/ScriptingApp/scripts/tree/main/Redact"
+    },
+    {
+      "slug": "script-quick-search",
+      "name": "Script Quick Search",
+      "localizedNames": {
+        "zh": "脚本速搜",
+        "en": "Script Quick Search"
+      },
+      "summary": {
+        "zh": "用快捷键唤起可拖动的液态玻璃浮动面板，搜索并运行已安装脚本；空输入时展示可清空的最近使用 3 个脚本与完整脚本列表。界面支持中文和英文，其他语言使用英文。",
+        "en": "Open a draggable Liquid Glass floating panel with a global shortcut, search and run installed scripts; empty input shows the three most recently used scripts (clearable) followed by the full script list. The UI supports Chinese and English; other languages fall back to English."
+      },
+      "icon": {
+        "symbol": "magnifyingglass",
+        "color": "systemIndigo"
+      },
+      "author": {
+        "name": "Scripting App",
+        "github": "ScriptingApp"
+      },
+      "contributors": [],
+      "version": "1.3.0",
+      "path": "Script Quick Search",
+      "sha256": "0fc15c0b6417e0a985f7907c8b408a96f4d4a4813c025e5f12b329b5a6c80f34",
+      "package": {
+        "url": "https://github.com/ScriptingApp/scripts/releases/latest/download/script-quick-search.scripting",
+        "sha256": "c22c088f85e0731de775476bc150be942b17994960b35bf5e902604271abec2c",
+        "size": 19514
+      },
+      "capabilities": [],
+      "permissions": [
+        "fileSystem",
+        "objcRuntime"
+      ],
+      "tags": [],
+      "license": "GPL-3.0-only",
+      "trust": "official",
+      "reviewedAt": "2026-12-19T09:47:07Z",
+      "addedAt": "2026-12-19T09:47:07Z",
+      "updatedAt": "2026-12-19T09:47:07Z",
+      "sourceUrl": "https://github.com/ScriptingApp/scripts/tree/main/Script%20Quick%20Search"
+    },
+    {
+      "slug": "video-to-live-photo",
+      "name": "Video to Live Photo",
+      "localizedNames": {
+        "zh": "视频转实况照片"
+      },
+      "summary": {
+        "zh": "选择视频、调整封面和时长，然后直接保存为实况照片。",
+        "en": "Select a video, choose its cover frame and duration, then save it as a Live Pho…"
+      },
+      "icon": {
+        "symbol": "livephoto",
+        "color": "#FF375F"
+      },
+      "author": {
+        "name": "Scripting App",
+        "github": "ScriptingApp"
+      },
+      "contributors": [],
+      "version": "1.0.0",
+      "path": "Video to Live Photo",
+      "sha256": "5727470e36f75032793f58ed9b4c4f561d31198072c16a0a2251670c414239a1",
+      "package": {
+        "url": "https://github.com/ScriptingApp/scripts/releases/latest/download/video-to-live-photo.scripting",
+        "sha256": "4e79f2762c64332b0cb1433007afca6fb641d7c39ee1c2c0e1075ad1afc84db9",
+        "size": 5159
+      },
+      "capabilities": [],
+      "permissions": [],
+      "tags": [],
+      "license": "GPL-3.0-only",
+      "trust": "official",
+      "reviewedAt": "2026-12-19T09:47:07Z",
+      "addedAt": "2026-12-19T09:47:07Z",
+      "updatedAt": "2026-12-19T09:47:07Z",
+      "sourceUrl": "https://github.com/ScriptingApp/scripts/tree/main/Video%20to%20Live%20Photo"
+    },
+    {
+      "slug": "xcode-localizable-translation",
+      "name": "Xcode Localizable Translation",
+      "localizedNames": {},
+      "summary": {
+        "en": "A Scripting script for translating Xcode Localizable.xcstrings files, with an optional local HTTP API so other devices and tools can reuse the same AI provider."
+      },
+      "icon": {
+        "symbol": "globe",
+        "color": "#8952CC"
+      },
+      "author": {
+        "name": "Scripting App",
+        "github": "ScriptingApp"
+      },
+      "contributors": [],
+      "version": "0.0.0",
+      "path": "Xcode Localizable Translation",
+      "sha256": "9645b28e8e3a7cf9ef69c938a0c6a1c7f803c9fe98821f7cb3f5d707f58fad01",
+      "package": {
+        "url": "https://github.com/ScriptingApp/scripts/releases/latest/download/xcode-localizable-translation.scripting",
+        "sha256": "cff8be651d535cf71617287e6037bc308b7b6f94a9e1552442043c97496ee3ce",
+        "size": 76451
+      },
+      "capabilities": [],
+      "permissions": [],
+      "tags": [],
+      "license": "GPL-3.0-only",
+      "trust": "official",
+      "reviewedAt": "2026-12-19T09:47:07Z",
+      "addedAt": "2026-12-19T09:47:07Z",
+      "updatedAt": "2026-12-19T09:47:07Z",
+      "sourceUrl": "https://github.com/ScriptingApp/scripts/tree/main/Xcode%20Localizable%20Translation"
+    }
+  ]
+}
