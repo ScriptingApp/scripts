@@ -134,3 +134,19 @@ jobs:
             sleep $((attempt * 5))
           done
           exit 1
+      - name: Refresh release registry alias
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          export LC_ALL=C
+          tag=$(gh release view --repo "$GITHUB_REPOSITORY" --json tagName --jq .tagName)
+          gh release upload "$tag" "$RUNNER_TEMP/registry.json" --clobber --repo "$GITHUB_REPOSITORY"
+          for delay in 0 3 10 20; do
+            sleep "$delay"
+            url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/releases/latest/download/registry.json"
+            if curl -fsSL --max-time 90 "$url" -o "$RUNNER_TEMP/check-registry.json" && cmp -s "$RUNNER_TEMP/registry.json" "$RUNNER_TEMP/check-registry.json"; then
+              break
+            fi
+            if [[ $delay == 20 ]]; then echo "Failed to verify $url"; exit 1; fi
+          done
