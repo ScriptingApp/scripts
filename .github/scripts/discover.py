@@ -45,8 +45,9 @@ API = "https://api.github.com"
 CODELOAD = "https://codeload.github.com"
 RAW = "https://raw.githubusercontent.com"
 USER_AGENT = "ScriptingApp-scripts-discover/1"
-MAX_ARCHIVE_BYTES = 20 * 1024 * 1024
-MAX_EXTRACTED_BYTES = 80 * 1024 * 1024
+MAX_ARCHIVE_BYTES = 128 * 1024 * 1024
+MAX_EXTRACTED_BYTES = 256 * 1024 * 1024
+MAX_SCRIPT_BYTES = 20 * 1024 * 1024
 MAX_SEARCH_RESULTS = 1000
 EARLIEST = datetime(2007, 1, 1, tzinfo=timezone.utc)
 SEARCH_EPOCH = EARLIEST
@@ -257,10 +258,12 @@ def normalise_path(value: str) -> str:
     p = value.strip()
     if p in ("", "."):
         return ""
-    if p.startswith("/") or "\\" in p or not re.fullmatch(r"[A-Za-z0-9._-]+(?:/[A-Za-z0-9._-]+)*", p):
+    if len(p) > 512 or p.startswith("/") or "\\" in p:
         raise RepoError(f"invalid script path: {value!r}")
     parts = p.split("/")
-    if any(part in ("", ".", "..") for part in parts):
+    if any(part in ("", ".", "..", ".git") for part in parts):
+        raise RepoError(f"invalid script path: {value!r}")
+    if any(unicodedata.category(ch) in ("Cc", "Cf") for ch in p):
         raise RepoError(f"invalid script path: {value!r}")
     return p
 
@@ -436,8 +439,8 @@ def build_entry(file_map: dict[str, bytes], item: dict[str, Any], spec: dict[str
         raise RepoError(f"entry file missing: {entry!r}")
 
     check_lfs(file_map)
-    if sum(len(v) for v in file_map.values()) > MAX_ARCHIVE_BYTES:
-        raise RepoError(f"script directory exceeds {MAX_ARCHIVE_BYTES} bytes")
+    if sum(len(v) for v in file_map.values()) > MAX_SCRIPT_BYTES:
+        raise RepoError(f"script directory exceeds {MAX_SCRIPT_BYTES} bytes")
 
     summary = clean_localized(metadata.get("localizedDescriptions"), 300)
     if not summary.get("en"):
@@ -514,7 +517,8 @@ def build_entry(file_map: dict[str, bytes], item: dict[str, Any], spec: dict[str
 
 
 def discover(repos: list[dict[str, Any]], token: str | None, generated_at: str,
-             previous: dict[str, Any] | None) -> tuple[list[dict[str, Any]], list[str]]:
+             previous: dict[str, Any] | None,
+             self_repo: str = "ScriptingApp/scripts") -> tuple[list[dict[str, Any]], list[str]]:
     prev_added: dict[str, str] = {}
     if isinstance(previous, dict) and isinstance(previous.get("scripts"), list):
         for entry in previous["scripts"]:
@@ -531,8 +535,8 @@ def discover(repos: list[dict[str, Any]], token: str | None, generated_at: str,
 
     for item in repos:
         full_name = item.get("full_name") or ""
-        owner = ((item.get("owner") or {}).get("login") or "").lower()
-        if item.get("fork") or item.get("archived") or "/" not in full_name or owner == "scriptingapp":
+        if (item.get("fork") or item.get("archived") or "/" not in full_name
+                or full_name.casefold() == self_repo.casefold()):
             continue
         try:
             files = fetch_archive(full_name, item.get("default_branch") or "HEAD", token)
@@ -610,7 +614,7 @@ def main() -> None:
         raise SystemExit(f"GitHub search failed: {exc}")
     log(f"search: {len(repos)} repositories for topic:{args.topic}")
 
-    scripts, warnings = discover(repos, args.token, generated_at, previous)
+    scripts, warnings = discover(repos, args.token, generated_at, previous, args.repo)
     doc = {
         "schemaVersion": 1,
         "version": args.version,
