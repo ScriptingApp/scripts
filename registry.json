@@ -1,10 +1,15 @@
 {
   "schemaVersion": 1,
-  "version": 7,
-  "generatedAt": "2026-12-19T09:47:07Z",
+  "version": 8,
+  "generatedAt": "2026-12-19T09:48:43Z",
   "officialUpdatedAt": "2026-12-19T09:47:07Z",
   "name": "Scripting App Scripts",
   "homepage": "https://scripting.fun",
+  "discover": {
+    "topic": "scripting-script",
+    "generatedAt": "2026-12-19T09:48:43Z",
+    "count": 64
+  },
   "scripts": [
     {
       "slug": "apply-scripting-testflight",
@@ -329,6 +334,2179 @@
       "addedAt": "2026-12-19T09:47:07Z",
       "updatedAt": "2026-12-19T09:47:07Z",
       "sourceUrl": "https://github.com/ScriptingApp/scripts/tree/main/Xcode%20Localizable%20Translation"
+    },
+    {
+      "slug": "app",
+      "name": "App多区价格查询",
+      "localizedNames": {},
+      "summary": {
+        "en": "App多区价格查询"
+      },
+      "icon": {
+        "symbol": "text.magnifyingglass",
+        "color": "rgba(28, 140, 255,1)"
+      },
+      "author": {
+        "name": "ScriptingApp",
+        "github": "ScriptingApp"
+      },
+      "version": "1.0.0",
+      "path": "sources/App多区价格查询",
+      "repo": "ScriptingApp/Community-Scripts",
+      "ref": "main",
+      "sha256": "cecadfcb80ffe9d1ef9ab6fb8a57e68350ca0c771a12aa7d8fba9e3fa29fe3a2",
+      "capabilities": [
+        "intent"
+      ],
+      "permissions": [],
+      "tags": [],
+      "license": "GPL-3.0",
+      "trust": "unverified",
+      "addedAt": "2026-12-19T08:27:30Z",
+      "updatedAt": "2026-12-19T08:19:50Z",
+      "repoStars": 46,
+      "repoPushedAt": "2026-12-19T08:19:50Z",
+      "sourceUrl": "https://github.com/ScriptingApp/Community-Scripts/tree/main/sources/App%E5%A4%9A%E5%8C%BA%E4%BB%B7%E6%A0%BC%E6%9F%A5%E8%AF%A2"
+    },
+    {
+      "slug": "app-store",
+      "name": "App Store翻译",
+      "localizedNames": {},
+      "summary": {
+        "en": "App Store翻译"
+      },
+      "icon": {
+        "symbol": "translate",
+        "color": "rgba(28, 140, 255,1)"
+      },
+      "author": {
+        "name": "ScriptingApp",
+        "github": "ScriptingApp"
+      },
+      "version": "1.0.0",
+      "path": "sources/App Store翻译",
+      "repo": "ScriptingApp/Community-Scripts",
+      "ref": "main",
+      "sha256": "16c0c10924bec43bcab98766439960b1e477b7d8c4312969dff5e4fb5879474b",
+      "capabilities": [
+        "intent"
+      ],
+      "permissions": [],
+      "tags": [],
+      "license": "GPL-3.0",
+      "trust": "unverified",
+      "addedAt": "2026-12-19T08:27:30Z",
+      "updatedAt": "2026-12-19T08:19:50Z",
+      "repoStars": 46,
+      "repoPushedAt": "2026-12-19T08:19:50Z",
+      "sourceUrl": "https://github.com/ScriptingApp/Community-Scripts/tree/main/sources/App%20Store%E7%BF%BB%E8%AF%91"
+    },
+    {
+      "slug": "app-store-region",
+      "name": "App Store Region",
+      "localizedNames": {},
+      "summary": {
+        "en": "App Store Region"
+      },
+      "icon": {
+        "symbol": "shuffle",
+        "color": "rgba(0, 198, 165,1)"
+      },
+      "author": {
+        "name": "001",
+        "github": "001ProMax",
+        "url": "https://github.com/001ProMax"
+      },
+      "version": "1.0.0",
+      "path": "sources/App Store Region",
+      "repo": "ScriptingApp/Community-Scripts",
+      "ref": "main",
+      "sha256": "2d0bf41de9c11175ba29ad6312a9550108055c928cb1a756f01949d00492825e",
+      "capabilities": [
+        "widget"
+      ],
+      "permissions": [],
+      "tags": [],
+      "license": "GPL-3.0",
+      "trust": "unverified",
+      "addedAt": "2026-12-19T08:27:30Z",
+      "updatedAt": "2026-12-19T08:19:50Z",
+      "repoStars": 46,
+      "repoPushedAt": "2026-12-19T08:19:50Z",
+      "sourceUrl": "https://github.com/ScriptingApp/Community-Scripts/tree/main/sources/App%20Store%20Region"
+    },
+    {
+      "slug": "bbplayer",
+      "name": "BBplayer",
+      "localizedNames": {
+        "zh": "BBplayer",
+        "zh-Hans": "BBplayer"
+      },
+      "summary": {
+        "zh": "BBplayer 随机短视频播放器，支持自定义 Home 首页；其余互动界面为演示占位。",
+        "zh-Hans": "BBplayer 随机短视频播放器，支持自定义 Home 首页；其余互动界面为演示占位。",
+        "en": "BBplayer 沉浸式随机短视频播放器，支持 Scripting Home 标签自定义首页；单击暂停，双击心形反馈，上滑下一条，下滑上一条。"
+      },
+      "icon": {
+        "symbol": "play.rectangle.fill",
+        "color": "#111111"
+      },
+      "author": {
+        "name": "ScriptingApp",
+        "github": "ScriptingApp"
+      },
+      "version": "1.1.0",
+      "path": "sources/BBplayer",
+      "repo": "ScriptingApp/Community-Scripts",
+      "ref": "main",
+      "sha256": "170c3c57fbed535861a992632b4fce61e1542898a35290587dcd577c0348774e",
+      "capabilities": [
+        "home_screen"
+      ],
+      "permissions": [],
+      "tags": [],
+      "license": "GPL-3.0",
+      "trust": "unverified",
+      "addedAt": "2026-12-19T08:27:30Z",
+      "updatedAt": "2026-12-19T08:19:50Z",
+      "repoStars": 46,
+      "repoPushedAt": "2026-12-19T08:19:50Z",
+      "sourceUrl": "https://github.com/ScriptingApp/Community-Scripts/tree/main/sources/BBplayer"
+    },
+    {
+      "slug": "c-03d1b1fa",
+      "name": "公交",
+      "localizedNames": {},
+      "summary": {
+        "en": "公交"
+      },
+      "icon": {
+        "symbol": "bus.fill",
+        "color": "rgba(28, 140, 255,1)"
+      },
+      "author": {
+        "name": "001",
+        "github": "001ProMax",
+        "url": "https://github.com/001ProMax"
+      },
+      "version": "1.0.0",
+      "path": "sources/公交",
+      "repo": "ScriptingApp/Community-Scripts",
+      "ref": "main",
+      "sha256": "1b98ed9c0a3ef21c3f63a1b2b0854ea038e5ae4a1143e49e246422f619f490e4",
+      "capabilities": [
+        "widget",
+        "app_intents"
+      ],
+      "permissions": [],
+      "tags": [],
+      "license": "GPL-3.0",
+      "trust": "unverified",
+      "addedAt": "2026-12-19T08:27:30Z",
+      "updatedAt": "2026-12-19T08:19:50Z",
+      "repoStars": 46,
+      "repoPushedAt": "2026-12-19T08:19:50Z",
+      "sourceUrl": "https://github.com/ScriptingApp/Community-Scripts/tree/main/sources/%E5%85%AC%E4%BA%A4"
+    },
+    {
+      "slug": "c-0832f735",
+      "name": "心算练习",
+      "localizedNames": {},
+      "summary": {
+        "en": "心算练习"
+      },
+      "icon": {
+        "symbol": "brain",
+        "color": "rgba(28, 140, 255,1)"
+      },
+      "author": {
+        "name": "ScriptingApp",
+        "github": "ScriptingApp"
+      },
+      "version": "1.0.0",
+      "path": "sources/心算练习",
+      "repo": "ScriptingApp/Community-Scripts",
+      "ref": "main",
+      "sha256": "724ee3585f82d6b4b3ecf327e1bccc96a90e36ef47ca2bfde7dd27349816a3db",
+      "capabilities": [
+        "widget",
+        "app_intents"
+      ],
+      "permissions": [],
+      "tags": [],
+      "license": "GPL-3.0",
+      "trust": "unverified",
+      "addedAt": "2026-12-19T08:27:30Z",
+      "updatedAt": "2026-12-19T08:19:50Z",
+      "repoStars": 46,
+      "repoPushedAt": "2026-12-19T08:19:50Z",
+      "sourceUrl": "https://github.com/ScriptingApp/Community-Scripts/tree/main/sources/%E5%BF%83%E7%AE%97%E7%BB%83%E4%B9%A0"
+    },
+    {
+      "slug": "c-1daf8588",
+      "name": "今日飞机 - 糖心",
+      "localizedNames": {},
+      "summary": {
+        "en": "今日飞机 - 糖心"
+      },
+      "icon": {
+        "symbol": "airplane.departure",
+        "color": "rgba(233, 123, 199,1)"
+      },
+      "author": {
+        "name": "ScriptingApp",
+        "github": "ScriptingApp"
+      },
+      "version": "1.0.0",
+      "path": "sources/今日飞机 - 糖心",
+      "repo": "ScriptingApp/Community-Scripts",
+      "ref": "main",
+      "sha256": "66904f513fcdf680b1029e15b319eb944b836fd5af839eb19520b8b4570bccef",
+      "capabilities": [
+        "widget",
+        "app_intents"
+      ],
+      "permissions": [],
+      "tags": [],
+      "license": "GPL-3.0",
+      "trust": "unverified",
+      "addedAt": "2026-12-19T08:27:30Z",
+      "updatedAt": "2026-12-19T08:19:50Z",
+      "repoStars": 46,
+      "repoPushedAt": "2026-12-19T08:19:50Z",
+      "sourceUrl": "https://github.com/ScriptingApp/Community-Scripts/tree/main/sources/%E4%BB%8A%E6%97%A5%E9%A3%9E%E6%9C%BA%20-%20%E7%B3%96%E5%BF%83"
+    },
+    {
+      "slug": "c-2a799769",
+      "name": "China Southern Power Grid",
+      "localizedNames": {
+        "zh": "南方电网",
+        "en": "China Southern Power Grid"
+      },
+      "summary": {
+        "zh": "查看南方电网余额、欠费、当月用电与最新日用电信息。",
+        "en": "View balance, arrears, monthly usage, and latest daily usage from China Southern Power Grid."
+      },
+      "icon": {
+        "symbol": "bolt.house.fill",
+        "color": "rgba(0, 146, 255,1)"
+      },
+      "author": {
+        "name": "thomfang",
+        "url": "https://x.com/thomfang"
+      },
+      "version": "1.0.0",
+      "path": "sources/南方电网",
+      "repo": "ScriptingApp/Community-Scripts",
+      "ref": "main",
+      "sha256": "0eceae08e3a0b31a2dcf75bced0093bdf3c1c2679e1f3e6b84f121bb85a7fc3c",
+      "capabilities": [
+        "widget"
+      ],
+      "permissions": [],
+      "tags": [],
+      "license": "GPL-3.0",
+      "trust": "unverified",
+      "addedAt": "2026-12-19T08:27:30Z",
+      "updatedAt": "2026-12-19T08:19:50Z",
+      "repoStars": 46,
+      "repoPushedAt": "2026-12-19T08:19:50Z",
+      "sourceUrl": "https://github.com/ScriptingApp/Community-Scripts/tree/main/sources/%E5%8D%97%E6%96%B9%E7%94%B5%E7%BD%91"
+    },
+    {
+      "slug": "c-3690ec4c",
+      "name": "节点流量",
+      "localizedNames": {},
+      "summary": {
+        "en": "节点流量"
+      },
+      "icon": {
+        "symbol": "airplane",
+        "color": "rgba(124, 76, 179,1)"
+      },
+      "author": {
+        "name": "ScriptingApp",
+        "github": "ScriptingApp"
+      },
+      "version": "1.0.0",
+      "path": "sources/节点流量",
+      "repo": "ScriptingApp/Community-Scripts",
+      "ref": "main",
+      "sha256": "91c6e5cb6cc76f3991d60e7ba468d29057face3ce8837f3c1738cfd1d880980e",
+      "capabilities": [
+        "widget"
+      ],
+      "permissions": [],
+      "tags": [],
+      "license": "GPL-3.0",
+      "trust": "unverified",
+      "addedAt": "2026-12-19T08:27:30Z",
+      "updatedAt": "2026-12-19T08:19:50Z",
+      "repoStars": 46,
+      "repoPushedAt": "2026-12-19T08:19:50Z",
+      "sourceUrl": "https://github.com/ScriptingApp/Community-Scripts/tree/main/sources/%E8%8A%82%E7%82%B9%E6%B5%81%E9%87%8F"
+    },
+    {
+      "slug": "c-38e4447e",
+      "name": "透明背景",
+      "localizedNames": {},
+      "summary": {
+        "en": "透明背景"
+      },
+      "icon": {
+        "symbol": "photo.fill",
+        "color": "rgba(174, 109, 216,1)"
+      },
+      "author": {
+        "name": "ScriptingApp",
+        "github": "ScriptingApp"
+      },
+      "version": "1.0.0",
+      "path": "sources/透明背景",
+      "repo": "ScriptingApp/Community-Scripts",
+      "ref": "main",
+      "sha256": "e59e3eb9ac7e95b010ef4e94eadd615de05791ee86a3439ab8c43eb31b2fd9d5",
+      "capabilities": [
+        "widget"
+      ],
+      "permissions": [],
+      "tags": [],
+      "license": "GPL-3.0",
+      "trust": "unverified",
+      "addedAt": "2026-12-19T08:27:30Z",
+      "updatedAt": "2026-12-19T08:19:50Z",
+      "repoStars": 46,
+      "repoPushedAt": "2026-12-19T08:19:50Z",
+      "sourceUrl": "https://github.com/ScriptingApp/Community-Scripts/tree/main/sources/%E9%80%8F%E6%98%8E%E8%83%8C%E6%99%AF"
+    },
+    {
+      "slug": "c-4ef8e00b",
+      "name": "时间戳工具",
+      "localizedNames": {},
+      "summary": {
+        "en": "时间戳工具"
+      },
+      "icon": {
+        "symbol": "clock",
+        "color": "rgba(28, 140, 255,1)"
+      },
+      "author": {
+        "name": "001",
+        "github": "001ProMax",
+        "url": "https://github.com/001ProMax"
+      },
+      "version": "1.0.0",
+      "path": "sources/时间戳工具",
+      "repo": "ScriptingApp/Community-Scripts",
+      "ref": "main",
+      "sha256": "66764a1b9a4d309d70248f03ad589e38caaab02ad06cb1450d2e13fd9838b744",
+      "capabilities": [
+        "keyboard"
+      ],
+      "permissions": [],
+      "tags": [],
+      "license": "GPL-3.0",
+      "trust": "unverified",
+      "addedAt": "2026-12-19T08:27:30Z",
+      "updatedAt": "2026-12-19T08:19:50Z",
+      "repoStars": 46,
+      "repoPushedAt": "2026-12-19T08:19:50Z",
+      "sourceUrl": "https://github.com/ScriptingApp/Community-Scripts/tree/main/sources/%E6%97%B6%E9%97%B4%E6%88%B3%E5%B7%A5%E5%85%B7"
+    },
+    {
+      "slug": "c-60f63b32",
+      "name": "Book Source Reader",
+      "localizedNames": {
+        "zh": "书源阅读",
+        "en": "Book Source Reader"
+      },
+      "summary": {
+        "en": "A modular MVP for source-based reading with source management, search, reading, and a widget.",
+        "zh": "一个可扩展的书源阅读脚本 MVP，支持书源管理、搜索、阅读和最近阅读小组件。"
+      },
+      "icon": {
+        "symbol": "books.vertical.fill",
+        "color": "#E47A44"
+      },
+      "author": {
+        "name": "ScriptingApp",
+        "github": "ScriptingApp"
+      },
+      "version": "0.1.0",
+      "path": "sources/书源阅读",
+      "repo": "ScriptingApp/Community-Scripts",
+      "ref": "main",
+      "sha256": "a7e2ceff2bfcab81b532fe30e5d1463b601a069354adcb9c92f663b79ac7dfff",
+      "capabilities": [
+        "widget"
+      ],
+      "permissions": [],
+      "tags": [],
+      "license": "GPL-3.0",
+      "trust": "unverified",
+      "addedAt": "2026-12-19T08:27:30Z",
+      "updatedAt": "2026-12-19T08:19:50Z",
+      "repoStars": 46,
+      "repoPushedAt": "2026-12-19T08:19:50Z",
+      "sourceUrl": "https://github.com/ScriptingApp/Community-Scripts/tree/main/sources/%E4%B9%A6%E6%BA%90%E9%98%85%E8%AF%BB"
+    },
+    {
+      "slug": "c-629fa20b",
+      "name": "万年历",
+      "localizedNames": {},
+      "summary": {
+        "en": "万年历"
+      },
+      "icon": {
+        "symbol": "calendar",
+        "color": "rgba(71, 102, 194,1)"
+      },
+      "author": {
+        "name": "thomfang",
+        "url": "https://x.com/thomfang"
+      },
+      "version": "1.0.0",
+      "path": "sources/万年历",
+      "repo": "ScriptingApp/Community-Scripts",
+      "ref": "main",
+      "sha256": "70a67124729b3c7cf770be450ad0aff19927ac6ec1943a1c94aac3e58981281f",
+      "capabilities": [
+        "widget",
+        "app_intents"
+      ],
+      "permissions": [],
+      "tags": [],
+      "license": "GPL-3.0",
+      "trust": "unverified",
+      "addedAt": "2026-12-19T08:27:30Z",
+      "updatedAt": "2026-12-19T08:19:50Z",
+      "repoStars": 46,
+      "repoPushedAt": "2026-12-19T08:19:50Z",
+      "sourceUrl": "https://github.com/ScriptingApp/Community-Scripts/tree/main/sources/%E4%B8%87%E5%B9%B4%E5%8E%86"
+    },
+    {
+      "slug": "c-6bdf47e0",
+      "name": "共享脚本",
+      "localizedNames": {},
+      "summary": {
+        "en": "共享脚本"
+      },
+      "icon": {
+        "symbol": "square.and.arrow.up",
+        "color": "rgba(28, 140, 255,1)"
+      },
+      "author": {
+        "name": "ScriptingApp",
+        "github": "ScriptingApp"
+      },
+      "version": "1.0.0",
+      "path": "sources/共享脚本",
+      "repo": "ScriptingApp/Community-Scripts",
+      "ref": "main",
+      "sha256": "695ef81f7a780af5132a75ff3ea9d7c92869eff65bff6bfd049718dff289f5fc",
+      "capabilities": [
+        "intent"
+      ],
+      "permissions": [],
+      "tags": [],
+      "license": "GPL-3.0",
+      "trust": "unverified",
+      "addedAt": "2026-12-19T08:27:30Z",
+      "updatedAt": "2026-12-19T08:19:50Z",
+      "repoStars": 46,
+      "repoPushedAt": "2026-12-19T08:19:50Z",
+      "sourceUrl": "https://github.com/ScriptingApp/Community-Scripts/tree/main/sources/%E5%85%B1%E4%BA%AB%E8%84%9A%E6%9C%AC"
+    },
+    {
+      "slug": "c-703fece7",
+      "name": "网易云音乐热评",
+      "localizedNames": {},
+      "summary": {
+        "en": "网易云音乐热评"
+      },
+      "icon": {
+        "symbol": "square.2.layers.3d.fill",
+        "color": "rgba(238, 92, 98,1)"
+      },
+      "author": {
+        "name": "ScriptingApp",
+        "github": "ScriptingApp"
+      },
+      "version": "1.0.0",
+      "path": "sources/网易云音乐热评",
+      "repo": "ScriptingApp/Community-Scripts",
+      "ref": "main",
+      "sha256": "432525077fa81af9daa5d7cbf1da4cddf0586788889a297a3ef1b1b83360eaaf",
+      "capabilities": [
+        "widget"
+      ],
+      "permissions": [],
+      "tags": [],
+      "license": "GPL-3.0",
+      "trust": "unverified",
+      "addedAt": "2026-12-19T08:27:30Z",
+      "updatedAt": "2026-12-19T08:19:50Z",
+      "repoStars": 46,
+      "repoPushedAt": "2026-12-19T08:19:50Z",
+      "sourceUrl": "https://github.com/ScriptingApp/Community-Scripts/tree/main/sources/%E7%BD%91%E6%98%93%E4%BA%91%E9%9F%B3%E4%B9%90%E7%83%AD%E8%AF%84"
+    },
+    {
+      "slug": "c-72e31c83",
+      "name": "紫微斗数",
+      "localizedNames": {},
+      "summary": {
+        "en": "紫微斗数"
+      },
+      "icon": {
+        "symbol": "sparkles",
+        "color": "rgba(124, 76, 179,1)"
+      },
+      "author": {
+        "name": "ScriptingApp",
+        "github": "ScriptingApp"
+      },
+      "version": "0.0.0",
+      "path": "sources/紫微斗数",
+      "repo": "ScriptingApp/Community-Scripts",
+      "ref": "main",
+      "sha256": "457a015df25c7033930e221dc628bdddefb0240dbcbe961882756f837420bb73",
+      "capabilities": [],
+      "permissions": [],
+      "tags": [],
+      "license": "GPL-3.0",
+      "trust": "unverified",
+      "addedAt": "2026-12-19T08:27:30Z",
+      "updatedAt": "2026-12-19T08:19:50Z",
+      "repoStars": 46,
+      "repoPushedAt": "2026-12-19T08:19:50Z",
+      "sourceUrl": "https://github.com/ScriptingApp/Community-Scripts/tree/main/sources/%E7%B4%AB%E5%BE%AE%E6%96%97%E6%95%B0"
+    },
+    {
+      "slug": "c-7f23846d",
+      "name": "电信小组件",
+      "localizedNames": {},
+      "summary": {
+        "en": "电信小组件"
+      },
+      "icon": {
+        "symbol": "antenna.radiowaves.left.and.right",
+        "color": "rgba(28, 140, 255,1)"
+      },
+      "author": {
+        "name": "ScriptingApp",
+        "github": "ScriptingApp"
+      },
+      "version": "0.0.0",
+      "path": "sources/电信小组件",
+      "repo": "ScriptingApp/Community-Scripts",
+      "ref": "main",
+      "sha256": "438c1981ac40d2c5bb1467b00e2d88fd85f0a89f762718226e0f911a0c2fa4ed",
+      "capabilities": [
+        "widget",
+        "app_intents"
+      ],
+      "permissions": [],
+      "tags": [],
+      "license": "GPL-3.0",
+      "trust": "unverified",
+      "addedAt": "2026-12-19T08:27:30Z",
+      "updatedAt": "2026-12-19T08:19:50Z",
+      "repoStars": 46,
+      "repoPushedAt": "2026-12-19T08:19:50Z",
+      "sourceUrl": "https://github.com/ScriptingApp/Community-Scripts/tree/main/sources/%E7%94%B5%E4%BF%A1%E5%B0%8F%E7%BB%84%E4%BB%B6"
+    },
+    {
+      "slug": "c-8400a5d0",
+      "name": "东方财富金价",
+      "localizedNames": {},
+      "summary": {
+        "en": "东方财富金价"
+      },
+      "icon": {
+        "symbol": "yensign.circle.fill",
+        "color": "rgba(243, 159, 68,1)"
+      },
+      "author": {
+        "name": "ScriptingApp",
+        "github": "ScriptingApp"
+      },
+      "version": "1.0.0",
+      "path": "sources/东方财富金价",
+      "repo": "ScriptingApp/Community-Scripts",
+      "ref": "main",
+      "sha256": "13924eac4ad5b50d1e3995e017cc2624c3a799e32b4ef66f800170243750fa31",
+      "capabilities": [
+        "widget",
+        "app_intents"
+      ],
+      "permissions": [],
+      "tags": [],
+      "license": "GPL-3.0",
+      "trust": "unverified",
+      "addedAt": "2026-12-19T08:27:30Z",
+      "updatedAt": "2026-12-19T08:19:50Z",
+      "repoStars": 46,
+      "repoPushedAt": "2026-12-19T08:19:50Z",
+      "sourceUrl": "https://github.com/ScriptingApp/Community-Scripts/tree/main/sources/%E4%B8%9C%E6%96%B9%E8%B4%A2%E5%AF%8C%E9%87%91%E4%BB%B7"
+    },
+    {
+      "slug": "c-8ddd05be",
+      "name": "罗盘",
+      "localizedNames": {},
+      "summary": {
+        "en": "罗盘"
+      },
+      "icon": {
+        "symbol": "safari",
+        "color": "rgba(252, 124, 93,1)"
+      },
+      "author": {
+        "name": "001",
+        "github": "001ProMax",
+        "url": "https://github.com/001ProMax"
+      },
+      "version": "1.0.0",
+      "path": "sources/罗盘",
+      "repo": "ScriptingApp/Community-Scripts",
+      "ref": "main",
+      "sha256": "8e35eb633b5b9dc87c3a63eb71049d28d06a669fd96c295056e47d5df324881a",
+      "capabilities": [],
+      "permissions": [],
+      "tags": [],
+      "license": "GPL-3.0",
+      "trust": "unverified",
+      "addedAt": "2026-12-19T08:27:30Z",
+      "updatedAt": "2026-12-19T08:19:50Z",
+      "repoStars": 46,
+      "repoPushedAt": "2026-12-19T08:19:50Z",
+      "sourceUrl": "https://github.com/ScriptingApp/Community-Scripts/tree/main/sources/%E7%BD%97%E7%9B%98"
+    },
+    {
+      "slug": "c-a1e3b7b9",
+      "name": "Douyin Share Downloader",
+      "localizedNames": {
+        "zh": "抖音分享下载",
+        "en": "Douyin Share Downloader"
+      },
+      "summary": {
+        "zh": "从分享菜单接收抖音链接，自动解析并下载视频，可保存到相册或导出到文件。",
+        "en": "Receive a Douyin shared link, download the video, and save to Photos or export to Files."
+      },
+      "icon": {
+        "symbol": "square.and.arrow.down",
+        "color": "rgba(30, 144, 255, 1)"
+      },
+      "author": {
+        "name": "OpenAI Assistant"
+      },
+      "version": "1.0.0",
+      "path": "sources/抖音分享下载",
+      "repo": "ScriptingApp/Community-Scripts",
+      "ref": "main",
+      "sha256": "a639b00692af26530b83e899ac2f81ef8b3b3f22da1996442a1294d85d36b042",
+      "capabilities": [
+        "intent"
+      ],
+      "permissions": [],
+      "tags": [],
+      "license": "GPL-3.0",
+      "trust": "unverified",
+      "addedAt": "2026-12-19T08:27:30Z",
+      "updatedAt": "2026-12-19T08:19:50Z",
+      "repoStars": 46,
+      "repoPushedAt": "2026-12-19T08:19:50Z",
+      "sourceUrl": "https://github.com/ScriptingApp/Community-Scripts/tree/main/sources/%E6%8A%96%E9%9F%B3%E5%88%86%E4%BA%AB%E4%B8%8B%E8%BD%BD"
+    },
+    {
+      "slug": "c-a426e0c9",
+      "name": "今日飞机",
+      "localizedNames": {},
+      "summary": {
+        "en": "今日飞机"
+      },
+      "icon": {
+        "symbol": "airplane.departure",
+        "color": "rgba(233, 123, 199,1)"
+      },
+      "author": {
+        "name": "ScriptingApp",
+        "github": "ScriptingApp"
+      },
+      "version": "1.0.0",
+      "path": "sources/今日飞机",
+      "repo": "ScriptingApp/Community-Scripts",
+      "ref": "main",
+      "sha256": "02e63e0f777d28f1d181ebc2788ce3aaa8814a9411a847e5895170aea9347cbc",
+      "capabilities": [
+        "widget",
+        "app_intents"
+      ],
+      "permissions": [],
+      "tags": [],
+      "license": "GPL-3.0",
+      "trust": "unverified",
+      "addedAt": "2026-12-19T08:27:30Z",
+      "updatedAt": "2026-12-19T08:19:50Z",
+      "repoStars": 46,
+      "repoPushedAt": "2026-12-19T08:19:50Z",
+      "sourceUrl": "https://github.com/ScriptingApp/Community-Scripts/tree/main/sources/%E4%BB%8A%E6%97%A5%E9%A3%9E%E6%9C%BA"
+    },
+    {
+      "slug": "c-a62e5ea7",
+      "name": "颜色选择器",
+      "localizedNames": {},
+      "summary": {
+        "en": "颜色选择器"
+      },
+      "icon": {
+        "symbol": "eyedropper.halffull",
+        "color": "rgba(0, 198, 165,1)"
+      },
+      "author": {
+        "name": "ScriptingApp",
+        "github": "ScriptingApp"
+      },
+      "version": "1.0.0",
+      "path": "sources/颜色选择器",
+      "repo": "ScriptingApp/Community-Scripts",
+      "ref": "main",
+      "sha256": "e098867cb86c5a8d4ab3fdf6106fc7ceecb3c91a6120b4ce8d81af8e515d7c80",
+      "capabilities": [
+        "widget",
+        "app_intents"
+      ],
+      "permissions": [],
+      "tags": [],
+      "license": "GPL-3.0",
+      "trust": "unverified",
+      "addedAt": "2026-12-19T08:27:30Z",
+      "updatedAt": "2026-12-19T08:19:50Z",
+      "repoStars": 46,
+      "repoPushedAt": "2026-12-19T08:19:50Z",
+      "sourceUrl": "https://github.com/ScriptingApp/Community-Scripts/tree/main/sources/%E9%A2%9C%E8%89%B2%E9%80%89%E6%8B%A9%E5%99%A8"
+    },
+    {
+      "slug": "c-a82e898e",
+      "name": "影视推荐",
+      "localizedNames": {},
+      "summary": {
+        "en": "影视推荐"
+      },
+      "icon": {
+        "symbol": "chart.line.uptrend.xyaxis",
+        "color": "rgba(238, 92, 98,1)"
+      },
+      "author": {
+        "name": "ScriptingApp",
+        "github": "ScriptingApp"
+      },
+      "version": "0.0.0",
+      "path": "sources/影视推荐",
+      "repo": "ScriptingApp/Community-Scripts",
+      "ref": "main",
+      "sha256": "37f08149067d1f757f7f4064ac1af3291dd1c27c40649049e7dbf08b30c3a5ae",
+      "capabilities": [
+        "widget"
+      ],
+      "permissions": [],
+      "tags": [],
+      "license": "GPL-3.0",
+      "trust": "unverified",
+      "addedAt": "2026-12-19T08:27:30Z",
+      "updatedAt": "2026-12-19T08:19:50Z",
+      "repoStars": 46,
+      "repoPushedAt": "2026-12-19T08:19:50Z",
+      "sourceUrl": "https://github.com/ScriptingApp/Community-Scripts/tree/main/sources/%E5%BD%B1%E8%A7%86%E6%8E%A8%E8%8D%90"
+    },
+    {
+      "slug": "c-b0bfbb91",
+      "name": "子午流注",
+      "localizedNames": {},
+      "summary": {
+        "en": "子午流注"
+      },
+      "icon": {
+        "symbol": "gauge.with.needle",
+        "color": "rgba(184, 158, 128,1)"
+      },
+      "author": {
+        "name": "ScriptingApp",
+        "github": "ScriptingApp"
+      },
+      "version": "1.0.0",
+      "path": "sources/子午流注",
+      "repo": "ScriptingApp/Community-Scripts",
+      "ref": "main",
+      "sha256": "cda0350c95d3a479189706aa36feee2de2122a8e2f439bed8835c97e4bd6bdfe",
+      "capabilities": [
+        "widget",
+        "app_intents"
+      ],
+      "permissions": [],
+      "tags": [],
+      "license": "GPL-3.0",
+      "trust": "unverified",
+      "addedAt": "2026-12-19T08:27:30Z",
+      "updatedAt": "2026-12-19T08:19:50Z",
+      "repoStars": 46,
+      "repoPushedAt": "2026-12-19T08:19:50Z",
+      "sourceUrl": "https://github.com/ScriptingApp/Community-Scripts/tree/main/sources/%E5%AD%90%E5%8D%88%E6%B5%81%E6%B3%A8"
+    },
+    {
+      "slug": "c-b24b170d",
+      "name": "网易云歌词",
+      "localizedNames": {},
+      "summary": {
+        "en": "网易云歌词"
+      },
+      "icon": {
+        "symbol": "music.note",
+        "color": "rgba(238, 92, 98,1)"
+      },
+      "author": {
+        "name": "ScriptingApp",
+        "github": "ScriptingApp"
+      },
+      "version": "0.0.0",
+      "path": "sources/网易云歌词",
+      "repo": "ScriptingApp/Community-Scripts",
+      "ref": "main",
+      "sha256": "a9c084e93d2c4c09961efe114966d6544d5f48b2fd592de8d94e77f1cf3f1d85",
+      "capabilities": [
+        "widget"
+      ],
+      "permissions": [],
+      "tags": [],
+      "license": "GPL-3.0",
+      "trust": "unverified",
+      "addedAt": "2026-12-19T08:27:30Z",
+      "updatedAt": "2026-12-19T08:19:50Z",
+      "repoStars": 46,
+      "repoPushedAt": "2026-12-19T08:19:50Z",
+      "sourceUrl": "https://github.com/ScriptingApp/Community-Scripts/tree/main/sources/%E7%BD%91%E6%98%93%E4%BA%91%E6%AD%8C%E8%AF%8D"
+    },
+    {
+      "slug": "c-b58d7814",
+      "name": "图标工具",
+      "localizedNames": {},
+      "summary": {
+        "en": "图标工具"
+      },
+      "icon": {
+        "symbol": "arrow.down.app.dashed",
+        "color": "rgba(28, 140, 255,1)"
+      },
+      "author": {
+        "name": "ScriptingApp",
+        "github": "ScriptingApp"
+      },
+      "version": "1.0.0",
+      "path": "sources/图标工具",
+      "repo": "ScriptingApp/Community-Scripts",
+      "ref": "main",
+      "sha256": "274cda2ca1ad1f05f5e20a2d9517cee6c9ea65f05203832f9e18912ed772fb2b",
+      "capabilities": [
+        "intent"
+      ],
+      "permissions": [],
+      "tags": [],
+      "license": "GPL-3.0",
+      "trust": "unverified",
+      "addedAt": "2026-12-19T08:27:30Z",
+      "updatedAt": "2026-12-19T08:19:50Z",
+      "repoStars": 46,
+      "repoPushedAt": "2026-12-19T08:19:50Z",
+      "sourceUrl": "https://github.com/ScriptingApp/Community-Scripts/tree/main/sources/%E5%9B%BE%E6%A0%87%E5%B7%A5%E5%85%B7"
+    },
+    {
+      "slug": "c-bc073346",
+      "name": "文件传输助手",
+      "localizedNames": {},
+      "summary": {
+        "en": "文件传输助手"
+      },
+      "icon": {
+        "symbol": "document.badge.arrow.up",
+        "color": "rgba(0, 198, 165,1)"
+      },
+      "author": {
+        "name": "ScriptingApp",
+        "github": "ScriptingApp"
+      },
+      "version": "1.0.0",
+      "path": "sources/文件传输助手",
+      "repo": "ScriptingApp/Community-Scripts",
+      "ref": "main",
+      "sha256": "08912edf7972729c1eb1e3aa8c726a0dfdabdb8512edba747ca6be705afe20d1",
+      "capabilities": [],
+      "permissions": [],
+      "tags": [],
+      "license": "GPL-3.0",
+      "trust": "unverified",
+      "addedAt": "2026-12-19T08:27:30Z",
+      "updatedAt": "2026-12-19T08:19:50Z",
+      "repoStars": 46,
+      "repoPushedAt": "2026-12-19T08:19:50Z",
+      "sourceUrl": "https://github.com/ScriptingApp/Community-Scripts/tree/main/sources/%E6%96%87%E4%BB%B6%E4%BC%A0%E8%BE%93%E5%8A%A9%E6%89%8B"
+    },
+    {
+      "slug": "c-bea43575",
+      "name": "随机配色",
+      "localizedNames": {},
+      "summary": {
+        "en": "随机配色"
+      },
+      "icon": {
+        "symbol": "pencil.and.outline",
+        "color": "rgba(252, 124, 93,1)"
+      },
+      "author": {
+        "name": "ScriptingApp",
+        "github": "ScriptingApp"
+      },
+      "version": "1.0.0",
+      "path": "sources/随机配色",
+      "repo": "ScriptingApp/Community-Scripts",
+      "ref": "main",
+      "sha256": "66a4603084001b8dbfa1bd3bb96d7e5e1ca1c6856546b4646bddde93bc4e6b1e",
+      "capabilities": [
+        "widget"
+      ],
+      "permissions": [],
+      "tags": [],
+      "license": "GPL-3.0",
+      "trust": "unverified",
+      "addedAt": "2026-12-19T08:27:30Z",
+      "updatedAt": "2026-12-19T08:19:50Z",
+      "repoStars": 46,
+      "repoPushedAt": "2026-12-19T08:19:50Z",
+      "sourceUrl": "https://github.com/ScriptingApp/Community-Scripts/tree/main/sources/%E9%9A%8F%E6%9C%BA%E9%85%8D%E8%89%B2"
+    },
+    {
+      "slug": "c-c3993717",
+      "name": "计算器键盘",
+      "localizedNames": {},
+      "summary": {
+        "en": "计算器键盘"
+      },
+      "icon": {
+        "symbol": "plus.forwardslash.minus",
+        "color": "rgba(128, 138, 148,1)"
+      },
+      "author": {
+        "name": "001",
+        "github": "001ProMax",
+        "url": "https://github.com/001ProMax"
+      },
+      "version": "1.0.0",
+      "path": "sources/计算器键盘",
+      "repo": "ScriptingApp/Community-Scripts",
+      "ref": "main",
+      "sha256": "028450534ae8fbdaf2824d37eba51d1c464a3b809470a4863df116423093c69b",
+      "capabilities": [
+        "keyboard"
+      ],
+      "permissions": [],
+      "tags": [],
+      "license": "GPL-3.0",
+      "trust": "unverified",
+      "addedAt": "2026-12-19T08:27:30Z",
+      "updatedAt": "2026-12-19T08:19:50Z",
+      "repoStars": 46,
+      "repoPushedAt": "2026-12-19T08:19:50Z",
+      "sourceUrl": "https://github.com/ScriptingApp/Community-Scripts/tree/main/sources/%E8%AE%A1%E7%AE%97%E5%99%A8%E9%94%AE%E7%9B%98"
+    },
+    {
+      "slug": "c-c745966c",
+      "name": "上金所金价",
+      "localizedNames": {},
+      "summary": {
+        "en": "A widget to display gold price."
+      },
+      "icon": {
+        "symbol": "yensign.circle.fill",
+        "color": "rgba(243, 159, 68,1)"
+      },
+      "author": {
+        "name": "ScriptingApp",
+        "github": "ScriptingApp"
+      },
+      "version": "1.0.0",
+      "path": "sources/上金所金价",
+      "repo": "ScriptingApp/Community-Scripts",
+      "ref": "main",
+      "sha256": "b4d9aa7830c41bacf2126d83fa4083b2c4ecd37fa24ecaf1062aab17f4b467dc",
+      "capabilities": [
+        "widget",
+        "app_intents"
+      ],
+      "permissions": [],
+      "tags": [],
+      "license": "GPL-3.0",
+      "trust": "unverified",
+      "addedAt": "2026-12-19T08:27:30Z",
+      "updatedAt": "2026-12-19T08:19:50Z",
+      "repoStars": 46,
+      "repoPushedAt": "2026-12-19T08:19:50Z",
+      "sourceUrl": "https://github.com/ScriptingApp/Community-Scripts/tree/main/sources/%E4%B8%8A%E9%87%91%E6%89%80%E9%87%91%E4%BB%B7"
+    },
+    {
+      "slug": "c-d6c7858f",
+      "name": "常用语管理器",
+      "localizedNames": {},
+      "summary": {
+        "en": "常用语管理器"
+      },
+      "icon": {
+        "symbol": "text.bubble",
+        "color": "rgba(28, 140, 255,1)"
+      },
+      "author": {
+        "name": "ScriptingApp",
+        "github": "ScriptingApp"
+      },
+      "version": "1.0.0",
+      "path": "sources/常用语管理器",
+      "repo": "ScriptingApp/Community-Scripts",
+      "ref": "main",
+      "sha256": "db13f15dfa1245fa03c51b9bf16e2dcd17f611753f667eee9e62c753734b77b6",
+      "capabilities": [
+        "keyboard"
+      ],
+      "permissions": [],
+      "tags": [],
+      "license": "GPL-3.0",
+      "trust": "unverified",
+      "addedAt": "2026-12-19T08:27:30Z",
+      "updatedAt": "2026-12-19T08:19:50Z",
+      "repoStars": 46,
+      "repoPushedAt": "2026-12-19T08:19:50Z",
+      "sourceUrl": "https://github.com/ScriptingApp/Community-Scripts/tree/main/sources/%E5%B8%B8%E7%94%A8%E8%AF%AD%E7%AE%A1%E7%90%86%E5%99%A8"
+    },
+    {
+      "slug": "c-daa8855e",
+      "name": "写作助手",
+      "localizedNames": {},
+      "summary": {
+        "en": "写作助手"
+      },
+      "icon": {
+        "symbol": "wand.and.sparkles",
+        "color": "rgba(28, 140, 255,1)"
+      },
+      "author": {
+        "name": "ScriptingApp",
+        "github": "ScriptingApp"
+      },
+      "version": "1.0.0",
+      "path": "sources/写作助手",
+      "repo": "ScriptingApp/Community-Scripts",
+      "ref": "main",
+      "sha256": "a5a4261515b8f0cac0b9425871dfdd0f15b64b8bf4f214bf90de35882552d724",
+      "capabilities": [
+        "keyboard"
+      ],
+      "permissions": [],
+      "tags": [],
+      "license": "GPL-3.0",
+      "trust": "unverified",
+      "addedAt": "2026-12-19T08:27:30Z",
+      "updatedAt": "2026-12-19T08:19:50Z",
+      "repoStars": 46,
+      "repoPushedAt": "2026-12-19T08:19:50Z",
+      "sourceUrl": "https://github.com/ScriptingApp/Community-Scripts/tree/main/sources/%E5%86%99%E4%BD%9C%E5%8A%A9%E6%89%8B"
+    },
+    {
+      "slug": "c-dff60902",
+      "name": "彩票",
+      "localizedNames": {},
+      "summary": {
+        "en": "彩票"
+      },
+      "icon": {
+        "symbol": "square.2.layers.3d.fill",
+        "color": "rgba(252, 124, 93,1)"
+      },
+      "author": {
+        "name": "ScriptingApp",
+        "github": "ScriptingApp"
+      },
+      "version": "1.0.0",
+      "path": "sources/彩票",
+      "repo": "ScriptingApp/Community-Scripts",
+      "ref": "main",
+      "sha256": "a0e8b3fff58300c7f372b27ca61c517b81e3d41a731308820d345ba79c944574",
+      "capabilities": [
+        "widget",
+        "app_intents"
+      ],
+      "permissions": [],
+      "tags": [],
+      "license": "GPL-3.0",
+      "trust": "unverified",
+      "addedAt": "2026-12-19T08:27:30Z",
+      "updatedAt": "2026-12-19T08:19:50Z",
+      "repoStars": 46,
+      "repoPushedAt": "2026-12-19T08:19:50Z",
+      "sourceUrl": "https://github.com/ScriptingApp/Community-Scripts/tree/main/sources/%E5%BD%A9%E7%A5%A8"
+    },
+    {
+      "slug": "c-e42021d3",
+      "name": "媒体工具",
+      "localizedNames": {},
+      "summary": {
+        "en": "媒体工具"
+      },
+      "icon": {
+        "symbol": "appclip",
+        "color": "rgba(0, 198, 165,1)"
+      },
+      "author": {
+        "name": "001",
+        "github": "001ProMax",
+        "url": "https://github.com/001ProMax"
+      },
+      "version": "1.0.0",
+      "path": "sources/媒体工具",
+      "repo": "ScriptingApp/Community-Scripts",
+      "ref": "main",
+      "sha256": "88f74025a89b6957703fd179c9a05350f92dcfe8d898b3b68141444abf400c62",
+      "capabilities": [],
+      "permissions": [],
+      "tags": [],
+      "license": "GPL-3.0",
+      "trust": "unverified",
+      "addedAt": "2026-12-19T08:27:30Z",
+      "updatedAt": "2026-12-19T08:19:50Z",
+      "repoStars": 46,
+      "repoPushedAt": "2026-12-19T08:19:50Z",
+      "sourceUrl": "https://github.com/ScriptingApp/Community-Scripts/tree/main/sources/%E5%AA%92%E4%BD%93%E5%B7%A5%E5%85%B7"
+    },
+    {
+      "slug": "cloud-searcher",
+      "name": "Cloud Searcher",
+      "localizedNames": {},
+      "summary": {
+        "en": "Cloud Searcher"
+      },
+      "icon": {
+        "symbol": "cloud.fill",
+        "color": "systemBlue"
+      },
+      "author": {
+        "name": "001",
+        "github": "001ProMax",
+        "url": "https://github.com/001ProMax"
+      },
+      "version": "0.0.0",
+      "path": "sources/Cloud Searcher",
+      "repo": "ScriptingApp/Community-Scripts",
+      "ref": "main",
+      "sha256": "7167420d98790f47456de7772af0b5aaf0d8646c8ed12bf7b381e83437c68605",
+      "capabilities": [],
+      "permissions": [],
+      "tags": [],
+      "license": "GPL-3.0",
+      "trust": "unverified",
+      "addedAt": "2026-12-19T08:27:30Z",
+      "updatedAt": "2026-12-19T08:19:50Z",
+      "repoStars": 46,
+      "repoPushedAt": "2026-12-19T08:19:50Z",
+      "sourceUrl": "https://github.com/ScriptingApp/Community-Scripts/tree/main/sources/Cloud%20Searcher"
+    },
+    {
+      "slug": "cloudflare-panel",
+      "name": "Cloudflare Panel",
+      "localizedNames": {},
+      "summary": {
+        "en": "Cloudflare Panel"
+      },
+      "icon": {
+        "symbol": "bolt.fill",
+        "color": "rgba(243, 159, 68,1)"
+      },
+      "author": {
+        "name": "ScriptingApp",
+        "github": "ScriptingApp"
+      },
+      "version": "0.0.0",
+      "path": "sources/Cloudflare Panel",
+      "repo": "ScriptingApp/Community-Scripts",
+      "ref": "main",
+      "sha256": "9c309c2055027707fc26242eaee62d0ca93e34219838905f58ba894adce0aeab",
+      "capabilities": [
+        "widget",
+        "app_intents"
+      ],
+      "permissions": [],
+      "tags": [],
+      "license": "GPL-3.0",
+      "trust": "unverified",
+      "addedAt": "2026-12-19T08:27:30Z",
+      "updatedAt": "2026-12-19T08:19:50Z",
+      "repoStars": 46,
+      "repoPushedAt": "2026-12-19T08:19:50Z",
+      "sourceUrl": "https://github.com/ScriptingApp/Community-Scripts/tree/main/sources/Cloudflare%20Panel"
+    },
+    {
+      "slug": "codex-panel",
+      "name": "Codex Panel",
+      "localizedNames": {},
+      "summary": {
+        "en": "Codex Panel"
+      },
+      "icon": {
+        "symbol": "bolt.fill",
+        "color": "rgba(0, 198, 165,1)"
+      },
+      "author": {
+        "name": "ScriptingApp",
+        "github": "ScriptingApp"
+      },
+      "version": "0.0.0",
+      "path": "sources/Codex Panel",
+      "repo": "ScriptingApp/Community-Scripts",
+      "ref": "main",
+      "sha256": "b846179ff50c1f1d11d6b311f0cb36e35f7faf500602b8ef99ae5bc15fe73dce",
+      "capabilities": [
+        "widget",
+        "app_intents"
+      ],
+      "permissions": [],
+      "tags": [],
+      "license": "GPL-3.0",
+      "trust": "unverified",
+      "addedAt": "2026-12-19T08:27:30Z",
+      "updatedAt": "2026-12-19T08:19:50Z",
+      "repoStars": 46,
+      "repoPushedAt": "2026-12-19T08:19:50Z",
+      "sourceUrl": "https://github.com/ScriptingApp/Community-Scripts/tree/main/sources/Codex%20Panel"
+    },
+    {
+      "slug": "colorful-clouds",
+      "name": "Colorful Clouds",
+      "localizedNames": {},
+      "summary": {
+        "en": "Colorful Clouds"
+      },
+      "icon": {
+        "symbol": "cloud.sun.fill",
+        "color": "systemBlue"
+      },
+      "author": {
+        "name": "ScriptingApp",
+        "github": "ScriptingApp"
+      },
+      "version": "0.0.0",
+      "path": "sources/Colorful Clouds",
+      "repo": "ScriptingApp/Community-Scripts",
+      "ref": "main",
+      "sha256": "5d6ce9ffc0264b3881ea66a993b6cd3dec237ffefb0f70190f64462fb93d9e68",
+      "capabilities": [
+        "widget",
+        "notification"
+      ],
+      "permissions": [],
+      "tags": [],
+      "license": "GPL-3.0",
+      "trust": "unverified",
+      "addedAt": "2026-12-19T08:27:30Z",
+      "updatedAt": "2026-12-19T08:19:50Z",
+      "repoStars": 46,
+      "repoPushedAt": "2026-12-19T08:19:50Z",
+      "sourceUrl": "https://github.com/ScriptingApp/Community-Scripts/tree/main/sources/Colorful%20Clouds"
+    },
+    {
+      "slug": "continue-in-foreground-test",
+      "name": "Continue In Foreground Test",
+      "localizedNames": {},
+      "summary": {
+        "en": "Continue In Foreground Test"
+      },
+      "icon": {
+        "symbol": "iphone",
+        "color": "rgba(43, 190, 81,1)"
+      },
+      "author": {
+        "name": "thomfang",
+        "url": "https://x.com/thomfang"
+      },
+      "version": "1.0.0",
+      "path": "sources/Continue In Foreground Test",
+      "repo": "ScriptingApp/Community-Scripts",
+      "ref": "main",
+      "sha256": "4a865ab94c2dfd4f270c9f777f45283409a55e569aea6d059861d47937074002",
+      "capabilities": [
+        "intent"
+      ],
+      "permissions": [],
+      "tags": [],
+      "license": "GPL-3.0",
+      "trust": "unverified",
+      "addedAt": "2026-12-19T08:27:30Z",
+      "updatedAt": "2026-12-19T08:19:50Z",
+      "repoStars": 46,
+      "repoPushedAt": "2026-12-19T08:19:50Z",
+      "sourceUrl": "https://github.com/ScriptingApp/Community-Scripts/tree/main/sources/Continue%20In%20Foreground%20Test"
+    },
+    {
+      "slug": "docker",
+      "name": "Docker面板",
+      "localizedNames": {},
+      "summary": {
+        "en": "Docker面板"
+      },
+      "icon": {
+        "symbol": "square.stack.3d.up.fill",
+        "color": "rgba(124, 76, 179,1)"
+      },
+      "author": {
+        "name": "ScriptingApp",
+        "github": "ScriptingApp"
+      },
+      "version": "0.0.0",
+      "path": "sources/Docker面板",
+      "repo": "ScriptingApp/Community-Scripts",
+      "ref": "main",
+      "sha256": "79bfee60ca9f5957c9db255a5ad9783e05f4f29a78fb178a55c161aff7a4aecb",
+      "capabilities": [
+        "widget",
+        "app_intents"
+      ],
+      "permissions": [],
+      "tags": [],
+      "license": "GPL-3.0",
+      "trust": "unverified",
+      "addedAt": "2026-12-19T08:27:30Z",
+      "updatedAt": "2026-12-19T08:19:50Z",
+      "repoStars": 46,
+      "repoPushedAt": "2026-12-19T08:19:50Z",
+      "sourceUrl": "https://github.com/ScriptingApp/Community-Scripts/tree/main/sources/Docker%E9%9D%A2%E6%9D%BF"
+    },
+    {
+      "slug": "gist",
+      "name": "Gist",
+      "localizedNames": {},
+      "summary": {
+        "en": "Gist"
+      },
+      "icon": {
+        "symbol": "link",
+        "color": "rgba(28, 140, 255,1)"
+      },
+      "author": {
+        "name": "001",
+        "github": "001ProMax",
+        "url": "https://github.com/001ProMax"
+      },
+      "version": "1.0.0",
+      "path": "sources/Gist",
+      "repo": "ScriptingApp/Community-Scripts",
+      "ref": "main",
+      "sha256": "ebd94cbebead728d184e4008ba19520abe6234a9cf8bca121fbbb8f3a9e9869b",
+      "capabilities": [],
+      "permissions": [],
+      "tags": [],
+      "license": "GPL-3.0",
+      "trust": "unverified",
+      "addedAt": "2026-12-19T08:27:30Z",
+      "updatedAt": "2026-12-19T08:19:50Z",
+      "repoStars": 46,
+      "repoPushedAt": "2026-12-19T08:19:50Z",
+      "sourceUrl": "https://github.com/ScriptingApp/Community-Scripts/tree/main/sources/Gist"
+    },
+    {
+      "slug": "goldapi",
+      "name": "Goldapi金价",
+      "localizedNames": {},
+      "summary": {
+        "en": "Goldapi金价"
+      },
+      "icon": {
+        "symbol": "yensign.circle.fill",
+        "color": "rgba(243, 159, 68,1)"
+      },
+      "author": {
+        "name": "ScriptingApp",
+        "github": "ScriptingApp"
+      },
+      "version": "1.0.0",
+      "path": "sources/Goldapi金价",
+      "repo": "ScriptingApp/Community-Scripts",
+      "ref": "main",
+      "sha256": "4bd2f5dc1b4edfc73afc1c88a6ce0e06b64a8a3c0960c59b8210dad851cdda63",
+      "capabilities": [
+        "widget",
+        "app_intents"
+      ],
+      "permissions": [],
+      "tags": [],
+      "license": "GPL-3.0",
+      "trust": "unverified",
+      "addedAt": "2026-12-19T08:27:30Z",
+      "updatedAt": "2026-12-19T08:19:50Z",
+      "repoStars": 46,
+      "repoPushedAt": "2026-12-19T08:19:50Z",
+      "sourceUrl": "https://github.com/ScriptingApp/Community-Scripts/tree/main/sources/Goldapi%E9%87%91%E4%BB%B7"
+    },
+    {
+      "slug": "health-center",
+      "name": "Health Center",
+      "localizedNames": {
+        "zh": "健康数据"
+      },
+      "summary": {
+        "zh": "展示HRV计算的出的压力状态，以及显示心率、站立、步数和消耗的卡路里，支持大中小三种尺寸。",
+        "en": "It shows the pressure state calculated by HRV, as well as heart rate, standing,…"
+      },
+      "icon": {
+        "symbol": "bolt.heart.fill",
+        "color": "rgba(238, 92, 98,1)"
+      },
+      "author": {
+        "name": "thomfang",
+        "url": "https://x.com/thomfang"
+      },
+      "version": "1.0.0",
+      "path": "sources/Health Center",
+      "repo": "ScriptingApp/Community-Scripts",
+      "ref": "main",
+      "sha256": "157f6b1d4a42c6fcdff1966d0c951602974a3baae0c219e8d031388510ffe8d2",
+      "capabilities": [
+        "widget",
+        "app_intents"
+      ],
+      "permissions": [],
+      "tags": [],
+      "license": "GPL-3.0",
+      "trust": "unverified",
+      "addedAt": "2026-12-19T08:27:30Z",
+      "updatedAt": "2026-12-19T08:19:50Z",
+      "repoStars": 46,
+      "repoPushedAt": "2026-12-19T08:19:50Z",
+      "sourceUrl": "https://github.com/ScriptingApp/Community-Scripts/tree/main/sources/Health%20Center"
+    },
+    {
+      "slug": "iconset-helper",
+      "name": "Iconset Helper",
+      "localizedNames": {},
+      "summary": {
+        "en": "Iconset Helper"
+      },
+      "icon": {
+        "symbol": "arrow.down.app.dashed",
+        "color": "rgba(28, 140, 255,1)"
+      },
+      "author": {
+        "name": "ScriptingApp",
+        "github": "ScriptingApp"
+      },
+      "version": "1.0.0",
+      "path": "sources/Iconset Helper",
+      "repo": "ScriptingApp/Community-Scripts",
+      "ref": "main",
+      "sha256": "847cc496031540ea7f3d618bb5307fdbdfe65176f6cc3d40ac3a21dddf33cbbc",
+      "capabilities": [],
+      "permissions": [],
+      "tags": [],
+      "license": "GPL-3.0",
+      "trust": "unverified",
+      "addedAt": "2026-12-19T08:27:30Z",
+      "updatedAt": "2026-12-19T08:19:50Z",
+      "repoStars": 46,
+      "repoPushedAt": "2026-12-19T08:19:50Z",
+      "sourceUrl": "https://github.com/ScriptingApp/Community-Scripts/tree/main/sources/Iconset%20Helper"
+    },
+    {
+      "slug": "imperial-dating-system",
+      "name": "Imperial Dating System",
+      "localizedNames": {},
+      "summary": {
+        "en": "战锤 40K 帝国纪年法"
+      },
+      "icon": {
+        "symbol": "calendar",
+        "color": "rgba(0, 0, 0, 1.00)"
+      },
+      "author": {
+        "name": "@xream",
+        "url": "https://t.me/zhetengsha"
+      },
+      "version": "1.0.0",
+      "path": "sources/Imperial Dating System",
+      "repo": "ScriptingApp/Community-Scripts",
+      "ref": "main",
+      "sha256": "ec4b7e2b3f4aad48a7699a83878dcdcc130a09597e791bcf8deb7f53f895cea2",
+      "capabilities": [
+        "widget"
+      ],
+      "permissions": [],
+      "tags": [],
+      "license": "GPL-3.0",
+      "trust": "unverified",
+      "addedAt": "2026-12-19T08:27:30Z",
+      "updatedAt": "2026-12-19T08:19:50Z",
+      "repoStars": 46,
+      "repoPushedAt": "2026-12-19T08:19:50Z",
+      "sourceUrl": "https://github.com/ScriptingApp/Community-Scripts/tree/main/sources/Imperial%20Dating%20System"
+    },
+    {
+      "slug": "ipa-tool",
+      "name": "IPATool",
+      "localizedNames": {
+        "it": "Strumento IPA",
+        "zh-Hant": "IPA 工具箱",
+        "zh": "IPA工具箱",
+        "fr": "Outil IPA",
+        "en": "IPATool",
+        "de": "IPA-Tool",
+        "es": "Herramienta IPA",
+        "pt": "Ferramenta IPA",
+        "ru": "Инструмент IPA",
+        "ja": "IPAツール"
+      },
+      "summary": {
+        "pt": "Este script é principalmente usado para baixar pacotes IPA e realizar downgrade de aplicativos; para executá-lo, é necessário suporte adicional, como um módulo do Surge ou um plugin do Loon — basta escolher um dos dois.",
+        "it": "Questo script è principalmente utilizzato per scaricare pacchetti IPA e eseguire il downgrade delle app; per eseguirlo è necessario un supporto aggiuntivo come un modulo di Surge o un plugin di Loon, di cui basta sceglierne uno.",
+        "en": "This script is primarily used to download IPA packages and downgrade apps; to run it, you need auxiliary support such as a Surge module or a Loon plugin — either one is sufficient.",
+        "fr": "Ce script est principalement utilisé pour télécharger des fichiers IPA et effectuer une régression d'application ; pour l'exécuter, vous avez besoin d'un support complémentaire, comme un module de Surge ou un plugin de Loon — il suffit d'en choisir un seul.",
+        "ru": "Этот скрипт предназначен для скачивания IPA-пакетов и понижения версии приложений; для его запуска требуется дополнительная поддержка в виде модуля Surge или плагина Loon — достаточно выбрать один из них.",
+        "zh": "这个脚本主要用于下载IPA包和应用降级，运行这个脚本还需要依赖如Surge的模块或Loon的插件作为辅助支持，两者任选其一即可。",
+        "ja": "このスクリプトは主にIPAパッケージのダウンロードとアプリのバージョンダウンに使用されます。実行にはSurgeのモジュールまたはLoonのプラグインのいずれかを補助ツールとして必要とします。",
+        "es": "Este script se utiliza principalmente para descargar paquetes IPA y realizar el downgrade de aplicaciones; para ejecutarlo se requiere soporte adicional, como un módulo de Surge o un complemento de Loon, basta con elegir uno de los dos.",
+        "zh-Hant": "此腳本主要用於下載 IPA 安裝套件及降級 App。執行時需要 Surge 模組或 Loon 外掛，擇一即可。",
+        "de": "Dieses Skript dient hauptsächlich dem Herunterladen von IPA-Paketen und dem Downgraden von Apps. Für die Ausführung ist eine zusätzliche Unterstützung erforderlich, wie ein Modul von Surge oder ein Plugin von Loon — es genügt, eines davon auszuwählen."
+      },
+      "icon": {
+        "symbol": "iphone",
+        "color": "rgba(230, 190, 1,1)"
+      },
+      "author": {
+        "name": "小白脸"
+      },
+      "version": "3.0.6",
+      "path": "sources/IPA-Tool",
+      "repo": "ScriptingApp/Community-Scripts",
+      "ref": "main",
+      "sha256": "1fb72af39595567762b749266917b4586d41199e3104d8630917e527baebc2d4",
+      "capabilities": [
+        "intent"
+      ],
+      "permissions": [],
+      "tags": [],
+      "license": "GPL-3.0",
+      "trust": "unverified",
+      "addedAt": "2026-12-19T08:27:30Z",
+      "updatedAt": "2026-12-19T08:19:50Z",
+      "repoStars": 46,
+      "repoPushedAt": "2026-12-19T08:19:50Z",
+      "sourceUrl": "https://github.com/ScriptingApp/Community-Scripts/tree/main/sources/IPA-Tool"
+    },
+    {
+      "slug": "music",
+      "name": "Music",
+      "localizedNames": {},
+      "summary": {
+        "en": "Music"
+      },
+      "icon": {
+        "symbol": "music.note",
+        "color": "rgba(0, 198, 165,1)"
+      },
+      "author": {
+        "name": "001",
+        "github": "001ProMax",
+        "url": "https://github.com/001ProMax"
+      },
+      "version": "1.0.0",
+      "path": "sources/Music",
+      "repo": "ScriptingApp/Community-Scripts",
+      "ref": "main",
+      "sha256": "29243ef2fb0f09a433d22c7c6fb3ae963a1fd394b1e2742639e196b98d95f43c",
+      "capabilities": [],
+      "permissions": [],
+      "tags": [],
+      "license": "GPL-3.0",
+      "trust": "unverified",
+      "addedAt": "2026-12-19T08:27:30Z",
+      "updatedAt": "2026-12-19T08:19:50Z",
+      "repoStars": 46,
+      "repoPushedAt": "2026-12-19T08:19:50Z",
+      "sourceUrl": "https://github.com/ScriptingApp/Community-Scripts/tree/main/sources/Music"
+    },
+    {
+      "slug": "netlify-panel",
+      "name": "Netlify Panel",
+      "localizedNames": {},
+      "summary": {
+        "en": "Netlify Panel"
+      },
+      "icon": {
+        "symbol": "bolt.fill",
+        "color": "rgba(0, 198, 165,1)"
+      },
+      "author": {
+        "name": "001",
+        "github": "001ProMax",
+        "url": "https://github.com/001ProMax"
+      },
+      "version": "0.0.0",
+      "path": "sources/Netlify Panel",
+      "repo": "ScriptingApp/Community-Scripts",
+      "ref": "main",
+      "sha256": "75d637c6349f91f71193499d4222a490693cc8dffbac4b58ad5255d997e4962f",
+      "capabilities": [
+        "widget",
+        "app_intents"
+      ],
+      "permissions": [],
+      "tags": [],
+      "license": "GPL-3.0",
+      "trust": "unverified",
+      "addedAt": "2026-12-19T08:27:30Z",
+      "updatedAt": "2026-12-19T08:19:50Z",
+      "repoStars": 46,
+      "repoPushedAt": "2026-12-19T08:19:50Z",
+      "sourceUrl": "https://github.com/ScriptingApp/Community-Scripts/tree/main/sources/Netlify%20Panel"
+    },
+    {
+      "slug": "openapi-to-llm-text",
+      "name": "openapi-to-llm-text",
+      "localizedNames": {},
+      "summary": {
+        "en": "openapi-to-llm-text"
+      },
+      "icon": {
+        "symbol": "square.2.layers.3d.fill",
+        "color": "rgba(102, 196, 235,1)"
+      },
+      "author": {
+        "name": "ScriptingApp",
+        "github": "ScriptingApp"
+      },
+      "version": "1.0.0",
+      "path": "sources/openapi-to-llm-text",
+      "repo": "ScriptingApp/Community-Scripts",
+      "ref": "main",
+      "sha256": "ad29be0663a2778d8d9eb73acf46ba24b95d18164c161cc0384d45816fbb47fc",
+      "capabilities": [],
+      "permissions": [],
+      "tags": [],
+      "license": "GPL-3.0",
+      "trust": "unverified",
+      "addedAt": "2026-12-19T08:27:30Z",
+      "updatedAt": "2026-12-19T08:19:50Z",
+      "repoStars": 46,
+      "repoPushedAt": "2026-12-19T08:19:50Z",
+      "sourceUrl": "https://github.com/ScriptingApp/Community-Scripts/tree/main/sources/openapi-to-llm-text"
+    },
+    {
+      "slug": "pty",
+      "name": "PTY",
+      "localizedNames": {},
+      "summary": {
+        "en": "PTY"
+      },
+      "icon": {
+        "symbol": "square.2.layers.3d.fill",
+        "color": "rgba(0, 198, 165,1)"
+      },
+      "author": {
+        "name": "ScriptingApp",
+        "github": "ScriptingApp"
+      },
+      "version": "1.0.0",
+      "path": "sources/PTY",
+      "repo": "ScriptingApp/Community-Scripts",
+      "ref": "main",
+      "sha256": "6680b58182ef8bd46b5a5c41caf190fbc44c2353cb76bddfe091a099d17221ed",
+      "capabilities": [],
+      "permissions": [],
+      "tags": [],
+      "license": "GPL-3.0",
+      "trust": "unverified",
+      "addedAt": "2026-12-19T08:27:30Z",
+      "updatedAt": "2026-12-19T08:19:50Z",
+      "repoStars": 46,
+      "repoPushedAt": "2026-12-19T08:19:50Z",
+      "sourceUrl": "https://github.com/ScriptingApp/Community-Scripts/tree/main/sources/PTY"
+    },
+    {
+      "slug": "rss",
+      "name": "RSS",
+      "localizedNames": {},
+      "summary": {
+        "en": "RSS"
+      },
+      "icon": {
+        "symbol": "dot.radiowaves.up.forward",
+        "color": "rgba(252, 124, 93,1)"
+      },
+      "author": {
+        "name": "ScriptingApp",
+        "github": "ScriptingApp"
+      },
+      "version": "1.0.0",
+      "path": "sources/RSS",
+      "repo": "ScriptingApp/Community-Scripts",
+      "ref": "main",
+      "sha256": "67a267846d0d14e918e158da6c672e046dac8a35706648a82d23d04f99c6f9d8",
+      "capabilities": [
+        "widget",
+        "app_intents"
+      ],
+      "permissions": [],
+      "tags": [],
+      "license": "GPL-3.0",
+      "trust": "unverified",
+      "addedAt": "2026-12-19T08:27:30Z",
+      "updatedAt": "2026-12-19T08:19:50Z",
+      "repoStars": 46,
+      "repoPushedAt": "2026-12-19T08:19:50Z",
+      "sourceUrl": "https://github.com/ScriptingApp/Community-Scripts/tree/main/sources/RSS"
+    },
+    {
+      "slug": "script-launchpad",
+      "name": "Script Launchpad",
+      "localizedNames": {},
+      "summary": {
+        "en": "Script Launchpad"
+      },
+      "icon": {
+        "symbol": "arkit",
+        "color": "rgba(0, 198, 165,1)"
+      },
+      "author": {
+        "name": "ScriptingApp",
+        "github": "ScriptingApp"
+      },
+      "version": "1.0.0",
+      "path": "sources/Script Launchpad",
+      "repo": "ScriptingApp/Community-Scripts",
+      "ref": "main",
+      "sha256": "6ef6c26f8f44489d0d66ffc940c75d37a290b924c66fae20c7f6dd806effed9a",
+      "capabilities": [
+        "widget"
+      ],
+      "permissions": [],
+      "tags": [],
+      "license": "GPL-3.0",
+      "trust": "unverified",
+      "addedAt": "2026-12-19T08:27:30Z",
+      "updatedAt": "2026-12-19T08:19:50Z",
+      "repoStars": 46,
+      "repoPushedAt": "2026-12-19T08:19:50Z",
+      "sourceUrl": "https://github.com/ScriptingApp/Community-Scripts/tree/main/sources/Script%20Launchpad"
+    },
+    {
+      "slug": "scripting-melox",
+      "name": "Scripting MeloX",
+      "localizedNames": {
+        "zh": "Scripting MeloX",
+        "en": "Scripting MeloX"
+      },
+      "summary": {
+        "zh": "基于 Scripting 的网易云轻量客户端：搜索、在线播放、下载入库、歌词与个人内容。",
+        "en": "A lightweight Netease Cloud Music client for Scripting."
+      },
+      "icon": {
+        "symbol": "music.note.list",
+        "color": "rgba(236, 65, 65, 1.00)"
+      },
+      "author": {
+        "name": "Scripting MeloX"
+      },
+      "version": "1.2.0",
+      "path": "sources/Scripting MeloX",
+      "repo": "ScriptingApp/Community-Scripts",
+      "ref": "main",
+      "sha256": "ba44de52d4349b5da3820ac2d5b082c2dd1c5a5c0ea3a0f4a695d4eb6164da38",
+      "capabilities": [
+        "widget",
+        "live_activity",
+        "app_intents",
+        "home_screen"
+      ],
+      "permissions": [],
+      "tags": [],
+      "license": "GPL-3.0",
+      "trust": "unverified",
+      "addedAt": "2026-12-19T08:27:30Z",
+      "updatedAt": "2026-12-19T08:19:50Z",
+      "repoStars": 46,
+      "repoPushedAt": "2026-12-19T08:19:50Z",
+      "sourceUrl": "https://github.com/ScriptingApp/Community-Scripts/tree/main/sources/Scripting%20MeloX"
+    },
+    {
+      "slug": "scripting-music",
+      "name": "Scripting Music",
+      "localizedNames": {},
+      "summary": {
+        "en": "Music Player by https://github.com/thomfang"
+      },
+      "icon": {
+        "symbol": "music.note",
+        "color": "rgba(255, 48, 0, 1.00)"
+      },
+      "author": {
+        "name": "001",
+        "github": "001ProMax",
+        "url": "https://github.com/001ProMax"
+      },
+      "version": "1.0.0",
+      "path": "sources/Scripting Music",
+      "repo": "ScriptingApp/Community-Scripts",
+      "ref": "main",
+      "sha256": "2c158ed7a09faaa6495ec0231e59f4ff198cb9b064c6562b268e8ae65d6b16e9",
+      "capabilities": [
+        "widget",
+        "app_intents"
+      ],
+      "permissions": [],
+      "tags": [],
+      "license": "GPL-3.0",
+      "trust": "unverified",
+      "addedAt": "2026-12-19T08:27:30Z",
+      "updatedAt": "2026-12-19T08:19:50Z",
+      "repoStars": 46,
+      "repoPushedAt": "2026-12-19T08:19:50Z",
+      "sourceUrl": "https://github.com/ScriptingApp/Community-Scripts/tree/main/sources/Scripting%20Music"
+    },
+    {
+      "slug": "sf-symbol-7",
+      "name": "SF Symbol 7",
+      "localizedNames": {},
+      "summary": {
+        "en": "SF Symbol 7"
+      },
+      "icon": {
+        "symbol": "apple.logo",
+        "color": "rgba(28, 140, 255,1)"
+      },
+      "author": {
+        "name": "ScriptingApp",
+        "github": "ScriptingApp"
+      },
+      "version": "1.0.0",
+      "path": "sources/SF Symbol 7",
+      "repo": "ScriptingApp/Community-Scripts",
+      "ref": "main",
+      "sha256": "3f74727f307beff23d6e9309f3c79300cbcf003fdcb0223ca61c3105a94b24f4",
+      "capabilities": [],
+      "permissions": [],
+      "tags": [],
+      "license": "GPL-3.0",
+      "trust": "unverified",
+      "addedAt": "2026-12-19T08:27:30Z",
+      "updatedAt": "2026-12-19T08:19:50Z",
+      "repoStars": 46,
+      "repoPushedAt": "2026-12-19T08:19:50Z",
+      "sourceUrl": "https://github.com/ScriptingApp/Community-Scripts/tree/main/sources/SF%20Symbol%207"
+    },
+    {
+      "slug": "snippetintent-test",
+      "name": "SnippetIntent Test",
+      "localizedNames": {},
+      "summary": {
+        "en": "SnippetIntent Test"
+      },
+      "icon": {
+        "symbol": "iphone",
+        "color": "rgba(243, 159, 68,1)"
+      },
+      "author": {
+        "name": "thomfang",
+        "url": "https://x.com/thomfang"
+      },
+      "version": "1.0.0",
+      "path": "sources/SnippetIntent Test",
+      "repo": "ScriptingApp/Community-Scripts",
+      "ref": "main",
+      "sha256": "0fa5fffa0757353a972fcbcbf1807e298f10d43e933e96b5a6e2d27264c4e25b",
+      "capabilities": [
+        "widget",
+        "intent",
+        "app_intents"
+      ],
+      "permissions": [],
+      "tags": [],
+      "license": "GPL-3.0",
+      "trust": "unverified",
+      "addedAt": "2026-12-19T08:27:30Z",
+      "updatedAt": "2026-12-19T08:19:50Z",
+      "repoStars": 46,
+      "repoPushedAt": "2026-12-19T08:19:50Z",
+      "sourceUrl": "https://github.com/ScriptingApp/Community-Scripts/tree/main/sources/SnippetIntent%20Test"
+    },
+    {
+      "slug": "test",
+      "name": "test",
+      "localizedNames": {},
+      "summary": {
+        "en": "test"
+      },
+      "icon": {
+        "symbol": "square.2.layers.3d.fill",
+        "color": "rgba(71, 102, 194,1)"
+      },
+      "author": {
+        "name": "ScriptingApp",
+        "github": "ScriptingApp"
+      },
+      "version": "1.0.0",
+      "path": "sources/test",
+      "repo": "ScriptingApp/Community-Scripts",
+      "ref": "main",
+      "sha256": "c37735112844a249d3a21e59a62268c02831872dc0a877f658dd34a465891776",
+      "capabilities": [],
+      "permissions": [],
+      "tags": [],
+      "license": "GPL-3.0",
+      "trust": "unverified",
+      "addedAt": "2026-12-19T08:27:30Z",
+      "updatedAt": "2026-12-19T08:19:50Z",
+      "repoStars": 46,
+      "repoPushedAt": "2026-12-19T08:19:50Z",
+      "sourceUrl": "https://github.com/ScriptingApp/Community-Scripts/tree/main/sources/test"
+    },
+    {
+      "slug": "testfight",
+      "name": "Testfight",
+      "localizedNames": {},
+      "summary": {
+        "en": "Testfight"
+      },
+      "icon": {
+        "symbol": "link.badge.plus",
+        "color": "rgba(28, 140, 255,1)"
+      },
+      "author": {
+        "name": "001",
+        "github": "001ProMax",
+        "url": "https://github.com/001ProMax"
+      },
+      "version": "1.0.0",
+      "path": "sources/Testfight",
+      "repo": "ScriptingApp/Community-Scripts",
+      "ref": "main",
+      "sha256": "44c433499930133fc4a36171e65ed187b7e89fed2327813da3f643558538e7ff",
+      "capabilities": [
+        "intent"
+      ],
+      "permissions": [],
+      "tags": [],
+      "license": "GPL-3.0",
+      "trust": "unverified",
+      "addedAt": "2026-12-19T08:27:30Z",
+      "updatedAt": "2026-12-19T08:19:50Z",
+      "repoStars": 46,
+      "repoPushedAt": "2026-12-19T08:19:50Z",
+      "sourceUrl": "https://github.com/ScriptingApp/Community-Scripts/tree/main/sources/Testfight"
+    },
+    {
+      "slug": "testflight",
+      "name": "TestFlight魔法攻击",
+      "localizedNames": {},
+      "summary": {
+        "en": "通过无码设备配对，以自定义 ServerRoot 启动 TestFlight。"
+      },
+      "icon": {
+        "symbol": "paperplane.fill",
+        "color": "#007AFF"
+      },
+      "author": {
+        "name": "ScriptingApp",
+        "github": "ScriptingApp"
+      },
+      "version": "1.0.0",
+      "path": "sources/TestFlight魔法攻击",
+      "repo": "ScriptingApp/Community-Scripts",
+      "ref": "main",
+      "sha256": "da0dada6a470542a01e8eddf3a200869d9ae0ec90eb9ee94564a918072b49916",
+      "capabilities": [
+        "intent"
+      ],
+      "permissions": [],
+      "tags": [],
+      "license": "GPL-3.0",
+      "trust": "unverified",
+      "addedAt": "2026-12-19T08:27:30Z",
+      "updatedAt": "2026-12-19T08:19:50Z",
+      "repoStars": 46,
+      "repoPushedAt": "2026-12-19T08:19:50Z",
+      "sourceUrl": "https://github.com/ScriptingApp/Community-Scripts/tree/main/sources/TestFlight%E9%AD%94%E6%B3%95%E6%94%BB%E5%87%BB"
+    },
+    {
+      "slug": "twelvedata",
+      "name": "Twelvedata金价",
+      "localizedNames": {},
+      "summary": {
+        "en": "Twelvedata金价"
+      },
+      "icon": {
+        "symbol": "yensign.circle.fill",
+        "color": "rgba(243, 159, 68,1)"
+      },
+      "author": {
+        "name": "ScriptingApp",
+        "github": "ScriptingApp"
+      },
+      "version": "1.0.0",
+      "path": "sources/Twelvedata金价",
+      "repo": "ScriptingApp/Community-Scripts",
+      "ref": "main",
+      "sha256": "1297eded9440bdba61368c31d3aa748e324956720f1a7cbcaa73da23ab1d82b1",
+      "capabilities": [
+        "widget",
+        "app_intents"
+      ],
+      "permissions": [],
+      "tags": [],
+      "license": "GPL-3.0",
+      "trust": "unverified",
+      "addedAt": "2026-12-19T08:27:30Z",
+      "updatedAt": "2026-12-19T08:19:50Z",
+      "repoStars": 46,
+      "repoPushedAt": "2026-12-19T08:19:50Z",
+      "sourceUrl": "https://github.com/ScriptingApp/Community-Scripts/tree/main/sources/Twelvedata%E9%87%91%E4%BB%B7"
+    },
+    {
+      "slug": "url-scheme",
+      "name": "URL Scheme 启动台",
+      "localizedNames": {},
+      "summary": {
+        "en": "URL Scheme 启动台"
+      },
+      "icon": {
+        "symbol": "list.bullet",
+        "color": "rgba(0, 198, 165,1)"
+      },
+      "author": {
+        "name": "ScriptingApp",
+        "github": "ScriptingApp"
+      },
+      "version": "1.0.0",
+      "path": "sources/URL Scheme 启动台",
+      "repo": "ScriptingApp/Community-Scripts",
+      "ref": "main",
+      "sha256": "ad6bcf9f5b06ba894326736bb3024045d3fee07f61ed9411a27368d74a1e4183",
+      "capabilities": [
+        "widget",
+        "app_intents"
+      ],
+      "permissions": [],
+      "tags": [],
+      "license": "GPL-3.0",
+      "trust": "unverified",
+      "addedAt": "2026-12-19T08:27:30Z",
+      "updatedAt": "2026-12-19T08:19:50Z",
+      "repoStars": 46,
+      "repoPushedAt": "2026-12-19T08:19:50Z",
+      "sourceUrl": "https://github.com/ScriptingApp/Community-Scripts/tree/main/sources/URL%20Scheme%20%E5%90%AF%E5%8A%A8%E5%8F%B0"
+    },
+    {
+      "slug": "vercel-panel",
+      "name": "Vercel Panel",
+      "localizedNames": {},
+      "summary": {
+        "en": "Vercel Panel"
+      },
+      "icon": {
+        "symbol": "bolt.fill",
+        "color": "rgba(128, 138, 148,1)"
+      },
+      "author": {
+        "name": "001",
+        "github": "001ProMax",
+        "url": "https://github.com/001ProMax"
+      },
+      "version": "0.0.0",
+      "path": "sources/Vercel Panel",
+      "repo": "ScriptingApp/Community-Scripts",
+      "ref": "main",
+      "sha256": "f33cdb4bcb09292a67b15b8f566312ff0254752b4dc7b8efb7d09449456f3104",
+      "capabilities": [
+        "widget",
+        "app_intents"
+      ],
+      "permissions": [],
+      "tags": [],
+      "license": "GPL-3.0",
+      "trust": "unverified",
+      "addedAt": "2026-12-19T08:27:30Z",
+      "updatedAt": "2026-12-19T08:19:50Z",
+      "repoStars": 46,
+      "repoPushedAt": "2026-12-19T08:19:50Z",
+      "sourceUrl": "https://github.com/ScriptingApp/Community-Scripts/tree/main/sources/Vercel%20Panel"
+    },
+    {
+      "slug": "weibo",
+      "name": "Weibo",
+      "localizedNames": {},
+      "summary": {
+        "en": "Weibo"
+      },
+      "icon": {
+        "symbol": "tornado",
+        "color": "rgba(238, 92, 98,1)"
+      },
+      "author": {
+        "name": "ScriptingApp",
+        "github": "ScriptingApp"
+      },
+      "version": "0.0.0",
+      "path": "sources/Weibo",
+      "repo": "ScriptingApp/Community-Scripts",
+      "ref": "main",
+      "sha256": "7de84cce29a2a1cfeb84d2c6c3c39f750608e5abae8249dfa89c7551ff6be1b6",
+      "capabilities": [
+        "widget",
+        "intent",
+        "app_intents"
+      ],
+      "permissions": [],
+      "tags": [],
+      "license": "GPL-3.0",
+      "trust": "unverified",
+      "addedAt": "2026-12-19T08:27:30Z",
+      "updatedAt": "2026-12-19T08:19:50Z",
+      "repoStars": 46,
+      "repoPushedAt": "2026-12-19T08:19:50Z",
+      "sourceUrl": "https://github.com/ScriptingApp/Community-Scripts/tree/main/sources/Weibo"
+    },
+    {
+      "slug": "widget-animation-demo",
+      "name": "Widget Animation Demo",
+      "localizedNames": {},
+      "summary": {
+        "en": "Widget Animation Demo"
+      },
+      "icon": {
+        "symbol": "cursorarrow.rays",
+        "color": "rgba(124, 76, 179,1)"
+      },
+      "author": {
+        "name": "thomfang",
+        "url": "https://x.com/thomfang"
+      },
+      "version": "1.0.0",
+      "path": "sources/Widget Animation Demo",
+      "repo": "ScriptingApp/Community-Scripts",
+      "ref": "main",
+      "sha256": "f70d63b5f5613d401bbefe9ff404f539f4fe00399cd083de69522509c1e6a104",
+      "capabilities": [
+        "widget",
+        "app_intents"
+      ],
+      "permissions": [],
+      "tags": [],
+      "license": "GPL-3.0",
+      "trust": "unverified",
+      "addedAt": "2026-12-19T08:27:30Z",
+      "updatedAt": "2026-12-19T08:19:50Z",
+      "repoStars": 46,
+      "repoPushedAt": "2026-12-19T08:19:50Z",
+      "sourceUrl": "https://github.com/ScriptingApp/Community-Scripts/tree/main/sources/Widget%20Animation%20Demo"
     }
   ]
 }
