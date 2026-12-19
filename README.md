@@ -80,23 +80,28 @@ Paste the URL into [Import Scripts](https://scripting.fun/import_scripts), gener
 
 ## Machine-readable registry
 
-Every release also contains `registry.json`, generated from `distribution.json` and each script's `script.json` (schema version 1). Discovery clients can fetch:
+One public index lists both official scripts and automatically discovered third-party scripts:
+
+```text
+https://raw.githubusercontent.com/ScriptingApp/scripts/registry/registry.json
+```
+
+The same merged file is uploaded with every release as a compatibility alias:
 
 ```text
 https://github.com/ScriptingApp/scripts/releases/latest/download/registry.json
 ```
 
-Each entry records the stable `slug`, display/localized names and summaries, icon and color, author, version, capabilities, license, trust level (`official`), the `.scripting` package URL with its SHA-256 and size, and a deterministic `treeSha256` of the script directory. `distribution.json` remains the source of truth for stable IDs; the registry is rebuilt and verified on every push to `main` by [Release .scripting packages](./.github/workflows/release.yml), alongside the packages.
+The top level records `schemaVersion: 1`, a strictly increasing integer `version`, `generatedAt`, `officialUpdatedAt`, `name`, `homepage`, `discover: { topic, generatedAt, count }`, and `scripts`. Every entry carries a `trust` marker:
 
-## Community discovery (unofficial)
+- `official` — built from `distribution.json` and each script's `script.json`; entries include `package` (`url`, `sha256`, `size`), `reviewedAt`, and a deterministic `treeSha256` (`sha256`) of the script directory. `distribution.json` remains the source of truth for stable IDs.
+- `unverified` — discovered automatically from GitHub topic `scripting-script`; entries carry `repo`, `ref`, `path`, `sourceUrl`, `repoStars`, and `repoPushedAt` instead of a hosted package. Examine the source before installing. (`community` is reserved for future reviewed third-party entries.)
 
-Third-party scripts do not need a pull request. A scheduled workflow scans GitHub for repositories tagged with the topic **`scripting-script`** and publishes an unverified index at:
+Official entries come first. If a discovered script uses an official `slug`, the official entry is kept and the discovered entry is skipped. Discovered entries follow in descending `repoStars` order, and their `addedAt` is preserved across updates by `(repo, path, slug)`. [Release .scripting packages](./.github/workflows/release.yml) rebuilds the official section on every push to `main`, merges it with the unverified entries already in the registry, and uploads and verifies the merged `registry.json` with the packages. [Discover community scripts](./.github/workflows/discover.yml) scans the GitHub topic at most every 30 minutes, merges the official section from the `registry` branch (falling back to the latest release asset), and writes the merged file back to the `registry` branch. Both workflows share the `scripts-registry` concurrency group so concurrent runs never overwrite each other.
 
-```text
-https://raw.githubusercontent.com/ScriptingApp/scripts/discover/discover.json
-```
+### Publishing external scripts
 
-To be discovered, a repository must be public, not a fork and not archived, and:
+Third-party authors do not need a pull request. To be discovered, a repository must be public, not a fork and not archived, and tagged with the GitHub topic **`scripting-script`**:
 
 - **Single script** — put `script.json` and its entry file (default `index.tsx`) at the repository root; or
 - **Multiple scripts** — add a root `scripting-repo.json` listing each script directory:
@@ -105,13 +110,13 @@ To be discovered, a repository must be public, not a fork and not archived, and:
 {
   "schemaVersion": 1,
   "scripts": [
-    { "slug": "focus-timer", "path": "scripts/focus-timer" },
+    { "slug": "focus-timer", "path": "scripts/focus-timer", "tags": ["productivity"] },
     { "slug": "notes", "path": "scripts/notes" }
   ]
 }
 ```
 
-Each listed directory has its own `script.json`, entry file and optional capability files. The scanner validates every script, computes its `treeSha256`, marks it `trust: "unverified"`, and never merges it into the official `registry.json`. Entries from this file are sorted by repository stars; examine the source before installing. Discovery runs at most every 30 minutes via [Discover community scripts](./.github/workflows/discover.yml).
+Each listed directory has its own `script.json`, entry file, and optional capability files. `tags` is an optional per-script list of up to 8 lowercase tags. Discovered scripts are validated and hashed with the same `treeSha256` algorithm as official entries before they are added to the merged registry.
 
 ## Contributing
 

@@ -10,8 +10,9 @@ Supported repository layouts:
       { "schemaVersion": 1, "scripts": [ { "slug": "...", "path": "scripts/..." } ] }
 
 Each script is validated and hashed with the same treeSha256 v1 algorithm as
-the official registry. Results are written to the `discover` branch by the
-workflow; they are never merged into the official registry.json.
+the official registry. Results are written to the internal `discover` branch
+state by the workflow; merge_registry.py folds them into the single public
+registry.json on the `registry` branch with trust "unverified".
 """
 from __future__ import annotations
 
