@@ -1,14 +1,25 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://github.com/ScriptingApp/scripts/schemas/registry.schema.json",
-  "title": "Scripting App Scripts registry",
+  "title": "Scripting App Scripts registry (unified official + discovered)",
   "type": "object",
   "additionalProperties": false,
-  "required": ["schemaVersion", "version", "generatedAt", "scripts"],
+  "required": ["schemaVersion", "version", "generatedAt", "officialUpdatedAt", "scripts"],
   "properties": {
     "schemaVersion": { "const": 1 },
-    "version": { "type": "integer", "minimum": 1 },
+    "version": { "type": "integer", "minimum": 1, "description": "Strictly increasing integer across merged registry updates" },
     "generatedAt": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}Z$" },
+    "officialUpdatedAt": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}Z$", "description": "generatedAt of the latest official registry.py build" },
+    "discover": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["topic", "generatedAt", "count"],
+      "properties": {
+        "topic": { "type": "string", "minLength": 1 },
+        "generatedAt": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}Z$" },
+        "count": { "type": "integer", "minimum": 0 }
+      }
+    },
     "name": { "type": "string", "minLength": 1, "maxLength": 80 },
     "homepage": { "type": "string", "pattern": "^https://" },
     "mirrors": { "type": "array", "items": { "type": "string", "pattern": "^https://" }, "uniqueItems": true },
@@ -41,8 +52,18 @@
       "additionalProperties": false,
       "required": [
         "slug", "name", "summary", "author", "version", "path", "sha256",
-        "package", "capabilities", "permissions", "tags", "license", "trust",
-        "reviewedAt", "addedAt", "updatedAt"
+        "capabilities", "permissions", "tags", "license", "trust",
+        "addedAt", "updatedAt"
+      ],
+      "allOf": [
+        {
+          "if": { "properties": { "trust": { "const": "official" } }, "required": ["trust"] },
+          "then": { "required": ["package", "reviewedAt"] }
+        },
+        {
+          "if": { "properties": { "trust": { "enum": ["community", "unverified"] } }, "required": ["trust"] },
+          "then": { "required": ["repo", "ref", "sourceUrl", "repoStars", "repoPushedAt"] }
+        }
       ],
       "properties": {
         "slug": { "type": "string", "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$", "minLength": 2, "maxLength": 48 },
@@ -70,7 +91,7 @@
         "author": { "$ref": "#/$defs/person" },
         "contributors": { "type": "array", "items": { "$ref": "#/$defs/person" } },
         "version": { "type": "string", "pattern": "^\\d+\\.\\d+\\.\\d+(?:-[0-9A-Za-z.-]+)?$" },
-        "path": { "type": "string" },
+        "path": { "type": "string", "minLength": 1 },
         "repo": { "type": "string", "pattern": "^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$" },
         "ref": { "type": "string" },
         "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
@@ -108,7 +129,7 @@
         "deprecatedAt": { "type": "string" },
         "yanked": { "type": "boolean" },
         "yankReason": { "type": "string", "maxLength": 200 },
-        "repoStars": { "type": "number" },
+        "repoStars": { "type": "integer", "minimum": 0 },
         "repoPushedAt": { "type": "string" }
       }
     }

@@ -4,9 +4,10 @@ The registry keeps distribution.json as the source of truth for stable IDs.
 Each script directory's script.json supplies display metadata; package.py
 supplies the deterministic .scripting archives whose SHA-256 and size are
 recorded here. The file is uploaded next to the packages on the latest
-release and can be fetched from:
+release as a compatibility alias and is merged with discovered third-party
+scripts by merge_registry.py into the single public registry:
 
-    https://github.com/ScriptingApp/scripts/releases/latest/download/registry.json
+    https://raw.githubusercontent.com/ScriptingApp/scripts/registry/registry.json
 
 Schema follows the community registry v1 proposal (schemaVersion 1). Fields
 not available in existing script.json files are filled from documented

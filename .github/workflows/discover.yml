@@ -8,8 +8,10 @@ on:
 permissions:
   contents: write
 
+# Shared across discover.yml and release.yml so both workflows serialize when
+# updating the single merged registry on the `registry` branch.
 concurrency:
-  group: scripts-discover
+  group: scripts-registry
   cancel-in-progress: false
 
 jobs:
@@ -27,6 +29,8 @@ jobs:
         run: |
           set -euo pipefail
           export LC_ALL=C
+          now="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+          echo "generated_at=$now" >> "$GITHUB_ENV"
           prev="$RUNNER_TEMP/previous-discover.json"
           curl -fsSL --max-time 60 \
             "https://raw.githubusercontent.com/${GITHUB_REPOSITORY}/discover/discover.json" \
@@ -35,10 +39,35 @@ jobs:
             --token "$GITHUB_TOKEN" --repo "$GITHUB_REPOSITORY" \
             --topic scripting-script \
             --version "$GITHUB_RUN_NUMBER" \
-            --generated-at "$(date -u +%Y-%m-%dT%H:%M:%SZ)" \
+            --generated-at "$now" \
             --previous "$prev" \
             --output "$RUNNER_TEMP/discover.json"
-      - name: Publish discover branch
+      - name: Merge with official registry
+        run: |
+          set -euo pipefail
+          export LC_ALL=C
+          prev_registry="$RUNNER_TEMP/previous-registry.json"
+          official="$RUNNER_TEMP/official-registry.json"
+          curl -fsSL --max-time 60 \
+            "https://raw.githubusercontent.com/${GITHUB_REPOSITORY}/registry/registry.json" \
+            -o "$prev_registry" || rm -f "$prev_registry"
+          if [[ -f "$prev_registry" ]]; then
+            cp "$prev_registry" "$official"
+          else
+            # First run before the registry branch exists: fall back to the
+            # latest release asset (official entries are extracted either way).
+            curl -fsSL --max-time 60 \
+              "https://github.com/${GITHUB_REPOSITORY}/releases/latest/download/registry.json" \
+              -o "$official"
+          fi
+          args=(--official "$official" --discover "$RUNNER_TEMP/discover.json" \
+            --version "$GITHUB_RUN_NUMBER" --generated-at "$generated_at" \
+            --output "$RUNNER_TEMP/registry.json")
+          if [[ -f "$prev_registry" ]]; then
+            args+=(--previous "$prev_registry")
+          fi
+          python3.12 .github/scripts/merge_registry.py "${args[@]}"
+      - name: Publish discover branch (internal state)
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -69,6 +98,39 @@ jobs:
               exit 0
             fi
             git pull --rebase origin discover || true
+            sleep $((attempt * 5))
+          done
+          exit 1
+      - name: Publish registry branch (single public registry)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          export LC_ALL=C
+          work="$RUNNER_TEMP/registry-branch"
+          rm -rf "$work"
+          remote="https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          if git clone --depth 1 --branch registry "$remote" "$work" 2>/dev/null; then
+            :
+          else
+            mkdir -p "$work"
+            git -C "$work" init -b registry
+            git -C "$work" remote add origin "$remote"
+          fi
+          cp "$RUNNER_TEMP/registry.json" "$work/registry.json"
+          git -C "$work" config user.name "github-actions[bot]"
+          git -C "$work" config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git -C "$work" add registry.json
+          if git -C "$work" diff --cached --quiet; then
+            echo "registry.json unchanged"
+            exit 0
+          fi
+          git -C "$work" commit -m "Update merged registry.json"
+          for attempt in 1 2 3; do
+            if git -C "$work" push origin registry; then
+              exit 0
+            fi
+            git -C "$work" pull --rebase origin registry || true
             sleep $((attempt * 5))
           done
           exit 1

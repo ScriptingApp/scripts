@@ -7,14 +7,17 @@ on:
 permissions:
   contents: write
 
+# Shared across release.yml and discover.yml so both workflows serialize when
+# updating the single merged registry on the `registry` branch.
+concurrency:
+  group: scripts-registry
+  cancel-in-progress: false
+
 jobs:
   release:
     if: github.repository == 'ScriptingApp/scripts' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
     timeout-minutes: 20
-    concurrency:
-      group: scripts-distribution
-      cancel-in-progress: false
     defaults:
       run:
         shell: bash
@@ -37,10 +40,25 @@ jobs:
           tag="scripts-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
           dir="$RUNNER_TEMP/packages"
           tool=.github/scripts/package.py
+          now="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
           python3.12 .github/scripts/registry.py --root . --packages "$dir" \
             --repo "$GITHUB_REPOSITORY" --version "$GITHUB_RUN_NUMBER" \
-            --generated-at "$(date -u +%Y-%m-%dT%H:%M:%SZ)" \
-            --output "$dir/registry.json"
+            --generated-at "$now" \
+            --output "$dir/official-registry.json"
+          # Merge the freshly built official entries with unverified entries from
+          # the current `registry` branch. The merged file is uploaded with the
+          # release as a compatibility alias of the single public registry.
+          prev_registry="$RUNNER_TEMP/previous-registry.json"
+          curl -fsSL --max-time 60 \
+            "https://raw.githubusercontent.com/${GITHUB_REPOSITORY}/registry/registry.json" \
+            -o "$prev_registry" || rm -f "$prev_registry"
+          merge_args=(--official "$dir/official-registry.json" --version "$GITHUB_RUN_NUMBER" \
+            --generated-at "$now" --output "$dir/registry.json")
+          if [[ -f "$prev_registry" ]]; then
+            merge_args+=(--discover "$prev_registry" --previous "$prev_registry")
+          fi
+          python3.12 .github/scripts/merge_registry.py "${merge_args[@]}"
+          rm -f "$dir/official-registry.json"
           head_sha() { gh api "$repo/commits/main" --jq .sha; }
           head=$(head_sha)
           if [[ "$head" != "$GITHUB_SHA" ]]; then echo 'Skipping outdated run'; exit 0; fi
@@ -74,6 +92,35 @@ jobs:
               if [[ $delay == 20 ]]; then echo "Failed to verify $url"; exit 1; fi
             done
           done
+          # Publish the same merged registry.json to the `registry` branch so the
+          # single public URL stays in sync with the release asset alias.
+          work="$RUNNER_TEMP/registry-branch"
+          rm -rf "$work"
+          remote="https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          if git clone --depth 1 --branch registry "$remote" "$work" 2>/dev/null; then
+            :
+          else
+            mkdir -p "$work"
+            git -C "$work" init -b registry
+            git -C "$work" remote add origin "$remote"
+          fi
+          cp "$dir/registry.json" "$work/registry.json"
+          git -C "$work" config user.name "github-actions[bot]"
+          git -C "$work" config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git -C "$work" add registry.json
+          if git -C "$work" diff --cached --quiet; then
+            echo "registry.json unchanged"
+          else
+            git -C "$work" commit -m "Update merged registry.json"
+            for attempt in 1 2 3; do
+              if git -C "$work" push origin registry; then
+                break
+              fi
+              git -C "$work" pull --rebase origin registry || true
+              sleep $((attempt * 5))
+              if [[ $attempt == 3 ]]; then echo "Failed to push registry branch"; exit 1; fi
+            done
+          fi
           gh api --paginate --slurp "$repo/releases?per_page=100" | jq 'add' \
             | python3.12 "$tool" expired "$id" > "$RUNNER_TEMP/expired"
           while read -r old_id old_tag; do
