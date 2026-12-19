@@ -1,0 +1,97 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/ScriptingApp/scripts/schemas/discover.schema.json",
+  "title": "Scripting App unofficial discovery (GitHub topic scan)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "version", "generatedAt", "topic", "source", "scripts"],
+  "properties": {
+    "schemaVersion": { "const": 1 },
+    "version": { "type": "integer", "minimum": 1 },
+    "generatedAt": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}Z$" },
+    "topic": { "type": "string", "minLength": 1 },
+    "source": { "type": "string", "pattern": "^https://" },
+    "name": { "type": "string" },
+    "homepage": { "type": "string", "pattern": "^https://" },
+    "scripts": { "type": "array", "items": { "$ref": "#/$defs/entry" } }
+  },
+  "$defs": {
+    "person": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name"],
+      "properties": {
+        "name": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "github": { "type": "string", "pattern": "^[A-Za-z0-9](?:[A-Za-z0-9-]{0,38})$" },
+        "url": { "type": "string", "pattern": "^https?://" }
+      }
+    },
+    "entry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "slug", "name", "summary", "author", "version", "path", "repo", "ref",
+        "sha256", "capabilities", "permissions", "tags", "license", "trust",
+        "addedAt", "updatedAt", "sourceUrl", "repoStars", "repoPushedAt"
+      ],
+      "properties": {
+        "slug": { "type": "string", "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$", "minLength": 2, "maxLength": 48 },
+        "name": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "localizedNames": {
+          "type": "object",
+          "propertyNames": { "pattern": "^[a-z]{2,3}(?:-[A-Za-z0-9]{2,8})*$" },
+          "additionalProperties": { "type": "string", "minLength": 1, "maxLength": 80 }
+        },
+        "summary": {
+          "type": "object",
+          "required": ["en"],
+          "propertyNames": { "pattern": "^[a-z]{2,3}(?:-[A-Za-z0-9]{2,8})*$" },
+          "additionalProperties": { "type": "string", "minLength": 1, "maxLength": 300 }
+        },
+        "icon": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "symbol": { "type": "string" },
+            "image": { "type": "string" },
+            "color": { "type": "string" }
+          }
+        },
+        "author": { "$ref": "#/$defs/person" },
+        "contributors": { "type": "array", "items": { "$ref": "#/$defs/person" } },
+        "version": { "type": "string", "pattern": "^\\d+\\.\\d+\\.\\d+(?:-[0-9A-Za-z.-]+)?$" },
+        "path": { "type": "string", "minLength": 1 },
+        "repo": { "type": "string", "pattern": "^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$" },
+        "ref": { "type": "string" },
+        "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+        "capabilities": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "widget", "live_activity", "alarm_live_activity", "notification",
+              "intent", "keyboard", "app_intents", "assistant_tool",
+              "translation_ui_provider", "spotlight", "control_widget",
+              "home_screen", "bluetooth"
+            ]
+          }
+        },
+        "permissions": { "type": "array", "items": { "type": "string" } },
+        "tags": {
+          "type": "array",
+          "maxItems": 8,
+          "uniqueItems": true,
+          "items": { "type": "string", "pattern": "^[a-z0-9-]{1,24}$" }
+        },
+        "license": { "type": "string", "minLength": 1 },
+        "trust": { "const": "unverified" },
+        "addedAt": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}Z$" },
+        "updatedAt": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}Z$" },
+        "sourceUrl": { "type": "string", "pattern": "^https://" },
+        "homepage": { "type": "string", "pattern": "^https?://" },
+        "repoStars": { "type": "integer", "minimum": 0 },
+        "repoPushedAt": { "type": "string" }
+      }
+    }
+  }
+}
