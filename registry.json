@@ -1,13 +1,13 @@
 {
   "schemaVersion": 1,
-  "version": 16,
-  "generatedAt": "2026-12-20T07:25:33Z",
+  "version": 17,
+  "generatedAt": "2026-12-20T12:47:59Z",
   "officialUpdatedAt": "2026-12-20T07:25:33Z",
   "name": "Scripting App Scripts",
   "homepage": "https://scripting.fun",
   "discover": {
     "topic": "scripting-script",
-    "generatedAt": "2026-12-20T06:07:52Z",
+    "generatedAt": "2026-12-20T12:47:59Z",
     "count": 92
   },
   "scripts": [
@@ -417,7 +417,7 @@
       "trust": "unverified",
       "addedAt": "2026-12-19T18:16:43Z",
       "updatedAt": "2026-12-20T04:03:58Z",
-      "repoStars": 65,
+      "repoStars": 67,
       "repoPushedAt": "2026-12-20T04:03:58Z",
       "sourceUrl": "https://github.com/BlackCCCat/Scripting-Scripts/tree/main/AI-Dashboard"
     },
@@ -457,7 +457,7 @@
       "trust": "unverified",
       "addedAt": "2026-12-19T18:16:43Z",
       "updatedAt": "2026-12-20T04:03:58Z",
-      "repoStars": 65,
+      "repoStars": 67,
       "repoPushedAt": "2026-12-20T04:03:58Z",
       "sourceUrl": "https://github.com/BlackCCCat/Scripting-Scripts/tree/main/Awake"
     },
@@ -500,7 +500,7 @@
       "trust": "unverified",
       "addedAt": "2026-12-19T18:16:43Z",
       "updatedAt": "2026-12-20T04:03:58Z",
-      "repoStars": 65,
+      "repoStars": 67,
       "repoPushedAt": "2026-12-20T04:03:58Z",
       "sourceUrl": "https://github.com/BlackCCCat/Scripting-Scripts/tree/main/CAIS"
     },
@@ -541,7 +541,7 @@
       "trust": "unverified",
       "addedAt": "2026-12-19T18:16:43Z",
       "updatedAt": "2026-12-20T04:03:58Z",
-      "repoStars": 65,
+      "repoStars": 67,
       "repoPushedAt": "2026-12-20T04:03:58Z",
       "sourceUrl": "https://github.com/BlackCCCat/Scripting-Scripts/tree/main/Calendar-Pomodoro"
     },
@@ -584,7 +584,7 @@
       "trust": "unverified",
       "addedAt": "2026-12-19T18:16:43Z",
       "updatedAt": "2026-12-20T04:03:58Z",
-      "repoStars": 65,
+      "repoStars": 67,
       "repoPushedAt": "2026-12-20T04:03:58Z",
       "sourceUrl": "https://github.com/BlackCCCat/Scripting-Scripts/tree/main/Custom-Alarm"
     },
@@ -631,7 +631,7 @@
       "trust": "unverified",
       "addedAt": "2026-12-19T18:16:43Z",
       "updatedAt": "2026-12-20T04:03:58Z",
-      "repoStars": 65,
+      "repoStars": 67,
       "repoPushedAt": "2026-12-20T04:03:58Z",
       "contributors": [
         {
@@ -686,7 +686,7 @@
       "trust": "unverified",
       "addedAt": "2026-12-19T18:16:43Z",
       "updatedAt": "2026-12-20T04:03:58Z",
-      "repoStars": 65,
+      "repoStars": 67,
       "repoPushedAt": "2026-12-20T04:03:58Z",
       "contributors": [
         {
@@ -731,7 +731,7 @@
       "trust": "unverified",
       "addedAt": "2026-12-19T18:16:43Z",
       "updatedAt": "2026-12-20T04:03:58Z",
-      "repoStars": 65,
+      "repoStars": 67,
       "repoPushedAt": "2026-12-20T04:03:58Z",
       "sourceUrl": "https://github.com/BlackCCCat/Scripting-Scripts/tree/main/Fonts-Installer"
     },
@@ -769,7 +769,7 @@
       "trust": "unverified",
       "addedAt": "2026-12-19T18:16:43Z",
       "updatedAt": "2026-12-20T04:03:58Z",
-      "repoStars": 65,
+      "repoStars": 67,
       "repoPushedAt": "2026-12-20T04:03:58Z",
       "sourceUrl": "https://github.com/BlackCCCat/Scripting-Scripts/tree/main/Gas-Info"
     },
@@ -819,7 +819,7 @@
       "trust": "unverified",
       "addedAt": "2026-12-19T18:16:43Z",
       "updatedAt": "2026-12-20T04:03:58Z",
-      "repoStars": 65,
+      "repoStars": 67,
       "repoPushedAt": "2026-12-20T04:03:58Z",
       "contributors": [
         {
@@ -866,7 +866,7 @@
       "trust": "unverified",
       "addedAt": "2026-12-19T18:16:43Z",
       "updatedAt": "2026-12-20T04:03:58Z",
-      "repoStars": 65,
+      "repoStars": 67,
       "repoPushedAt": "2026-12-20T04:03:58Z",
       "contributors": [
         {
@@ -916,7 +916,7 @@
       "trust": "unverified",
       "addedAt": "2026-12-19T18:16:43Z",
       "updatedAt": "2026-12-20T04:03:58Z",
-      "repoStars": 65,
+      "repoStars": 67,
       "repoPushedAt": "2026-12-20T04:03:58Z",
       "sourceUrl": "https://github.com/BlackCCCat/Scripting-Scripts/tree/main/Memory-Days"
     },
@@ -956,7 +956,7 @@
       "trust": "unverified",
       "addedAt": "2026-12-19T18:16:43Z",
       "updatedAt": "2026-12-20T04:03:58Z",
-      "repoStars": 65,
+      "repoStars": 67,
       "repoPushedAt": "2026-12-20T04:03:58Z",
       "sourceUrl": "https://github.com/BlackCCCat/Scripting-Scripts/tree/main/Package-Helper"
     },
@@ -998,7 +998,7 @@
       "trust": "unverified",
       "addedAt": "2026-12-19T18:16:43Z",
       "updatedAt": "2026-12-20T04:03:58Z",
-      "repoStars": 65,
+      "repoStars": 67,
       "repoPushedAt": "2026-12-20T04:03:58Z",
       "sourceUrl": "https://github.com/BlackCCCat/Scripting-Scripts/tree/main/Password-Generator"
     },
@@ -1034,7 +1034,7 @@
       "trust": "unverified",
       "addedAt": "2026-12-19T18:16:43Z",
       "updatedAt": "2026-12-20T04:03:58Z",
-      "repoStars": 65,
+      "repoStars": 67,
       "repoPushedAt": "2026-12-20T04:03:58Z",
       "sourceUrl": "https://github.com/BlackCCCat/Scripting-Scripts/tree/main/PDFHelper"
     },
@@ -1073,7 +1073,7 @@
       "trust": "unverified",
       "addedAt": "2026-12-19T18:16:43Z",
       "updatedAt": "2026-12-20T04:03:58Z",
-      "repoStars": 65,
+      "repoStars": 67,
       "repoPushedAt": "2026-12-20T04:03:58Z",
       "sourceUrl": "https://github.com/BlackCCCat/Scripting-Scripts/tree/main/PhotoSlide"
     },
@@ -1110,7 +1110,7 @@
       "trust": "unverified",
       "addedAt": "2026-12-19T18:16:43Z",
       "updatedAt": "2026-12-20T04:03:58Z",
-      "repoStars": 65,
+      "repoStars": 67,
       "repoPushedAt": "2026-12-20T04:03:58Z",
       "sourceUrl": "https://github.com/BlackCCCat/Scripting-Scripts/tree/main/Regex-Tester"
     },
@@ -1149,7 +1149,7 @@
       "trust": "unverified",
       "addedAt": "2026-12-19T18:16:43Z",
       "updatedAt": "2026-12-20T04:03:58Z",
-      "repoStars": 65,
+      "repoStars": 67,
       "repoPushedAt": "2026-12-20T04:03:58Z",
       "sourceUrl": "https://github.com/BlackCCCat/Scripting-Scripts/tree/main/Rime-Wanxiang-Updater"
     },
@@ -1188,7 +1188,7 @@
       "trust": "unverified",
       "addedAt": "2026-12-19T18:16:43Z",
       "updatedAt": "2026-12-20T04:03:58Z",
-      "repoStars": 65,
+      "repoStars": 67,
       "repoPushedAt": "2026-12-20T04:03:58Z",
       "sourceUrl": "https://github.com/BlackCCCat/Scripting-Scripts/tree/main/Scripting-Rime-Keyboard"
     },
@@ -1229,7 +1229,7 @@
       "trust": "unverified",
       "addedAt": "2026-12-19T18:16:43Z",
       "updatedAt": "2026-12-20T04:03:58Z",
-      "repoStars": 65,
+      "repoStars": 67,
       "repoPushedAt": "2026-12-20T04:03:58Z",
       "sourceUrl": "https://github.com/BlackCCCat/Scripting-Scripts/tree/main/ScriptingPort"
     },
@@ -1271,7 +1271,7 @@
       "trust": "unverified",
       "addedAt": "2026-12-19T18:16:43Z",
       "updatedAt": "2026-12-20T04:03:58Z",
-      "repoStars": 65,
+      "repoStars": 67,
       "repoPushedAt": "2026-12-20T04:03:58Z",
       "sourceUrl": "https://github.com/BlackCCCat/Scripting-Scripts/tree/main/Sleep-Tracker"
     },
@@ -1311,7 +1311,7 @@
       "trust": "unverified",
       "addedAt": "2026-12-19T18:16:43Z",
       "updatedAt": "2026-12-20T04:03:58Z",
-      "repoStars": 65,
+      "repoStars": 67,
       "repoPushedAt": "2026-12-20T04:03:58Z",
       "sourceUrl": "https://github.com/BlackCCCat/Scripting-Scripts/tree/main/Surge-Module-Manager"
     },
@@ -1349,7 +1349,7 @@
       "trust": "unverified",
       "addedAt": "2026-12-19T18:16:43Z",
       "updatedAt": "2026-12-20T04:03:58Z",
-      "repoStars": 65,
+      "repoStars": 67,
       "repoPushedAt": "2026-12-20T04:03:58Z",
       "sourceUrl": "https://github.com/BlackCCCat/Scripting-Scripts/tree/main/SysInfo"
     },
@@ -1391,7 +1391,7 @@
       "trust": "unverified",
       "addedAt": "2026-12-19T18:16:43Z",
       "updatedAt": "2026-12-20T04:03:58Z",
-      "repoStars": 65,
+      "repoStars": 67,
       "repoPushedAt": "2026-12-20T04:03:58Z",
       "sourceUrl": "https://github.com/BlackCCCat/Scripting-Scripts/tree/main/TG-Stickers-Keyboard"
     },
@@ -1433,7 +1433,7 @@
       "trust": "unverified",
       "addedAt": "2026-12-19T18:16:43Z",
       "updatedAt": "2026-12-20T04:03:58Z",
-      "repoStars": 65,
+      "repoStars": 67,
       "repoPushedAt": "2026-12-20T04:03:58Z",
       "sourceUrl": "https://github.com/BlackCCCat/Scripting-Scripts/tree/main/Translator"
     },
@@ -1482,7 +1482,7 @@
       "trust": "unverified",
       "addedAt": "2026-12-19T18:16:43Z",
       "updatedAt": "2026-12-20T04:03:58Z",
-      "repoStars": 65,
+      "repoStars": 67,
       "repoPushedAt": "2026-12-20T04:03:58Z",
       "contributors": [
         {
@@ -1533,7 +1533,7 @@
       "trust": "unverified",
       "addedAt": "2026-12-19T18:16:43Z",
       "updatedAt": "2026-12-20T04:03:58Z",
-      "repoStars": 65,
+      "repoStars": 67,
       "repoPushedAt": "2026-12-20T04:03:58Z",
       "sourceUrl": "https://github.com/BlackCCCat/Scripting-Scripts/tree/main/Workbuddy2API"
     },
@@ -1573,7 +1573,7 @@
       "trust": "unverified",
       "addedAt": "2026-12-19T18:16:43Z",
       "updatedAt": "2026-12-20T04:03:58Z",
-      "repoStars": 65,
+      "repoStars": 67,
       "repoPushedAt": "2026-12-20T04:03:58Z",
       "sourceUrl": "https://github.com/BlackCCCat/Scripting-Scripts/tree/main/ZDict"
     },
