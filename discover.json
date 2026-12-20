@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "version": 7,
-  "generatedAt": "2026-12-20T00:48:20Z",
+  "version": 8,
+  "generatedAt": "2026-12-20T06:07:52Z",
   "topic": "scripting-script",
   "source": "https://github.com/topics/scripting-script",
   "name": "Scripting App Unofficial Scripts",
@@ -49,9 +49,9 @@
       "license": "MIT",
       "trust": "unverified",
       "addedAt": "2026-12-19T18:16:43Z",
-      "updatedAt": "2026-12-19T16:34:30Z",
-      "repoStars": 64,
-      "repoPushedAt": "2026-12-19T16:34:30Z",
+      "updatedAt": "2026-12-20T04:03:58Z",
+      "repoStars": 65,
+      "repoPushedAt": "2026-12-20T04:03:58Z",
       "sourceUrl": "https://github.com/BlackCCCat/Scripting-Scripts/tree/main/AI-Dashboard"
     },
     {
@@ -89,9 +89,9 @@
       "license": "MIT",
       "trust": "unverified",
       "addedAt": "2026-12-19T18:16:43Z",
-      "updatedAt": "2026-12-19T16:34:30Z",
-      "repoStars": 64,
-      "repoPushedAt": "2026-12-19T16:34:30Z",
+      "updatedAt": "2026-12-20T04:03:58Z",
+      "repoStars": 65,
+      "repoPushedAt": "2026-12-20T04:03:58Z",
       "sourceUrl": "https://github.com/BlackCCCat/Scripting-Scripts/tree/main/Awake"
     },
     {
@@ -132,9 +132,9 @@
       "license": "MIT",
       "trust": "unverified",
       "addedAt": "2026-12-19T18:16:43Z",
-      "updatedAt": "2026-12-19T16:34:30Z",
-      "repoStars": 64,
-      "repoPushedAt": "2026-12-19T16:34:30Z",
+      "updatedAt": "2026-12-20T04:03:58Z",
+      "repoStars": 65,
+      "repoPushedAt": "2026-12-20T04:03:58Z",
       "sourceUrl": "https://github.com/BlackCCCat/Scripting-Scripts/tree/main/CAIS"
     },
     {
@@ -173,9 +173,9 @@
       "license": "MIT",
       "trust": "unverified",
       "addedAt": "2026-12-19T18:16:43Z",
-      "updatedAt": "2026-12-19T16:34:30Z",
-      "repoStars": 64,
-      "repoPushedAt": "2026-12-19T16:34:30Z",
+      "updatedAt": "2026-12-20T04:03:58Z",
+      "repoStars": 65,
+      "repoPushedAt": "2026-12-20T04:03:58Z",
       "sourceUrl": "https://github.com/BlackCCCat/Scripting-Scripts/tree/main/Calendar-Pomodoro"
     },
     {
@@ -216,9 +216,9 @@
       "license": "MIT",
       "trust": "unverified",
       "addedAt": "2026-12-19T18:16:43Z",
-      "updatedAt": "2026-12-19T16:34:30Z",
-      "repoStars": 64,
-      "repoPushedAt": "2026-12-19T16:34:30Z",
+      "updatedAt": "2026-12-20T04:03:58Z",
+      "repoStars": 65,
+      "repoPushedAt": "2026-12-20T04:03:58Z",
       "sourceUrl": "https://github.com/BlackCCCat/Scripting-Scripts/tree/main/Custom-Alarm"
     },
     {
@@ -243,11 +243,11 @@
         "github": "BlackCCCat",
         "url": "https://github.com/BlackCCCat/Scripting-Scripts"
       },
-      "version": "2.4.3",
+      "version": "2.4.4",
       "path": "Device-Toolbox",
       "repo": "BlackCCCat/Scripting-Scripts",
       "ref": "main",
-      "sha256": "7e004d6ddb826c0bfc073f1340e6a547d437aa2ca7d3bc5c492dbc7def480304",
+      "sha256": "2dc7392ad1e1a1a2e5645eaf2b3814e7b216c6cd49559fbbccf86d3fbdd1bc8e",
       "capabilities": [
         "live_activity",
         "home_screen"
@@ -263,9 +263,9 @@
       "license": "MIT",
       "trust": "unverified",
       "addedAt": "2026-12-19T18:16:43Z",
-      "updatedAt": "2026-12-19T16:34:30Z",
-      "repoStars": 64,
-      "repoPushedAt": "2026-12-19T16:34:30Z",
+      "updatedAt": "2026-12-20T04:03:58Z",
+      "repoStars": 65,
+      "repoPushedAt": "2026-12-20T04:03:58Z",
       "contributors": [
         {
           "name": "ios151",
@@ -318,9 +318,9 @@
       "license": "MIT",
       "trust": "unverified",
       "addedAt": "2026-12-19T18:16:43Z",
-      "updatedAt": "2026-12-19T16:34:30Z",
-      "repoStars": 64,
-      "repoPushedAt": "2026-12-19T16:34:30Z",
+      "updatedAt": "2026-12-20T04:03:58Z",
+      "repoStars": 65,
+      "repoPushedAt": "2026-12-20T04:03:58Z",
       "contributors": [
         {
           "name": "BlackCCCat",
@@ -363,9 +363,9 @@
       "license": "MIT",
       "trust": "unverified",
       "addedAt": "2026-12-19T18:16:43Z",
-      "updatedAt": "2026-12-19T16:34:30Z",
-      "repoStars": 64,
-      "repoPushedAt": "2026-12-19T16:34:30Z",
+      "updatedAt": "2026-12-20T04:03:58Z",
+      "repoStars": 65,
+      "repoPushedAt": "2026-12-20T04:03:58Z",
       "sourceUrl": "https://github.com/BlackCCCat/Scripting-Scripts/tree/main/Fonts-Installer"
     },
     {
@@ -401,9 +401,9 @@
       "license": "MIT",
       "trust": "unverified",
       "addedAt": "2026-12-19T18:16:43Z",
-      "updatedAt": "2026-12-19T16:34:30Z",
-      "repoStars": 64,
-      "repoPushedAt": "2026-12-19T16:34:30Z",
+      "updatedAt": "2026-12-20T04:03:58Z",
+      "repoStars": 65,
+      "repoPushedAt": "2026-12-20T04:03:58Z",
       "sourceUrl": "https://github.com/BlackCCCat/Scripting-Scripts/tree/main/Gas-Info"
     },
     {
@@ -451,9 +451,9 @@
       "license": "MIT",
       "trust": "unverified",
       "addedAt": "2026-12-19T18:16:43Z",
-      "updatedAt": "2026-12-19T16:34:30Z",
-      "repoStars": 64,
-      "repoPushedAt": "2026-12-19T16:34:30Z",
+      "updatedAt": "2026-12-20T04:03:58Z",
+      "repoStars": 65,
+      "repoPushedAt": "2026-12-20T04:03:58Z",
       "contributors": [
         {
           "name": "BlackCCCat",
@@ -498,9 +498,9 @@
       "license": "MIT",
       "trust": "unverified",
       "addedAt": "2026-12-19T18:16:43Z",
-      "updatedAt": "2026-12-19T16:34:30Z",
-      "repoStars": 64,
-      "repoPushedAt": "2026-12-19T16:34:30Z",
+      "updatedAt": "2026-12-20T04:03:58Z",
+      "repoStars": 65,
+      "repoPushedAt": "2026-12-20T04:03:58Z",
       "contributors": [
         {
           "name": "BlackCCCat",
@@ -548,9 +548,9 @@
       "license": "MIT",
       "trust": "unverified",
       "addedAt": "2026-12-19T18:16:43Z",
-      "updatedAt": "2026-12-19T16:34:30Z",
-      "repoStars": 64,
-      "repoPushedAt": "2026-12-19T16:34:30Z",
+      "updatedAt": "2026-12-20T04:03:58Z",
+      "repoStars": 65,
+      "repoPushedAt": "2026-12-20T04:03:58Z",
       "sourceUrl": "https://github.com/BlackCCCat/Scripting-Scripts/tree/main/Memory-Days"
     },
     {
@@ -588,9 +588,9 @@
       "license": "MIT",
       "trust": "unverified",
       "addedAt": "2026-12-19T18:16:43Z",
-      "updatedAt": "2026-12-19T16:34:30Z",
-      "repoStars": 64,
-      "repoPushedAt": "2026-12-19T16:34:30Z",
+      "updatedAt": "2026-12-20T04:03:58Z",
+      "repoStars": 65,
+      "repoPushedAt": "2026-12-20T04:03:58Z",
       "sourceUrl": "https://github.com/BlackCCCat/Scripting-Scripts/tree/main/Package-Helper"
     },
     {
@@ -630,9 +630,9 @@
       "license": "MIT",
       "trust": "unverified",
       "addedAt": "2026-12-19T18:16:43Z",
-      "updatedAt": "2026-12-19T16:34:30Z",
-      "repoStars": 64,
-      "repoPushedAt": "2026-12-19T16:34:30Z",
+      "updatedAt": "2026-12-20T04:03:58Z",
+      "repoStars": 65,
+      "repoPushedAt": "2026-12-20T04:03:58Z",
       "sourceUrl": "https://github.com/BlackCCCat/Scripting-Scripts/tree/main/Password-Generator"
     },
     {
@@ -666,9 +666,9 @@
       "license": "MIT",
       "trust": "unverified",
       "addedAt": "2026-12-19T18:16:43Z",
-      "updatedAt": "2026-12-19T16:34:30Z",
-      "repoStars": 64,
-      "repoPushedAt": "2026-12-19T16:34:30Z",
+      "updatedAt": "2026-12-20T04:03:58Z",
+      "repoStars": 65,
+      "repoPushedAt": "2026-12-20T04:03:58Z",
       "sourceUrl": "https://github.com/BlackCCCat/Scripting-Scripts/tree/main/PDFHelper"
     },
     {
@@ -705,9 +705,9 @@
       "license": "MIT",
       "trust": "unverified",
       "addedAt": "2026-12-19T18:16:43Z",
-      "updatedAt": "2026-12-19T16:34:30Z",
-      "repoStars": 64,
-      "repoPushedAt": "2026-12-19T16:34:30Z",
+      "updatedAt": "2026-12-20T04:03:58Z",
+      "repoStars": 65,
+      "repoPushedAt": "2026-12-20T04:03:58Z",
       "sourceUrl": "https://github.com/BlackCCCat/Scripting-Scripts/tree/main/PhotoSlide"
     },
     {
@@ -742,9 +742,9 @@
       "license": "MIT",
       "trust": "unverified",
       "addedAt": "2026-12-19T18:16:43Z",
-      "updatedAt": "2026-12-19T16:34:30Z",
-      "repoStars": 64,
-      "repoPushedAt": "2026-12-19T16:34:30Z",
+      "updatedAt": "2026-12-20T04:03:58Z",
+      "repoStars": 65,
+      "repoPushedAt": "2026-12-20T04:03:58Z",
       "sourceUrl": "https://github.com/BlackCCCat/Scripting-Scripts/tree/main/Regex-Tester"
     },
     {
@@ -781,9 +781,9 @@
       "license": "MIT",
       "trust": "unverified",
       "addedAt": "2026-12-19T18:16:43Z",
-      "updatedAt": "2026-12-19T16:34:30Z",
-      "repoStars": 64,
-      "repoPushedAt": "2026-12-19T16:34:30Z",
+      "updatedAt": "2026-12-20T04:03:58Z",
+      "repoStars": 65,
+      "repoPushedAt": "2026-12-20T04:03:58Z",
       "sourceUrl": "https://github.com/BlackCCCat/Scripting-Scripts/tree/main/Rime-Wanxiang-Updater"
     },
     {
@@ -820,9 +820,9 @@
       "license": "MIT",
       "trust": "unverified",
       "addedAt": "2026-12-19T18:16:43Z",
-      "updatedAt": "2026-12-19T16:34:30Z",
-      "repoStars": 64,
-      "repoPushedAt": "2026-12-19T16:34:30Z",
+      "updatedAt": "2026-12-20T04:03:58Z",
+      "repoStars": 65,
+      "repoPushedAt": "2026-12-20T04:03:58Z",
       "sourceUrl": "https://github.com/BlackCCCat/Scripting-Scripts/tree/main/Scripting-Rime-Keyboard"
     },
     {
@@ -861,9 +861,9 @@
       "license": "MIT",
       "trust": "unverified",
       "addedAt": "2026-12-19T18:16:43Z",
-      "updatedAt": "2026-12-19T16:34:30Z",
-      "repoStars": 64,
-      "repoPushedAt": "2026-12-19T16:34:30Z",
+      "updatedAt": "2026-12-20T04:03:58Z",
+      "repoStars": 65,
+      "repoPushedAt": "2026-12-20T04:03:58Z",
       "sourceUrl": "https://github.com/BlackCCCat/Scripting-Scripts/tree/main/ScriptingPort"
     },
     {
@@ -903,9 +903,9 @@
       "license": "MIT",
       "trust": "unverified",
       "addedAt": "2026-12-19T18:16:43Z",
-      "updatedAt": "2026-12-19T16:34:30Z",
-      "repoStars": 64,
-      "repoPushedAt": "2026-12-19T16:34:30Z",
+      "updatedAt": "2026-12-20T04:03:58Z",
+      "repoStars": 65,
+      "repoPushedAt": "2026-12-20T04:03:58Z",
       "sourceUrl": "https://github.com/BlackCCCat/Scripting-Scripts/tree/main/Sleep-Tracker"
     },
     {
@@ -943,9 +943,9 @@
       "license": "MIT",
       "trust": "unverified",
       "addedAt": "2026-12-19T18:16:43Z",
-      "updatedAt": "2026-12-19T16:34:30Z",
-      "repoStars": 64,
-      "repoPushedAt": "2026-12-19T16:34:30Z",
+      "updatedAt": "2026-12-20T04:03:58Z",
+      "repoStars": 65,
+      "repoPushedAt": "2026-12-20T04:03:58Z",
       "sourceUrl": "https://github.com/BlackCCCat/Scripting-Scripts/tree/main/Surge-Module-Manager"
     },
     {
@@ -968,7 +968,7 @@
       "path": "SysInfo",
       "repo": "BlackCCCat/Scripting-Scripts",
       "ref": "main",
-      "sha256": "8fe269a7d52ff3b4e9f92b650c32ae3ce854b030d436f4caefcfd5fd5d0da3c3",
+      "sha256": "e366031d6a2a074e036191f70348b2d88331b4917ed3413bdd8d1b43faee5c6f",
       "capabilities": [
         "home_screen"
       ],
@@ -981,9 +981,9 @@
       "license": "MIT",
       "trust": "unverified",
       "addedAt": "2026-12-19T18:16:43Z",
-      "updatedAt": "2026-12-19T16:34:30Z",
-      "repoStars": 64,
-      "repoPushedAt": "2026-12-19T16:34:30Z",
+      "updatedAt": "2026-12-20T04:03:58Z",
+      "repoStars": 65,
+      "repoPushedAt": "2026-12-20T04:03:58Z",
       "sourceUrl": "https://github.com/BlackCCCat/Scripting-Scripts/tree/main/SysInfo"
     },
     {
@@ -1023,9 +1023,9 @@
       "license": "MIT",
       "trust": "unverified",
       "addedAt": "2026-12-19T18:16:43Z",
-      "updatedAt": "2026-12-19T16:34:30Z",
-      "repoStars": 64,
-      "repoPushedAt": "2026-12-19T16:34:30Z",
+      "updatedAt": "2026-12-20T04:03:58Z",
+      "repoStars": 65,
+      "repoPushedAt": "2026-12-20T04:03:58Z",
       "sourceUrl": "https://github.com/BlackCCCat/Scripting-Scripts/tree/main/TG-Stickers-Keyboard"
     },
     {
@@ -1065,9 +1065,9 @@
       "license": "MIT",
       "trust": "unverified",
       "addedAt": "2026-12-19T18:16:43Z",
-      "updatedAt": "2026-12-19T16:34:30Z",
-      "repoStars": 64,
-      "repoPushedAt": "2026-12-19T16:34:30Z",
+      "updatedAt": "2026-12-20T04:03:58Z",
+      "repoStars": 65,
+      "repoPushedAt": "2026-12-20T04:03:58Z",
       "sourceUrl": "https://github.com/BlackCCCat/Scripting-Scripts/tree/main/Translator"
     },
     {
@@ -1114,9 +1114,9 @@
       "license": "MIT",
       "trust": "unverified",
       "addedAt": "2026-12-19T18:16:43Z",
-      "updatedAt": "2026-12-19T16:34:30Z",
-      "repoStars": 64,
-      "repoPushedAt": "2026-12-19T16:34:30Z",
+      "updatedAt": "2026-12-20T04:03:58Z",
+      "repoStars": 65,
+      "repoPushedAt": "2026-12-20T04:03:58Z",
       "contributors": [
         {
           "name": "ios151",
@@ -1165,9 +1165,9 @@
       "license": "MIT",
       "trust": "unverified",
       "addedAt": "2026-12-19T18:16:43Z",
-      "updatedAt": "2026-12-19T16:34:30Z",
-      "repoStars": 64,
-      "repoPushedAt": "2026-12-19T16:34:30Z",
+      "updatedAt": "2026-12-20T04:03:58Z",
+      "repoStars": 65,
+      "repoPushedAt": "2026-12-20T04:03:58Z",
       "sourceUrl": "https://github.com/BlackCCCat/Scripting-Scripts/tree/main/Workbuddy2API"
     },
     {
@@ -1205,9 +1205,9 @@
       "license": "MIT",
       "trust": "unverified",
       "addedAt": "2026-12-19T18:16:43Z",
-      "updatedAt": "2026-12-19T16:34:30Z",
-      "repoStars": 64,
-      "repoPushedAt": "2026-12-19T16:34:30Z",
+      "updatedAt": "2026-12-20T04:03:58Z",
+      "repoStars": 65,
+      "repoPushedAt": "2026-12-20T04:03:58Z",
       "sourceUrl": "https://github.com/BlackCCCat/Scripting-Scripts/tree/main/ZDict"
     },
     {
