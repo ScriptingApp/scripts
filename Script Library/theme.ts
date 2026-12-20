@@ -59,6 +59,24 @@ const ICON_COLOR_RGB: Record<string, [number, number, number]> = {
   systemGray: [142, 142, 147],
 };
 
+const SCRIPT_GRADIENT_CACHE = new Map<string, DynamicShapeStyle>();
+const FEATURED_GRADIENT_CACHE = new Map<string, DynamicShapeStyle>();
+const MAX_GRADIENT_CACHE_SIZE = 256;
+
+function cachedGradient(
+  cache: Map<string, DynamicShapeStyle>,
+  iconColor: string,
+  build: () => DynamicShapeStyle,
+): DynamicShapeStyle {
+  const key = iconColor.trim().toLowerCase();
+  const cached = cache.get(key);
+  if (cached) return cached;
+  if (cache.size >= MAX_GRADIENT_CACHE_SIZE) cache.clear();
+  const value = build();
+  cache.set(key, value);
+  return value;
+}
+
 function parseIconColor(value: string): [number, number, number] {
   const normalized = value.trim().toLowerCase();
   const namedKey = Object.keys(ICON_COLOR_RGB).find(
@@ -95,87 +113,91 @@ function parseIconColor(value: string): [number, number, number] {
 }
 
 export function scriptTintGradient(iconColor: string): DynamicShapeStyle {
-  const [red, green, blue] = parseIconColor(iconColor);
-  return {
-    light: gradient("linear", {
-      stops: [
-        {
-          color: `rgba(${red}, ${green}, ${blue}, 0.24)` as unknown as Color,
-          location: 0,
-        },
-        {
-          color: `rgba(${red}, ${green}, ${blue}, 0.12)` as unknown as Color,
-          location: 0.55,
-        },
-        {
-          color: `rgba(${red}, ${green}, ${blue}, 0.05)` as unknown as Color,
-          location: 1,
-        },
-      ],
-      startPoint: "topLeading",
-      endPoint: "bottomTrailing",
-    }),
-    dark: gradient("linear", {
-      stops: [
-        {
-          color: `rgba(${red}, ${green}, ${blue}, 0.32)` as unknown as Color,
-          location: 0,
-        },
-        {
-          color: `rgba(${red}, ${green}, ${blue}, 0.16)` as unknown as Color,
-          location: 0.55,
-        },
-        {
-          color: `rgba(${red}, ${green}, ${blue}, 0.08)` as unknown as Color,
-          location: 1,
-        },
-      ],
-      startPoint: "topLeading",
-      endPoint: "bottomTrailing",
-    }),
-  } as unknown as DynamicShapeStyle;
+  return cachedGradient(SCRIPT_GRADIENT_CACHE, iconColor, () => {
+    const [red, green, blue] = parseIconColor(iconColor);
+    return {
+      light: gradient("linear", {
+        stops: [
+          {
+            color: `rgba(${red}, ${green}, ${blue}, 0.24)` as unknown as Color,
+            location: 0,
+          },
+          {
+            color: `rgba(${red}, ${green}, ${blue}, 0.12)` as unknown as Color,
+            location: 0.55,
+          },
+          {
+            color: `rgba(${red}, ${green}, ${blue}, 0.05)` as unknown as Color,
+            location: 1,
+          },
+        ],
+        startPoint: "topLeading",
+        endPoint: "bottomTrailing",
+      }),
+      dark: gradient("linear", {
+        stops: [
+          {
+            color: `rgba(${red}, ${green}, ${blue}, 0.32)` as unknown as Color,
+            location: 0,
+          },
+          {
+            color: `rgba(${red}, ${green}, ${blue}, 0.16)` as unknown as Color,
+            location: 0.55,
+          },
+          {
+            color: `rgba(${red}, ${green}, ${blue}, 0.08)` as unknown as Color,
+            location: 1,
+          },
+        ],
+        startPoint: "topLeading",
+        endPoint: "bottomTrailing",
+      }),
+    } as unknown as DynamicShapeStyle;
+  });
 }
 
 export function featuredTintGradient(iconColor: string): DynamicShapeStyle {
-  const [red, green, blue] = parseIconColor(iconColor);
-  return {
-    light: gradient("linear", {
-      stops: [
-        {
-          color: `rgba(${red}, ${green}, ${blue}, 0.38)` as unknown as Color,
-          location: 0,
-        },
-        {
-          color: `rgba(${red}, ${green}, ${blue}, 0.2)` as unknown as Color,
-          location: 0.52,
-        },
-        {
-          color: `rgba(${red}, ${green}, ${blue}, 0.08)` as unknown as Color,
-          location: 1,
-        },
-      ],
-      startPoint: "topLeading",
-      endPoint: "bottomTrailing",
-    }),
-    dark: gradient("linear", {
-      stops: [
-        {
-          color: `rgba(${red}, ${green}, ${blue}, 0.44)` as unknown as Color,
-          location: 0,
-        },
-        {
-          color: `rgba(${red}, ${green}, ${blue}, 0.22)` as unknown as Color,
-          location: 0.52,
-        },
-        {
-          color: `rgba(${red}, ${green}, ${blue}, 0.1)` as unknown as Color,
-          location: 1,
-        },
-      ],
-      startPoint: "topLeading",
-      endPoint: "bottomTrailing",
-    }),
-  } as unknown as DynamicShapeStyle;
+  return cachedGradient(FEATURED_GRADIENT_CACHE, iconColor, () => {
+    const [red, green, blue] = parseIconColor(iconColor);
+    return {
+      light: gradient("linear", {
+        stops: [
+          {
+            color: `rgba(${red}, ${green}, ${blue}, 0.38)` as unknown as Color,
+            location: 0,
+          },
+          {
+            color: `rgba(${red}, ${green}, ${blue}, 0.2)` as unknown as Color,
+            location: 0.52,
+          },
+          {
+            color: `rgba(${red}, ${green}, ${blue}, 0.08)` as unknown as Color,
+            location: 1,
+          },
+        ],
+        startPoint: "topLeading",
+        endPoint: "bottomTrailing",
+      }),
+      dark: gradient("linear", {
+        stops: [
+          {
+            color: `rgba(${red}, ${green}, ${blue}, 0.44)` as unknown as Color,
+            location: 0,
+          },
+          {
+            color: `rgba(${red}, ${green}, ${blue}, 0.22)` as unknown as Color,
+            location: 0.52,
+          },
+          {
+            color: `rgba(${red}, ${green}, ${blue}, 0.1)` as unknown as Color,
+            location: 1,
+          },
+        ],
+        startPoint: "topLeading",
+        endPoint: "bottomTrailing",
+      }),
+    } as unknown as DynamicShapeStyle;
+  });
 }
 
 export const BLUE_CHIP_BACKGROUND: DynamicShapeStyle = {

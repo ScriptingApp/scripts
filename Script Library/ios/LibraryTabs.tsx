@@ -4,6 +4,7 @@ import {
   EmptyView,
   HStack,
   Image,
+  LazyVStack,
   List,
   NavigationStack,
   ProgressView,
@@ -40,6 +41,7 @@ import {
 } from "../theme";
 import { ScriptDetail, SettingsSheet } from "../components";
 import type { AppSettings, LanguagePreference } from "../settings";
+import { useDebouncedQuery } from "../search";
 
 export type IOSLibraryTabsProps = {
   registry: Registry;
@@ -73,8 +75,7 @@ function dailyFeaturedEntries(entries: RegistryEntry[], count: number) {
     .map((item) => item.entry);
 }
 
-function matchesQuery(entry: RegistryEntry, lang: Lang, query: string) {
-  const normalized = query.trim().toLocaleLowerCase();
+function matchesQuery(entry: RegistryEntry, lang: Lang, normalized: string) {
   if (!normalized) return true;
   return [
     displayName(entry, lang),
@@ -394,6 +395,7 @@ function Page(props: {
   // Scripting JSX permits conditional children in this page body.
   children: any;
 }) {
+  const searchField = useDebouncedQuery(props.query, props.onQueryChange);
   return (
     <ZStack frame={{ maxWidth: "infinity", maxHeight: "infinity" }}>
       <Rectangle
@@ -408,8 +410,8 @@ function Page(props: {
         listStyle="plain"
         scrollContentBackground="hidden"
         searchable={props.showSearch ? {
-          value: props.query,
-          onChanged: props.onQueryChange,
+          value: searchField.value,
+          onChanged: searchField.onChanged,
           placement: "navigationBarDrawer",
           prompt: t("searchPrompt"),
         } : undefined}
@@ -468,7 +470,7 @@ function Page(props: {
           },
         }}
       >
-        <VStack
+        <LazyVStack
           alignment="leading"
           spacing={16}
           padding={{ horizontal: 20, top: 16, bottom: 26 }}
@@ -478,7 +480,7 @@ function Page(props: {
           listRowBackground={<Rectangle fill="clear" />}
         >
           {props.children}
-        </VStack>
+        </LazyVStack>
       </List>
       </NavigationStack>
     </ZStack>
@@ -500,16 +502,27 @@ export function IOSLibraryTabs(props: IOSLibraryTabsProps) {
     () => props.registry.scripts.filter((entry) => entry.trust !== "official"),
     [props.registry],
   );
-  const filteredOfficial = official.filter((entry) =>
-    matchesQuery(entry, props.lang, props.query),
+  const normalizedQuery = useMemo(
+    () => props.query.trim().toLocaleLowerCase(),
+    [props.query],
   );
-  const filteredCommunity = community.filter((entry) =>
-    matchesQuery(entry, props.lang, props.query),
+  const filteredOfficial = useMemo(
+    () => official.filter((entry) => matchesQuery(entry, props.lang, normalizedQuery)),
+    [official, props.lang, normalizedQuery],
   );
-  const filteredAll = props.registry.scripts.filter((entry) =>
-    matchesQuery(entry, props.lang, props.query),
+  const filteredCommunity = useMemo(
+    () => community.filter((entry) => matchesQuery(entry, props.lang, normalizedQuery)),
+    [community, props.lang, normalizedQuery],
   );
-  const featured = dailyFeaturedEntries(props.registry.scripts, 5);
+  const filteredAll = useMemo(
+    () => props.registry.scripts.filter((entry) => matchesQuery(entry, props.lang, normalizedQuery)),
+    [props.registry, props.lang, normalizedQuery],
+  );
+  const featuredDay = Math.floor(Date.now() / 86_400_000);
+  const featured = useMemo(
+    () => dailyFeaturedEntries(props.registry.scripts, 5),
+    [props.registry, featuredDay],
+  );
 
   function closeOtherDetailPaths(tabIndex: number) {
     if (tabIndex !== 0) todayDetailPath.setValue(false);
@@ -665,7 +678,7 @@ export function IOSLibraryTabs(props: IOSLibraryTabsProps) {
           <Text font="title3" fontWeight="bold">
             {t("sectionOfficial")}
           </Text>
-          <VStack spacing={10}>
+          <LazyVStack spacing={10}>
             {filteredOfficial.map((entry) => (
               <ScriptRow
                 key={entry.slug}
@@ -674,7 +687,7 @@ export function IOSLibraryTabs(props: IOSLibraryTabsProps) {
                 onOpen={(entry) => openEntry(entry, 1)}
               />
             ))}
-          </VStack>
+          </LazyVStack>
         </Page>
       </Tab>
       <Tab title={t("communityTab")} systemImage="person.2.fill" value={2}>
@@ -702,7 +715,7 @@ export function IOSLibraryTabs(props: IOSLibraryTabsProps) {
           <Text font="title3" fontWeight="bold">
             {t("sectionUnverified")}
           </Text>
-          <VStack spacing={10}>
+          <LazyVStack spacing={10}>
             {filteredCommunity.map((entry) => (
               <ScriptRow
                 key={entry.slug}
@@ -711,7 +724,7 @@ export function IOSLibraryTabs(props: IOSLibraryTabsProps) {
                 onOpen={(entry) => openEntry(entry, 2)}
               />
             ))}
-          </VStack>
+          </LazyVStack>
         </Page>
       </Tab>
       <Tab title="" systemImage="magnifyingglass" value={3} role="search">
@@ -734,7 +747,7 @@ export function IOSLibraryTabs(props: IOSLibraryTabsProps) {
           </Text>
           <Text foregroundStyle="secondaryLabel">{t("searchScopeHint")}</Text>
           {filteredAll.length > 0 ? (
-            <VStack spacing={10}>
+            <LazyVStack spacing={10}>
               {filteredAll.map((entry) => (
                 <ScriptRow
                   key={entry.slug}
@@ -743,7 +756,7 @@ export function IOSLibraryTabs(props: IOSLibraryTabsProps) {
                   onOpen={(entry) => openEntry(entry, 3)}
                 />
               ))}
-            </VStack>
+            </LazyVStack>
           ) : (
             <Text foregroundStyle="secondaryLabel">{t("noResults")}</Text>
           )}

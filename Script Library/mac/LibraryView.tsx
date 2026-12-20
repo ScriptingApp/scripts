@@ -28,6 +28,7 @@ import {
   MacScriptRow,
   MacSummaryCard,
 } from "./Cards";
+import { useDebouncedQuery } from "../search";
 
 export type MacLibraryViewProps = {
   registry: Registry | null;
@@ -54,8 +55,7 @@ type DetailPath = {
   setValue: (value: boolean) => void;
 };
 
-function matchesQuery(entry: RegistryEntry, lang: Lang, query: string) {
-  const needle = query.trim().toLocaleLowerCase();
+function matchesQuery(entry: RegistryEntry, lang: Lang, needle: string) {
   if (!needle) return true;
   return [
     displayName(entry, lang),
@@ -123,6 +123,7 @@ function MacPage(props: {
   // Scripting JSX permits conditional children in this page body.
   children: any;
 }) {
+  const searchField = useDebouncedQuery(props.query, props.onQueryChange);
   return (
     <ZStack frame={{ maxWidth: "infinity", maxHeight: "infinity" }}>
       <Rectangle
@@ -147,8 +148,8 @@ function MacPage(props: {
           bars: ["navigationBar"],
         }}
         searchable={{
-          value: props.query,
-          onChanged: props.onQueryChange,
+          value: searchField.value,
+          onChanged: searchField.onChanged,
           placement: "toolbar",
           prompt: t("searchPrompt"),
         }}
@@ -234,15 +235,23 @@ export function MacLibraryView(props: MacLibraryViewProps) {
     () => scripts.filter((entry) => entry.trust !== "official"),
     [scripts],
   );
+  const normalizedQuery = useMemo(
+    () => props.query.trim().toLocaleLowerCase(),
+    [props.query],
+  );
   const filteredOfficial = useMemo(
-    () => official.filter((entry) => matchesQuery(entry, props.lang, props.query)),
-    [official, props.lang, props.query],
+    () => official.filter((entry) => matchesQuery(entry, props.lang, normalizedQuery)),
+    [official, props.lang, normalizedQuery],
   );
   const filteredCommunity = useMemo(
-    () => community.filter((entry) => matchesQuery(entry, props.lang, props.query)),
-    [community, props.lang, props.query],
+    () => community.filter((entry) => matchesQuery(entry, props.lang, normalizedQuery)),
+    [community, props.lang, normalizedQuery],
   );
-  const featured = useMemo(() => dailyFeaturedEntries(scripts, 5), [scripts]);
+  const featuredDay = Math.floor(Date.now() / 86_400_000);
+  const featured = useMemo(
+    () => dailyFeaturedEntries(scripts, 5),
+    [scripts, featuredDay],
+  );
 
   function openEntry(entry: RegistryEntry) {
     props.onOpen(entry);
