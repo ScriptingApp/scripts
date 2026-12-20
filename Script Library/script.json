@@ -1,0 +1,19 @@
+{
+  "name": "Script Library",
+  "icon": "books.vertical.fill",
+  "color": "rgba(88, 86, 214, 1)",
+  "version": "1.2.1",
+  "description": "Browse the unified Scripting registry (official and discovered community scripts) and install any entry with one tap through the scripting:// import URL scheme.",
+  "localizedNames": {
+    "zh": "脚本库",
+    "en": "Script Library"
+  },
+  "localizedDescriptions": {
+    "zh": "读取 Scripting 统一脚本索引，浏览官方与社区发现的脚本，并通过 URL Scheme 一键安装。",
+    "en": "Browse the unified Scripting registry (official and discovered community scripts) and install any entry with one tap through the scripting:// import URL scheme."
+  },
+  "author": {
+    "name": "Scripting Agent"
+  },
+  "runInApp": false
+}
