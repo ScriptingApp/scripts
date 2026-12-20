@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "version": 9,
-  "generatedAt": "2026-12-20T12:47:59Z",
+  "version": 10,
+  "generatedAt": "2026-12-20T17:42:23Z",
   "topic": "scripting-script",
   "source": "https://github.com/topics/scripting-script",
   "name": "Scripting App Unofficial Scripts",
@@ -29,11 +29,11 @@
         "github": "BlackCCCat",
         "url": "https://github.com/BlackCCCat"
       },
-      "version": "2.3.6",
+      "version": "2.3.7",
       "path": "AI-Dashboard",
       "repo": "BlackCCCat/Scripting-Scripts",
       "ref": "main",
-      "sha256": "a9bd15d3a3e41b3b959bc83d726b3f276d1dcd5d5bcf8a2bac0fde16e37f503e",
+      "sha256": "6efc8bd573fd0d3aef2c13f8cf45a54453ec71e76d94385999ccb83578e59b4c",
       "capabilities": [
         "widget",
         "intent",
@@ -49,9 +49,9 @@
       "license": "MIT",
       "trust": "unverified",
       "addedAt": "2026-12-19T18:16:43Z",
-      "updatedAt": "2026-12-20T04:03:58Z",
-      "repoStars": 67,
-      "repoPushedAt": "2026-12-20T04:03:58Z",
+      "updatedAt": "2026-12-20T16:58:12Z",
+      "repoStars": 69,
+      "repoPushedAt": "2026-12-20T16:58:12Z",
       "sourceUrl": "https://github.com/BlackCCCat/Scripting-Scripts/tree/main/AI-Dashboard"
     },
     {
@@ -89,9 +89,9 @@
       "license": "MIT",
       "trust": "unverified",
       "addedAt": "2026-12-19T18:16:43Z",
-      "updatedAt": "2026-12-20T04:03:58Z",
-      "repoStars": 67,
-      "repoPushedAt": "2026-12-20T04:03:58Z",
+      "updatedAt": "2026-12-20T16:58:12Z",
+      "repoStars": 69,
+      "repoPushedAt": "2026-12-20T16:58:12Z",
       "sourceUrl": "https://github.com/BlackCCCat/Scripting-Scripts/tree/main/Awake"
     },
     {
@@ -132,9 +132,9 @@
       "license": "MIT",
       "trust": "unverified",
       "addedAt": "2026-12-19T18:16:43Z",
-      "updatedAt": "2026-12-20T04:03:58Z",
-      "repoStars": 67,
-      "repoPushedAt": "2026-12-20T04:03:58Z",
+      "updatedAt": "2026-12-20T16:58:12Z",
+      "repoStars": 69,
+      "repoPushedAt": "2026-12-20T16:58:12Z",
       "sourceUrl": "https://github.com/BlackCCCat/Scripting-Scripts/tree/main/CAIS"
     },
     {
@@ -173,9 +173,9 @@
       "license": "MIT",
       "trust": "unverified",
       "addedAt": "2026-12-19T18:16:43Z",
-      "updatedAt": "2026-12-20T04:03:58Z",
-      "repoStars": 67,
-      "repoPushedAt": "2026-12-20T04:03:58Z",
+      "updatedAt": "2026-12-20T16:58:12Z",
+      "repoStars": 69,
+      "repoPushedAt": "2026-12-20T16:58:12Z",
       "sourceUrl": "https://github.com/BlackCCCat/Scripting-Scripts/tree/main/Calendar-Pomodoro"
     },
     {
@@ -216,9 +216,9 @@
       "license": "MIT",
       "trust": "unverified",
       "addedAt": "2026-12-19T18:16:43Z",
-      "updatedAt": "2026-12-20T04:03:58Z",
-      "repoStars": 67,
-      "repoPushedAt": "2026-12-20T04:03:58Z",
+      "updatedAt": "2026-12-20T16:58:12Z",
+      "repoStars": 69,
+      "repoPushedAt": "2026-12-20T16:58:12Z",
       "sourceUrl": "https://github.com/BlackCCCat/Scripting-Scripts/tree/main/Custom-Alarm"
     },
     {
@@ -263,9 +263,9 @@
       "license": "MIT",
       "trust": "unverified",
       "addedAt": "2026-12-19T18:16:43Z",
-      "updatedAt": "2026-12-20T04:03:58Z",
-      "repoStars": 67,
-      "repoPushedAt": "2026-12-20T04:03:58Z",
+      "updatedAt": "2026-12-20T16:58:12Z",
+      "repoStars": 69,
+      "repoPushedAt": "2026-12-20T16:58:12Z",
       "contributors": [
         {
           "name": "ios151",
@@ -318,9 +318,9 @@
       "license": "MIT",
       "trust": "unverified",
       "addedAt": "2026-12-19T18:16:43Z",
-      "updatedAt": "2026-12-20T04:03:58Z",
-      "repoStars": 67,
-      "repoPushedAt": "2026-12-20T04:03:58Z",
+      "updatedAt": "2026-12-20T16:58:12Z",
+      "repoStars": 69,
+      "repoPushedAt": "2026-12-20T16:58:12Z",
       "contributors": [
         {
           "name": "BlackCCCat",
@@ -363,9 +363,9 @@
       "license": "MIT",
       "trust": "unverified",
       "addedAt": "2026-12-19T18:16:43Z",
-      "updatedAt": "2026-12-20T04:03:58Z",
-      "repoStars": 67,
-      "repoPushedAt": "2026-12-20T04:03:58Z",
+      "updatedAt": "2026-12-20T16:58:12Z",
+      "repoStars": 69,
+      "repoPushedAt": "2026-12-20T16:58:12Z",
       "sourceUrl": "https://github.com/BlackCCCat/Scripting-Scripts/tree/main/Fonts-Installer"
     },
     {
@@ -401,9 +401,9 @@
       "license": "MIT",
       "trust": "unverified",
       "addedAt": "2026-12-19T18:16:43Z",
-      "updatedAt": "2026-12-20T04:03:58Z",
-      "repoStars": 67,
-      "repoPushedAt": "2026-12-20T04:03:58Z",
+      "updatedAt": "2026-12-20T16:58:12Z",
+      "repoStars": 69,
+      "repoPushedAt": "2026-12-20T16:58:12Z",
       "sourceUrl": "https://github.com/BlackCCCat/Scripting-Scripts/tree/main/Gas-Info"
     },
     {
@@ -451,9 +451,9 @@
       "license": "MIT",
       "trust": "unverified",
       "addedAt": "2026-12-19T18:16:43Z",
-      "updatedAt": "2026-12-20T04:03:58Z",
-      "repoStars": 67,
-      "repoPushedAt": "2026-12-20T04:03:58Z",
+      "updatedAt": "2026-12-20T16:58:12Z",
+      "repoStars": 69,
+      "repoPushedAt": "2026-12-20T16:58:12Z",
       "contributors": [
         {
           "name": "BlackCCCat",
@@ -498,9 +498,9 @@
       "license": "MIT",
       "trust": "unverified",
       "addedAt": "2026-12-19T18:16:43Z",
-      "updatedAt": "2026-12-20T04:03:58Z",
-      "repoStars": 67,
-      "repoPushedAt": "2026-12-20T04:03:58Z",
+      "updatedAt": "2026-12-20T16:58:12Z",
+      "repoStars": 69,
+      "repoPushedAt": "2026-12-20T16:58:12Z",
       "contributors": [
         {
           "name": "BlackCCCat",
@@ -548,9 +548,9 @@
       "license": "MIT",
       "trust": "unverified",
       "addedAt": "2026-12-19T18:16:43Z",
-      "updatedAt": "2026-12-20T04:03:58Z",
-      "repoStars": 67,
-      "repoPushedAt": "2026-12-20T04:03:58Z",
+      "updatedAt": "2026-12-20T16:58:12Z",
+      "repoStars": 69,
+      "repoPushedAt": "2026-12-20T16:58:12Z",
       "sourceUrl": "https://github.com/BlackCCCat/Scripting-Scripts/tree/main/Memory-Days"
     },
     {
@@ -588,9 +588,9 @@
       "license": "MIT",
       "trust": "unverified",
       "addedAt": "2026-12-19T18:16:43Z",
-      "updatedAt": "2026-12-20T04:03:58Z",
-      "repoStars": 67,
-      "repoPushedAt": "2026-12-20T04:03:58Z",
+      "updatedAt": "2026-12-20T16:58:12Z",
+      "repoStars": 69,
+      "repoPushedAt": "2026-12-20T16:58:12Z",
       "sourceUrl": "https://github.com/BlackCCCat/Scripting-Scripts/tree/main/Package-Helper"
     },
     {
@@ -630,9 +630,9 @@
       "license": "MIT",
       "trust": "unverified",
       "addedAt": "2026-12-19T18:16:43Z",
-      "updatedAt": "2026-12-20T04:03:58Z",
-      "repoStars": 67,
-      "repoPushedAt": "2026-12-20T04:03:58Z",
+      "updatedAt": "2026-12-20T16:58:12Z",
+      "repoStars": 69,
+      "repoPushedAt": "2026-12-20T16:58:12Z",
       "sourceUrl": "https://github.com/BlackCCCat/Scripting-Scripts/tree/main/Password-Generator"
     },
     {
@@ -666,9 +666,9 @@
       "license": "MIT",
       "trust": "unverified",
       "addedAt": "2026-12-19T18:16:43Z",
-      "updatedAt": "2026-12-20T04:03:58Z",
-      "repoStars": 67,
-      "repoPushedAt": "2026-12-20T04:03:58Z",
+      "updatedAt": "2026-12-20T16:58:12Z",
+      "repoStars": 69,
+      "repoPushedAt": "2026-12-20T16:58:12Z",
       "sourceUrl": "https://github.com/BlackCCCat/Scripting-Scripts/tree/main/PDFHelper"
     },
     {
@@ -705,9 +705,9 @@
       "license": "MIT",
       "trust": "unverified",
       "addedAt": "2026-12-19T18:16:43Z",
-      "updatedAt": "2026-12-20T04:03:58Z",
-      "repoStars": 67,
-      "repoPushedAt": "2026-12-20T04:03:58Z",
+      "updatedAt": "2026-12-20T16:58:12Z",
+      "repoStars": 69,
+      "repoPushedAt": "2026-12-20T16:58:12Z",
       "sourceUrl": "https://github.com/BlackCCCat/Scripting-Scripts/tree/main/PhotoSlide"
     },
     {
@@ -742,9 +742,9 @@
       "license": "MIT",
       "trust": "unverified",
       "addedAt": "2026-12-19T18:16:43Z",
-      "updatedAt": "2026-12-20T04:03:58Z",
-      "repoStars": 67,
-      "repoPushedAt": "2026-12-20T04:03:58Z",
+      "updatedAt": "2026-12-20T16:58:12Z",
+      "repoStars": 69,
+      "repoPushedAt": "2026-12-20T16:58:12Z",
       "sourceUrl": "https://github.com/BlackCCCat/Scripting-Scripts/tree/main/Regex-Tester"
     },
     {
@@ -781,9 +781,9 @@
       "license": "MIT",
       "trust": "unverified",
       "addedAt": "2026-12-19T18:16:43Z",
-      "updatedAt": "2026-12-20T04:03:58Z",
-      "repoStars": 67,
-      "repoPushedAt": "2026-12-20T04:03:58Z",
+      "updatedAt": "2026-12-20T16:58:12Z",
+      "repoStars": 69,
+      "repoPushedAt": "2026-12-20T16:58:12Z",
       "sourceUrl": "https://github.com/BlackCCCat/Scripting-Scripts/tree/main/Rime-Wanxiang-Updater"
     },
     {
@@ -820,9 +820,9 @@
       "license": "MIT",
       "trust": "unverified",
       "addedAt": "2026-12-19T18:16:43Z",
-      "updatedAt": "2026-12-20T04:03:58Z",
-      "repoStars": 67,
-      "repoPushedAt": "2026-12-20T04:03:58Z",
+      "updatedAt": "2026-12-20T16:58:12Z",
+      "repoStars": 69,
+      "repoPushedAt": "2026-12-20T16:58:12Z",
       "sourceUrl": "https://github.com/BlackCCCat/Scripting-Scripts/tree/main/Scripting-Rime-Keyboard"
     },
     {
@@ -861,9 +861,9 @@
       "license": "MIT",
       "trust": "unverified",
       "addedAt": "2026-12-19T18:16:43Z",
-      "updatedAt": "2026-12-20T04:03:58Z",
-      "repoStars": 67,
-      "repoPushedAt": "2026-12-20T04:03:58Z",
+      "updatedAt": "2026-12-20T16:58:12Z",
+      "repoStars": 69,
+      "repoPushedAt": "2026-12-20T16:58:12Z",
       "sourceUrl": "https://github.com/BlackCCCat/Scripting-Scripts/tree/main/ScriptingPort"
     },
     {
@@ -903,9 +903,9 @@
       "license": "MIT",
       "trust": "unverified",
       "addedAt": "2026-12-19T18:16:43Z",
-      "updatedAt": "2026-12-20T04:03:58Z",
-      "repoStars": 67,
-      "repoPushedAt": "2026-12-20T04:03:58Z",
+      "updatedAt": "2026-12-20T16:58:12Z",
+      "repoStars": 69,
+      "repoPushedAt": "2026-12-20T16:58:12Z",
       "sourceUrl": "https://github.com/BlackCCCat/Scripting-Scripts/tree/main/Sleep-Tracker"
     },
     {
@@ -943,9 +943,9 @@
       "license": "MIT",
       "trust": "unverified",
       "addedAt": "2026-12-19T18:16:43Z",
-      "updatedAt": "2026-12-20T04:03:58Z",
-      "repoStars": 67,
-      "repoPushedAt": "2026-12-20T04:03:58Z",
+      "updatedAt": "2026-12-20T16:58:12Z",
+      "repoStars": 69,
+      "repoPushedAt": "2026-12-20T16:58:12Z",
       "sourceUrl": "https://github.com/BlackCCCat/Scripting-Scripts/tree/main/Surge-Module-Manager"
     },
     {
@@ -981,9 +981,9 @@
       "license": "MIT",
       "trust": "unverified",
       "addedAt": "2026-12-19T18:16:43Z",
-      "updatedAt": "2026-12-20T04:03:58Z",
-      "repoStars": 67,
-      "repoPushedAt": "2026-12-20T04:03:58Z",
+      "updatedAt": "2026-12-20T16:58:12Z",
+      "repoStars": 69,
+      "repoPushedAt": "2026-12-20T16:58:12Z",
       "sourceUrl": "https://github.com/BlackCCCat/Scripting-Scripts/tree/main/SysInfo"
     },
     {
@@ -1023,9 +1023,9 @@
       "license": "MIT",
       "trust": "unverified",
       "addedAt": "2026-12-19T18:16:43Z",
-      "updatedAt": "2026-12-20T04:03:58Z",
-      "repoStars": 67,
-      "repoPushedAt": "2026-12-20T04:03:58Z",
+      "updatedAt": "2026-12-20T16:58:12Z",
+      "repoStars": 69,
+      "repoPushedAt": "2026-12-20T16:58:12Z",
       "sourceUrl": "https://github.com/BlackCCCat/Scripting-Scripts/tree/main/TG-Stickers-Keyboard"
     },
     {
@@ -1065,9 +1065,9 @@
       "license": "MIT",
       "trust": "unverified",
       "addedAt": "2026-12-19T18:16:43Z",
-      "updatedAt": "2026-12-20T04:03:58Z",
-      "repoStars": 67,
-      "repoPushedAt": "2026-12-20T04:03:58Z",
+      "updatedAt": "2026-12-20T16:58:12Z",
+      "repoStars": 69,
+      "repoPushedAt": "2026-12-20T16:58:12Z",
       "sourceUrl": "https://github.com/BlackCCCat/Scripting-Scripts/tree/main/Translator"
     },
     {
@@ -1114,9 +1114,9 @@
       "license": "MIT",
       "trust": "unverified",
       "addedAt": "2026-12-19T18:16:43Z",
-      "updatedAt": "2026-12-20T04:03:58Z",
-      "repoStars": 67,
-      "repoPushedAt": "2026-12-20T04:03:58Z",
+      "updatedAt": "2026-12-20T16:58:12Z",
+      "repoStars": 69,
+      "repoPushedAt": "2026-12-20T16:58:12Z",
       "contributors": [
         {
           "name": "ios151",
@@ -1165,9 +1165,9 @@
       "license": "MIT",
       "trust": "unverified",
       "addedAt": "2026-12-19T18:16:43Z",
-      "updatedAt": "2026-12-20T04:03:58Z",
-      "repoStars": 67,
-      "repoPushedAt": "2026-12-20T04:03:58Z",
+      "updatedAt": "2026-12-20T16:58:12Z",
+      "repoStars": 69,
+      "repoPushedAt": "2026-12-20T16:58:12Z",
       "sourceUrl": "https://github.com/BlackCCCat/Scripting-Scripts/tree/main/Workbuddy2API"
     },
     {
@@ -1205,9 +1205,9 @@
       "license": "MIT",
       "trust": "unverified",
       "addedAt": "2026-12-19T18:16:43Z",
-      "updatedAt": "2026-12-20T04:03:58Z",
-      "repoStars": 67,
-      "repoPushedAt": "2026-12-20T04:03:58Z",
+      "updatedAt": "2026-12-20T16:58:12Z",
+      "repoStars": 69,
+      "repoPushedAt": "2026-12-20T16:58:12Z",
       "sourceUrl": "https://github.com/BlackCCCat/Scripting-Scripts/tree/main/ZDict"
     },
     {
@@ -3382,6 +3382,202 @@
       "repoStars": 46,
       "repoPushedAt": "2026-12-19T08:19:50Z",
       "sourceUrl": "https://github.com/ScriptingApp/Community-Scripts/tree/main/sources/Widget%20Animation%20Demo"
+    },
+    {
+      "slug": "cia-dropper",
+      "name": "CIA Dropper",
+      "localizedNames": {
+        "zh": "CIA Dropper"
+      },
+      "summary": {
+        "zh": "透過 FBI 的網路安裝功能，把 CIA / TIK 檔案從 iPhone 傳到 Nintendo 3DS，不需要電腦。",
+        "en": "Install CIA / TIK files on a Nintendo 3DS over Wi-Fi using FBI's remote install…"
+      },
+      "icon": {
+        "symbol": "arrow.down.circle.fill",
+        "color": "rgba(214, 48, 49, 1)"
+      },
+      "author": {
+        "name": "ykusu"
+      },
+      "version": "1.0.0",
+      "path": "cia-dropper",
+      "repo": "Yswag/Scripting",
+      "ref": "main",
+      "sha256": "eedde327416593d15cc04f7cda8cec79c23658c120f41c39c382af0e22a6db4f",
+      "capabilities": [
+        "intent"
+      ],
+      "permissions": [],
+      "tags": [
+        "3ds",
+        "nintendo"
+      ],
+      "license": "MIT",
+      "trust": "unverified",
+      "addedAt": "2026-12-20T17:42:23Z",
+      "updatedAt": "2026-12-20T17:40:01Z",
+      "repoStars": 0,
+      "repoPushedAt": "2026-12-20T17:40:01Z",
+      "contributors": [
+        {
+          "name": "socksprox — SFYGameTransferrer (inspiration)",
+          "github": "socksprox",
+          "url": "https://github.com/socksprox/SFYGameTransferrer"
+        },
+        {
+          "name": "Varun Mehta — 3DS-FBI-Link (protocol reference)",
+          "github": "smartperson",
+          "url": "https://github.com/smartperson/3DS-FBI-Link"
+        }
+      ],
+      "sourceUrl": "https://github.com/Yswag/Scripting/tree/main/cia-dropper"
+    },
+    {
+      "slug": "fairdecrypt",
+      "name": "FairDecrypt",
+      "localizedNames": {
+        "zh": "FairDecrypt"
+      },
+      "summary": {
+        "zh": "在裝置上直接解密 App Store IPA 的 FairPlay 加密。",
+        "en": "Decrypt App Store IPAs on device with mremap_encrypted."
+      },
+      "icon": {
+        "symbol": "lock.open.fill",
+        "color": "rgba(88, 86, 214, 1)"
+      },
+      "author": {
+        "name": "Yswag",
+        "github": "Yswag"
+      },
+      "version": "0.3.2",
+      "path": "fairdecrypt",
+      "repo": "Yswag/Scripting",
+      "ref": "main",
+      "sha256": "3b970d592d9a768b5cdbd1e6d6e9177ff60d75e2c25164bdb6afe01cee2416a8",
+      "capabilities": [],
+      "permissions": [
+        "fileSystem"
+      ],
+      "tags": [
+        "ios",
+        "ipa"
+      ],
+      "license": "MIT",
+      "trust": "unverified",
+      "addedAt": "2026-12-20T17:42:23Z",
+      "updatedAt": "2026-12-20T17:40:01Z",
+      "repoStars": 0,
+      "repoPushedAt": "2026-12-20T17:40:01Z",
+      "sourceUrl": "https://github.com/Yswag/Scripting/tree/main/fairdecrypt"
+    },
+    {
+      "slug": "guyso",
+      "name": "guyso",
+      "localizedNames": {
+        "zh": "가이섬"
+      },
+      "summary": {
+        "en": "guyso"
+      },
+      "icon": {
+        "symbol": "chart.line.uptrend.xyaxis",
+        "color": "rgba(240, 120, 10, 1)"
+      },
+      "author": {
+        "name": "ykusu"
+      },
+      "version": "1.0.0",
+      "path": "guyso",
+      "repo": "Yswag/Scripting",
+      "ref": "main",
+      "sha256": "e5c474c665876334ddc83b097b74c2f846ce2ad4287ee3317cd87ae2c2dbd6cb",
+      "capabilities": [],
+      "permissions": [
+        "fileSystem"
+      ],
+      "tags": [
+        "music",
+        "charts"
+      ],
+      "license": "MIT",
+      "trust": "unverified",
+      "addedAt": "2026-12-20T17:42:23Z",
+      "updatedAt": "2026-12-20T17:40:01Z",
+      "repoStars": 0,
+      "repoPushedAt": "2026-12-20T17:40:01Z",
+      "sourceUrl": "https://github.com/Yswag/Scripting/tree/main/guyso"
+    },
+    {
+      "slug": "rich4",
+      "name": "rich4",
+      "localizedNames": {},
+      "summary": {
+        "en": "大富翁4 重製版"
+      },
+      "icon": {
+        "symbol": "dice.fill",
+        "color": "rgba(11, 59, 64, 1)"
+      },
+      "author": {
+        "name": "Yswag",
+        "github": "Yswag"
+      },
+      "version": "0.1.0",
+      "path": "rich4",
+      "repo": "Yswag/Scripting",
+      "ref": "main",
+      "sha256": "cb38c422efc87969461e87f100911f8731ca56941a9eacecbcc55d65a9091cb4",
+      "capabilities": [],
+      "permissions": [],
+      "tags": [
+        "game"
+      ],
+      "license": "MIT",
+      "trust": "unverified",
+      "addedAt": "2026-12-20T17:42:23Z",
+      "updatedAt": "2026-12-20T17:40:01Z",
+      "repoStars": 0,
+      "repoPushedAt": "2026-12-20T17:40:01Z",
+      "sourceUrl": "https://github.com/Yswag/Scripting/tree/main/rich4"
+    },
+    {
+      "slug": "sideinstaller",
+      "name": "SideInstaller",
+      "localizedNames": {},
+      "summary": {
+        "en": "Sign in with an Apple ID and install SideStore directly on this iPhone. Inspire…"
+      },
+      "icon": {
+        "symbol": "arrow.down.app.fill",
+        "color": "#0A84FF"
+      },
+      "author": {
+        "name": "Yswag",
+        "github": "Yswag"
+      },
+      "version": "0.4.6",
+      "path": "sideinstaller",
+      "repo": "Yswag/Scripting",
+      "ref": "main",
+      "sha256": "2ef278ced960f3d4a265a66bf2b007651a78f31733600852f5ef3d4d6a12e8f4",
+      "capabilities": [
+        "live_activity",
+        "intent"
+      ],
+      "permissions": [],
+      "tags": [
+        "ios",
+        "sidestore"
+      ],
+      "license": "MIT",
+      "trust": "unverified",
+      "addedAt": "2026-12-20T17:42:23Z",
+      "updatedAt": "2026-12-20T17:40:01Z",
+      "repoStars": 0,
+      "repoPushedAt": "2026-12-20T17:40:01Z",
+      "sourceUrl": "https://github.com/Yswag/Scripting/tree/main/sideinstaller"
     }
   ]
 }
