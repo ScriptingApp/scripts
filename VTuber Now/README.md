@@ -2,7 +2,13 @@
 
 中文 | [English](#english)
 
-VTuber Now 汇集直播、预告、回放、投稿视频与多语切片，支持脚本内播放、成员关注及频道排行。数据源为 Holodex；请在「我的 → 数据源」配置可用访问凭据。截图留空，后续补充。
+VTuber Now 汇集直播、预告、回放、投稿视频与多语切片，支持脚本内播放、成员关注及频道排行。选择 Hololive 即可查看官方日程。其他团体请在「我的 → 数据源」连接 Holodex。
+
+## 第一次使用
+
+1. 在首页选团体，点击直播卡片上的爱心关注主播。
+2. 打开「关注」，在「直播中」和「预告」之间切换。首页也会优先显示已关注的场次。
+3. 打开铃铛并允许 Scripting 发送通知。首次加载不会补发旧预告。已安排的定时通知可在脚本关闭后触发；新预告和实际开播需要刷新才能发现。
 
 ## 页面说明
 
@@ -15,8 +21,8 @@ VTuber Now 汇集直播、预告、回放、投稿视频与多语切片，支持
 ### 发现 / 趋势
 浏览视频、回放与切片等内容；分类和推荐列表可用于发现相关片源，打开卡片进入播放器。
 
-### 资料库
-查看已关注成员动态与保存的内容，按栏目浏览回放、视频及切片。关注更新依赖已配置的数据源。
+### 关注
+查看当前团体已关注成员的直播与预告，按栏目浏览回放、视频及切片。
 
 ### 我的
 查看最近打开内容与本机观看统计；进入「数据源」配置 Holodex 数据访问，并查看上次日程来源。
@@ -28,12 +34,18 @@ VTuber Now 汇集直播、预告、回放、投稿视频与多语切片，支持
 提供快速查看入口。组件显示受系统刷新策略与本机数据缓存影响。
 
 ## 说明
-数据及服务可用性取决于 Holodex 与相关视频平台。关注与统计保存在本机。README 不含截图。
+数据及服务可用性取决于 Holodex 与相关视频平台。关注与统计保存在本机。
 
 <a id="english"></a>
 ## English
 
-VTuber Now brings together live streams, schedules, archives, uploaded videos and multilingual clips, with in-app playback, follows and channel rankings. It uses Holodex; configure access in **My → Data Source**. Screenshots are intentionally omitted for later addition.
+VTuber Now brings together live streams, schedules, archives, uploaded videos and multilingual clips, with in-app playback, follows and channel rankings. Select Hololive for the official schedule, or connect Holodex in **My → Data Source** for other organizations.
+
+### First run
+
+1. Choose an organization on Home and tap the heart on a stream card.
+2. Switch between live and upcoming streams in Following. Home also lists followed streams first.
+3. Enable the bell and allow Scripting notifications. The initial refresh does not announce existing schedules. Scheduled reminders can fire while the script is closed; detecting new announcements and actual starts requires a refresh.
 
 ## Pages
 
@@ -46,8 +58,8 @@ Search and filter members (all, followed, live, or inactive). Open a profile for
 ### Discover / Trends
 Explore videos, archives and clips through categories and recommendations. Open a card to play its source.
 
-### Library
-Browse followed-member updates and saved content, including archives, videos and clips. Follow updates require a configured data source.
+### Following
+See live and upcoming streams from creators you follow in the selected organization. Browse their archives, videos and clips by category.
 
 ### My
 Review recently opened items and local viewing statistics. Open **Data Source** to configure Holodex access and inspect the last schedule source.
@@ -59,9 +71,11 @@ The optional menu-bar status entry surfaces live activity. Click it for a compac
 Provides a quick-glance entry point. Content freshness depends on system refresh scheduling and local cached data.
 
 ## Notes
-Availability depends on Holodex and the relevant video platforms. Follows and statistics are stored locally. No screenshots are included.
+Availability depends on Holodex and the relevant video platforms. Follows and statistics are stored locally.
 
 ## 页面截图 / Screenshots
+
+首页、关注、成员和我的 · Home, Following, Members and Statistics
 
 <img src="screenshots/0.jpg" width="230" alt="首页 Home" />
 <img src="screenshots/1.jpg" width="230" alt="关注 Following" />
