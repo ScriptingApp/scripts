@@ -16,7 +16,7 @@
     "name": "Scripting Agent"
   },
   "remoteResource": {
-    "url": "https://github.com/ScriptingApp/scripts/releases/download/scripts-50653839206-1/script-library.scripting",
+    "url": "https://github.com/ScriptingApp/scripts/releases/latest/download/script-library.scripting",
     "hash": "",
     "autoUpdateInterval": 86400
   },
