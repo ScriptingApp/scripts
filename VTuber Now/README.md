@@ -76,3 +76,13 @@ Mac 窗口实拍 · Captured on Mac at 402 × 874 pt.
 <img src="screenshots/2.jpg" width="220" alt="成员 Members" />
 <img src="screenshots/4.jpg" width="220" alt="成员详情 Profile" />
 <img src="screenshots/5.jpg" width="220" alt="直播详情 Stream" />
+
+## 数据来源与致谢 / Credits
+
+感谢 Holodex 项目及其贡献者。VTuber Now 是独立开发的第三方脚本，并非 Holodex 官方产品。
+
+Special thanks to Holodex and its contributors. VTuber Now is an independently developed third-party script, not an official Holodex product.
+
+- [Holodex](https://holodex.net/)
+- [Holodex GitHub](https://github.com/HolodexNet/Holodex)
+- [Holodex API Documentation](https://docs.holodex.net/)

@@ -62,3 +62,13 @@ Mac 窗口实拍 · Captured on Mac at 402 × 874 pt.
 <img src="screenshots/3.jpg" width="220" alt="搜索 Search" />
 <img src="screenshots/4.jpg" width="220" alt="艺人详情 Artist" />
 <img src="screenshots/5.jpg" width="220" alt="发行详情 Release" />
+
+## 数据来源与致谢 / Credits
+
+感谢 Holodex 项目及其贡献者。VTuber Music 是独立开发的第三方脚本，并非 Holodex 官方产品。
+
+Special thanks to Holodex and its contributors. VTuber Music is an independently developed third-party script, not an official Holodex product.
+
+- [Holodex](https://holodex.net/)
+- [Holodex GitHub](https://github.com/HolodexNet/Holodex)
+- [Holodex API Documentation](https://docs.holodex.net/)
