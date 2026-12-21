@@ -1,0 +1,12 @@
+{
+  "name": "VTuber Music",
+  "entry": "index.tsx",
+  "runInApp": true,
+  "version": "3.0.0",
+  "icon": "music.note",
+  "color": "#D90825",
+  "description": "中：浏览 VTuber 音乐动态，播放歌回、MV、歌单与电台；查看艺人发行、资料库、音乐排行和趋势。\nEN: Explore VTuber music, karaoke streams, MVs, playlists and radio; browse artists, releases, library, rankings and trends.",
+  "author": {"name":"Scripting User"},
+  "contributors": [],
+  "intentInputTypes": []
+}
