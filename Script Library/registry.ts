@@ -1,4 +1,4 @@
-import { fetch, Script } from "scripting"
+import { fetch } from "scripting"
 import { localize, type Lang } from "./i18n"
 
 export type Trust = "official" | "community" | "unverified"
@@ -76,10 +76,6 @@ export const REGISTRY_URLS = [
 ]
 
 const CACHE_KEY = "script-library.registry.cache.v1"
-
-function isHttpUrl(value: unknown): value is string {
-  return typeof value === "string" && /^https?:\/\//i.test(value)
-}
 
 function normalizeTrust(value: unknown): Trust {
   if (value === "official" || value === "community" || value === "unverified") {
@@ -192,33 +188,4 @@ export function iconSymbol(entry: RegistryEntry): string {
 
 export function iconColor(entry: RegistryEntry): string {
   return entry.icon && entry.icon.color ? entry.icon.color : "systemIndigo"
-}
-
-export function installResourceUrl(entry: RegistryEntry): string | null {
-  if (entry.package && isHttpUrl(entry.package.url)) return entry.package.url
-  if (isHttpUrl(entry.sourceUrl)) return entry.sourceUrl
-  if (typeof entry.repo === "string" && entry.repo) {
-    const repo = entry.repo.replace(/^\/+|\/+$/g, "")
-    if (!/^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/.test(repo)) return null
-    const ref = encodeURIComponent(entry.ref || "main")
-    const segments = String(entry.path || "")
-      .split("/")
-      .filter(function (part) {
-        return part.length > 0
-      })
-      .map(function (part) {
-        return encodeURIComponent(part)
-      })
-    if (segments.length > 0) {
-      return "https://github.com/" + repo + "/tree/" + ref + "/" + segments.join("/")
-    }
-    return "https://github.com/" + repo
-  }
-  return null
-}
-
-export function installScheme(entry: RegistryEntry): string | null {
-  const resource = installResourceUrl(entry)
-  if (!resource) return null
-  return Script.createImportScriptsURLScheme([resource])
 }
