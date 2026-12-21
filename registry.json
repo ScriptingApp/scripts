@@ -1,13 +1,13 @@
 {
   "schemaVersion": 1,
-  "version": 25,
-  "generatedAt": "2026-12-21T17:09:02Z",
+  "version": 26,
+  "generatedAt": "2026-12-21T23:47:40Z",
   "officialUpdatedAt": "2026-12-21T16:55:12Z",
   "name": "Scripting App Scripts",
   "homepage": "https://scripting.fun",
   "discover": {
     "topic": "scripting-script",
-    "generatedAt": "2026-12-21T17:09:02Z",
+    "generatedAt": "2026-12-21T23:47:40Z",
     "count": 109
   },
   "scripts": [
@@ -4033,9 +4033,9 @@
       "license": "MIT",
       "trust": "unverified",
       "addedAt": "2026-12-20T17:42:23Z",
-      "updatedAt": "2026-12-21T14:50:45Z",
+      "updatedAt": "2026-12-21T19:28:52Z",
       "repoStars": 0,
-      "repoPushedAt": "2026-12-21T14:50:45Z",
+      "repoPushedAt": "2026-12-21T19:28:52Z",
       "contributors": [
         {
           "name": "socksprox — SFYGameTransferrer (inspiration)",
@@ -4084,9 +4084,9 @@
       "license": "MIT",
       "trust": "unverified",
       "addedAt": "2026-12-20T17:42:23Z",
-      "updatedAt": "2026-12-21T14:50:45Z",
+      "updatedAt": "2026-12-21T19:28:52Z",
       "repoStars": 0,
-      "repoPushedAt": "2026-12-21T14:50:45Z",
+      "repoPushedAt": "2026-12-21T19:28:52Z",
       "sourceUrl": "https://github.com/Yswag/Scripting/tree/main/fairdecrypt"
     },
     {
@@ -4096,7 +4096,8 @@
         "zh": "가이섬"
       },
       "summary": {
-        "en": "guyso"
+        "zh": "韓國音源排行：今日榜單、七大平台排行與歌曲搜尋。",
+        "en": "Korean music charts: today's highlights, seven platforms, and song search."
       },
       "icon": {
         "symbol": "chart.line.uptrend.xyaxis",
@@ -4105,11 +4106,11 @@
       "author": {
         "name": "ykusu"
       },
-      "version": "1.0.0",
+      "version": "1.0.1",
       "path": "guyso",
       "repo": "Yswag/Scripting",
       "ref": "main",
-      "sha256": "e5c474c665876334ddc83b097b74c2f846ce2ad4287ee3317cd87ae2c2dbd6cb",
+      "sha256": "2468a36e85b802903fa551242d9648147097bb0956aa2e853c029519324d94c2",
       "capabilities": [],
       "permissions": [
         "fileSystem"
@@ -4121,9 +4122,9 @@
       "license": "MIT",
       "trust": "unverified",
       "addedAt": "2026-12-20T17:42:23Z",
-      "updatedAt": "2026-12-21T14:50:45Z",
+      "updatedAt": "2026-12-21T19:28:52Z",
       "repoStars": 0,
-      "repoPushedAt": "2026-12-21T14:50:45Z",
+      "repoPushedAt": "2026-12-21T19:28:52Z",
       "sourceUrl": "https://github.com/Yswag/Scripting/tree/main/guyso"
     },
     {
@@ -4262,9 +4263,9 @@
       "license": "MIT",
       "trust": "unverified",
       "addedAt": "2026-12-20T17:42:23Z",
-      "updatedAt": "2026-12-21T14:50:45Z",
+      "updatedAt": "2026-12-21T19:28:52Z",
       "repoStars": 0,
-      "repoPushedAt": "2026-12-21T14:50:45Z",
+      "repoPushedAt": "2026-12-21T19:28:52Z",
       "sourceUrl": "https://github.com/Yswag/Scripting/tree/main/rich4"
     },
     {
@@ -4300,9 +4301,9 @@
       "license": "MIT",
       "trust": "unverified",
       "addedAt": "2026-12-21T17:09:02Z",
-      "updatedAt": "2026-12-21T14:50:45Z",
+      "updatedAt": "2026-12-21T19:28:52Z",
       "repoStars": 0,
-      "repoPushedAt": "2026-12-21T14:50:45Z",
+      "repoPushedAt": "2026-12-21T19:28:52Z",
       "sourceUrl": "https://github.com/Yswag/Scripting/tree/main/save-it"
     },
     {
@@ -4337,9 +4338,9 @@
       "license": "MIT",
       "trust": "unverified",
       "addedAt": "2026-12-20T17:42:23Z",
-      "updatedAt": "2026-12-21T14:50:45Z",
+      "updatedAt": "2026-12-21T19:28:52Z",
       "repoStars": 0,
-      "repoPushedAt": "2026-12-21T14:50:45Z",
+      "repoPushedAt": "2026-12-21T19:28:52Z",
       "sourceUrl": "https://github.com/Yswag/Scripting/tree/main/sideinstaller"
     },
     {
@@ -4382,9 +4383,9 @@
       "license": "MIT",
       "trust": "unverified",
       "addedAt": "2026-12-20T21:28:45Z",
-      "updatedAt": "2026-12-21T14:50:45Z",
+      "updatedAt": "2026-12-21T19:28:52Z",
       "repoStars": 0,
-      "repoPushedAt": "2026-12-21T14:50:45Z",
+      "repoPushedAt": "2026-12-21T19:28:52Z",
       "sourceUrl": "https://github.com/Yswag/Scripting/tree/main/vesper"
     },
     {
@@ -4421,9 +4422,9 @@
       "license": "MIT",
       "trust": "unverified",
       "addedAt": "2026-12-20T21:28:45Z",
-      "updatedAt": "2026-12-21T14:50:45Z",
+      "updatedAt": "2026-12-21T19:28:52Z",
       "repoStars": 0,
-      "repoPushedAt": "2026-12-21T14:50:45Z",
+      "repoPushedAt": "2026-12-21T19:28:52Z",
       "sourceUrl": "https://github.com/Yswag/Scripting/tree/main/yobi"
     }
   ]
