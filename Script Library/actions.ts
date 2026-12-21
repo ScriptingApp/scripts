@@ -1,4 +1,4 @@
-import { installScheme, type RegistryEntry } from "./registry"
+import type { RegistryEntry } from "./registry"
 import { t } from "./i18n"
 
 declare const Safari: {
@@ -19,8 +19,7 @@ declare const Pasteboard: {
   setString: (value: string) => void | Promise<void>
 }
 
-export async function launchInstall(entry: RegistryEntry): Promise<boolean> {
-  const scheme = installScheme(entry)
+export async function launchInstall(entry: RegistryEntry, scheme: string | null): Promise<boolean> {
   if (!scheme) {
     await Dialog.alert({
       title: t("install"),

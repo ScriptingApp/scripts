@@ -24,15 +24,15 @@ import {
   type DynamicShapeStyle,
 } from "scripting";
 
-import { copyToPasteboard, launchInstall, openExternalUrl } from "./actions";
+import { openExternalUrl } from "./actions";
+import { useInstallLinks } from "./useInstallLinks";
+import type { InstallMethod } from "./releases";
 import { capabilityInfo, permissionInfo } from "./labels";
 import {
   displayName,
   displaySummary,
   iconColor,
   iconSymbol,
-  installResourceUrl,
-  installScheme,
   type RegistryEntry,
 } from "./registry";
 import {
@@ -115,10 +115,36 @@ function IconTile(props: {
   );
 }
 
+const INSTALL_BADGES = {
+  checking: { symbol: "hourglass", label: "installChecking" },
+  release: { symbol: "tag.fill", label: "installRelease" },
+  directory: { symbol: "folder.fill", label: "installDirectory" },
+  package: { symbol: "shippingbox.fill", label: "installPackage" },
+} as const;
+
+function InstallMethodBadge({ method }: { method: InstallMethod }) {
+  const { symbol, label } = INSTALL_BADGES[method];
+  const release = method === "release";
+  return (
+    <HStack
+      spacing={4}
+      padding={{ horizontal: 7, vertical: 3 }}
+      foregroundStyle={release ? "systemBlue" : "secondaryLabel"}
+      background={{
+        style: release ? BLUE_CHIP_BACKGROUND : "tertiarySystemFill",
+        shape: "capsule",
+      }}
+    >
+      <Image systemName={symbol} font={10} accessibilityHidden />
+      <Text font="caption2" fontWeight="semibold">{t(label)}</Text>
+    </HStack>
+  );
+}
 
 function InfoRow(props: {
   icon?: string;
   label: string;
+  installMethod?: InstallMethod;
   value: string;
   monospaced?: boolean;
   padded?: boolean;
@@ -137,6 +163,7 @@ function InfoRow(props: {
         />
       ) : null}
       <Text foregroundStyle={LABEL_COLOR}>{props.label}</Text>
+      {props.installMethod ? <InstallMethodBadge method={props.installMethod} /> : null}
     </HStack>
   );
 
@@ -394,33 +421,14 @@ function IOSScriptDetail(props: {
   const lang = props.lang;
   const name = displayName(entry, lang);
   const summary = displaySummary(entry, lang);
-  const scheme = useMemo(() => installScheme(entry), [entry.slug]);
-  const resource = useMemo(() => installResourceUrl(entry), [entry.slug]);
+  const { resource, scheme, method, copied, copyScheme, copyResource, install } =
+    useInstallLinks(entry);
   const source = useMemo(() => {
     if (entry.sourceUrl) return entry.sourceUrl;
     if (entry.repo) return "https://github.com/" + entry.repo;
     return null;
   }, [entry.slug]);
-  const [copied, setCopied] = useState(false);
   const [showStickyInstall, setShowStickyInstall] = useState(false);
-
-  async function copyScheme() {
-    if (!scheme) return;
-    await copyToPasteboard(scheme);
-    setCopied(true);
-    setTimeout(function () {
-      setCopied(false);
-    }, 1600);
-  }
-
-  async function copyResource() {
-    if (!resource) return;
-    await copyToPasteboard(resource);
-    setCopied(true);
-    setTimeout(function () {
-      setCopied(false);
-    }, 1600);
-  }
 
   const authorParts: string[] = [];
   if (entry.author?.name) authorParts.push(entry.author.name);
@@ -429,10 +437,6 @@ function IOSScriptDetail(props: {
   const capabilities = entry.capabilities || [];
   const permissions = entry.permissions || [];
   const size = entry.package ? formatSize(entry.package.size) : "";
-
-  function install() {
-    void launchInstall(entry);
-  }
 
   return (
     <ZStack frame={{ maxWidth: "infinity", maxHeight: "infinity" }}>
@@ -712,6 +716,7 @@ function IOSScriptDetail(props: {
               <InfoRow
                 icon="shippingbox"
                 label={t("installResourceLabel")}
+                installMethod={method}
                 value={resource}
                 monospaced
                 valueAlignment="leading"
@@ -743,38 +748,19 @@ function MacScriptDetail(props: {
   const entry = props.entry;
   const name = displayName(entry, props.lang);
   const summary = displaySummary(entry, props.lang);
-  const scheme = useMemo(() => installScheme(entry), [entry.slug]);
-  const resource = useMemo(() => installResourceUrl(entry), [entry.slug]);
+  const { resource, scheme, method, copied, copyScheme, copyResource, install } =
+    useInstallLinks(entry);
   const source = useMemo(() => {
     if (entry.sourceUrl) return entry.sourceUrl;
     if (entry.repo) return "https://github.com/" + entry.repo;
     return null;
   }, [entry.slug]);
-  const [copied, setCopied] = useState(false);
   const author = [
     entry.author?.name,
     entry.author?.github ? "@" + entry.author.github : "",
   ]
     .filter(Boolean)
     .join(" · ");
-
-  async function copyScheme() {
-    if (!scheme) return;
-    await copyToPasteboard(scheme);
-    setCopied(true);
-    setTimeout(function () {
-      setCopied(false);
-    }, 1600);
-  }
-
-  async function copyResource() {
-    if (!resource) return;
-    await copyToPasteboard(resource);
-    setCopied(true);
-    setTimeout(function () {
-      setCopied(false);
-    }, 1600);
-  }
 
   return (
     <NavigationStack
@@ -851,9 +837,7 @@ function MacScriptDetail(props: {
                   entry={entry}
                   lang={props.lang}
                   author={author}
-                  onInstall={() => {
-                    void launchInstall(entry);
-                  }}
+                  onInstall={install}
                   showInstall
                 />
               </VStack>
@@ -956,6 +940,7 @@ function MacScriptDetail(props: {
                   <InfoRow
                     icon="shippingbox"
                     label={t("installResourceLabel")}
+                    installMethod={method}
                     value={resource}
                     monospaced
                     valueAlignment="leading"
