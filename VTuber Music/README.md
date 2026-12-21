@@ -4,7 +4,15 @@
 
 **English** | Browse VTuber music updates, artists and releases, and play music content in one place. Runs in Scripting on iPhone/iPad and Mac.
 
-> 页面截图暂缺，留待主代理补充。
+## 第一次使用 / Quick start
+
+1. 在「主页」选择团体。如果看到「连接 Musicdex」，点击该入口按提示配置数据源，或切换到 Hololive 浏览公开发行信息。
+2. 在「艺人」选择一位歌手，或到「搜索」输入艺人名或曲名。
+3. 打开发行详情，选择可用的播放入口或音乐平台。收藏后可在「资料库」找到该条目。
+
+1. Choose an organization on Home. If you see **Connect Musicdex**, follow the setup prompt or switch to Hololive to browse public releases.
+2. Pick a performer in **Artists**, or use **Search** to look up an artist or title.
+3. Open a release and choose an available playback option or music service. Find saved items in **Library**.
 
 ## 页面说明 / Pages
 
@@ -40,10 +48,12 @@ View artist listener counts or original-song play trends when data is available.
 
 ## 数据来源与隐私 / Data & Privacy
 
-应用从公开网页及服务获取目录、艺人资料和音乐链接；使用者的网络连接可能会向相关服务发送请求。未发现源码中包含 API 密钥、访问令牌或密码。播放和部分功能需要联网。
+应用从公开网页及服务获取目录、艺人资料和音乐链接；使用者的网络连接可能会向相关服务发送请求。请勿在截图或公开反馈中包含个人密钥。播放和部分功能需要联网。
 
-The app fetches catalogs, artist information and music links from public pages and services; network requests are made to the relevant services. No API keys, access tokens or passwords were found in the source. Playback and some features require an internet connection.
+The app fetches catalogs, artist information and music links from public pages and services; network requests are made to the relevant services. Keep personal keys out of screenshots and public issue reports. Playback and some features require an internet connection.
 
 ## 页面截图 / Screenshots
+
+首次连接 Musicdex 的入口 · Where to connect Musicdex on first launch
 
 <img src="screenshots/0.jpg" width="230" alt="首次连接 / Connect Musicdex" />
