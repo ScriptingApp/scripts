@@ -1,0 +1,167 @@
+import {MemberRoute,CreditLink,type Credit} from "./memberRoute"
+import {dex,dexKey,reason} from "./dexClient"
+import {holodexLinks,orderedLinks,type LinkedVideo,type VideoLinks} from "./relations"
+import {createContext,useContext,NavigationStack,Button,Divider,GeometryReader,HStack,Image,ProgressView,ScrollView,Spacer,Text,VStack,useEffect,useRef,useState} from "scripting"
+import {MediaStage,mediaTarget} from "./stage"
+
+import {recordWatch} from "./data"
+import type {Stream} from "./types"
+
+export type Video={channel?:string,avatar?:string,uncertain?:boolean,id:string,title:string,talent?:string,author?:string,type?:string,clip?:boolean,kind?:string,isLive?:boolean,seconds?:number,end?:number}
+// Keep public metadata and positions only for this run. Never cache media or credentials.
+const policy={fresh:300000,changing:45000,stale:1800000,entries:48,rows:1500,positions:100}
+const positions=new Map<string,number>()
+const relations=new Map<string,{at:number,rows:LinkedVideo[]}>()
+const pending=new Map<string,Promise<LinkedVideo[]>>()
+const relationKey=(v:LinkedVideo)=>(v.clip?"clip:":"source:")+v.id
+export function cachedRelations(v:LinkedVideo){
+  const hit=relations.get(relationKey(v))
+  if(!hit||Date.now()-hit.at>=policy.stale)return
+  return hit
+}
+export function readRelations(v:LinkedVideo,force=false){
+  const key=relationKey(v),hit=cachedRelations(v)
+  const ttl=v.kind==="stream"||!hit?.rows.length||hit.rows.some(r=>r.kind==="stream")?policy.changing:policy.fresh
+  const job=pending.get(key)
+  if(job)return job
+  if(!force&&hit&&Date.now()-hit.at<ttl)return Promise.resolve(hit.rows)
+  const request=dex<VideoLinks>("videos/"+v.id+"?include=clips,sources,description,live_info").then(detail=>{
+    const rows=holodexLinks(v,detail)
+    relations.delete(key)
+    if(rows.length<=policy.rows){
+      relations.set(key,{at:Date.now(),rows})
+      let total=0
+      for(const entry of relations.values())total+=entry.rows.length
+      for(const [id,entry] of relations){
+        if(total<=policy.rows&&relations.size<=policy.entries)break
+        total-=entry.rows.length
+        relations.delete(id)
+      }
+    }
+    return rows
+  }).finally(()=>pending.delete(key))
+  pending.set(key,request)
+  return request
+}
+export function rememberPosition(v:Video,seconds:number){
+  if(liveEdge(v)||v.end!==undefined)return
+  positions.delete(v.id)
+  if(Number.isFinite(seconds)&&seconds>=3)positions.set(v.id,Math.floor(seconds))
+  if(positions.size>policy.positions)positions.delete(positions.keys().next().value!)
+}
+export function resumeVideo(v:Video):Video{
+  if(liveEdge(v)||v.seconds!==undefined||v.end!==undefined)return v
+  const seconds=positions.get(v.id)
+  return seconds?{...v,seconds}:v
+}
+// NavigationStack hides the previous page. Each visible page owns its own sheet.
+// Descendant profiles and related pages reuse the current media surface.
+export const PlaybackContext=createContext<{play?:(video:Video)=>void}>()
+export function useVideoSheet(){
+  const viewer=useContext(PlaybackContext)
+  const [entry,set]=useState<{video:Video,key:number}>()
+  const serial=useRef(0)
+  function play(video:Video){if(viewer?.play){viewer.play(video);return}set({video:resumeVideo(video),key:++serial.current})}
+  const close=()=>set(undefined)
+  const sheet={isPresented:!!entry,onChanged:(open:boolean)=>{if(!open)close()},
+    content:entry?<Viewer key={entry.key} video={entry.video} close={close}/>:<VStack/>}
+  function watch(s:Stream){
+    recordWatch(s.talent,"stream")
+    play({...s,kind:"stream"})
+  }
+  return {sheet,watch,play}
+}
+function liveEdge(v:Video){
+  return !!v.isLive||v.type==="live"||v.type==="upcoming"||v.kind==="stream"
+}
+export function videoTarget(v:Video){return liveEdge(v)?mediaTarget(v.id):mediaTarget(v.id,v.seconds,v.end)}
+export function moveVideo(stack:Video[],target:Video,position:number){
+  const current=stack[stack.length-1]
+  const index=stack.findIndex(v=>v.id===target.id)
+  if(index>=0)return stack.slice(0,index+1)
+  const seconds=liveEdge(current)?undefined:position??current.seconds
+  return [...stack.slice(-12,-1),{...current,seconds},target]
+}
+function Viewer({video,close}:{video:Video,close:()=>void}){
+  const [stack,setStack]=useState([video])
+  const v=stack[stack.length-1],clip=v.clip??(v.type==="clip")
+  const pos=useRef(video.seconds??0)
+  function external(){
+    const target=videoTarget({...v,seconds:pos.current})
+    if(target)void Safari.openURL(target.url).catch(()=>false).then(ok=>{if(!ok)void Dialog.alert("未能打开 YouTube")})
+  }
+  function go(next:Video){
+    showProfile(undefined)
+    const trail=moveVideo(stack,resumeVideo(next),pos.current)
+    pos.current=trail[trail.length-1].seconds??0
+    setStack(trail)
+  }
+  const [profile,showProfile]=useState<Credit>()
+  const author=v.talent||v.author
+  const previous=stack[stack.length-2]
+  const layout=(width:number,height:number)=><VStack spacing={0} frame={{width,height}} environments={{colorScheme:"dark"}} background="#10131A" foregroundStyle="white">
+    <HStack spacing={2} padding={{horizontal:8}} frame={{height:50}}>
+      {profile?<Button title="‹ 返回" buttonStyle="plain" action={()=>showProfile(undefined)}/>:previous&&<Button buttonStyle="plain" accessibilityLabel="返回上个视频" action={()=>go(previous)}><Image systemName="chevron.left" frame={{width:44,height:44}} contentShape="rect"/></Button>}
+      {author&&!v.uncertain&&!profile?<Button buttonStyle="plain" accessibilityLabel={author+" 的主页"} action={()=>showProfile({name:author,video:v.id,channelId:v.channel,avatar:v.avatar,clip})}>
+        <HStack frame={{height:44}} spacing={3} contentShape="rect"><Text font={15} fontWeight="semibold" lineLimit={1} minScaleFactor={.85}>{author}</Text><Image systemName="chevron.right" font={11}/></HStack>
+      </Button>:<Text lineLimit={1} font={14}>{profile?.name||"VTuber Now"}</Text>}<Spacer/>
+      <Button buttonStyle="plain" accessibilityLabel="在 YouTube 打开" action={external}><HStack spacing={4} frame={{height:44}} contentShape="rect"><Text font={13} fontWeight="semibold">YouTube</Text><Image systemName="arrow.up.right" font={11}/></HStack></Button>
+      <Button buttonStyle="plain" accessibilityLabel="分享视频" action={()=>void ShareSheet.present(["https://holodex.net/watch/"+v.id])}><Image systemName="square.and.arrow.up" frame={{width:44,height:44}} contentShape="rect"/></Button>
+      <Button buttonStyle="plain" accessibilityLabel="关闭" action={close}><Image systemName="xmark" fontWeight="semibold" frame={{width:44,height:44}} contentShape="rect"/></Button>
+    </HStack>
+    <MediaStage key={v.id} live={liveEdge(v)} id={v.id} start={v.seconds} end={v.end} auto volume={.12} height={Math.max(202,Math.min(width*9/16,height*.52))} onPosition={s=>{pos.current=s;rememberPosition(v,s)}} onEnd={()=>{pos.current=0;if(!liveEdge(v)&&v.end===undefined)positions.delete(v.id)}}/>
+    <PlaybackContext.Provider value={{play:go}}><NavigationStack key={v.id+(profile?":profile":":links")}>
+      {profile?<MemberRoute {...profile}/>:<Links key={v.id} v={v} clip={clip} go={go}/>}
+    </NavigationStack></PlaybackContext.Provider>
+  </VStack>
+  return (Device as typeof Device & { isMac: boolean }).isMac?layout(412,580):<GeometryReader presentationDetents={["large"]}>{g=>layout(g.size.width,g.size.height)}</GeometryReader>
+}
+
+// Keep relation fetches and language changes local to the list.
+function Links({v,clip,go}:{v:Video,clip:boolean,go:(video:Video)=>void}){
+  const item:LinkedVideo={id:v.id,title:v.title,author:v.author||v.talent||"",kind:liveEdge(v)?"stream":undefined,clip}
+  function sorted(rows:LinkedVideo[]){
+    const links=orderedLinks(rows,false)
+    return clip?links:links.sort((a,b)=>Number(b.lang==="zh")-Number(a.lang==="zh"))
+  }
+  const [rows,setRows]=useState<LinkedVideo[]>(()=>sorted(cachedRelations(item)?.rows||[]))
+  const [loading,busy]=useState(!rows.length)
+  const [error,fail]=useState(""),[round,retry]=useState(0),[limit,more]=useState(8)
+  const [all,languages]=useState(false)
+  const chinese=rows.filter(r=>r.lang==="zh")
+  const shown=!clip&&!all&&chinese.length?chinese:rows
+  useEffect(()=>{
+    if(!dexKey()||!videoTarget(v)){busy(false);return}
+    let active=true
+    busy(!rows.length);fail("")
+    readRelations(item,round>0).then(links=>{
+      if(active)setRows(sorted(links))
+    }).catch(e=>{if(active)fail(reason(e)+(rows.length?"，已保留缓存":""))}).finally(()=>{if(active)busy(false)})
+    return ()=>{active=false}
+  },[v.id,round])
+  return <ScrollView frame={{maxWidth:"infinity",maxHeight:"infinity"}}>
+      <VStack alignment="leading" spacing={12} padding={14} frame={{maxWidth:"infinity",alignment:"leading"}}>
+        <Text multilineTextAlignment="leading" font={17} fontWeight="bold">{v.title}</Text>
+        <Divider/>
+        <HStack spacing={6} frame={{minHeight:44}}><Text fontWeight="bold" font={16}>{clip?"原片":"关联烤肉"}</Text>
+          {!!rows.length&&<Text foregroundStyle="#72CDFB" font={14}>{shown.length}</Text>}<Spacer/>
+          {!clip&&chinese.length>0&&chinese.length<rows.length&&<Button buttonStyle="plain" accessibilityLabel="切换切片语言" action={()=>{languages(!all);more(8)}}>
+            <Text font={13} lineLimit={1} minScaleFactor={.8} foregroundStyle="#72CDFB" frame={{height:44}} contentShape="rect">{all?"只看中文":"全部语言 ("+rows.length+")"}</Text>
+          </Button>}
+          {loading&&<ProgressView/>}
+        </HStack>
+        {!!error&&<Button buttonStyle="plain" title={error+" · 重试"} action={()=>retry(n=>n+1)}/>}
+        {!loading&&!error&&!rows.length&&<Text font={14} foregroundStyle="secondaryLabel">{!dexKey()?"请在数据源设置中连接 Holodex":clip?"暂未收录原片":"暂未收录切片"}</Text>}
+        {shown.slice(0,limit).map(r=><HStack key={r.id} spacing={10} frame={{maxWidth:"infinity",minHeight:68}}><Button buttonStyle="plain" accessibilityLabel={(clip?"播放原片 ":"播放烤肉 ")+r.title} action={()=>go(r)}>
+
+            <Image imageUrl={"https://i.ytimg.com/vi/"+r.id+"/mqdefault.jpg"} resizable scaleToFill frame={{width:108,height:61}} clipped clipShape={{type:"rect",cornerRadius:8}}/>
+          </Button>
+            <VStack spacing={2} alignment="leading" frame={{maxWidth:"infinity",alignment:"leading"}}>
+              <Button buttonStyle="plain" action={()=>go(r)}><Text frame={{maxWidth:"infinity",minHeight:30,alignment:"leading"}} contentShape="rect" font={14} lineLimit={2} fontWeight="semibold" multilineTextAlignment="leading">{r.title}</Text></Button>
+              {!!r.author&&<CreditLink credit={{name:r.author,video:r.id,channelId:r.channel,avatar:r.avatar,clip:r.clip}} meta={[r.lang==="zh"?"中文":r.lang,r.date?.slice(0,10)].filter(Boolean).join(" · ")}/>}
+            </VStack>
+          </HStack>)}
+        {shown.length>limit&&<Button title="显示更多" action={()=>more(n=>n+12)}/>}
+      </VStack>
+    </ScrollView>
+}
