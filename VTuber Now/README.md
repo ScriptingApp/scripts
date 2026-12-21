@@ -2,7 +2,7 @@
 
 中文 | [English](#english)
 
-VTuber Now 汇集直播、预告、回放、投稿视频与多语切片，支持脚本内播放、成员关注及频道排行。选择 Hololive 即可查看官方日程。其他团体请在「我的 → 数据源」连接 Holodex。
+VTuber Now 汇集直播、预告、回放、投稿视频与多语切片，支持脚本内播放、成员关注及频道排行。选择 Hololive 即可查看官方日程。其他团体请在「首页右上角齿轮」连接 Holodex。
 
 ## 第一次使用
 
@@ -24,9 +24,6 @@ VTuber Now 汇集直播、预告、回放、投稿视频与多语切片，支持
 ### 关注
 查看当前团体已关注成员的直播与预告，按栏目浏览回放、视频及切片。
 
-### 我的
-查看最近打开内容与本机观看统计；进入「数据源」配置 Holodex 数据访问，并查看上次日程来源。
-
 ### Mac 菜单栏
 可选菜单栏状态入口显示直播动态；点击打开紧凑列表并可播放场次。主脚本仍可独立运行。
 
@@ -39,7 +36,7 @@ VTuber Now 汇集直播、预告、回放、投稿视频与多语切片，支持
 <a id="english"></a>
 ## English
 
-VTuber Now brings together live streams, schedules, archives, uploaded videos and multilingual clips, with in-app playback, follows and channel rankings. Select Hololive for the official schedule, or connect Holodex in **My → Data Source** for other organizations.
+VTuber Now brings together live streams, schedules, archives, uploaded videos and multilingual clips, with in-app playback, follows and channel rankings. Select Hololive for the official schedule, or connect Holodex in **Home → Settings (gear icon)** for other organizations.
 
 ### First run
 
@@ -61,9 +58,6 @@ Explore videos, archives and clips through categories and recommendations. Open 
 ### Following
 See live and upcoming streams from creators you follow in the selected organization. Browse their archives, videos and clips by category.
 
-### My
-Review recently opened items and local viewing statistics. Open **Data Source** to configure Holodex access and inspect the last schedule source.
-
 ### Mac menu bar
 The optional menu-bar status entry surfaces live activity. Click it for a compact feed and playback. The main app remains usable independently.
 
@@ -75,9 +69,10 @@ Availability depends on Holodex and the relevant video platforms. Follows and st
 
 ## 页面截图 / Screenshots
 
-首页、关注、成员和我的 · Home, Following, Members and Statistics
+Mac 窗口实拍 · Captured on Mac at 402 × 874 pt.
 
-<img src="screenshots/0.jpg" width="230" alt="首页 Home" />
-<img src="screenshots/1.jpg" width="230" alt="关注 Following" />
-<img src="screenshots/2.jpg" width="230" alt="成员 Members" />
-<img src="screenshots/3.jpg" width="230" alt="我的 Statistics" />
+<img src="screenshots/0.jpg" width="220" alt="首页 Home" />
+<img src="screenshots/1.jpg" width="220" alt="关注 Following" />
+<img src="screenshots/2.jpg" width="220" alt="成员 Members" />
+<img src="screenshots/4.jpg" width="220" alt="成员详情 Profile" />
+<img src="screenshots/5.jpg" width="220" alt="直播详情 Stream" />

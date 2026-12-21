@@ -34,12 +34,12 @@ import {
 
   useEffect, useState,
 } from "scripting"
-import { memberChannel, loadFollowed, loadStats, profileFor } from "./data"
+import { memberChannel, loadFollowed, profileFor } from "./data"
 import type { IdolProfile } from "./data"
 import type { Stream } from "./types"
 import { holodexKey, useFeed, ranked } from "./feed"
 import { filterItems } from "./panel"
-import { CategoryBar, LiveRail, Dock, VideoCard, VideoCover, glass, usePalette } from "./mobile"
+import { CategoryBar, LiveRail, Dock, VideoCard, VideoCover, usePalette } from "./mobile"
 import {Library,FollowUpdates} from "./library"
 import {shelves,isShelf} from "./media"
 import {clock} from "./schedule"
@@ -66,59 +66,11 @@ function FollowShelf({names,changed}:{names:string[],changed:()=>void}){
   </VStack>
 }
 
-function StatBox({ value, label, color }: { value: number | string; label: string; color: string }) {
-  return (
-    <VStack spacing={4} padding={16} frame={{ maxWidth: "infinity", minHeight: 92 }} background="secondarySystemGroupedBackground" clipShape={{ type: "rect", cornerRadius: 18, style: "continuous" }}>
-      <Text font={28} fontWeight="bold" foregroundStyle={color as any}>{value}</Text>
-      <Text font="caption" foregroundStyle="secondaryLabel">{label}</Text>
-    </VStack>
-  )
-}
-
 function DataSourceSettings({changed}:{changed?:()=>void}){
   return <ScrollView navigationTitle="数据源设置" navigationBarTitleDisplayMode="inline" background="systemGroupedBackground">
     <VStack spacing={14} padding={16}>
       <DexAccess accent="#2674EF" changed={()=>{Storage.set(orgKey("holo_updated"),0,{shared:true});changed?.()}}/>
       <Text font="subheadline" foregroundStyle="secondaryLabel">{"上次日程 · "+(Storage.get<string>(orgKey("holo_source"),{shared:true})||"等待刷新")}</Text>
-    </VStack>
-  </ScrollView>
-}
-
-function StatisticsPage() {
-  const stats = useMemo(()=>loadStats(),[])
-  const followed = loadFollowed()
-  const palette=usePalette()
-  return <ScrollView navigationTitle={(Device as typeof Device & { isMac: boolean }).isMac?"VTuber Now":""} navigationBarTitleDisplayMode="inline">
-    <VStack spacing={12} padding={{horizontal:18,top:10,bottom:24}}>
-      <HStack>
-        <Text font={30} fontWeight="bold">我的</Text><Spacer/>
-        <NavigationLink destination={<DataSourceSettings/>} buttonStyle="plain">
-          <HStack spacing={5} padding={{horizontal:12,vertical:8}} glassEffect={glass}>
-            <Image systemName="gearshape" font={13}/><Text font={12}>数据源</Text>
-          </HStack>
-        </NavigationLink>
-      </HStack>
-      <HStack spacing={12} padding={18} background={{colors:["#1366DC","#148DC9"],startPoint:{x:0,y:0},endPoint:{x:1,y:1}}} clipShape={{type:"rect",cornerRadius:18}}>
-        <Image systemName="play.circle.fill" font={32} foregroundStyle="#9AF2FF"/>
-        <VStack alignment="leading" spacing={5} frame={{maxWidth:"infinity",alignment:"leading"}}>
-          <Text font={12} foregroundStyle="#CDF4FF">最近打开</Text>
-          <Text font={20} fontWeight="bold" foregroundStyle="white" lineLimit={1}>{stats.lastTalent}</Text>
-          {!!(stats.streamsOpened+stats.clipsOpened+(stats.replaysOpened||0)+(stats.videosOpened||0)) && <Text font={11} foregroundStyle="white">{stats.lastOpenedAt}</Text>}
-        </VStack>
-      </HStack>
-      <HStack spacing={10}>
-        <StatBox value={followed.length} label="关注成员" color={palette.blue}/>
-        <StatBox value={stats.streamsOpened} label="观看直播" color="#EA4568"/>
-      </HStack>
-      <HStack spacing={10}>
-        <StatBox value={stats.replaysOpened||0} label="直播回放" color="#168EAA"/>
-        <StatBox value={stats.videosOpened||0} label="投稿视频" color="#D97520"/>
-      </HStack>
-      <HStack spacing={10}>
-        <StatBox value={stats.clipsOpened} label="烤肉与切片" color="#8165DB"/>
-        <StatBox value={stats.streamsOpened+stats.clipsOpened+(stats.replaysOpened||0)+(stats.videosOpened||0)} label="打开总次数" color="#008E81"/>
-      </HStack>
-      <Text font={12} foregroundStyle="secondaryLabel">按本机打开各类内容的次数统计</Text>
     </VStack>
   </ScrollView>
 }
@@ -419,7 +371,7 @@ function Main({compact,narrow,width=390,switchOrg}:{switchOrg?:(s:string)=>void,
         {followFeed&&<FollowUpdates key={scope+":"+followed.join("|")} names={followed} scope={scope} query={query} refresh={refreshID} play={viewer.play}/>}
         </VStack>}
       </VStack>
-    </ScrollView>:tab===2?<IdolsListPage streams={streams} changed={changed}/>:<StatisticsPage/>}
+    </ScrollView>:<IdolsListPage streams={streams} changed={changed}/>}
     </ZStack>
       </VStack>
     </ZStack>

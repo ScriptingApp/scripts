@@ -15,7 +15,7 @@ export function usePalette(){
     surface:dark?"#000000" as const:"#F2F2F5" as const,
     card:dark?"#191D26" as const:"#FFFFFF" as const}
 }
-const tabs=[["首页","house.fill"],["关注","heart.fill"],["成员","person.2.fill"],["我的","person.crop.circle.fill"]]
+const tabs=[["首页","house.fill"],["关注","heart.fill"],["成员","person.2.fill"]]
 // Drag the stationary selected button, never the moving shape. Only release changes pages.
 function usePillDrag(index:number,count:number,cell:number,select:(i:number)=>void){
   const [x,move]=useState<number|undefined>()

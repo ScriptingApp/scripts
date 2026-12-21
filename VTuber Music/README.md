@@ -54,6 +54,11 @@ The app fetches catalogs, artist information and music links from public pages a
 
 ## 页面截图 / Screenshots
 
-首次连接 Musicdex 的入口 · Where to connect Musicdex on first launch
+Mac 窗口实拍 · Captured on Mac at 402 × 874 pt.
 
-<img src="screenshots/0.jpg" width="230" alt="首次连接 / Connect Musicdex" />
+<img src="screenshots/0.jpg" width="220" alt="主页 Home" />
+<img src="screenshots/1.jpg" width="220" alt="艺人 Artists" />
+<img src="screenshots/2.jpg" width="220" alt="资料库 Library" />
+<img src="screenshots/3.jpg" width="220" alt="搜索 Search" />
+<img src="screenshots/4.jpg" width="220" alt="艺人详情 Artist" />
+<img src="screenshots/5.jpg" width="220" alt="发行详情 Release" />
