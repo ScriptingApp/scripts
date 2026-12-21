@@ -1,14 +1,14 @@
 {
   "schemaVersion": 1,
-  "version": 24,
-  "generatedAt": "2026-12-21T16:55:12Z",
+  "version": 25,
+  "generatedAt": "2026-12-21T17:09:02Z",
   "officialUpdatedAt": "2026-12-21T16:55:12Z",
   "name": "Scripting App Scripts",
   "homepage": "https://scripting.fun",
   "discover": {
     "topic": "scripting-script",
-    "generatedAt": "2026-12-21T07:07:59Z",
-    "count": 99
+    "generatedAt": "2026-12-21T17:09:02Z",
+    "count": 109
   },
   "scripts": [
     {
@@ -375,6 +375,182 @@
       "sourceUrl": "https://github.com/ScriptingApp/scripts/tree/main/Xcode%20Localizable%20Translation"
     },
     {
+      "slug": "ai-usage",
+      "name": "AI Usage",
+      "localizedNames": {
+        "zh": "AI Usage",
+        "en": "AI Usage"
+      },
+      "summary": {
+        "zh": "整合 Codex、Grok、Claude、Antigravity、Cursor、Kimi Code、GitHub Copilot、Z.ai、MiniMax、WorkBuddy 与 DeepSeek 多账号用量。支持可配置的普通和多账号主屏幕小组件，以及需要 Scripting Pro 的可选主页常驻入口。",
+        "en": "Unified multi-account AI usage app for Codex, Grok, Claude, Antigravity, Cursor, Kimi Code, GitHub Copilot, Z.ai, MiniMax, WorkBuddy, and DeepSeek, with configurable Home Screen widgets and an optional persistent Home Tab for Scripting Pro users."
+      },
+      "icon": {
+        "symbol": "chart.bar.doc.horizontal.fill",
+        "color": "rgba(28, 28, 30, 1)"
+      },
+      "author": {
+        "name": "StarYunLee",
+        "github": "StarYunLee",
+        "url": "https://github.com/StarYunLee"
+      },
+      "version": "1.9.0",
+      "path": "AI Usage",
+      "repo": "StarYunLee/Scripting",
+      "ref": "main",
+      "sha256": "c170387c62700ec3c22b9927d9715bd6a0c689fb18e8cc5876b55618b4d1d737",
+      "capabilities": [
+        "widget",
+        "intent",
+        "app_intents",
+        "home_screen"
+      ],
+      "permissions": [],
+      "tags": [
+        "ai",
+        "usage",
+        "dashboard",
+        "widget"
+      ],
+      "license": "MIT",
+      "trust": "unverified",
+      "addedAt": "2026-12-21T17:09:02Z",
+      "updatedAt": "2026-12-21T13:23:53Z",
+      "repoStars": 95,
+      "repoPushedAt": "2026-12-21T13:23:53Z",
+      "contributors": [
+        {
+          "name": "gamesme",
+          "github": "gamesme",
+          "url": "https://github.com/gamesme"
+        }
+      ],
+      "sourceUrl": "https://github.com/StarYunLee/Scripting/tree/main/AI%20Usage"
+    },
+    {
+      "slug": "github-stars",
+      "name": "GitHub Stars",
+      "localizedNames": {
+        "zh": "GitHub Stars",
+        "en": "GitHub Stars"
+      },
+      "summary": {
+        "zh": "浏览与管理 GitHub Stars、自定义列表和本人仓库，支持仓库资料维护、多年度贡献热力图与常用语言分析。",
+        "en": "Browse and manage GitHub Stars, custom lists, and owned repositories, including repository metadata, contributions, and language insights."
+      },
+      "icon": {
+        "symbol": "star.square.fill",
+        "image": "https://raw.githubusercontent.com/StarYunLee/Profiles/main/icon/github.png",
+        "color": "#57606A"
+      },
+      "author": {
+        "name": "StarYunLee",
+        "github": "StarYunLee",
+        "url": "https://github.com/StarYunLee"
+      },
+      "version": "1.1.1",
+      "path": "GitHub Stars",
+      "repo": "StarYunLee/Scripting",
+      "ref": "main",
+      "sha256": "fcb77736a7166acad35c7fb41f706f5368581bf1edb9c88143e183417aa4c2ab",
+      "capabilities": [],
+      "permissions": [],
+      "tags": [
+        "github",
+        "stars",
+        "developer",
+        "productivity"
+      ],
+      "license": "MIT",
+      "trust": "unverified",
+      "addedAt": "2026-12-21T17:09:02Z",
+      "updatedAt": "2026-12-21T13:23:53Z",
+      "repoStars": 95,
+      "repoPushedAt": "2026-12-21T13:23:53Z",
+      "sourceUrl": "https://github.com/StarYunLee/Scripting/tree/main/GitHub%20Stars"
+    },
+    {
+      "slug": "icon-library",
+      "name": "Icon Library",
+      "localizedNames": {
+        "zh": "Icon Library",
+        "en": "Icon Library"
+      },
+      "summary": {
+        "zh": "管理多个 GitHub 公开图标库，按仓库独立授权、浏览和上传图标。",
+        "en": "Manage multiple public GitHub icon libraries with separate access tokens."
+      },
+      "icon": {
+        "symbol": "square.grid.2x2.fill",
+        "color": "rgba(52, 120, 246, 1)"
+      },
+      "author": {
+        "name": "StarYunLee",
+        "github": "StarYunLee",
+        "url": "https://github.com/StarYunLee"
+      },
+      "version": "1.1.2",
+      "path": "Icon Library",
+      "repo": "StarYunLee/Scripting",
+      "ref": "main",
+      "sha256": "a4595542f0d5d1c30472bd1d2d89c340d85077dd2b2107679f06aed0f9b0c161",
+      "capabilities": [],
+      "permissions": [],
+      "tags": [
+        "icons",
+        "github",
+        "developer",
+        "utility"
+      ],
+      "license": "MIT",
+      "trust": "unverified",
+      "addedAt": "2026-12-21T17:09:02Z",
+      "updatedAt": "2026-12-21T13:23:53Z",
+      "repoStars": 95,
+      "repoPushedAt": "2026-12-21T13:23:53Z",
+      "sourceUrl": "https://github.com/StarYunLee/Scripting/tree/main/Icon%20Library"
+    },
+    {
+      "slug": "itemory",
+      "name": "Itemory",
+      "localizedNames": {
+        "en": "Itemory",
+        "zh": "Itemory"
+      },
+      "summary": {
+        "en": "Catalog your belongings, track purchases, repairs and resale proceeds, and see what each item costs per day. Browse your collection by purchase date or cover image.",
+        "zh": "为每件物品记录购入价格、维修支出和转手收入，查看持有天数与日均成本，在时间线和置物架上回顾自己的物品。"
+      },
+      "icon": {
+        "symbol": "shippingbox.fill",
+        "color": "rgba(10, 132, 255, 1)"
+      },
+      "author": {
+        "name": "StarYunLee",
+        "github": "StarYunLee",
+        "url": "https://github.com/StarYunLee"
+      },
+      "version": "1.0.0",
+      "path": "Itemory",
+      "repo": "StarYunLee/Scripting",
+      "ref": "main",
+      "sha256": "e18d87ec8051645ff38a5bd63d58562840969ab3301d2ec58a93981d352c4628",
+      "capabilities": [],
+      "permissions": [],
+      "tags": [
+        "inventory",
+        "personal",
+        "tracking"
+      ],
+      "license": "MIT",
+      "trust": "unverified",
+      "addedAt": "2026-12-21T17:09:02Z",
+      "updatedAt": "2026-12-21T13:23:53Z",
+      "repoStars": 95,
+      "repoPushedAt": "2026-12-21T13:23:53Z",
+      "sourceUrl": "https://github.com/StarYunLee/Scripting/tree/main/Itemory"
+    },
+    {
       "slug": "blackcccat-ai-dashboard",
       "name": "AI Dashboard",
       "localizedNames": {
@@ -400,7 +576,7 @@
       "path": "AI-Dashboard",
       "repo": "BlackCCCat/Scripting-Scripts",
       "ref": "main",
-      "sha256": "6efc8bd573fd0d3aef2c13f8cf45a54453ec71e76d94385999ccb83578e59b4c",
+      "sha256": "abdd7747c2f6cc6f987e1aa07f28cb3cf1232e4e677893bd42ae5af2db0e0559",
       "capabilities": [
         "widget",
         "intent",
@@ -416,9 +592,9 @@
       "license": "MIT",
       "trust": "unverified",
       "addedAt": "2026-12-19T18:16:43Z",
-      "updatedAt": "2026-12-21T02:21:26Z",
-      "repoStars": 69,
-      "repoPushedAt": "2026-12-21T02:21:26Z",
+      "updatedAt": "2026-12-21T08:19:14Z",
+      "repoStars": 70,
+      "repoPushedAt": "2026-12-21T08:19:14Z",
       "sourceUrl": "https://github.com/BlackCCCat/Scripting-Scripts/tree/main/AI-Dashboard"
     },
     {
@@ -456,9 +632,9 @@
       "license": "MIT",
       "trust": "unverified",
       "addedAt": "2026-12-19T18:16:43Z",
-      "updatedAt": "2026-12-21T02:21:26Z",
-      "repoStars": 69,
-      "repoPushedAt": "2026-12-21T02:21:26Z",
+      "updatedAt": "2026-12-21T08:19:14Z",
+      "repoStars": 70,
+      "repoPushedAt": "2026-12-21T08:19:14Z",
       "sourceUrl": "https://github.com/BlackCCCat/Scripting-Scripts/tree/main/Awake"
     },
     {
@@ -499,9 +675,9 @@
       "license": "MIT",
       "trust": "unverified",
       "addedAt": "2026-12-19T18:16:43Z",
-      "updatedAt": "2026-12-21T02:21:26Z",
-      "repoStars": 69,
-      "repoPushedAt": "2026-12-21T02:21:26Z",
+      "updatedAt": "2026-12-21T08:19:14Z",
+      "repoStars": 70,
+      "repoPushedAt": "2026-12-21T08:19:14Z",
       "sourceUrl": "https://github.com/BlackCCCat/Scripting-Scripts/tree/main/CAIS"
     },
     {
@@ -540,9 +716,9 @@
       "license": "MIT",
       "trust": "unverified",
       "addedAt": "2026-12-19T18:16:43Z",
-      "updatedAt": "2026-12-21T02:21:26Z",
-      "repoStars": 69,
-      "repoPushedAt": "2026-12-21T02:21:26Z",
+      "updatedAt": "2026-12-21T08:19:14Z",
+      "repoStars": 70,
+      "repoPushedAt": "2026-12-21T08:19:14Z",
       "sourceUrl": "https://github.com/BlackCCCat/Scripting-Scripts/tree/main/Calendar-Pomodoro"
     },
     {
@@ -583,9 +759,9 @@
       "license": "MIT",
       "trust": "unverified",
       "addedAt": "2026-12-19T18:16:43Z",
-      "updatedAt": "2026-12-21T02:21:26Z",
-      "repoStars": 69,
-      "repoPushedAt": "2026-12-21T02:21:26Z",
+      "updatedAt": "2026-12-21T08:19:14Z",
+      "repoStars": 70,
+      "repoPushedAt": "2026-12-21T08:19:14Z",
       "sourceUrl": "https://github.com/BlackCCCat/Scripting-Scripts/tree/main/Custom-Alarm"
     },
     {
@@ -630,9 +806,9 @@
       "license": "MIT",
       "trust": "unverified",
       "addedAt": "2026-12-19T18:16:43Z",
-      "updatedAt": "2026-12-21T02:21:26Z",
-      "repoStars": 69,
-      "repoPushedAt": "2026-12-21T02:21:26Z",
+      "updatedAt": "2026-12-21T08:19:14Z",
+      "repoStars": 70,
+      "repoPushedAt": "2026-12-21T08:19:14Z",
       "contributors": [
         {
           "name": "ios151",
@@ -685,9 +861,9 @@
       "license": "MIT",
       "trust": "unverified",
       "addedAt": "2026-12-19T18:16:43Z",
-      "updatedAt": "2026-12-21T02:21:26Z",
-      "repoStars": 69,
-      "repoPushedAt": "2026-12-21T02:21:26Z",
+      "updatedAt": "2026-12-21T08:19:14Z",
+      "repoStars": 70,
+      "repoPushedAt": "2026-12-21T08:19:14Z",
       "contributors": [
         {
           "name": "BlackCCCat",
@@ -730,9 +906,9 @@
       "license": "MIT",
       "trust": "unverified",
       "addedAt": "2026-12-19T18:16:43Z",
-      "updatedAt": "2026-12-21T02:21:26Z",
-      "repoStars": 69,
-      "repoPushedAt": "2026-12-21T02:21:26Z",
+      "updatedAt": "2026-12-21T08:19:14Z",
+      "repoStars": 70,
+      "repoPushedAt": "2026-12-21T08:19:14Z",
       "sourceUrl": "https://github.com/BlackCCCat/Scripting-Scripts/tree/main/Fonts-Installer"
     },
     {
@@ -768,9 +944,9 @@
       "license": "MIT",
       "trust": "unverified",
       "addedAt": "2026-12-19T18:16:43Z",
-      "updatedAt": "2026-12-21T02:21:26Z",
-      "repoStars": 69,
-      "repoPushedAt": "2026-12-21T02:21:26Z",
+      "updatedAt": "2026-12-21T08:19:14Z",
+      "repoStars": 70,
+      "repoPushedAt": "2026-12-21T08:19:14Z",
       "sourceUrl": "https://github.com/BlackCCCat/Scripting-Scripts/tree/main/Gas-Info"
     },
     {
@@ -818,9 +994,9 @@
       "license": "MIT",
       "trust": "unverified",
       "addedAt": "2026-12-19T18:16:43Z",
-      "updatedAt": "2026-12-21T02:21:26Z",
-      "repoStars": 69,
-      "repoPushedAt": "2026-12-21T02:21:26Z",
+      "updatedAt": "2026-12-21T08:19:14Z",
+      "repoStars": 70,
+      "repoPushedAt": "2026-12-21T08:19:14Z",
       "contributors": [
         {
           "name": "BlackCCCat",
@@ -865,9 +1041,9 @@
       "license": "MIT",
       "trust": "unverified",
       "addedAt": "2026-12-19T18:16:43Z",
-      "updatedAt": "2026-12-21T02:21:26Z",
-      "repoStars": 69,
-      "repoPushedAt": "2026-12-21T02:21:26Z",
+      "updatedAt": "2026-12-21T08:19:14Z",
+      "repoStars": 70,
+      "repoPushedAt": "2026-12-21T08:19:14Z",
       "contributors": [
         {
           "name": "BlackCCCat",
@@ -915,9 +1091,9 @@
       "license": "MIT",
       "trust": "unverified",
       "addedAt": "2026-12-19T18:16:43Z",
-      "updatedAt": "2026-12-21T02:21:26Z",
-      "repoStars": 69,
-      "repoPushedAt": "2026-12-21T02:21:26Z",
+      "updatedAt": "2026-12-21T08:19:14Z",
+      "repoStars": 70,
+      "repoPushedAt": "2026-12-21T08:19:14Z",
       "sourceUrl": "https://github.com/BlackCCCat/Scripting-Scripts/tree/main/Memory-Days"
     },
     {
@@ -955,9 +1131,9 @@
       "license": "MIT",
       "trust": "unverified",
       "addedAt": "2026-12-19T18:16:43Z",
-      "updatedAt": "2026-12-21T02:21:26Z",
-      "repoStars": 69,
-      "repoPushedAt": "2026-12-21T02:21:26Z",
+      "updatedAt": "2026-12-21T08:19:14Z",
+      "repoStars": 70,
+      "repoPushedAt": "2026-12-21T08:19:14Z",
       "sourceUrl": "https://github.com/BlackCCCat/Scripting-Scripts/tree/main/Package-Helper"
     },
     {
@@ -997,9 +1173,9 @@
       "license": "MIT",
       "trust": "unverified",
       "addedAt": "2026-12-19T18:16:43Z",
-      "updatedAt": "2026-12-21T02:21:26Z",
-      "repoStars": 69,
-      "repoPushedAt": "2026-12-21T02:21:26Z",
+      "updatedAt": "2026-12-21T08:19:14Z",
+      "repoStars": 70,
+      "repoPushedAt": "2026-12-21T08:19:14Z",
       "sourceUrl": "https://github.com/BlackCCCat/Scripting-Scripts/tree/main/Password-Generator"
     },
     {
@@ -1033,9 +1209,9 @@
       "license": "MIT",
       "trust": "unverified",
       "addedAt": "2026-12-19T18:16:43Z",
-      "updatedAt": "2026-12-21T02:21:26Z",
-      "repoStars": 69,
-      "repoPushedAt": "2026-12-21T02:21:26Z",
+      "updatedAt": "2026-12-21T08:19:14Z",
+      "repoStars": 70,
+      "repoPushedAt": "2026-12-21T08:19:14Z",
       "sourceUrl": "https://github.com/BlackCCCat/Scripting-Scripts/tree/main/PDFHelper"
     },
     {
@@ -1072,9 +1248,9 @@
       "license": "MIT",
       "trust": "unverified",
       "addedAt": "2026-12-19T18:16:43Z",
-      "updatedAt": "2026-12-21T02:21:26Z",
-      "repoStars": 69,
-      "repoPushedAt": "2026-12-21T02:21:26Z",
+      "updatedAt": "2026-12-21T08:19:14Z",
+      "repoStars": 70,
+      "repoPushedAt": "2026-12-21T08:19:14Z",
       "sourceUrl": "https://github.com/BlackCCCat/Scripting-Scripts/tree/main/PhotoSlide"
     },
     {
@@ -1109,9 +1285,9 @@
       "license": "MIT",
       "trust": "unverified",
       "addedAt": "2026-12-19T18:16:43Z",
-      "updatedAt": "2026-12-21T02:21:26Z",
-      "repoStars": 69,
-      "repoPushedAt": "2026-12-21T02:21:26Z",
+      "updatedAt": "2026-12-21T08:19:14Z",
+      "repoStars": 70,
+      "repoPushedAt": "2026-12-21T08:19:14Z",
       "sourceUrl": "https://github.com/BlackCCCat/Scripting-Scripts/tree/main/Regex-Tester"
     },
     {
@@ -1148,9 +1324,9 @@
       "license": "MIT",
       "trust": "unverified",
       "addedAt": "2026-12-19T18:16:43Z",
-      "updatedAt": "2026-12-21T02:21:26Z",
-      "repoStars": 69,
-      "repoPushedAt": "2026-12-21T02:21:26Z",
+      "updatedAt": "2026-12-21T08:19:14Z",
+      "repoStars": 70,
+      "repoPushedAt": "2026-12-21T08:19:14Z",
       "sourceUrl": "https://github.com/BlackCCCat/Scripting-Scripts/tree/main/Rime-Wanxiang-Updater"
     },
     {
@@ -1187,9 +1363,9 @@
       "license": "MIT",
       "trust": "unverified",
       "addedAt": "2026-12-19T18:16:43Z",
-      "updatedAt": "2026-12-21T02:21:26Z",
-      "repoStars": 69,
-      "repoPushedAt": "2026-12-21T02:21:26Z",
+      "updatedAt": "2026-12-21T08:19:14Z",
+      "repoStars": 70,
+      "repoPushedAt": "2026-12-21T08:19:14Z",
       "sourceUrl": "https://github.com/BlackCCCat/Scripting-Scripts/tree/main/Scripting-Rime-Keyboard"
     },
     {
@@ -1228,9 +1404,9 @@
       "license": "MIT",
       "trust": "unverified",
       "addedAt": "2026-12-19T18:16:43Z",
-      "updatedAt": "2026-12-21T02:21:26Z",
-      "repoStars": 69,
-      "repoPushedAt": "2026-12-21T02:21:26Z",
+      "updatedAt": "2026-12-21T08:19:14Z",
+      "repoStars": 70,
+      "repoPushedAt": "2026-12-21T08:19:14Z",
       "sourceUrl": "https://github.com/BlackCCCat/Scripting-Scripts/tree/main/ScriptingPort"
     },
     {
@@ -1270,9 +1446,9 @@
       "license": "MIT",
       "trust": "unverified",
       "addedAt": "2026-12-19T18:16:43Z",
-      "updatedAt": "2026-12-21T02:21:26Z",
-      "repoStars": 69,
-      "repoPushedAt": "2026-12-21T02:21:26Z",
+      "updatedAt": "2026-12-21T08:19:14Z",
+      "repoStars": 70,
+      "repoPushedAt": "2026-12-21T08:19:14Z",
       "sourceUrl": "https://github.com/BlackCCCat/Scripting-Scripts/tree/main/Sleep-Tracker"
     },
     {
@@ -1310,9 +1486,9 @@
       "license": "MIT",
       "trust": "unverified",
       "addedAt": "2026-12-19T18:16:43Z",
-      "updatedAt": "2026-12-21T02:21:26Z",
-      "repoStars": 69,
-      "repoPushedAt": "2026-12-21T02:21:26Z",
+      "updatedAt": "2026-12-21T08:19:14Z",
+      "repoStars": 70,
+      "repoPushedAt": "2026-12-21T08:19:14Z",
       "sourceUrl": "https://github.com/BlackCCCat/Scripting-Scripts/tree/main/Surge-Module-Manager"
     },
     {
@@ -1348,9 +1524,9 @@
       "license": "MIT",
       "trust": "unverified",
       "addedAt": "2026-12-19T18:16:43Z",
-      "updatedAt": "2026-12-21T02:21:26Z",
-      "repoStars": 69,
-      "repoPushedAt": "2026-12-21T02:21:26Z",
+      "updatedAt": "2026-12-21T08:19:14Z",
+      "repoStars": 70,
+      "repoPushedAt": "2026-12-21T08:19:14Z",
       "sourceUrl": "https://github.com/BlackCCCat/Scripting-Scripts/tree/main/SysInfo"
     },
     {
@@ -1390,9 +1566,9 @@
       "license": "MIT",
       "trust": "unverified",
       "addedAt": "2026-12-19T18:16:43Z",
-      "updatedAt": "2026-12-21T02:21:26Z",
-      "repoStars": 69,
-      "repoPushedAt": "2026-12-21T02:21:26Z",
+      "updatedAt": "2026-12-21T08:19:14Z",
+      "repoStars": 70,
+      "repoPushedAt": "2026-12-21T08:19:14Z",
       "sourceUrl": "https://github.com/BlackCCCat/Scripting-Scripts/tree/main/TG-Stickers-Keyboard"
     },
     {
@@ -1432,9 +1608,9 @@
       "license": "MIT",
       "trust": "unverified",
       "addedAt": "2026-12-19T18:16:43Z",
-      "updatedAt": "2026-12-21T02:21:26Z",
-      "repoStars": 69,
-      "repoPushedAt": "2026-12-21T02:21:26Z",
+      "updatedAt": "2026-12-21T08:19:14Z",
+      "repoStars": 70,
+      "repoPushedAt": "2026-12-21T08:19:14Z",
       "sourceUrl": "https://github.com/BlackCCCat/Scripting-Scripts/tree/main/Translator"
     },
     {
@@ -1481,9 +1657,9 @@
       "license": "MIT",
       "trust": "unverified",
       "addedAt": "2026-12-19T18:16:43Z",
-      "updatedAt": "2026-12-21T02:21:26Z",
-      "repoStars": 69,
-      "repoPushedAt": "2026-12-21T02:21:26Z",
+      "updatedAt": "2026-12-21T08:19:14Z",
+      "repoStars": 70,
+      "repoPushedAt": "2026-12-21T08:19:14Z",
       "contributors": [
         {
           "name": "ios151",
@@ -1532,9 +1708,9 @@
       "license": "MIT",
       "trust": "unverified",
       "addedAt": "2026-12-19T18:16:43Z",
-      "updatedAt": "2026-12-21T02:21:26Z",
-      "repoStars": 69,
-      "repoPushedAt": "2026-12-21T02:21:26Z",
+      "updatedAt": "2026-12-21T08:19:14Z",
+      "repoStars": 70,
+      "repoPushedAt": "2026-12-21T08:19:14Z",
       "sourceUrl": "https://github.com/BlackCCCat/Scripting-Scripts/tree/main/Workbuddy2API"
     },
     {
@@ -1572,9 +1748,9 @@
       "license": "MIT",
       "trust": "unverified",
       "addedAt": "2026-12-19T18:16:43Z",
-      "updatedAt": "2026-12-21T02:21:26Z",
-      "repoStars": 69,
-      "repoPushedAt": "2026-12-21T02:21:26Z",
+      "updatedAt": "2026-12-21T08:19:14Z",
+      "repoStars": 70,
+      "repoPushedAt": "2026-12-21T08:19:14Z",
       "sourceUrl": "https://github.com/BlackCCCat/Scripting-Scripts/tree/main/ZDict"
     },
     {
@@ -1606,7 +1782,7 @@
       "trust": "unverified",
       "addedAt": "2026-12-19T08:27:30Z",
       "updatedAt": "2026-12-19T08:19:50Z",
-      "repoStars": 47,
+      "repoStars": 48,
       "repoPushedAt": "2026-12-19T08:19:50Z",
       "sourceUrl": "https://github.com/ScriptingApp/Community-Scripts/tree/main/sources/App%E5%A4%9A%E5%8C%BA%E4%BB%B7%E6%A0%BC%E6%9F%A5%E8%AF%A2"
     },
@@ -1639,7 +1815,7 @@
       "trust": "unverified",
       "addedAt": "2026-12-19T08:27:30Z",
       "updatedAt": "2026-12-19T08:19:50Z",
-      "repoStars": 47,
+      "repoStars": 48,
       "repoPushedAt": "2026-12-19T08:19:50Z",
       "sourceUrl": "https://github.com/ScriptingApp/Community-Scripts/tree/main/sources/App%20Store%E7%BF%BB%E8%AF%91"
     },
@@ -1673,7 +1849,7 @@
       "trust": "unverified",
       "addedAt": "2026-12-19T08:27:30Z",
       "updatedAt": "2026-12-19T08:19:50Z",
-      "repoStars": 47,
+      "repoStars": 48,
       "repoPushedAt": "2026-12-19T08:19:50Z",
       "sourceUrl": "https://github.com/ScriptingApp/Community-Scripts/tree/main/sources/App%20Store%20Region"
     },
@@ -1711,7 +1887,7 @@
       "trust": "unverified",
       "addedAt": "2026-12-19T08:27:30Z",
       "updatedAt": "2026-12-19T08:19:50Z",
-      "repoStars": 47,
+      "repoStars": 48,
       "repoPushedAt": "2026-12-19T08:19:50Z",
       "sourceUrl": "https://github.com/ScriptingApp/Community-Scripts/tree/main/sources/BBplayer"
     },
@@ -1746,7 +1922,7 @@
       "trust": "unverified",
       "addedAt": "2026-12-19T08:27:30Z",
       "updatedAt": "2026-12-19T08:19:50Z",
-      "repoStars": 47,
+      "repoStars": 48,
       "repoPushedAt": "2026-12-19T08:19:50Z",
       "sourceUrl": "https://github.com/ScriptingApp/Community-Scripts/tree/main/sources/%E5%85%AC%E4%BA%A4"
     },
@@ -1780,7 +1956,7 @@
       "trust": "unverified",
       "addedAt": "2026-12-19T08:27:30Z",
       "updatedAt": "2026-12-19T08:19:50Z",
-      "repoStars": 47,
+      "repoStars": 48,
       "repoPushedAt": "2026-12-19T08:19:50Z",
       "sourceUrl": "https://github.com/ScriptingApp/Community-Scripts/tree/main/sources/%E5%BF%83%E7%AE%97%E7%BB%83%E4%B9%A0"
     },
@@ -1814,7 +1990,7 @@
       "trust": "unverified",
       "addedAt": "2026-12-19T08:27:30Z",
       "updatedAt": "2026-12-19T08:19:50Z",
-      "repoStars": 47,
+      "repoStars": 48,
       "repoPushedAt": "2026-12-19T08:19:50Z",
       "sourceUrl": "https://github.com/ScriptingApp/Community-Scripts/tree/main/sources/%E4%BB%8A%E6%97%A5%E9%A3%9E%E6%9C%BA%20-%20%E7%B3%96%E5%BF%83"
     },
@@ -1851,7 +2027,7 @@
       "trust": "unverified",
       "addedAt": "2026-12-19T08:27:30Z",
       "updatedAt": "2026-12-19T08:19:50Z",
-      "repoStars": 47,
+      "repoStars": 48,
       "repoPushedAt": "2026-12-19T08:19:50Z",
       "sourceUrl": "https://github.com/ScriptingApp/Community-Scripts/tree/main/sources/%E5%8D%97%E6%96%B9%E7%94%B5%E7%BD%91"
     },
@@ -1884,7 +2060,7 @@
       "trust": "unverified",
       "addedAt": "2026-12-19T08:27:30Z",
       "updatedAt": "2026-12-19T08:19:50Z",
-      "repoStars": 47,
+      "repoStars": 48,
       "repoPushedAt": "2026-12-19T08:19:50Z",
       "sourceUrl": "https://github.com/ScriptingApp/Community-Scripts/tree/main/sources/%E8%8A%82%E7%82%B9%E6%B5%81%E9%87%8F"
     },
@@ -1917,7 +2093,7 @@
       "trust": "unverified",
       "addedAt": "2026-12-19T08:27:30Z",
       "updatedAt": "2026-12-19T08:19:50Z",
-      "repoStars": 47,
+      "repoStars": 48,
       "repoPushedAt": "2026-12-19T08:19:50Z",
       "sourceUrl": "https://github.com/ScriptingApp/Community-Scripts/tree/main/sources/%E9%80%8F%E6%98%8E%E8%83%8C%E6%99%AF"
     },
@@ -1951,7 +2127,7 @@
       "trust": "unverified",
       "addedAt": "2026-12-19T08:27:30Z",
       "updatedAt": "2026-12-19T08:19:50Z",
-      "repoStars": 47,
+      "repoStars": 48,
       "repoPushedAt": "2026-12-19T08:19:50Z",
       "sourceUrl": "https://github.com/ScriptingApp/Community-Scripts/tree/main/sources/%E6%97%B6%E9%97%B4%E6%88%B3%E5%B7%A5%E5%85%B7"
     },
@@ -1988,7 +2164,7 @@
       "trust": "unverified",
       "addedAt": "2026-12-19T08:27:30Z",
       "updatedAt": "2026-12-19T08:19:50Z",
-      "repoStars": 47,
+      "repoStars": 48,
       "repoPushedAt": "2026-12-19T08:19:50Z",
       "sourceUrl": "https://github.com/ScriptingApp/Community-Scripts/tree/main/sources/%E4%B9%A6%E6%BA%90%E9%98%85%E8%AF%BB"
     },
@@ -2022,7 +2198,7 @@
       "trust": "unverified",
       "addedAt": "2026-12-19T08:27:30Z",
       "updatedAt": "2026-12-19T08:19:50Z",
-      "repoStars": 47,
+      "repoStars": 48,
       "repoPushedAt": "2026-12-19T08:19:50Z",
       "sourceUrl": "https://github.com/ScriptingApp/Community-Scripts/tree/main/sources/%E4%B8%87%E5%B9%B4%E5%8E%86"
     },
@@ -2055,7 +2231,7 @@
       "trust": "unverified",
       "addedAt": "2026-12-19T08:27:30Z",
       "updatedAt": "2026-12-19T08:19:50Z",
-      "repoStars": 47,
+      "repoStars": 48,
       "repoPushedAt": "2026-12-19T08:19:50Z",
       "sourceUrl": "https://github.com/ScriptingApp/Community-Scripts/tree/main/sources/%E5%85%B1%E4%BA%AB%E8%84%9A%E6%9C%AC"
     },
@@ -2088,7 +2264,7 @@
       "trust": "unverified",
       "addedAt": "2026-12-19T08:27:30Z",
       "updatedAt": "2026-12-19T08:19:50Z",
-      "repoStars": 47,
+      "repoStars": 48,
       "repoPushedAt": "2026-12-19T08:19:50Z",
       "sourceUrl": "https://github.com/ScriptingApp/Community-Scripts/tree/main/sources/%E7%BD%91%E6%98%93%E4%BA%91%E9%9F%B3%E4%B9%90%E7%83%AD%E8%AF%84"
     },
@@ -2119,7 +2295,7 @@
       "trust": "unverified",
       "addedAt": "2026-12-19T08:27:30Z",
       "updatedAt": "2026-12-19T08:19:50Z",
-      "repoStars": 47,
+      "repoStars": 48,
       "repoPushedAt": "2026-12-19T08:19:50Z",
       "sourceUrl": "https://github.com/ScriptingApp/Community-Scripts/tree/main/sources/%E7%B4%AB%E5%BE%AE%E6%96%97%E6%95%B0"
     },
@@ -2153,7 +2329,7 @@
       "trust": "unverified",
       "addedAt": "2026-12-19T08:27:30Z",
       "updatedAt": "2026-12-19T08:19:50Z",
-      "repoStars": 47,
+      "repoStars": 48,
       "repoPushedAt": "2026-12-19T08:19:50Z",
       "sourceUrl": "https://github.com/ScriptingApp/Community-Scripts/tree/main/sources/%E7%94%B5%E4%BF%A1%E5%B0%8F%E7%BB%84%E4%BB%B6"
     },
@@ -2187,7 +2363,7 @@
       "trust": "unverified",
       "addedAt": "2026-12-19T08:27:30Z",
       "updatedAt": "2026-12-19T08:19:50Z",
-      "repoStars": 47,
+      "repoStars": 48,
       "repoPushedAt": "2026-12-19T08:19:50Z",
       "sourceUrl": "https://github.com/ScriptingApp/Community-Scripts/tree/main/sources/%E4%B8%9C%E6%96%B9%E8%B4%A2%E5%AF%8C%E9%87%91%E4%BB%B7"
     },
@@ -2219,7 +2395,7 @@
       "trust": "unverified",
       "addedAt": "2026-12-19T08:27:30Z",
       "updatedAt": "2026-12-19T08:19:50Z",
-      "repoStars": 47,
+      "repoStars": 48,
       "repoPushedAt": "2026-12-19T08:19:50Z",
       "sourceUrl": "https://github.com/ScriptingApp/Community-Scripts/tree/main/sources/%E7%BD%97%E7%9B%98"
     },
@@ -2255,7 +2431,7 @@
       "trust": "unverified",
       "addedAt": "2026-12-19T08:27:30Z",
       "updatedAt": "2026-12-19T08:19:50Z",
-      "repoStars": 47,
+      "repoStars": 48,
       "repoPushedAt": "2026-12-19T08:19:50Z",
       "sourceUrl": "https://github.com/ScriptingApp/Community-Scripts/tree/main/sources/%E6%8A%96%E9%9F%B3%E5%88%86%E4%BA%AB%E4%B8%8B%E8%BD%BD"
     },
@@ -2289,7 +2465,7 @@
       "trust": "unverified",
       "addedAt": "2026-12-19T08:27:30Z",
       "updatedAt": "2026-12-19T08:19:50Z",
-      "repoStars": 47,
+      "repoStars": 48,
       "repoPushedAt": "2026-12-19T08:19:50Z",
       "sourceUrl": "https://github.com/ScriptingApp/Community-Scripts/tree/main/sources/%E4%BB%8A%E6%97%A5%E9%A3%9E%E6%9C%BA"
     },
@@ -2323,7 +2499,7 @@
       "trust": "unverified",
       "addedAt": "2026-12-19T08:27:30Z",
       "updatedAt": "2026-12-19T08:19:50Z",
-      "repoStars": 47,
+      "repoStars": 48,
       "repoPushedAt": "2026-12-19T08:19:50Z",
       "sourceUrl": "https://github.com/ScriptingApp/Community-Scripts/tree/main/sources/%E9%A2%9C%E8%89%B2%E9%80%89%E6%8B%A9%E5%99%A8"
     },
@@ -2356,7 +2532,7 @@
       "trust": "unverified",
       "addedAt": "2026-12-19T08:27:30Z",
       "updatedAt": "2026-12-19T08:19:50Z",
-      "repoStars": 47,
+      "repoStars": 48,
       "repoPushedAt": "2026-12-19T08:19:50Z",
       "sourceUrl": "https://github.com/ScriptingApp/Community-Scripts/tree/main/sources/%E5%BD%B1%E8%A7%86%E6%8E%A8%E8%8D%90"
     },
@@ -2390,7 +2566,7 @@
       "trust": "unverified",
       "addedAt": "2026-12-19T08:27:30Z",
       "updatedAt": "2026-12-19T08:19:50Z",
-      "repoStars": 47,
+      "repoStars": 48,
       "repoPushedAt": "2026-12-19T08:19:50Z",
       "sourceUrl": "https://github.com/ScriptingApp/Community-Scripts/tree/main/sources/%E5%AD%90%E5%8D%88%E6%B5%81%E6%B3%A8"
     },
@@ -2423,7 +2599,7 @@
       "trust": "unverified",
       "addedAt": "2026-12-19T08:27:30Z",
       "updatedAt": "2026-12-19T08:19:50Z",
-      "repoStars": 47,
+      "repoStars": 48,
       "repoPushedAt": "2026-12-19T08:19:50Z",
       "sourceUrl": "https://github.com/ScriptingApp/Community-Scripts/tree/main/sources/%E7%BD%91%E6%98%93%E4%BA%91%E6%AD%8C%E8%AF%8D"
     },
@@ -2456,7 +2632,7 @@
       "trust": "unverified",
       "addedAt": "2026-12-19T08:27:30Z",
       "updatedAt": "2026-12-19T08:19:50Z",
-      "repoStars": 47,
+      "repoStars": 48,
       "repoPushedAt": "2026-12-19T08:19:50Z",
       "sourceUrl": "https://github.com/ScriptingApp/Community-Scripts/tree/main/sources/%E5%9B%BE%E6%A0%87%E5%B7%A5%E5%85%B7"
     },
@@ -2487,7 +2663,7 @@
       "trust": "unverified",
       "addedAt": "2026-12-19T08:27:30Z",
       "updatedAt": "2026-12-19T08:19:50Z",
-      "repoStars": 47,
+      "repoStars": 48,
       "repoPushedAt": "2026-12-19T08:19:50Z",
       "sourceUrl": "https://github.com/ScriptingApp/Community-Scripts/tree/main/sources/%E6%96%87%E4%BB%B6%E4%BC%A0%E8%BE%93%E5%8A%A9%E6%89%8B"
     },
@@ -2520,7 +2696,7 @@
       "trust": "unverified",
       "addedAt": "2026-12-19T08:27:30Z",
       "updatedAt": "2026-12-19T08:19:50Z",
-      "repoStars": 47,
+      "repoStars": 48,
       "repoPushedAt": "2026-12-19T08:19:50Z",
       "sourceUrl": "https://github.com/ScriptingApp/Community-Scripts/tree/main/sources/%E9%9A%8F%E6%9C%BA%E9%85%8D%E8%89%B2"
     },
@@ -2554,7 +2730,7 @@
       "trust": "unverified",
       "addedAt": "2026-12-19T08:27:30Z",
       "updatedAt": "2026-12-19T08:19:50Z",
-      "repoStars": 47,
+      "repoStars": 48,
       "repoPushedAt": "2026-12-19T08:19:50Z",
       "sourceUrl": "https://github.com/ScriptingApp/Community-Scripts/tree/main/sources/%E8%AE%A1%E7%AE%97%E5%99%A8%E9%94%AE%E7%9B%98"
     },
@@ -2588,7 +2764,7 @@
       "trust": "unverified",
       "addedAt": "2026-12-19T08:27:30Z",
       "updatedAt": "2026-12-19T08:19:50Z",
-      "repoStars": 47,
+      "repoStars": 48,
       "repoPushedAt": "2026-12-19T08:19:50Z",
       "sourceUrl": "https://github.com/ScriptingApp/Community-Scripts/tree/main/sources/%E4%B8%8A%E9%87%91%E6%89%80%E9%87%91%E4%BB%B7"
     },
@@ -2621,7 +2797,7 @@
       "trust": "unverified",
       "addedAt": "2026-12-19T08:27:30Z",
       "updatedAt": "2026-12-19T08:19:50Z",
-      "repoStars": 47,
+      "repoStars": 48,
       "repoPushedAt": "2026-12-19T08:19:50Z",
       "sourceUrl": "https://github.com/ScriptingApp/Community-Scripts/tree/main/sources/%E5%B8%B8%E7%94%A8%E8%AF%AD%E7%AE%A1%E7%90%86%E5%99%A8"
     },
@@ -2654,7 +2830,7 @@
       "trust": "unverified",
       "addedAt": "2026-12-19T08:27:30Z",
       "updatedAt": "2026-12-19T08:19:50Z",
-      "repoStars": 47,
+      "repoStars": 48,
       "repoPushedAt": "2026-12-19T08:19:50Z",
       "sourceUrl": "https://github.com/ScriptingApp/Community-Scripts/tree/main/sources/%E5%86%99%E4%BD%9C%E5%8A%A9%E6%89%8B"
     },
@@ -2688,7 +2864,7 @@
       "trust": "unverified",
       "addedAt": "2026-12-19T08:27:30Z",
       "updatedAt": "2026-12-19T08:19:50Z",
-      "repoStars": 47,
+      "repoStars": 48,
       "repoPushedAt": "2026-12-19T08:19:50Z",
       "sourceUrl": "https://github.com/ScriptingApp/Community-Scripts/tree/main/sources/%E5%BD%A9%E7%A5%A8"
     },
@@ -2720,7 +2896,7 @@
       "trust": "unverified",
       "addedAt": "2026-12-19T08:27:30Z",
       "updatedAt": "2026-12-19T08:19:50Z",
-      "repoStars": 47,
+      "repoStars": 48,
       "repoPushedAt": "2026-12-19T08:19:50Z",
       "sourceUrl": "https://github.com/ScriptingApp/Community-Scripts/tree/main/sources/%E5%AA%92%E4%BD%93%E5%B7%A5%E5%85%B7"
     },
@@ -2752,7 +2928,7 @@
       "trust": "unverified",
       "addedAt": "2026-12-19T08:27:30Z",
       "updatedAt": "2026-12-19T08:19:50Z",
-      "repoStars": 47,
+      "repoStars": 48,
       "repoPushedAt": "2026-12-19T08:19:50Z",
       "sourceUrl": "https://github.com/ScriptingApp/Community-Scripts/tree/main/sources/Cloud%20Searcher"
     },
@@ -2786,7 +2962,7 @@
       "trust": "unverified",
       "addedAt": "2026-12-19T08:27:30Z",
       "updatedAt": "2026-12-19T08:19:50Z",
-      "repoStars": 47,
+      "repoStars": 48,
       "repoPushedAt": "2026-12-19T08:19:50Z",
       "sourceUrl": "https://github.com/ScriptingApp/Community-Scripts/tree/main/sources/Cloudflare%20Panel"
     },
@@ -2820,7 +2996,7 @@
       "trust": "unverified",
       "addedAt": "2026-12-19T08:27:30Z",
       "updatedAt": "2026-12-19T08:19:50Z",
-      "repoStars": 47,
+      "repoStars": 48,
       "repoPushedAt": "2026-12-19T08:19:50Z",
       "sourceUrl": "https://github.com/ScriptingApp/Community-Scripts/tree/main/sources/Codex%20Panel"
     },
@@ -2854,7 +3030,7 @@
       "trust": "unverified",
       "addedAt": "2026-12-19T08:27:30Z",
       "updatedAt": "2026-12-19T08:19:50Z",
-      "repoStars": 47,
+      "repoStars": 48,
       "repoPushedAt": "2026-12-19T08:19:50Z",
       "sourceUrl": "https://github.com/ScriptingApp/Community-Scripts/tree/main/sources/Colorful%20Clouds"
     },
@@ -2887,7 +3063,7 @@
       "trust": "unverified",
       "addedAt": "2026-12-19T08:27:30Z",
       "updatedAt": "2026-12-19T08:19:50Z",
-      "repoStars": 47,
+      "repoStars": 48,
       "repoPushedAt": "2026-12-19T08:19:50Z",
       "sourceUrl": "https://github.com/ScriptingApp/Community-Scripts/tree/main/sources/Continue%20In%20Foreground%20Test"
     },
@@ -2921,7 +3097,7 @@
       "trust": "unverified",
       "addedAt": "2026-12-19T08:27:30Z",
       "updatedAt": "2026-12-19T08:19:50Z",
-      "repoStars": 47,
+      "repoStars": 48,
       "repoPushedAt": "2026-12-19T08:19:50Z",
       "sourceUrl": "https://github.com/ScriptingApp/Community-Scripts/tree/main/sources/Docker%E9%9D%A2%E6%9D%BF"
     },
@@ -2953,7 +3129,7 @@
       "trust": "unverified",
       "addedAt": "2026-12-19T08:27:30Z",
       "updatedAt": "2026-12-19T08:19:50Z",
-      "repoStars": 47,
+      "repoStars": 48,
       "repoPushedAt": "2026-12-19T08:19:50Z",
       "sourceUrl": "https://github.com/ScriptingApp/Community-Scripts/tree/main/sources/Gist"
     },
@@ -2987,7 +3163,7 @@
       "trust": "unverified",
       "addedAt": "2026-12-19T08:27:30Z",
       "updatedAt": "2026-12-19T08:19:50Z",
-      "repoStars": 47,
+      "repoStars": 48,
       "repoPushedAt": "2026-12-19T08:19:50Z",
       "sourceUrl": "https://github.com/ScriptingApp/Community-Scripts/tree/main/sources/Goldapi%E9%87%91%E4%BB%B7"
     },
@@ -3024,7 +3200,7 @@
       "trust": "unverified",
       "addedAt": "2026-12-19T08:27:30Z",
       "updatedAt": "2026-12-19T08:19:50Z",
-      "repoStars": 47,
+      "repoStars": 48,
       "repoPushedAt": "2026-12-19T08:19:50Z",
       "sourceUrl": "https://github.com/ScriptingApp/Community-Scripts/tree/main/sources/Health%20Center"
     },
@@ -3055,7 +3231,7 @@
       "trust": "unverified",
       "addedAt": "2026-12-19T08:27:30Z",
       "updatedAt": "2026-12-19T08:19:50Z",
-      "repoStars": 47,
+      "repoStars": 48,
       "repoPushedAt": "2026-12-19T08:19:50Z",
       "sourceUrl": "https://github.com/ScriptingApp/Community-Scripts/tree/main/sources/Iconset%20Helper"
     },
@@ -3088,7 +3264,7 @@
       "trust": "unverified",
       "addedAt": "2026-12-19T08:27:30Z",
       "updatedAt": "2026-12-19T08:19:50Z",
-      "repoStars": 47,
+      "repoStars": 48,
       "repoPushedAt": "2026-12-19T08:19:50Z",
       "sourceUrl": "https://github.com/ScriptingApp/Community-Scripts/tree/main/sources/Imperial%20Dating%20System"
     },
@@ -3140,7 +3316,7 @@
       "trust": "unverified",
       "addedAt": "2026-12-19T08:27:30Z",
       "updatedAt": "2026-12-19T08:19:50Z",
-      "repoStars": 47,
+      "repoStars": 48,
       "repoPushedAt": "2026-12-19T08:19:50Z",
       "sourceUrl": "https://github.com/ScriptingApp/Community-Scripts/tree/main/sources/IPA-Tool"
     },
@@ -3172,7 +3348,7 @@
       "trust": "unverified",
       "addedAt": "2026-12-19T08:27:30Z",
       "updatedAt": "2026-12-19T08:19:50Z",
-      "repoStars": 47,
+      "repoStars": 48,
       "repoPushedAt": "2026-12-19T08:19:50Z",
       "sourceUrl": "https://github.com/ScriptingApp/Community-Scripts/tree/main/sources/Music"
     },
@@ -3207,7 +3383,7 @@
       "trust": "unverified",
       "addedAt": "2026-12-19T08:27:30Z",
       "updatedAt": "2026-12-19T08:19:50Z",
-      "repoStars": 47,
+      "repoStars": 48,
       "repoPushedAt": "2026-12-19T08:19:50Z",
       "sourceUrl": "https://github.com/ScriptingApp/Community-Scripts/tree/main/sources/Netlify%20Panel"
     },
@@ -3238,7 +3414,7 @@
       "trust": "unverified",
       "addedAt": "2026-12-19T08:27:30Z",
       "updatedAt": "2026-12-19T08:19:50Z",
-      "repoStars": 47,
+      "repoStars": 48,
       "repoPushedAt": "2026-12-19T08:19:50Z",
       "sourceUrl": "https://github.com/ScriptingApp/Community-Scripts/tree/main/sources/openapi-to-llm-text"
     },
@@ -3269,7 +3445,7 @@
       "trust": "unverified",
       "addedAt": "2026-12-19T08:27:30Z",
       "updatedAt": "2026-12-19T08:19:50Z",
-      "repoStars": 47,
+      "repoStars": 48,
       "repoPushedAt": "2026-12-19T08:19:50Z",
       "sourceUrl": "https://github.com/ScriptingApp/Community-Scripts/tree/main/sources/PTY"
     },
@@ -3303,7 +3479,7 @@
       "trust": "unverified",
       "addedAt": "2026-12-19T08:27:30Z",
       "updatedAt": "2026-12-19T08:19:50Z",
-      "repoStars": 47,
+      "repoStars": 48,
       "repoPushedAt": "2026-12-19T08:19:50Z",
       "sourceUrl": "https://github.com/ScriptingApp/Community-Scripts/tree/main/sources/RSS"
     },
@@ -3336,7 +3512,7 @@
       "trust": "unverified",
       "addedAt": "2026-12-19T08:27:30Z",
       "updatedAt": "2026-12-19T08:19:50Z",
-      "repoStars": 47,
+      "repoStars": 48,
       "repoPushedAt": "2026-12-19T08:19:50Z",
       "sourceUrl": "https://github.com/ScriptingApp/Community-Scripts/tree/main/sources/Script%20Launchpad"
     },
@@ -3375,7 +3551,7 @@
       "trust": "unverified",
       "addedAt": "2026-12-19T08:27:30Z",
       "updatedAt": "2026-12-19T08:19:50Z",
-      "repoStars": 47,
+      "repoStars": 48,
       "repoPushedAt": "2026-12-19T08:19:50Z",
       "sourceUrl": "https://github.com/ScriptingApp/Community-Scripts/tree/main/sources/Scripting%20MeloX"
     },
@@ -3410,7 +3586,7 @@
       "trust": "unverified",
       "addedAt": "2026-12-19T08:27:30Z",
       "updatedAt": "2026-12-19T08:19:50Z",
-      "repoStars": 47,
+      "repoStars": 48,
       "repoPushedAt": "2026-12-19T08:19:50Z",
       "sourceUrl": "https://github.com/ScriptingApp/Community-Scripts/tree/main/sources/Scripting%20Music"
     },
@@ -3441,7 +3617,7 @@
       "trust": "unverified",
       "addedAt": "2026-12-19T08:27:30Z",
       "updatedAt": "2026-12-19T08:19:50Z",
-      "repoStars": 47,
+      "repoStars": 48,
       "repoPushedAt": "2026-12-19T08:19:50Z",
       "sourceUrl": "https://github.com/ScriptingApp/Community-Scripts/tree/main/sources/SF%20Symbol%207"
     },
@@ -3476,7 +3652,7 @@
       "trust": "unverified",
       "addedAt": "2026-12-19T08:27:30Z",
       "updatedAt": "2026-12-19T08:19:50Z",
-      "repoStars": 47,
+      "repoStars": 48,
       "repoPushedAt": "2026-12-19T08:19:50Z",
       "sourceUrl": "https://github.com/ScriptingApp/Community-Scripts/tree/main/sources/SnippetIntent%20Test"
     },
@@ -3507,7 +3683,7 @@
       "trust": "unverified",
       "addedAt": "2026-12-19T08:27:30Z",
       "updatedAt": "2026-12-19T08:19:50Z",
-      "repoStars": 47,
+      "repoStars": 48,
       "repoPushedAt": "2026-12-19T08:19:50Z",
       "sourceUrl": "https://github.com/ScriptingApp/Community-Scripts/tree/main/sources/test"
     },
@@ -3541,7 +3717,7 @@
       "trust": "unverified",
       "addedAt": "2026-12-19T08:27:30Z",
       "updatedAt": "2026-12-19T08:19:50Z",
-      "repoStars": 47,
+      "repoStars": 48,
       "repoPushedAt": "2026-12-19T08:19:50Z",
       "sourceUrl": "https://github.com/ScriptingApp/Community-Scripts/tree/main/sources/Testfight"
     },
@@ -3574,7 +3750,7 @@
       "trust": "unverified",
       "addedAt": "2026-12-19T08:27:30Z",
       "updatedAt": "2026-12-19T08:19:50Z",
-      "repoStars": 47,
+      "repoStars": 48,
       "repoPushedAt": "2026-12-19T08:19:50Z",
       "sourceUrl": "https://github.com/ScriptingApp/Community-Scripts/tree/main/sources/TestFlight%E9%AD%94%E6%B3%95%E6%94%BB%E5%87%BB"
     },
@@ -3608,7 +3784,7 @@
       "trust": "unverified",
       "addedAt": "2026-12-19T08:27:30Z",
       "updatedAt": "2026-12-19T08:19:50Z",
-      "repoStars": 47,
+      "repoStars": 48,
       "repoPushedAt": "2026-12-19T08:19:50Z",
       "sourceUrl": "https://github.com/ScriptingApp/Community-Scripts/tree/main/sources/Twelvedata%E9%87%91%E4%BB%B7"
     },
@@ -3642,7 +3818,7 @@
       "trust": "unverified",
       "addedAt": "2026-12-19T08:27:30Z",
       "updatedAt": "2026-12-19T08:19:50Z",
-      "repoStars": 47,
+      "repoStars": 48,
       "repoPushedAt": "2026-12-19T08:19:50Z",
       "sourceUrl": "https://github.com/ScriptingApp/Community-Scripts/tree/main/sources/URL%20Scheme%20%E5%90%AF%E5%8A%A8%E5%8F%B0"
     },
@@ -3677,7 +3853,7 @@
       "trust": "unverified",
       "addedAt": "2026-12-19T08:27:30Z",
       "updatedAt": "2026-12-19T08:19:50Z",
-      "repoStars": 47,
+      "repoStars": 48,
       "repoPushedAt": "2026-12-19T08:19:50Z",
       "sourceUrl": "https://github.com/ScriptingApp/Community-Scripts/tree/main/sources/Vercel%20Panel"
     },
@@ -3712,7 +3888,7 @@
       "trust": "unverified",
       "addedAt": "2026-12-19T08:27:30Z",
       "updatedAt": "2026-12-19T08:19:50Z",
-      "repoStars": 47,
+      "repoStars": 48,
       "repoPushedAt": "2026-12-19T08:19:50Z",
       "sourceUrl": "https://github.com/ScriptingApp/Community-Scripts/tree/main/sources/Weibo"
     },
@@ -3746,9 +3922,83 @@
       "trust": "unverified",
       "addedAt": "2026-12-19T08:27:30Z",
       "updatedAt": "2026-12-19T08:19:50Z",
-      "repoStars": 47,
+      "repoStars": 48,
       "repoPushedAt": "2026-12-19T08:19:50Z",
       "sourceUrl": "https://github.com/ScriptingApp/Community-Scripts/tree/main/sources/Widget%20Animation%20Demo"
+    },
+    {
+      "slug": "testflight-magic",
+      "name": "TestFlight Magic - Remote Loopback",
+      "localizedNames": {
+        "en": "TestFlight Magic - Remote Loopback",
+        "zh": "TestFlight魔法攻击-远程回环版"
+      },
+      "summary": {
+        "en": "Launch TestFlight with a custom ServerRoot through a pure-TypeScript RSD tunnel and a Tailscale remote loopback. Requires a self-hosted loopback reflector and an existing or importable device pairing.",
+        "zh": "通过纯 TypeScript RSD 隧道与 Tailscale 远程回环，以自定义 ServerRoot 启动 TestFlight。需要自备回环反射端，并已有或可导入设备配对记录。"
+      },
+      "icon": {
+        "symbol": "paperplane.fill",
+        "color": "#007AFF"
+      },
+      "author": {
+        "name": "Tempoit",
+        "github": "Tempoit",
+        "url": "https://github.com/Tempoit"
+      },
+      "version": "1.0.0",
+      "path": ".",
+      "repo": "Tempoit/testflight-magic",
+      "ref": "main",
+      "sha256": "a59d708a92ad29cc61548be3f319a74e2ed5de009adf6cf0f741ded5aa718e77",
+      "capabilities": [
+        "intent"
+      ],
+      "permissions": [
+        "localDevVPN"
+      ],
+      "tags": [],
+      "license": "NOASSERTION",
+      "trust": "unverified",
+      "addedAt": "2026-12-21T17:09:02Z",
+      "updatedAt": "2026-12-21T16:09:44Z",
+      "repoStars": 1,
+      "repoPushedAt": "2026-12-21T16:09:44Z",
+      "sourceUrl": "https://github.com/Tempoit/testflight-magic"
+    },
+    {
+      "slug": "asmr-one-scripting",
+      "name": "ASMR One",
+      "localizedNames": {
+        "zh": "ASMR One"
+      },
+      "summary": {
+        "en": "An asmr.one client: streaming and offline downloads, subtitles, sleep timer, playback speed, listening stats, custom themes, WebDAV sync and update checks. Runs on iPhone, iPad and macOS.",
+        "zh": "asmr.one 客户端：串流与离线下载、字幕、睡眠定时与倍速、口味统计、自定义主题色、WebDAV 同步、启动检查更新；支持 macOS 桌面"
+      },
+      "icon": {
+        "symbol": "headphones",
+        "color": "rgba(255, 92, 141, 1)"
+      },
+      "author": {
+        "name": "Mayntya",
+        "github": "Mayntya"
+      },
+      "version": "2.4.1",
+      "path": ".",
+      "repo": "Mayntya/asmr-one-scripting",
+      "ref": "main",
+      "sha256": "37fa058d331a3fec4290a4521d48b0c077f889f5197274e8d547612c509dda08",
+      "capabilities": [],
+      "permissions": [],
+      "tags": [],
+      "license": "MIT",
+      "trust": "unverified",
+      "addedAt": "2026-12-21T17:09:02Z",
+      "updatedAt": "2026-12-21T14:36:07Z",
+      "repoStars": 0,
+      "repoPushedAt": "2026-12-21T14:36:07Z",
+      "sourceUrl": "https://github.com/Mayntya/asmr-one-scripting"
     },
     {
       "slug": "cia-dropper",
@@ -3783,9 +4033,9 @@
       "license": "MIT",
       "trust": "unverified",
       "addedAt": "2026-12-20T17:42:23Z",
-      "updatedAt": "2026-12-20T18:17:44Z",
+      "updatedAt": "2026-12-21T14:50:45Z",
       "repoStars": 0,
-      "repoPushedAt": "2026-12-20T18:17:44Z",
+      "repoPushedAt": "2026-12-21T14:50:45Z",
       "contributors": [
         {
           "name": "socksprox — SFYGameTransferrer (inspiration)",
@@ -3834,9 +4084,9 @@
       "license": "MIT",
       "trust": "unverified",
       "addedAt": "2026-12-20T17:42:23Z",
-      "updatedAt": "2026-12-20T18:17:44Z",
+      "updatedAt": "2026-12-21T14:50:45Z",
       "repoStars": 0,
-      "repoPushedAt": "2026-12-20T18:17:44Z",
+      "repoPushedAt": "2026-12-21T14:50:45Z",
       "sourceUrl": "https://github.com/Yswag/Scripting/tree/main/fairdecrypt"
     },
     {
@@ -3871,10 +4121,118 @@
       "license": "MIT",
       "trust": "unverified",
       "addedAt": "2026-12-20T17:42:23Z",
-      "updatedAt": "2026-12-20T18:17:44Z",
+      "updatedAt": "2026-12-21T14:50:45Z",
       "repoStars": 0,
-      "repoPushedAt": "2026-12-20T18:17:44Z",
+      "repoPushedAt": "2026-12-21T14:50:45Z",
       "sourceUrl": "https://github.com/Yswag/Scripting/tree/main/guyso"
+    },
+    {
+      "slug": "hamletroyophelia-vtuber-music",
+      "name": "VTuber Music",
+      "localizedNames": {},
+      "summary": {
+        "en": "中：浏览 VTuber 音乐动态，播放歌回、MV、歌单与电台；查看艺人发行、资料库、音乐排行和趋势。 EN: Explore VTuber music, ka…"
+      },
+      "icon": {
+        "symbol": "music.note",
+        "color": "#D90825"
+      },
+      "author": {
+        "name": "Scripting User"
+      },
+      "version": "3.0.0",
+      "path": "scripts/vtuber-music",
+      "repo": "hamletroyophelia/VTuber-Scripting",
+      "ref": "main",
+      "sha256": "6be7697d835607af15c5f24fcc88306c5e9fdc3aa3205ff8ee6a6c73ce7bf44c",
+      "capabilities": [],
+      "permissions": [],
+      "tags": [
+        "vtuber",
+        "music"
+      ],
+      "license": "NOASSERTION",
+      "trust": "unverified",
+      "addedAt": "2026-12-21T17:09:02Z",
+      "updatedAt": "2026-12-21T15:58:27Z",
+      "repoStars": 0,
+      "repoPushedAt": "2026-12-21T15:58:27Z",
+      "sourceUrl": "https://github.com/hamletroyophelia/VTuber-Scripting/tree/main/scripts/vtuber-music"
+    },
+    {
+      "slug": "hamletroyophelia-vtuber-now",
+      "name": "VTuber Now",
+      "localizedNames": {
+        "zh": "VTuber Now",
+        "ja": "VTuber Now"
+      },
+      "summary": {
+        "en": "Browse VTuber live streams, schedules, archives, videos and multilingual clips, with in-app playback and source discovery.",
+        "zh": "查看 VTuber 直播、预告、回放、视频与多语切片，在脚本内观看并双向查找片源。",
+        "ja": "配信、予定、アーカイブ、動画、切り抜きをアプリ内で再生。"
+      },
+      "icon": {
+        "symbol": "play.tv.fill",
+        "color": "#2FBFE6"
+      },
+      "author": {
+        "name": "Scripting User"
+      },
+      "version": "2.0.0",
+      "path": "scripts/vtuber-now",
+      "repo": "hamletroyophelia/VTuber-Scripting",
+      "ref": "main",
+      "sha256": "e20d75abcadf4a34ca9b267cf8e30aa5200f9d3b172fd15407812e9e75ba7ce0",
+      "capabilities": [
+        "widget"
+      ],
+      "permissions": [],
+      "tags": [
+        "vtuber",
+        "live",
+        "widget"
+      ],
+      "license": "NOASSERTION",
+      "trust": "unverified",
+      "addedAt": "2026-12-21T17:09:02Z",
+      "updatedAt": "2026-12-21T15:58:27Z",
+      "repoStars": 0,
+      "repoPushedAt": "2026-12-21T15:58:27Z",
+      "sourceUrl": "https://github.com/hamletroyophelia/VTuber-Scripting/tree/main/scripts/vtuber-now"
+    },
+    {
+      "slug": "json-workbench",
+      "name": "JSON Workbench",
+      "localizedNames": {
+        "zh": "JSON 工作台"
+      },
+      "summary": {
+        "zh": "本地 JSON 工作台：精确定位错误行列并校验 JSON，支持格式化、压缩、键名排序、字符串转义与反转义，一键复制结果，全程离线。",
+        "en": "A local JSON workbench: validate JSON with exact line and column positions, format, minify, sort keys, escape or unescape strings and copy the result — fully offline on device."
+      },
+      "icon": {
+        "symbol": "curlybraces",
+        "color": "rgba(10, 132, 255, 1)"
+      },
+      "author": {
+        "name": "xqqhygmh8v-rgb",
+        "github": "xqqhygmh8v-rgb"
+      },
+      "version": "1.0.0",
+      "path": ".",
+      "repo": "xqqhygmh8v-rgb/json-workbench",
+      "ref": "main",
+      "sha256": "6a716ef0a0eaa8be691990daee7ca09b575b02517fe264da803d9fc244d7cb93",
+      "capabilities": [],
+      "permissions": [],
+      "tags": [],
+      "license": "MIT",
+      "trust": "unverified",
+      "addedAt": "2026-12-21T17:09:02Z",
+      "updatedAt": "2026-12-21T11:33:23Z",
+      "repoStars": 0,
+      "repoPushedAt": "2026-12-21T11:33:23Z",
+      "sourceUrl": "https://github.com/xqqhygmh8v-rgb/json-workbench"
     },
     {
       "slug": "rich4",
@@ -3904,10 +4262,48 @@
       "license": "MIT",
       "trust": "unverified",
       "addedAt": "2026-12-20T17:42:23Z",
-      "updatedAt": "2026-12-20T18:17:44Z",
+      "updatedAt": "2026-12-21T14:50:45Z",
       "repoStars": 0,
-      "repoPushedAt": "2026-12-20T18:17:44Z",
+      "repoPushedAt": "2026-12-21T14:50:45Z",
       "sourceUrl": "https://github.com/Yswag/Scripting/tree/main/rich4"
+    },
+    {
+      "slug": "save-it",
+      "name": "Save It",
+      "localizedNames": {
+        "zh": "幫我存",
+        "en": "Save It"
+      },
+      "summary": {
+        "zh": "把 Telegram 訊息連結轉存到收藏或指定的對話",
+        "en": "Save Telegram message links to Saved Messages or a chat you choose"
+      },
+      "icon": {
+        "symbol": "paperplane.fill",
+        "color": "rgba(238, 92, 98,1)"
+      },
+      "author": {
+        "name": "ykusu"
+      },
+      "version": "1.0.0",
+      "path": "save-it",
+      "repo": "Yswag/Scripting",
+      "ref": "main",
+      "sha256": "299444efa3e61752a48f5f7e2fa181720bc10dbaa8aefd27aff5c7fb9ceb3a18",
+      "capabilities": [],
+      "permissions": [],
+      "tags": [
+        "telegram",
+        "save",
+        "utility"
+      ],
+      "license": "MIT",
+      "trust": "unverified",
+      "addedAt": "2026-12-21T17:09:02Z",
+      "updatedAt": "2026-12-21T14:50:45Z",
+      "repoStars": 0,
+      "repoPushedAt": "2026-12-21T14:50:45Z",
+      "sourceUrl": "https://github.com/Yswag/Scripting/tree/main/save-it"
     },
     {
       "slug": "sideinstaller",
@@ -3941,9 +4337,9 @@
       "license": "MIT",
       "trust": "unverified",
       "addedAt": "2026-12-20T17:42:23Z",
-      "updatedAt": "2026-12-20T18:17:44Z",
+      "updatedAt": "2026-12-21T14:50:45Z",
       "repoStars": 0,
-      "repoPushedAt": "2026-12-20T18:17:44Z",
+      "repoPushedAt": "2026-12-21T14:50:45Z",
       "sourceUrl": "https://github.com/Yswag/Scripting/tree/main/sideinstaller"
     },
     {
@@ -3986,9 +4382,9 @@
       "license": "MIT",
       "trust": "unverified",
       "addedAt": "2026-12-20T21:28:45Z",
-      "updatedAt": "2026-12-20T18:17:44Z",
+      "updatedAt": "2026-12-21T14:50:45Z",
       "repoStars": 0,
-      "repoPushedAt": "2026-12-20T18:17:44Z",
+      "repoPushedAt": "2026-12-21T14:50:45Z",
       "sourceUrl": "https://github.com/Yswag/Scripting/tree/main/vesper"
     },
     {
@@ -4025,9 +4421,9 @@
       "license": "MIT",
       "trust": "unverified",
       "addedAt": "2026-12-20T21:28:45Z",
-      "updatedAt": "2026-12-20T18:17:44Z",
+      "updatedAt": "2026-12-21T14:50:45Z",
       "repoStars": 0,
-      "repoPushedAt": "2026-12-20T18:17:44Z",
+      "repoPushedAt": "2026-12-21T14:50:45Z",
       "sourceUrl": "https://github.com/Yswag/Scripting/tree/main/yobi"
     }
   ]
