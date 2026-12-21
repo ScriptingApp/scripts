@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
-  "version": 22,
-  "generatedAt": "2026-12-21T07:07:59Z",
-  "officialUpdatedAt": "2026-12-20T17:00:57Z",
+  "version": 23,
+  "generatedAt": "2026-12-21T16:25:45Z",
+  "officialUpdatedAt": "2026-12-21T16:25:45Z",
   "name": "Scripting App Scripts",
   "homepage": "https://scripting.fun",
   "discover": {
@@ -44,9 +44,9 @@
       "tags": [],
       "license": "GPL-3.0-only",
       "trust": "official",
-      "reviewedAt": "2026-12-20T17:00:57Z",
-      "addedAt": "2026-12-20T17:00:57Z",
-      "updatedAt": "2026-12-20T17:00:57Z",
+      "reviewedAt": "2026-12-21T16:25:45Z",
+      "addedAt": "2026-12-21T16:25:45Z",
+      "updatedAt": "2026-12-21T16:25:45Z",
       "sourceUrl": "https://github.com/ScriptingApp/scripts/tree/main/Apply%20Scripting%20TestFlight"
     },
     {
@@ -87,9 +87,9 @@
       "tags": [],
       "license": "GPL-3.0-only",
       "trust": "official",
-      "reviewedAt": "2026-12-20T17:00:57Z",
-      "addedAt": "2026-12-20T17:00:57Z",
-      "updatedAt": "2026-12-20T17:00:57Z",
+      "reviewedAt": "2026-12-21T16:25:45Z",
+      "addedAt": "2026-12-21T16:25:45Z",
+      "updatedAt": "2026-12-21T16:25:45Z",
       "sourceUrl": "https://github.com/ScriptingApp/scripts/tree/main/Baby%20Feed%20Tracker"
     },
     {
@@ -123,9 +123,9 @@
       "tags": [],
       "license": "GPL-3.0-only",
       "trust": "official",
-      "reviewedAt": "2026-12-20T17:00:57Z",
-      "addedAt": "2026-12-20T17:00:57Z",
-      "updatedAt": "2026-12-20T17:00:57Z",
+      "reviewedAt": "2026-12-21T16:25:45Z",
+      "addedAt": "2026-12-21T16:25:45Z",
+      "updatedAt": "2026-12-21T16:25:45Z",
       "sourceUrl": "https://github.com/ScriptingApp/scripts/tree/main/Border%20Beam"
     },
     {
@@ -178,9 +178,9 @@
       "tags": [],
       "license": "GPL-3.0-only",
       "trust": "official",
-      "reviewedAt": "2026-12-20T17:00:57Z",
-      "addedAt": "2026-12-20T17:00:57Z",
-      "updatedAt": "2026-12-20T17:00:57Z",
+      "reviewedAt": "2026-12-21T16:25:45Z",
+      "addedAt": "2026-12-21T16:25:45Z",
+      "updatedAt": "2026-12-21T16:25:45Z",
       "sourceUrl": "https://github.com/ScriptingApp/scripts/tree/main/Loopback"
     },
     {
@@ -218,9 +218,9 @@
       "tags": [],
       "license": "MIT",
       "trust": "official",
-      "reviewedAt": "2026-12-20T17:00:57Z",
-      "addedAt": "2026-12-20T17:00:57Z",
-      "updatedAt": "2026-12-20T17:00:57Z",
+      "reviewedAt": "2026-12-21T16:25:45Z",
+      "addedAt": "2026-12-21T16:25:45Z",
+      "updatedAt": "2026-12-21T16:25:45Z",
       "sourceUrl": "https://github.com/ScriptingApp/scripts/tree/main/Redact"
     },
     {
@@ -244,11 +244,11 @@
       "contributors": [],
       "version": "1.2.1",
       "path": "Script Library",
-      "sha256": "f7c31f50c5132f2f820805d7b709f3b8337d7dacc65fba8fec37ccd34e4d6f99",
+      "sha256": "4f46870847415d68da760467e94dd2c2d378946111f091419dff50f37c6d0216",
       "package": {
         "url": "https://github.com/ScriptingApp/scripts/releases/latest/download/script-library.scripting",
-        "sha256": "68c3e4be9ad6a6130e16950b42ca95dde5bd591e18f251bfc741298ab64db24a",
-        "size": 32344
+        "sha256": "8f753562843b53994fda67b14dead806ab56f60d2d8c03a8bcddcfa218b0742f",
+        "size": 36042
       },
       "capabilities": [
         "home_screen"
@@ -257,9 +257,9 @@
       "tags": [],
       "license": "GPL-3.0-only",
       "trust": "official",
-      "reviewedAt": "2026-12-20T17:00:57Z",
-      "addedAt": "2026-12-20T17:00:57Z",
-      "updatedAt": "2026-12-20T17:00:57Z",
+      "reviewedAt": "2026-12-21T16:25:45Z",
+      "addedAt": "2026-12-21T16:25:45Z",
+      "updatedAt": "2026-12-21T16:25:45Z",
       "sourceUrl": "https://github.com/ScriptingApp/scripts/tree/main/Script%20Library"
     },
     {
@@ -298,9 +298,9 @@
       "tags": [],
       "license": "GPL-3.0-only",
       "trust": "official",
-      "reviewedAt": "2026-12-20T17:00:57Z",
-      "addedAt": "2026-12-20T17:00:57Z",
-      "updatedAt": "2026-12-20T17:00:57Z",
+      "reviewedAt": "2026-12-21T16:25:45Z",
+      "addedAt": "2026-12-21T16:25:45Z",
+      "updatedAt": "2026-12-21T16:25:45Z",
       "sourceUrl": "https://github.com/ScriptingApp/scripts/tree/main/Script%20Quick%20Search"
     },
     {
@@ -335,9 +335,9 @@
       "tags": [],
       "license": "GPL-3.0-only",
       "trust": "official",
-      "reviewedAt": "2026-12-20T17:00:57Z",
-      "addedAt": "2026-12-20T17:00:57Z",
-      "updatedAt": "2026-12-20T17:00:57Z",
+      "reviewedAt": "2026-12-21T16:25:45Z",
+      "addedAt": "2026-12-21T16:25:45Z",
+      "updatedAt": "2026-12-21T16:25:45Z",
       "sourceUrl": "https://github.com/ScriptingApp/scripts/tree/main/Video%20to%20Live%20Photo"
     },
     {
@@ -369,9 +369,9 @@
       "tags": [],
       "license": "GPL-3.0-only",
       "trust": "official",
-      "reviewedAt": "2026-12-20T17:00:57Z",
-      "addedAt": "2026-12-20T17:00:57Z",
-      "updatedAt": "2026-12-20T17:00:57Z",
+      "reviewedAt": "2026-12-21T16:25:45Z",
+      "addedAt": "2026-12-21T16:25:45Z",
+      "updatedAt": "2026-12-21T16:25:45Z",
       "sourceUrl": "https://github.com/ScriptingApp/scripts/tree/main/Xcode%20Localizable%20Translation"
     },
     {
