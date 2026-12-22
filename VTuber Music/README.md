@@ -64,14 +64,37 @@ The app fetches catalogs, artist information and music links from public pages a
 
 ## 页面截图 / Screenshots
 
-Mac 窗口实拍 · Captured on Mac at 402 × 874 pt.
+Mac Scripting 最新脚本测试副本截图；部分使用缓存及示例数据，播放界面仅展示布局。
 
-<img src="screenshots/0.jpg" width="220" alt="主页 Home" />
-<img src="screenshots/1.jpg" width="220" alt="艺人 Artists" />
-<img src="screenshots/2.jpg" width="220" alt="资料库 Library" />
-<img src="screenshots/3.jpg" width="220" alt="搜索 Search" />
-<img src="screenshots/4.jpg" width="220" alt="艺人详情 Artist" />
-<img src="screenshots/5.jpg" width="220" alt="发行详情 Release" />
+Screenshots from a test copy of the latest scripts in Mac Scripting. Some use cached or sample data; playback screens show layout only.
+
+| 新发现 · Discover | 年度下载榜 · Annual downloads | 发行详情 · Release details |
+|:---:|:---:|:---:|
+| <a href="screenshots/0.jpg"><img src="screenshots/0.jpg" width="256" alt="新发现 · Discover"></a> | <a href="screenshots/1.jpg"><img src="screenshots/1.jpg" width="256" alt="年度下载榜 · Annual downloads"></a> | <a href="screenshots/2.jpg"><img src="screenshots/2.jpg" width="256" alt="发行详情 · Release details"></a> |
+
+| 艺人名单 · Artists | 艺人主页 · Artist profile | 关注者 · Followers |
+|:---:|:---:|:---:|
+| <a href="screenshots/3.jpg"><img src="screenshots/3.jpg" width="256" alt="艺人名单 · Artists"></a> | <a href="screenshots/4.jpg"><img src="screenshots/4.jpg" width="256" alt="艺人主页 · Artist profile"></a> | <a href="screenshots/5.jpg"><img src="screenshots/5.jpg" width="256" alt="关注者 · Followers"></a> |
+
+| 每月听众 · Monthly listeners | 个人趋势 · Artist trend | 听众增量 · Listener growth |
+|:---:|:---:|:---:|
+| <a href="screenshots/6.jpg"><img src="screenshots/6.jpg" width="256" alt="每月听众 · Monthly listeners"></a> | <a href="screenshots/7.jpg"><img src="screenshots/7.jpg" width="256" alt="个人趋势 · Artist trend"></a> | <a href="screenshots/8.jpg"><img src="screenshots/8.jpg" width="256" alt="听众增量 · Listener growth"></a> |
+
+| 原创曲播放 · Original song plays | 探索艺人 · Explore artists | 搜索结果 · Search results |
+|:---:|:---:|:---:|
+| <a href="screenshots/9.jpg"><img src="screenshots/9.jpg" width="256" alt="原创曲播放 · Original song plays"></a> | <a href="screenshots/10.jpg"><img src="screenshots/10.jpg" width="256" alt="探索艺人 · Explore artists"></a> | <a href="screenshots/11.jpg"><img src="screenshots/11.jpg" width="256" alt="搜索结果 · Search results"></a> |
+
+| 已收藏 · Favorites | 浏览记录 · Recently viewed | 我的音乐 · My music |
+|:---:|:---:|:---:|
+| <a href="screenshots/12.jpg"><img src="screenshots/12.jpg" width="256" alt="已收藏 · Favorites"></a> | <a href="screenshots/13.jpg"><img src="screenshots/13.jpg" width="256" alt="浏览记录 · Recently viewed"></a> | <a href="screenshots/14.jpg"><img src="screenshots/14.jpg" width="256" alt="我的音乐 · My music"></a> |
+
+| 歌单详情 · Playlist | 播放器 · Player | 即将播放 · Up next |
+|:---:|:---:|:---:|
+| <a href="screenshots/15.jpg"><img src="screenshots/15.jpg" width="256" alt="歌单详情 · Playlist"></a> | <a href="screenshots/16.jpg"><img src="screenshots/16.jpg" width="256" alt="播放器 · Player"></a> | <a href="screenshots/17.jpg"><img src="screenshots/17.jpg" width="256" alt="即将播放 · Up next"></a> |
+
+| 迷你播放器 · Mini player | 播放队列 · Playback queue |
+|:---:|:---:|
+| <a href="screenshots/18.jpg"><img src="screenshots/18.jpg" width="256" alt="迷你播放器 · Mini player"></a> | <a href="screenshots/19.jpg"><img src="screenshots/19.jpg" width="256" alt="播放队列 · Playback queue"></a> |
 
 ## 数据来源与致谢 / Credits
 

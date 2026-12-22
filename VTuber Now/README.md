@@ -71,13 +71,33 @@ Availability depends on Holodex and the relevant video platforms. Follows and st
 
 ## 页面截图 / Screenshots
 
-Mac 窗口实拍 · Captured on Mac at 402 × 874 pt.
+Mac Scripting 最新脚本测试副本截图；部分使用缓存及示例数据，播放界面仅展示布局。
 
-<img src="screenshots/0.jpg" width="220" alt="首页 Home" />
-<img src="screenshots/1.jpg" width="220" alt="关注 Following" />
-<img src="screenshots/2.jpg" width="220" alt="成员 Members" />
-<img src="screenshots/4.jpg" width="220" alt="成员详情 Profile" />
-<img src="screenshots/5.jpg" width="220" alt="直播详情 Stream" />
+Screenshots from a test copy of the latest scripts in Mac Scripting. Some use cached or sample data; playback screens show layout only.
+
+| 首页 · Home | 正在直播 · Live now | 直播预告 · Upcoming |
+|:---:|:---:|:---:|
+| <a href="screenshots/0.jpg"><img src="screenshots/0.jpg" width="256" alt="首页 · Home"></a> | <a href="screenshots/1.jpg"><img src="screenshots/1.jpg" width="256" alt="正在直播 · Live now"></a> | <a href="screenshots/2.jpg"><img src="screenshots/2.jpg" width="256" alt="直播预告 · Upcoming"></a> |
+
+| 热门作品 · Trending | 直播回放 · Archives | 投稿视频 · Videos |
+|:---:|:---:|:---:|
+| <a href="screenshots/3.jpg"><img src="screenshots/3.jpg" width="256" alt="热门作品 · Trending"></a> | <a href="screenshots/4.jpg"><img src="screenshots/4.jpg" width="256" alt="直播回放 · Archives"></a> | <a href="screenshots/5.jpg"><img src="screenshots/5.jpg" width="256" alt="投稿视频 · Videos"></a> |
+
+| 中文烤肉 · Translated clips | 搜索 · Search | 直播详情 · Stream details |
+|:---:|:---:|:---:|
+| <a href="screenshots/6.jpg"><img src="screenshots/6.jpg" width="256" alt="中文烤肉 · Translated clips"></a> | <a href="screenshots/7.jpg"><img src="screenshots/7.jpg" width="256" alt="搜索 · Search"></a> | <a href="screenshots/8.jpg"><img src="screenshots/8.jpg" width="256" alt="直播详情 · Stream details"></a> |
+
+| 我的关注 · Following | 成员名单 · Members | 成员主页 · Member profile |
+|:---:|:---:|:---:|
+| <a href="screenshots/9.jpg"><img src="screenshots/9.jpg" width="256" alt="我的关注 · Following"></a> | <a href="screenshots/10.jpg"><img src="screenshots/10.jpg" width="256" alt="成员名单 · Members"></a> | <a href="screenshots/11.jpg"><img src="screenshots/11.jpg" width="256" alt="成员主页 · Member profile"></a> |
+
+| 订阅总榜 · Subscribers | 个人趋势 · Channel trend | 视频播放榜 · Video views |
+|:---:|:---:|:---:|
+| <a href="screenshots/12.jpg"><img src="screenshots/12.jpg" width="256" alt="订阅总榜 · Subscribers"></a> | <a href="screenshots/13.jpg"><img src="screenshots/13.jpg" width="256" alt="个人趋势 · Channel trend"></a> | <a href="screenshots/14.jpg"><img src="screenshots/14.jpg" width="256" alt="视频播放榜 · Video views"></a> |
+
+| 播放增量 · View growth | 直播场次 · Stream count | 直播时长 · Stream hours |
+|:---:|:---:|:---:|
+| <a href="screenshots/15.jpg"><img src="screenshots/15.jpg" width="256" alt="播放增量 · View growth"></a> | <a href="screenshots/16.jpg"><img src="screenshots/16.jpg" width="256" alt="直播场次 · Stream count"></a> | <a href="screenshots/17.jpg"><img src="screenshots/17.jpg" width="256" alt="直播时长 · Stream hours"></a> |
 
 ## 数据来源与致谢 / Credits
 
