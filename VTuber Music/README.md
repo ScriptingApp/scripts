@@ -1,10 +1,12 @@
 # VTuber Music
 
-[中文](#chinese) · [English](#english)
+[中文](#chinese) · [English](#english-start)
 
 <a id="chinese"></a>
 
 **中文** | 一站式浏览 VTuber 音乐动态、艺人与发行，并播放音乐内容。适用于 Scripting；支持 iPhone/iPad 与 Mac（通过 Scripting 运行）。
+
+<a id="english-start"></a>
 
 **English** | Browse VTuber music updates, artists and releases, and play music content in one place. Runs in Scripting on iPhone/iPad and Mac.
 

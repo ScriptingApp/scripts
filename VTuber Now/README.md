@@ -20,8 +20,8 @@ VTuber Now 汇集直播、预告、回放、投稿视频与多语切片，支持
 ### 成员
 搜索和筛选成员（全部、关注、直播中、已停更）；打开成员主页查看资料、频道及相关视频，并可关注或取消关注。频道排行可按订阅数或视频播放数查看，趋势取决于已有观测数据，缺失数据不会补零。
 
-### 发现 / 趋势
-浏览视频、回放与切片等内容；分类和推荐列表可用于发现相关片源，打开卡片进入播放器。
+### 成员排行
+在「成员」进入增长或直播排行，点击行展开趋势，点击头像打开成员主页。首页还提供热门和烤肉入口，可浏览相关视频与切片。
 
 ### 关注
 查看当前团体已关注成员的直播与预告，按栏目浏览回放、视频及切片。
@@ -54,8 +54,8 @@ Browse live and upcoming streams. Filter by status, member or followed creators,
 ### Members
 Search and filter members (all, followed, live, or inactive). Open a profile for member/channel details and related videos, and follow or unfollow. Channel rankings support subscriber and video-view metrics. Trends depend on available observations; missing values are not filled with zero.
 
-### Discover / Trends
-Explore videos, archives and clips through categories and recommendations. Open a card to play its source.
+### Member rankings
+Under Members, open Growth or Live rankings. Tap a row to expand its trend or tap an avatar to open the member profile. Home also offers Popular and Clips entries for discovering videos and clips.
 
 ### Following
 See live and upcoming streams from creators you follow in the selected organization. Browse their archives, videos and clips by category.
