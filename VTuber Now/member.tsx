@@ -124,7 +124,7 @@ export function IdolPage({ name, channelId, avatar, onChanged }: { name: string;
 
 
 function ClipperPage({name,channelId,avatar}:Credit){
-  return <ScrollView navigationTitle={name} navigationBarTitleDisplayMode="inline">
+  return <ScrollView toolbarVisibility={{visibility:"visible",bars:["navigationBar"]}} navigationTitle={name} navigationBarTitleDisplayMode="inline">
     <VStack spacing={14} padding={{vertical:14}}>
       <HStack spacing={10} padding={{horizontal:18}}>
         {!!avatar&&<Image imageUrl={avatar} resizable scaleToFill frame={{width:52,height:52}} clipShape="circle"/>}

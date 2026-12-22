@@ -115,8 +115,7 @@ function RelatedPage({initial}:{initial:Item}){
     viewer.play(item)
   }
   restoreIndex()
-  const [history,setHistory]=useState<Item[]>([initial])
-  const current=history[history.length-1]
+  const current=initial
   const [rows,setRows]=useState<Item[]>(()=>related(current))
   const [busy,setBusy]=useState(false)
   const [oldest,sort]=useState(false),[limit,show]=useState(24)
@@ -124,14 +123,6 @@ function RelatedPage({initial}:{initial:Item}){
   const [origin,setOrigin]=useState("")
   const [note,setNote]=useState("")
   const version=useRef(0)
-  function change(next:Item[]){
-    version.current++
-    show(24);languageSet("");setOrigin("");setNote("");setRows(related(next[next.length-1]));setHistory(next)
-  }
-  function focus(item:Item){
-    const i=history.findIndex(v=>v.id===item.id)
-    change(i<0?[...history,item]:history.slice(0,i+1))
-  }
   async function load(more=false){
     const ticket=++version.current
     const active=()=>version.current===ticket
@@ -201,14 +192,13 @@ function RelatedPage({initial}:{initial:Item}){
             <Button buttonStyle="plain" action={()=>play(r)}><Text frame={{maxWidth:"infinity",minHeight:30,alignment:"leading"}} contentShape="rect" font={14} fontWeight="semibold" lineLimit={2} multilineTextAlignment="leading">{r.title}</Text></Button>
             {!r.uncertain&&r.author?<CreditLink credit={{name:r.author,video:r.id,channelId:r.channel,avatar:r.avatar,clip:r.clip}} meta={r.seconds?timeText(r.seconds):r.date?.slice(0,10)}/>:<Text font={12} lineLimit={1} foregroundStyle="secondaryLabel">{r.author||r.date||(r.uncertain?"简介中的链接":"简介标明的片源")}</Text>}
           </VStack>
-      {!r.uncertain&&<Button buttonStyle="plain" accessibilityLabel={r.clip?"查看片源":"同源切片"} action={()=>focus(r)}>
+      {!r.uncertain&&<NavigationLink buttonStyle="plain" accessibilityLabel={r.clip?"查看片源":"同源切片"} destination={<RelatedPage initial={r}/>}>
         <Image systemName="rectangle.stack.play" foregroundStyle="#3482FF" frame={{width:44,height:44}} contentShape="rect"/>
-      </Button>}
+      </NavigationLink>}
     </HStack>
   }
-  return <ScrollView sheet={viewer.sheet} navigationTitle={current.clip?"切片片源":"关联烤肉"} navigationBarTitleDisplayMode="inline" background="systemGroupedBackground">
+  return <ScrollView sheet={viewer.sheet} toolbarVisibility={{visibility:"visible",bars:["navigationBar"]}} navigationTitle={current.clip?"切片片源":"关联烤肉"} navigationBarTitleDisplayMode="inline" background="systemGroupedBackground">
     <VStack spacing={12} padding={{horizontal:18,vertical:12}}>
-      {history.length>1 && <Button buttonStyle="plain" title="‹ 返回上一条关联" action={()=>change(history.slice(0,-1))}/>}
       <ZStack animation={{animation:Animation.snappy({duration:0.19}),value:current.id}}>
       <Button key={current.id} transition={Transition.opacity().combined(Transition.offset({x:10,y:0}))} buttonStyle="plain" action={()=>play(current)}>
         <HStack spacing={10} padding={12} background={{colors:["#134CA4","#147AAF"],startPoint:{x:0,y:0},endPoint:{x:1,y:1}}} clipShape={{type:"rect",cornerRadius:16}}>

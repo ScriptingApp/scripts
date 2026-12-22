@@ -147,7 +147,7 @@ export function VideoCard({watch,s,changed,detail,compact,following,artist}:{wat
     <VStack alignment="leading" spacing={9} padding={{horizontal:18,vertical:13}} frame={{maxWidth:"infinity",alignment:"leading"}}>
       {!!s.topic&&!(s.title||"").toLowerCase().includes(s.topic.replace(/_/g," ").toLowerCase())&&<Text font={12} fontWeight="semibold" foregroundStyle={palette.blue} lineLimit={1}>{s.topic.replace(/_/g," ")}</Text>}
       <Button buttonStyle="plain" action={()=>watch(s)}>
-        <Text font={compact?15:16} fontWeight="bold" lineLimit={2} multilineTextAlignment="leading">{s.title || s.talent+(s.isLive?" 正在直播":" 的直播预告")}</Text>
+        <Text font={compact?15:16} fontWeight="bold" lineLimit={2} multilineTextAlignment="leading" frame={{maxWidth:"infinity",minHeight:32,alignment:"leading"}} contentShape="rect">{s.title || s.talent+(s.isLive?" 正在直播":" 的直播预告")}</Text>
       </Button>
       <HStack spacing={8}>
       <NavigationLink buttonStyle="plain" accessibilityLabel={s.talent+" 的频道"} destination={artist||detail}>
@@ -160,10 +160,10 @@ export function VideoCard({watch,s,changed,detail,compact,following,artist}:{wat
         </HStack>
       </NavigationLink>
       <Button buttonStyle="plain" accessibilityLabel={(following?"取消关注":"关注")+s.talent} action={toggle}>
-        <Image systemName={following?"heart.fill":"heart"} contentTransition="symbolEffectReplace" scaleEffect={following?1.13:1} animation={{animation:Animation.snappy({duration:0.22,extraBounce:0.16}),value:following}} foregroundStyle={following?"#F13457":"secondaryLabel"} font={16} frame={{width:40,height:44}}/>
+        <Image systemName={following?"heart.fill":"heart"} contentTransition="symbolEffectReplace" scaleEffect={following?1.13:1} animation={{animation:Animation.snappy({duration:0.22,extraBounce:0.16}),value:following}} foregroundStyle={following?"#F13457":"secondaryLabel"} font={16} frame={{width:40,height:44}} contentShape="rect"/>
       </Button>
       <RelatedLink video={s} inline/>
-      <NavigationLink buttonStyle="plain" destination={detail}><Image systemName="ellipsis" font={17} frame={{width:40,height:44}}/></NavigationLink>
+      <NavigationLink buttonStyle="plain" accessibilityLabel="视频详情" destination={detail}><Image systemName="ellipsis" font={17} frame={{width:40,height:44}} contentShape="rect"/></NavigationLink>
       </HStack>
     </VStack>
   </VStack>

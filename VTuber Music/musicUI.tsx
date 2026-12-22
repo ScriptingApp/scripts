@@ -20,7 +20,19 @@ export const musicRed="#D90825"
 const groups={live:"最近更新",get mix(){return orgLabel(getOrg())+" 播放列表"},get radio(){return orgLabel(getOrg())+" 电台"},community:"社区播放列表"}
 type Group=keyof typeof groups
 type Credit={artist:string,performer?:string,channel?:string,video?:string,start?:number}
+type PageState={term?:string,mode?:"全部"|"歌回"|"MV",tab?:number,current?:SongOrder,returnPlayer?:boolean}
 type Screen={kind:"credit",credit:Credit}|{kind:"match",title:string,artist:string,alias?:string,alt?:string}|{kind:"personal",id:string}|{kind:"access"|"channels"|"queue"}|{kind:"library",recent?:boolean}|{kind:"lookup",seed?:string,mode?:"MV"|"歌回"|"全部",singer?:Singer}|{kind:"detail",list:Sequence}|{kind:"channel",singer:Singer}|{kind:"all",section:MusicGroup}
+// Each route owns its transient filters. Popping it releases the snapshot.
+const snapshots=new WeakMap<Screen,PageState>()
+function stateFor(route:Screen){
+  let state=snapshots.get(route)
+  if(!state){state={};snapshots.set(route,state)}
+  return state
+}
+function useTerm(state:PageState,seed=""){
+  const [term,set]=useState(state.term??seed)
+  return [term,(value:string)=>{state.term=value;set(value)}] as const
+}
 type Options={findRelease?:(artist:string,titles:string[])=>Promise<[string,string][]>,width:number,height:number,enabled:boolean,top?:number,bottom?:number}
 type Actions={
   findRelease:Options["findRelease"],
@@ -65,7 +77,19 @@ const iconStyle="rgba(128,128,128,0.12)"
 const rect=(cornerRadius:number)=>({type:"rect" as const,cornerRadius,style:"continuous" as const})
 const join=(...s:(string|undefined)[])=>s.filter(Boolean).join(" · ")
 const idOf=(t:SongCut)=>t.video+"@"+t.start
-const keyFor=(page:Screen)=>page.kind+(page.kind==="credit"?JSON.stringify([page.credit.channel,page.credit.video,page.credit.start,page.credit.artist,page.credit.performer]):page.kind==="personal"?page.id:page.kind==="detail"?page.list.id:page.kind==="channel"?page.singer.id:page.kind==="all"?page.section:"")
+function keyFor(page:Screen){
+  switch(page.kind){
+    case "lookup":return "lookup:"+JSON.stringify([page.singer?.id,page.seed,page.mode])
+    case "match":return "match:"+JSON.stringify([page.artist,page.title,page.alias,page.alt])
+    case "library":return "library:"+!!page.recent
+    case "credit":return "credit:"+JSON.stringify([page.credit.channel,page.credit.video,page.credit.start,page.credit.artist,page.credit.performer])
+    case "personal":return "personal:"+page.id
+    case "detail":return "detail:"+JSON.stringify([page.list.id,page.list.name,page.list.video])
+    case "channel":return "channel:"+page.singer.id
+    case "all":return "all:"+page.section
+    default:return page.kind
+  }
+}
 const labels={credit:"艺人",match:"匹配演出",queue:"播放队列",personal:"我的歌单",library:"我的音乐",channels:"探索频道",access:"数据源设置",lookup:"搜索音乐",detail:"播放列表",channel:"艺人",all:"更多"}
 export function Artwork({url,w,h=w}:{url:string,w:number,h?:number}){
   const [failed,mark]=useState("")
@@ -348,12 +372,12 @@ function Trouble({message,retry}:{message:string,retry:()=>void}){
     <Button title="重新加载" action={retry}/>
   </VStack>
 }
-function Detail({a,initial}:{a:Actions,initial:Sequence}){
+function Detail({a,initial,state}:{state:PageState,a:Actions,initial:Sequence}){
   const [list,set]=useState(()=>cachedSequence(initial)||initial)
   const [round,reload]=useState(0)
   const [error,fail]=useState("")
   const [busy,wait]=useState(!list.tracks.length)
-  const [term,find]=useState("")
+  const [term,find]=useTerm(state)
   useEffect(()=>{
     if(!round&&initial.tracks.length)return
     let active=true
@@ -399,11 +423,11 @@ function Detail({a,initial}:{a:Actions,initial:Sequence}){
     <Rows key={q} a={a} list={filtered}/>
   </VStack>
 }
-function More({a,group}:{a:Actions,group:MusicGroup|"channels"}){
+function More({a,group,state={}}:{state?:PageState,a:Actions,group:MusicGroup|"channels"}){
   const [offset,next]=useState(0),[more,has]=useState(false)
   const [items,set]=useState<(Sequence|Singer)[]>([]),[following,setFollowing]=useState(0)
   const [error,fail]=useState(""),[busy,wait]=useState(true),[round,retry]=useState(0)
-  const [term,find]=useState("")
+  const [term,find]=useTerm(state)
   useEffect(()=>{
     let active=true
     wait(true);fail("")
@@ -477,9 +501,9 @@ function SearchRows({a,text,channel,preference,mode="全部"}:{preference?:{curr
     {busy?<ProgressView/>:error?<Trouble message={error} retry={()=>retry(n=>n+1)}/>:capped?<Text foregroundStyle="secondaryLabel">已到检索上限，请缩小范围或更换排序</Text>:following?<Button title={order==="相关度"?"更多歌曲":order==="最早发布"?"加载更新的歌曲":"加载更早的歌曲"} padding={8} action={()=>move(following)}/>:!tracks.length?<Text font={14} foregroundStyle="secondaryLabel">没有找到歌曲</Text>:null}
   </VStack>
 }
-function Search({a,seed="",initial="全部",singer}:{a:Actions,seed?:string,initial?:"全部"|"歌回"|"MV",singer?:Singer}){
-  const preference=useRef<SongOrder>()
-  const [query,edit]=useState(seed),[mode,select]=useState<"全部"|"歌回"|"MV">(initial)
+function Search({a,seed="",initial="全部",singer,state}:{state:PageState,a:Actions,seed?:string,initial?:"全部"|"歌回"|"MV",singer?:Singer}){
+  const preference=state
+  const [query,edit]=useTerm(state,seed),[mode,select]=useState<"全部"|"歌回"|"MV">(state.mode??initial)
   const text=query.trim()
   return <VStack spacing={14} padding={{horizontal:18}} alignment="leading">
     <HStack padding={11} background={iconStyle} clipShape="capsule">
@@ -487,7 +511,7 @@ function Search({a,seed="",initial="全部",singer}:{a:Actions,seed?:string,init
       {!!query&&<Button buttonStyle="plain" action={()=>edit("")}><Image systemName="xmark.circle.fill"/></Button>}
     </HStack>
     <HStack spacing={0} padding={4} background={iconStyle} clipShape="capsule">
-      {(["全部","歌回","MV"] as const).map(k=><Button key={k} buttonStyle="plain" action={()=>select(k)}>
+      {(["全部","歌回","MV"] as const).map(k=><Button key={k} buttonStyle="plain" action={()=>{state.mode=k;select(k)}}>
         <Text frame={{width:segmentWidth(a.w),height:36}} font={14} fontWeight="semibold" background={mode===k?"systemBackground":undefined} clipShape="capsule" contentShape="rect">{k}</Text>
       </Button>)}
     </HStack>
@@ -553,7 +577,7 @@ function playerLayout(width:number,height:number,platforms:boolean){
   const gap=Math.min(20,Math.max(7,Math.floor((height-side-reserve+49)/7)))
   return {side,gap,inset,compact}
 }
-function Player({mini,expand,stop,videoMode,setVideo,q,change,done,a,remember,height,resume}:{mini:boolean,expand:()=>void,stop:()=>void,videoMode:boolean,setVideo:(v:boolean)=>void,q:Order,resume:{current?:{revision:number,seconds:number}},change:(v:Order)=>void,done:()=>void,a:Actions,remember:(t:SongCut)=>void,height:number}){
+function Player({queueVisible,reveal,mini,expand,stop,videoMode,setVideo,q,change,done,a,remember,height,resume}:{queueVisible:boolean,reveal:(v:boolean)=>void,mini:boolean,expand:()=>void,stop:()=>void,videoMode:boolean,setVideo:(v:boolean)=>void,q:Order,resume:{current?:{revision:number,seconds:number}},change:(v:Order)=>void,done:()=>void,a:Actions,remember:(t:SongCut)=>void,height:number}){
   const t=q.song,radio=q.source.kind==="radio"
   // Snapshot the time only on mounting or switching songs. Updating position
   // during playback must not reload the visible player.
@@ -607,7 +631,6 @@ function Player({mini,expand,stop,videoMode,setVideo,q,change,done,a,remember,he
     control.current?.(!audible)
   }
   const [resumeOnReturn,setResumeOnReturn]=useState(()=>!isMacHost&&Storage.get<boolean>("dex_resume_on_return")!==false)
-  const [queueVisible,reveal]=useState(false)
   const showStage=!mini&&video&&!queueVisible
   const pending=(ready!==q.revision||!!buffer&&!audible)&&!issue&&!q.finished
   const canSkip=!!(radio||q.manual.length||q.next.length||q.repeat==="all")
@@ -663,7 +686,7 @@ function Player({mini,expand,stop,videoMode,setVideo,q,change,done,a,remember,he
       </ZStack>
     </ZStack>}>
     <HStack spacing={6} padding={{horizontal:12}} frame={{height:mini?0:52}} clipped opacity={mini?0:1} accessibilityHidden={mini} allowsHitTesting={!mini}>
-      <Tool label="返回音乐" symbol="chevron.down" tap={done}/>
+      <Tool label={queueVisible?"返回播放":"收起播放器"} symbol={queueVisible?"chevron.left":"chevron.down"} tap={done}/>
       <Spacer/>
       <HStack spacing={0} padding={4} background={iconStyle} clipShape="capsule">
         {[false,true].map(v=><Button key={String(v)} buttonStyle="plain" accessibilityLabel={v?(t.mv?"观看 MV":"观看歌回"):"歌曲模式"} action={()=>{reveal(false);setVideo(v)}}>
@@ -875,12 +898,12 @@ function Personal({a,id,back}:{a:Actions,id:string,back:()=>void}){
   </VStack>
 }
 
-function Saved({a,songs,history,queue,showRecent}:{showRecent?:boolean,queue?:Order,a:Actions,songs:SongCut[],history:SongCut[]}){
-  const [tab,toggle]=useState(showRecent?2:0),recent=tab===2
+function Saved({a,songs,history,queue,showRecent,state}:{state:PageState,showRecent?:boolean,queue?:Order,a:Actions,songs:SongCut[],history:SongCut[]}){
+  const [tab,toggle]=useState(state.tab??(showRecent?2:0)),recent=tab===2
   const list=recent?history:songs
   return <VStack padding={{horizontal:18}} spacing={12}>
     <HStack spacing={0} padding={4} background={iconStyle} clipShape="capsule">
-      {["我的歌单","收藏歌曲","最近播放"].map((s,i)=><Button buttonStyle="plain" key={s} action={()=>toggle(i)}>
+      {["我的歌单","收藏歌曲","最近播放"].map((s,i)=><Button buttonStyle="plain" key={s} action={()=>{state.tab=i;toggle(i)}}>
         <Text font={a.w<360?14:15} {...oneLine} fontWeight="semibold" frame={{width:segmentWidth(a.w),height:36}} background={tab===i?"systemBackground":undefined} clipShape="capsule" contentShape="rect">{s}</Text>
       </Button>)}
     </HStack>
@@ -926,6 +949,7 @@ export function useMusicBrowser(options:Options){
   // Switching between mini and expanded must never unmount the media host.
   const [display,present]=useState<"idle"|"mini"|"expanded">("idle")
   const mini=display==="mini",playing=display==="expanded"
+  const [queueVisible,reveal]=useState(false)
   const [videoMode,setVideo]=useState(false)
   const [songs,save]=useState(()=>(Storage.get<SongCut[]>("dex_stars_v1")||[]).map(performanceCut))
   const [history,log]=useState(()=>(Storage.get<SongCut[]>("dex_history_v1")||[]).map(performanceCut))
@@ -984,17 +1008,28 @@ export function useMusicBrowser(options:Options){
   },[enabled,access,org])
   useEffect(()=>()=>{clearTimeout(timer.current)},[])
   function push(v:Screen){
-    if(v.kind==="credit"||v.kind==="channel"){
-      present(current=>current==="expanded"?"mini":current)
-      go(s=>{
-        const top=s[s.length-1]
-        return top&&keyFor(top)===keyFor(v)?s:s.concat(v)
-      })
+    const artist=v.kind==="credit"||v.kind==="channel"
+    if(artist&&playing){
+      present("mini")
+      // The same artist can already be underneath the expanded player.
+      if(page&&keyFor(page)===keyFor(v))return
+      stateFor(v).returnPlayer=true
+    }
+    go(s=>{
+      const top=s[s.length-1]
+      return top&&keyFor(top)===keyFor(v)?s:s.concat(v)
+    })
+  }
+  function back(){
+    if(playing){
+      if(queueVisible)reveal(false)
+      else present("mini")
       return
     }
-    go(s=>s.concat(v))
+    if(!page)return
+    if(stateFor(page).returnPlayer&&mini&&order&&!order.finished)present("expanded")
+    go(s=>s[s.length-1]===page?s.slice(0,-1):s)
   }
-  function back(){go(s=>s.slice(0,-1))}
   const historyRef=useRef(history)
   function remember(t:SongCut){
     const list=unique([t,...historyRef.current]).slice(0,100)
@@ -1013,9 +1048,10 @@ export function useMusicBrowser(options:Options){
     if(!replace&&order&&s.tracks[index]&&idOf(order.song)===idOf(s.tracks[index])&&
       order.source.id===s.id&&order.source.name===s.name&&order.source.tracks.length===s.tracks.length&&
       s.tracks.every((t,i)=>idOf(t)===idOf(order.source.tracks[i]))&&reuse(s.tracks[index])){
-      if(mv){setVideo(true);present("expanded")}
+      if(mv){reveal(false);setVideo(true);present("expanded")}
       return
     }
+    reveal(false)
     setVideo(mv)
     resume.current=undefined
     change(start(s,index,replace&&order?{...order,manual:[],shuffle:false,repeat:"none"}:order));present(mv?"expanded":"mini")
@@ -1114,16 +1150,16 @@ export function useMusicBrowser(options:Options){
     if(page.kind==="access")return <VStack padding={16}>{configuration}</VStack>
     if(page.kind==="credit")return <CreditPage key={keyFor(page)} t={page.credit} a={a}/>
     if(page.kind==="channel")return <Channel key={page.singer.id} singer={page.singer} a={a}/>
-    if(page.kind==="detail")return <Detail key={page.list.id} initial={page.list} a={a}/>
-    if(page.kind==="channels")return <More group="channels" a={a}/>
-    if(page.kind==="all")return <More group={page.section} a={a}/>
-    if(page.kind==="library")return <Saved a={a} showRecent={page.recent} queue={order} history={history} songs={songs}/>
-    if(page.kind==="lookup")return <Search a={a} seed={page.seed} initial={page.mode} singer={page.singer}/>
+    if(page.kind==="detail")return <Detail state={stateFor(page)} key={page.list.id} initial={page.list} a={a}/>
+    if(page.kind==="channels")return <More state={stateFor(page)} group="channels" a={a}/>
+    if(page.kind==="all")return <More state={stateFor(page)} group={page.section} a={a}/>
+    if(page.kind==="library")return <Saved state={stateFor(page)} a={a} showRecent={page.recent} queue={order} history={history} songs={songs}/>
+    if(page.kind==="lookup")return <Search state={stateFor(page)} a={a} seed={page.seed} initial={page.mode} singer={page.singer}/>
     return null
   }
   const queuePage=page?.kind==="queue"
   const hasBar=!queuePage&&!!order&&!playing&&!mini&&!dismissed&&page?.kind!=="match"
-  function stop(){dismissBar(true);present("idle")}
+  function stop(){reveal(false);dismissBar(true);present("idle")}
   function bar(){
     if(!order||!hasBar)return null
     return <HStack spacing={2} padding={{horizontal:9}} frame={{height:54}} background={glassBar?"clear":"regularMaterial"} glassEffect={glassBar} clipShape="capsule">
@@ -1136,7 +1172,7 @@ export function useMusicBrowser(options:Options){
   // Keep the media host outside conditional page and navigation subtrees.
   function playerLayer(){
     return (playing||mini)&&order&&<VStack key="player" zIndex={mini&&queuePage?-1:0} allowsHitTesting={!mini||!queuePage} accessibilityHidden={mini&&queuePage} padding={{bottom:mini?(page?11:72):0}} frame={{width:w,height:playing?h:undefined,alignment:"bottom"}}>
-        <Player key="music-player" mini={mini} expand={openPlayer} stop={stop} videoMode={videoMode} setVideo={setVideo} q={order} resume={resume} change={change} done={()=>{present("mini")}} a={a} remember={remember} height={h}/>
+        <Player key="music-player" mini={mini} expand={openPlayer} stop={stop} videoMode={videoMode} setVideo={setVideo} q={order} resume={resume} change={change} queueVisible={queueVisible} reveal={reveal} done={back} a={a} remember={remember} height={h}/>
       </VStack>
   }
   function overlay(){
@@ -1147,7 +1183,7 @@ export function useMusicBrowser(options:Options){
           <Tool label="返回" symbol="chevron.left" tap={back}/>
           <Text font={20} fontWeight="heavy" {...oneLine}>{page.kind==="lookup"&&page.singer?page.singer.name:page.kind==="all"?groups[page.section]:page.kind==="detail"?(page.list.kind==="live"?streamType(page.list):page.list.kind==="radio"?"电台":page.list.caption==="歌回版本"||page.list.caption==="选择演出版本"?"演出版本":"播放列表"):labels[page.kind]}</Text>
           <Spacer/>
-          {stack.length>1&&<Tool label="回到主页" symbol="xmark" tap={()=>go([])}/>}
+          {stack.length>1&&<Tool label="关闭所有详情" symbol="xmark" tap={()=>go([])}/>}
         </HStack>
         <ScrollView key={keyFor(page)} frame={{maxWidth:"infinity",maxHeight:"infinity"}}>
           <VStack spacing={0} padding={{top:8,bottom:!queuePage&&(mini||hasBar)?86:28}} frame={{width:w}}>{folder()}</VStack>
@@ -1158,6 +1194,6 @@ export function useMusicBrowser(options:Options){
   }
   const popular=(singer:Singer)=><ArtistHot key={singer.id} singer={singer} a={a}/>
   const artists=()=>access?<More key={org} a={a} group="channels"/>:feed()
-  return {artists,popular,active,playing,feed,recentlyPlayed,overlay,playerLayer,refresh,library,lookup,bar,mini,hasBar,access,setup,push,play}
+  return {back,artists,popular,active,playing,feed,recentlyPlayed,overlay,playerLayer,refresh,library,lookup,bar,mini,hasBar,access,setup,push,play}
 }
 

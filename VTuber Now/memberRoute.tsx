@@ -24,9 +24,9 @@ export function MemberRoute(props:Credit){
     }).catch(()=>{if(active)set(props)})
     return ()=>{active=false}
   },[props.video,round,resolve])
-  if(resolve&&!result)return <ProgressView/>
+  if(resolve&&!result)return <ProgressView toolbarVisibility={{visibility:"visible",bars:["navigationBar"]}} />
   const target=result||props
-  if(target.clip&&!channelID(target.channelId))return <VStack spacing={12}>
+  if(target.clip&&!channelID(target.channelId))return <VStack toolbarVisibility={{visibility:"visible",bars:["navigationBar"]}} spacing={12}>
     <Text>{target.name}</Text><Text foregroundStyle="secondaryLabel">暂未获取剪辑频道资料</Text>
     {!!resolve&&<Button title="重试" action={()=>{set(undefined);retry(n=>n+1)}}/>}
   </VStack>

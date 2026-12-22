@@ -77,8 +77,7 @@ function liveEdge(v:Video){
 export function videoTarget(v:Video){return liveEdge(v)?mediaTarget(v.id):mediaTarget(v.id,v.seconds,v.end)}
 export function moveVideo(stack:Video[],target:Video,position:number){
   const current=stack[stack.length-1]
-  const index=stack.findIndex(v=>v.id===target.id)
-  if(index>=0)return stack.slice(0,index+1)
+  if(current.id===target.id&&target.seconds===undefined&&target.end===current.end)return stack
   const seconds=liveEdge(current)?undefined:position??current.seconds
   return [...stack.slice(-12,-1),{...current,seconds},target]
 }
@@ -90,9 +89,21 @@ function Viewer({video,close}:{video:Video,close:()=>void}){
     const target=videoTarget({...v,seconds:pos.current})
     if(target)void Safari.openURL(target.url).catch(()=>false).then(ok=>{if(!ok)void Dialog.alert("未能打开 YouTube")})
   }
+  const profiles=useRef<(Credit|undefined)[]>([])
+  function previousVideo(){
+    if(profile){showProfile(undefined);return}
+    if(stack.length<2)return
+    const trail=stack.slice(0,-1)
+    pos.current=trail[trail.length-1].seconds??0
+    showProfile(profiles.current.pop())
+    setStack(trail)
+  }
   function go(next:Video){
+    const origin=profile
     showProfile(undefined)
+    if(next.id===v.id&&(next.seconds===undefined||next.seconds===v.seconds)&&next.end===v.end)return
     const trail=moveVideo(stack,resumeVideo(next),pos.current)
+    profiles.current=[...profiles.current,origin].slice(-(trail.length-1))
     pos.current=trail[trail.length-1].seconds??0
     setStack(trail)
   }
@@ -101,7 +112,7 @@ function Viewer({video,close}:{video:Video,close:()=>void}){
   const previous=stack[stack.length-2]
   const layout=(width:number,height:number)=><VStack spacing={0} frame={{width,height}} environments={{colorScheme:"dark"}} background="#10131A" foregroundStyle="white">
     <HStack spacing={2} padding={{horizontal:8}} frame={{height:50}}>
-      {profile?<Button title="‹ 返回" buttonStyle="plain" action={()=>showProfile(undefined)}/>:previous&&<Button buttonStyle="plain" accessibilityLabel="返回上个视频" action={()=>go(previous)}><Image systemName="chevron.left" frame={{width:44,height:44}} contentShape="rect"/></Button>}
+      {(profile||previous)&&<Button buttonStyle="plain" accessibilityLabel={profile?"返回视频":profiles.current[profiles.current.length-1]?"返回成员主页":"返回上个视频"} action={previousVideo}><Image systemName="chevron.left" frame={{width:44,height:44}} contentShape="rect"/></Button>}
       {author&&!v.uncertain&&!profile?<Button buttonStyle="plain" accessibilityLabel={author+" 的主页"} action={()=>showProfile({name:author,video:v.id,channelId:v.channel,avatar:v.avatar,clip})}>
         <HStack frame={{height:44}} spacing={3} contentShape="rect"><Text font={15} fontWeight="semibold" lineLimit={1} minScaleFactor={.85}>{author}</Text><Image systemName="chevron.right" font={11}/></HStack>
       </Button>:<Text lineLimit={1} font={14}>{profile?.name||"VTuber Now"}</Text>}<Spacer/>
@@ -109,7 +120,7 @@ function Viewer({video,close}:{video:Video,close:()=>void}){
       <Button buttonStyle="plain" accessibilityLabel="分享视频" action={()=>void ShareSheet.present(["https://holodex.net/watch/"+v.id])}><Image systemName="square.and.arrow.up" frame={{width:44,height:44}} contentShape="rect"/></Button>
       <Button buttonStyle="plain" accessibilityLabel="关闭" action={close}><Image systemName="xmark" fontWeight="semibold" frame={{width:44,height:44}} contentShape="rect"/></Button>
     </HStack>
-    <MediaStage key={v.id} live={liveEdge(v)} id={v.id} start={v.seconds} end={v.end} auto volume={.12} height={Math.max(202,Math.min(width*9/16,height*.52))} onPosition={s=>{pos.current=s;rememberPosition(v,s)}} onEnd={()=>{pos.current=0;if(!liveEdge(v)&&v.end===undefined)positions.delete(v.id)}}/>
+    <MediaStage key={v.id+":"+stack.length+":"+v.seconds+":"+v.end} live={liveEdge(v)} id={v.id} start={v.seconds} end={v.end} auto volume={.12} height={Math.max(202,Math.min(width*9/16,height*.52))} onPosition={s=>{pos.current=s;rememberPosition(v,s)}} onEnd={()=>{pos.current=0;if(!liveEdge(v)&&v.end===undefined)positions.delete(v.id)}}/>
     <PlaybackContext.Provider value={{play:go}}><NavigationStack key={v.id+(profile?":profile":":links")}>
       {profile?<MemberRoute {...profile}/>:<Links key={v.id} v={v} clip={clip} go={go}/>}
     </NavigationStack></PlaybackContext.Provider>

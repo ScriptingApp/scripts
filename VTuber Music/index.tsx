@@ -258,7 +258,7 @@ function App({width:w,height:h,top=0,bottom=0}:{width:number,height:number,top?:
   const [stars,setStars]=useState<string[]>(()=>Storage.get<string[]>(key("stars"))||[])
   const [scope,setScope]=useState(false)
   const [searchMode,setSearchMode]=useState<"全部"|"歌回"|"MV">("全部")
-  const prior=useRef("")
+  const prior=useRef({query,search,filter,earliest})
   const [history,setHistory]=useState<string[]>(()=>Storage.get<string[]>(key("queries"))||[])
   const [albumQuery,setAlbumQuery]=useState("")
   const [showFind,setShowFind]=useState(false)
@@ -271,8 +271,8 @@ function App({width:w,height:h,top=0,bottom=0}:{width:number,height:number,top?:
   const q=query.trim().toLowerCase()
   const match=(s:Song)=>!q||[s.title,s.artist,s.alt].join(" ").toLowerCase().includes(q)
   function changeMember(m?:Member){
-    if(m)prior.current=query
-    seq.current++;setBusy(false);setNote("");setQuery(m?"":prior.current);setSearch(false);setFilter("全部");setMember(m);setEarliest(false);setBio(false)
+    if(m&&!member)prior.current={query,search,filter,earliest}
+    seq.current++;setBusy(false);setNote("");setQuery(m?"":prior.current.query);setSearch(!m&&prior.current.search);setFilter(m?"全部":prior.current.filter);setMember(m);setEarliest(!m&&prior.current.earliest);setBio(false)
   }
   const liked=(s:Song)=>likes.some(v=>v.url===s.url)
   function heart(s:Song){
@@ -355,9 +355,9 @@ function App({width:w,height:h,top=0,bottom=0}:{width:number,height:number,top?:
   }
   function back(){ticket.current++;setReading(false);setSelected(undefined);setStatus("")}
   function go(i:number){
+    if(tab===i&&!member&&!selected&&!chartID)return
     setSearchMode("全部")
     setChartID("")
-    if(tab===i&&!member){back();setQuery("");return}
     back();seq.current++;setBusy(false);setNote("");setQuery("");setSearch(false);setMember(undefined);setTab(i);setFilter("全部");setScope(false)
   }
   const mystar=!!member&&stars.includes(member.url)
@@ -482,7 +482,7 @@ function App({width:w,height:h,top=0,bottom=0}:{width:number,height:number,top?:
     const rows=chart?(annual?chart.rows.filter(r=>r.album===second):pop?chart.rows:ordered(chart,second)):[]
     return <VStack spacing={16} alignment="leading">
       <HStack padding={{horizontal:18,top:10}}>
-        <Icon name="chevron.left" label="返回" tap={()=>setChartID("")}/>
+        <Icon name="chevron.left" label="返回" tap={returnOne}/>
         <Text font={23} fontWeight="bold" lineLimit={1}>{annual?"年度下载榜":pop?"Spotify 热门歌曲":"Spotify 播放榜"}</Text><Spacer/>
         {fetching?<ProgressView/>:<Icon name="arrow.clockwise" label="刷新榜单" tap={()=>setReload(n=>n+1)}/>}
       </HStack>
@@ -831,28 +831,38 @@ function App({width:w,height:h,top=0,bottom=0}:{width:number,height:number,top?:
       </VStack>
     </VStack>
   }
+  function returnOne(){
+    if(music.active)music.back()
+    else if(chartID)setChartID("")
+    else if(selected)back()
+    else if(member)changeMember()
+  }
+  const ranking=tab===1&&artistMode==="rank"
   const immersive=!chartID&&!!(member||selected)
-  return <ZStack alignment="bottom" frame={{width:w,height:h}} environments={{colorScheme:"light"}} tint={accent} background={
+  const edgeBack=Device.isMac||!(music.active||chartID||immersive)?undefined:
+    DragGesture({minDistance:18,coordinateSpace:"local"}).onEnded(({startLocation,translation})=>{
+      if(startLocation.x<=20&&translation.width>=64&&translation.width>2*Math.abs(translation.height))returnOne()
+    })
+  return <ZStack alignment="bottom" frame={{width:w,height:h}} simultaneousGesture={edgeBack} environments={{colorScheme:"light"}} tint={accent} background={
     <RoundedRectangle cornerRadius={0} fill={bg} ignoresSafeArea={{regions:"container"}}/>
   }>
     <ZStack alignment="bottom" frame={{width:w,height:h}} opacity={music.playing?0:1} accessibilityHidden={music.active} allowsHitTesting={!music.active}>
     {selected&&<ZStack frame={{width:w,height:h}} background={backdrop(selected.cover)} allowsHitTesting={false}/>}
-    {tab===1&&artistMode==="rank"&&!chartID&&!selected&&!member?
-    <VStack spacing={12} frame={{width:w,height:h,alignment:"top"}}>
+    {ranking&&<VStack key="artist-ranking" opacity={immersive||chartID?0:1} accessibilityHidden={immersive||!!chartID} allowsHitTesting={!immersive&&!chartID} spacing={12} frame={{width:w,height:h,alignment:"top"}}>
       {heading(tabs[tab],isHolo()?()=>void refresh():undefined)}
       <VStack spacing={10} padding={{horizontal:18,bottom:music.mini||music.hasBar?146:76}}>
         {artistTabs()}
         <MusicRank key={org} org={org} roster={directory?.items} visit={changeMember} channel={singer=>music.push({kind:"channel",singer})}/>
       </VStack>
-    </VStack>:
-    <ScrollView key={org+(chartID?"chart"+chartID:selected?.url||member?.url||String(tab))} frame={{width:w,height:h}}>
+    </VStack>}
+    {(!ranking||immersive||!!chartID)&&<ScrollView key={org+(chartID?"chart"+chartID:selected?.url||member?.url||String(tab))} frame={{width:w,height:h}}>
       <VStack spacing={0} frame={{width:w}} padding={{bottom:music.mini||music.hasBar?164:94}}>
         {chartID?chartView():selected?albumView(selected):member?artist(member):tab===0?discovery():browse()}
       </VStack>
     </ScrollView>}
     {immersive&&<VStack frame={{width:w,height:h,alignment:"top"}}>
       <HStack spacing={8} padding={{horizontal:14,top:8}}>
-        {controls("chevron.left","返回",selected?back:()=>changeMember(),40,"rgba(255,255,255,0.88)")}
+        {controls("chevron.left","返回",returnOne,44,"rgba(255,255,255,0.88)")}
         <Spacer/>
         {selected&&controls(liked(selected)?"star.fill":"star",liked(selected)?"取消收藏":"收藏作品",()=>heart(selected),40,"rgba(255,255,255,0.88)")}
         {selected&&(info?.tracks.length||0)>5&&controls("magnifyingglass","在专辑中查找",()=>{setShowFind(!showFind);setAlbumQuery("")},40,"rgba(255,255,255,0.88)")}
@@ -871,7 +881,7 @@ function App({width:w,height:h,top=0,bottom=0}:{width:number,height:number,top?:
   </ZStack>
 }
 async function main(){
-  await Navigation.present({element:<GeometryReader>{p=><App width={p.size.width} height={p.size.height} top={p.safeAreaInsets.top} bottom={p.safeAreaInsets.bottom}/>}</GeometryReader>,width:780,height:790,newWindow:Device.isMac,modalPresentationStyle:"fullScreen",swipeBackBehavior:"dismiss"})
+  await Navigation.present({element:<GeometryReader>{p=><App width={p.size.width} height={p.size.height} top={p.safeAreaInsets.top} bottom={p.safeAreaInsets.bottom}/>}</GeometryReader>,width:780,height:790,newWindow:Device.isMac,modalPresentationStyle:"fullScreen",swipeBackBehavior:"disabled"})
   Script.exit()
 }
 void main()

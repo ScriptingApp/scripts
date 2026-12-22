@@ -69,7 +69,7 @@ function FollowShelf({names,changed}:{names:string[],changed:()=>void}){
 }
 
 function DataSourceSettings({changed}:{changed?:()=>void}){
-  return <ScrollView navigationTitle="数据源设置" navigationBarTitleDisplayMode="inline" background="systemGroupedBackground">
+  return <ScrollView toolbarVisibility={{visibility:"visible",bars:["navigationBar"]}} navigationTitle="数据源设置" navigationBarTitleDisplayMode="inline" background="systemGroupedBackground">
     <VStack spacing={14} padding={16}>
       <DexAccess accent="#2674EF" changed={()=>{Storage.set(orgKey("holo_updated"),0,{shared:true});changed?.()}}/>
       <Text font="subheadline" foregroundStyle="secondaryLabel">{"上次日程 · "+(Storage.get<string>(orgKey("holo_source"),{shared:true})||"等待刷新")}</Text>
@@ -390,7 +390,7 @@ function Main({compact,narrow,width=390,switchOrg}:{switchOrg?:(s:string)=>void,
       {!Device.isMac && <RoundedRectangle cornerRadius={0} fill={palette.surface} ignoresSafeArea={{regions:"container"}}/>}
       <VStack spacing={0} frame={{maxWidth:"infinity",maxHeight:"infinity"}} background={palette.surface} safeAreaInset={{bottom:{spacing:0,content:
         <HStack spacing={8} padding={{horizontal:12,bottom:compact?5:8}}>
-          <Dock width={Math.min(480,width-24)} compact={compact} tab={tab} select={i=>{if(i===tab&&i===0){setFilter("全部");setTopic("全部")};setTab(i);setQuery("");setSearching(false)}}/>
+          <Dock width={Math.min(480,width-24)} compact={compact} tab={tab} select={i=>{if(i===tab)return;setTab(i);setQuery("");setSearching(false)}}/>
         </HStack>
       }}}>
     <ZStack>
