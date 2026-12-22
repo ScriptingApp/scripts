@@ -36,6 +36,10 @@ VTuber Now 汇集直播、预告、回放、投稿视频与多语切片，支持
 
 YouTube 在站内无外框播放；有 HTTPS 视频直链 MP4、M4V、MOV 或 M3U8 时使用系统播放器。「更多」菜单支持添加直链、切回 YouTube 和重新加载；仅在用户选择时外跳 YouTube。
 
+## 直播弹幕
+
+直播下方默认显示 YouTube 独立聊天室，可切换查看关联切片，并跟随系统外观。聊天室可用性取决于直播和网络。已在 Mac 实测，iPhone 待验证。
+
 ## 说明
 数据及服务可用性取决于 Holodex 与相关视频平台。关注与统计保存在本机。
 
@@ -73,6 +77,10 @@ Small, medium and large widgets show up to 1, 2 and 5 local live streams, priori
 ## Playback
 
 YouTube plays in-app without an outer frame. HTTPS direct MP4, M4V, MOV and M3U8 links use the system player. The More menu can add a direct link, switch back to YouTube or reload; YouTube opens externally only when the user chooses it.
+
+## Live chat
+
+A separate YouTube chat appears below live streams by default; switch to related clips when desired. It follows the system appearance. Chat availability depends on the stream and network. Tested on Mac; iPhone verification is pending.
 
 ## Notes
 Availability depends on Holodex and the relevant video platforms. Follows and statistics are stored locally.

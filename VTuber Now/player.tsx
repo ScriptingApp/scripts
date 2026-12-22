@@ -1,3 +1,4 @@
+import {LiveChat} from "./liveChat"
 import {MemberRoute,CreditLink,type Credit} from "./memberRoute"
 import {dex,dexKey,reason} from "./dexClient"
 import {holodexLinks,orderedLinks,type LinkedVideo,type VideoLinks} from "./relations"
@@ -151,7 +152,7 @@ function Viewer({video,close,request}:{video:Video,close:()=>void,request?:numbe
   const layout=(width:number,height:number)=>{
     const progress=Math.min(1,Math.max(0,(height-compactHeight)/180))
     const videoHeight=Math.min(Math.max(202,width*9/16),height-94)
-    return <VStack spacing={0} frame={{width,height}} environments={{colorScheme:"dark"}} background="#10131A" foregroundStyle="white">
+    return <VStack spacing={0} frame={{width,height}} background="systemBackground" foregroundStyle="label">
     <MediaStage key={v.id+":"+stack.length+":"+v.seconds+":"+v.end+":"+revision}
       live={liveEdge(v)} id={v.id} source={source} start={pos.current} end={v.end} height={videoHeight}
       change={()=>void changeSource()}
@@ -178,7 +179,8 @@ function Viewer({video,close,request}:{video:Video,close:()=>void,request?:numbe
     <VStack spacing={0} frame={{maxWidth:"infinity",maxHeight:"infinity"}} clipped
       opacity={Math.max(0,(progress-.25)/.75)} accessibilityHidden={progress<.5} allowsHitTesting={progress>=.5}>
     <PlaybackContext.Provider value={{play:go}}><NavigationStack key={v.id+(profile?":profile":":links")}>
-      {profile?<MemberRoute {...profile}/>:<Links key={v.id} v={v} clip={clip} go={go}/>}
+      {profile?<MemberRoute {...profile}/>:(v.isLive===true||v.type==="live")&&videoTarget(v)?
+        <LivePanel key={v.id} v={v} expanded={progress>=.5} go={go}/>:<Links key={v.id} v={v} clip={clip} go={go}/>}
     </NavigationStack></PlaybackContext.Provider>
     </VStack>
     </ZStack>
@@ -189,8 +191,30 @@ function Viewer({video,close,request}:{video:Video,close:()=>void,request?:numbe
     presentationBackgroundInteraction={{enabledUpThrough:compactHeight}}>{g=>layout(g.size.width,g.size.height)}</GeometryReader>
 }
 
+function LivePanel({v,expanded,go}:{v:Video,expanded:boolean,go:(video:Video)=>void}){
+  const [clips,select]=useState(false)
+  return <VStack spacing={0} frame={{maxWidth:"infinity",maxHeight:"infinity",alignment:"top"}}>
+    <Text font={16} fontWeight="semibold" lineLimit={2} multilineTextAlignment="leading"
+      frame={{maxWidth:"infinity",alignment:"leading"}} padding={{horizontal:14,bottom:6}}>{v.title}</Text>
+    <HStack spacing={20} padding={{horizontal:14}}>
+      {["直播弹幕","关联切片"].map((title,i)=>{
+        const picked=clips===(i===1)
+        return <Button key={title} buttonStyle="plain" action={()=>select(i===1)}>
+          <VStack spacing={0} contentShape="rect">
+            <Text font={15} fontWeight="semibold" foregroundStyle={picked?"systemBlue":"secondaryLabel"} frame={{height:41}}>{title}</Text>
+            <VStack frame={{width:24,height:3}} background="systemBlue" clipShape="capsule" opacity={picked?1:0}/>
+          </VStack>
+        </Button>
+      })}
+      <Spacer/>
+    </HStack>
+    <Divider/>
+    {clips?<Links v={v} clip={false} go={go} embedded/>:expanded?<LiveChat id={v.id}/>:<Spacer/>}
+  </VStack>
+}
+
 // Keep relation fetches and language changes local to the list.
-function Links({v,clip,go}:{v:Video,clip:boolean,go:(video:Video)=>void}){
+function Links({v,clip,go,embedded}:{embedded?:boolean,v:Video,clip:boolean,go:(video:Video)=>void}){
   const item:LinkedVideo={id:v.id,title:v.title,author:v.author||v.talent||"",kind:liveEdge(v)?"stream":undefined,clip}
   function sorted(rows:LinkedVideo[]){
     const links=orderedLinks(rows,false)
@@ -213,12 +237,12 @@ function Links({v,clip,go}:{v:Video,clip:boolean,go:(video:Video)=>void}){
   },[v.id,round])
   return <ScrollView frame={{maxWidth:"infinity",maxHeight:"infinity"}}>
       <VStack alignment="leading" spacing={12} padding={14} frame={{maxWidth:"infinity",alignment:"leading"}}>
-        <Text multilineTextAlignment="leading" font={17} fontWeight="bold">{v.title}</Text>
-        <Divider/>
-        <HStack spacing={6} frame={{minHeight:44}}><Text fontWeight="bold" font={16}>{clip?"原片":"关联烤肉"}</Text>
-          {!!rows.length&&<Text foregroundStyle="#72CDFB" font={14}>{shown.length}</Text>}<Spacer/>
+        {!embedded&&<Text multilineTextAlignment="leading" font={17} fontWeight="bold">{v.title}</Text>}
+        {!embedded&&<Divider/>}
+        <HStack spacing={6} frame={{minHeight:44}}><Text fontWeight="bold" font={16}>{embedded?"切片":clip?"原片":"关联烤肉"}</Text>
+          {!!rows.length&&<Text foregroundStyle="systemBlue" font={14}>{shown.length}</Text>}<Spacer/>
           {!clip&&chinese.length>0&&chinese.length<rows.length&&<Button buttonStyle="plain" accessibilityLabel="切换切片语言" action={()=>{languages(!all);more(8)}}>
-            <Text font={13} lineLimit={1} minScaleFactor={.8} foregroundStyle="#72CDFB" frame={{height:44}} contentShape="rect">{all?"只看中文":"全部语言 ("+rows.length+")"}</Text>
+            <Text font={13} lineLimit={1} minScaleFactor={.8} foregroundStyle="systemBlue" frame={{height:44}} contentShape="rect">{all?"只看中文":"全部语言 ("+rows.length+")"}</Text>
           </Button>}
           {loading&&<ProgressView/>}
         </HStack>

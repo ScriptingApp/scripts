@@ -71,7 +71,7 @@ export function reverse(entries:Entry[],source:string){
 
 // The API supplies the edges. Only reuse an uploader's time code when that
 // same video ID appears on the edge, never by title or by channel.
-export type LinkedVideo={channel?:string,avatar?:string,date?:string,id:string,title:string,author:string,clip:boolean,kind?:"stream"|"video"|"replay"|"clip",seconds?:number,uncertain?:boolean,lang?:string}
+export type LinkedVideo={isLive?:boolean,channel?:string,avatar?:string,date?:string,id:string,title:string,author:string,clip:boolean,kind?:"stream"|"video"|"replay"|"clip",seconds?:number,uncertain?:boolean,lang?:string}
 type Relative={published_at?:string,available_at?:string,id?:unknown,type?:string,status?:string,title?:unknown,channel?:{name?:string,id?:string,photo?:string},lang?:string,start_actual?:string}
 export type VideoLinks={id?:string,sources?:Relative[],clips?:Relative[],description?:string}
 export function holodexLinks(item:LinkedVideo,detail:VideoLinks):LinkedVideo[]{
@@ -86,6 +86,7 @@ export function holodexLinks(item:LinkedVideo,detail:VideoLinks):LinkedVideo[]{
     if(v.type!==(item.clip?"stream":"clip")||typeof v.title!=="string"||!v.title.trim()||v.status==="missing")continue
     seen.add(v.id)
     links.push({...(v.channel?.id?{channel:v.channel.id,avatar:v.channel.photo}:{}),date:v.published_at||v.available_at,id:v.id,title:v.title,author:v.channel?.name||"",clip:!item.clip,lang:v.lang,
+      isLive:v.status==="live",
       kind:item.clip?(v.status==="live"||v.status==="upcoming"?"stream":v.start_actual?"replay":"video"):"clip",
       seconds:times.get(v.id)||undefined})
   }
