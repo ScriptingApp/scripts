@@ -1,6 +1,6 @@
 import type {Stream} from "./types"
 import {useColorScheme,SVG,Button,HStack,Image,LazyVStack,ScrollView,Spacer,Text,VStack,ZStack,RoundedRectangle,GeometryReader,useState,useEffect,useMemo} from "scripting"
-import {activity,aggregate,audience,dayMs,type History,type AudienceDay} from "./activity"
+import {watchActivity,activity,aggregate,audience,dayMs,type History,type AudienceDay} from "./activity"
 import {recentUploads,type Upload} from "./channelHistory"
 import {type Point,plot,signed,Switch,compact,useReveal,iso,today} from "./trend"
 import type {Entry} from "./ranking"
@@ -88,45 +88,33 @@ export function WorksBoard({entries,play,busy,query=""}:{entries:Pick<Entry,"id"
 type Score={id:string,name:string,score:number,label:string,info:string,video:Video}
 export function LiveBoard({entries,play}:Props){
   const [metric,sort]=useState(0),[days,range]=useState(7)
-  const [data,set]=useState<History>(),[failed,fail]=useState(false)
-  const org=getOrg()
+  const [result,set]=useState<{key:string,data:History}>(),[failed,fail]=useState(false)
+  const org=getOrg(),key=org+":"+days
+  const data=result?.key===key?result.data:undefined
   useEffect(()=>{
-    let active=true
-    set(undefined);fail(false)
-    activity(org,days).then(h=>{if(active)set(h)}).catch(()=>{if(active)fail(true)})
-    return ()=>{active=false}
+    fail(false)
+    return watchActivity(org,days,h=>set({key,data:h}),()=>fail(true))
   },[org,days])
-  const members=new Map(entries.map(e=>[e.id,e]))
-  const rows:Score[]=aggregate(data?.events||[],days,data?.at).flatMap(({last,count,seconds,missing})=>{
-    const e=members.get(last.channel)
-    if(!e||metric===1&&missing)return []
-    const time=missing?"时长不完整":hours(seconds)
-    return [{id:e.id,name:e.name,score:metric===0?count:seconds,label:(data?.complete?"":"≥")+(metric===0?count+" 场":time),
-      info:(metric===0?time:count+" 场")+" · "+last.title,video:{id:last.id,channel:e.id,title:last.title,talent:e.name,type:"replay"}}]
-  })
-  rows.sort((a,b)=>b.score-a.score||a.id.localeCompare(b.id))
+  const members=useMemo(()=>new Map(entries.map(e=>[e.id,e])),[entries])
+  const totals=useMemo(()=>aggregate(data?.events||[],days,data?.at),[data,days])
+  const rows=useMemo(()=>{
+    const rows:Score[]=totals.flatMap(({last,count,seconds,missing})=>{
+      const e=members.get(last.channel)
+      if(!e||metric===1&&missing)return []
+      const time=missing?"时长不完整":hours(seconds)
+      return [{id:e.id,name:e.name,score:metric===0?count:seconds,label:(data?.complete?"":"≥")+(metric===0?count+" 场":time),
+        info:(metric===0?time:count+" 场")+" · "+last.title,video:{id:last.id,channel:e.id,title:last.title,talent:e.name,type:"replay"}}]
+    })
+    return rows.sort((a,b)=>b.score-a.score||a.id.localeCompare(b.id))
+  },[totals,members,metric,data])
   const shown=useReveal(metric+"-"+days,!!rows.length)
   return <VStack spacing={10}>
     <Filters labels={["场次","时长"]} metric={metric} sort={sort} days={days} set={range}/>
     {rows.length?<ScrollView axes="vertical" scrollIndicator="visible" frame={{maxWidth:"infinity",maxHeight:"infinity"}}>
-      <VStack spacing={6}>
-        {rows.map(({id,name,score,label,info,video},i)=>{
-          const e=members.get(id)
-          return <HStack key={video.id} spacing={6} frame={{minHeight:74}} padding={{horizontal:8}} background="secondarySystemGroupedBackground" clipShape={{type:"rect",cornerRadius:14}}>
-            <Text monospacedDigit font={13} fontWeight="bold" frame={{width:26}} lineLimit={1} minScaleFactor={.78} foregroundStyle={i<3?blue:"secondaryLabel"}>{String(i+1).padStart(2,"0")}</Text>
-            {e?.portrait()}
-            <Button buttonStyle="plain" action={()=>play(video)} accessibilityLabel={"播放 "+video.title}>
-              <VStack spacing={5} frame={{maxWidth:"infinity"}} contentShape="rect">
-                <HStack spacing={4}><Text lineLimit={1} font={15} fontWeight="semibold" frame={{maxWidth:"infinity",alignment:"leading"}}>{name}</Text><Text monospacedDigit layoutPriority={1} font={16} lineLimit={1} minScaleFactor={.8} fontWeight="bold">{label}</Text></HStack>
-                <VStack frame={{height:6,maxWidth:"infinity"}} background="tertiarySystemFill" clipShape="capsule">
-                  <GeometryReader>{g=><RoundedRectangle cornerRadius={3} fill={e?.color||blue} frame={{height:6,width:g.size.width*score/rows[0].score}} scaleEffect={{x:shown?1:.01,y:1,anchor:"leading"}} animation={{animation:Animation.snappy({duration:.45}),value:shown}}/>}</GeometryReader>
-                </VStack>
-                <Text font={12} foregroundStyle="secondaryLabel" lineLimit={1} frame={{maxWidth:"infinity",alignment:"leading"}}>{info}</Text>
-              </VStack>
-            </Button>
-          </HStack>
-        })}
-      </VStack>
+      <LazyVStack spacing={6}>
+        {rows.map((row,i)=><LiveRow key={row.id} row={row} i={i} e={members.get(row.id)}
+          max={rows[0].score} play={play} shown={shown}/>)}
+      </LazyVStack>
     </ScrollView>:<Text font={13} foregroundStyle="secondaryLabel">{failed?"回放读取失败，请检查 Holodex 连接":data?"暂无可统计的回放":"正在核对回放…"}</Text>}
   </VStack>
 }
@@ -211,4 +199,21 @@ export function MemberActivity({id,color,views}:{id:string,views:Point[],color:`
       </HStack>)}
     </VStack>}
   </VStack>
+}
+
+function LiveRow({row,i,e,max,play,shown}:{row:Score,i:number,e?:Entry,max:number,play:Props["play"],shown:boolean}){
+  const {name,score,label,info,video}=row
+  return <HStack spacing={6} frame={{minHeight:74}} padding={{horizontal:8}} background="secondarySystemGroupedBackground" clipShape={{type:"rect",cornerRadius:14}}>
+    <Text monospacedDigit font={13} fontWeight="bold" frame={{width:26}} lineLimit={1} minScaleFactor={.78} foregroundStyle={i<3?blue:"secondaryLabel"}>{String(i+1).padStart(2,"0")}</Text>
+    {e?.portrait()}
+    <Button buttonStyle="plain" action={()=>play(video)} accessibilityLabel={"播放 "+video.title}>
+      <VStack spacing={5} frame={{maxWidth:"infinity"}} contentShape="rect">
+        <HStack spacing={4}><Text lineLimit={1} font={15} fontWeight="semibold" frame={{maxWidth:"infinity",alignment:"leading"}}>{name}</Text><Text monospacedDigit layoutPriority={1} font={16} lineLimit={1} minScaleFactor={.8} fontWeight="bold">{label}</Text></HStack>
+        <VStack frame={{height:6,maxWidth:"infinity"}} background="tertiarySystemFill" clipShape="capsule">
+          <GeometryReader>{g=><RoundedRectangle cornerRadius={3} fill={e?.color||blue} frame={{height:6,width:g.size.width*score/max}} scaleEffect={{x:shown?1:.01,y:1,anchor:"leading"}} animation={{animation:Animation.snappy({duration:.45}),value:shown}}/>}</GeometryReader>
+        </VStack>
+        <Text font={12} foregroundStyle="secondaryLabel" lineLimit={1} frame={{maxWidth:"infinity",alignment:"leading"}}>{info}</Text>
+      </VStack>
+    </Button>
+  </HStack>
 }

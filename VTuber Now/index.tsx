@@ -3,7 +3,7 @@ import {WorkCover,WorksBoard,LiveBoard,byAudience} from "./discovery"
 import {Board,savedMetric,type Entry} from "./ranking"
 import {loadChannel} from "./channelInfo"
 import {today,compact,iso,Switch} from "./trend"
-import {backfill,points,record,recentUploads,type Upload} from "./channelHistory"
+import {flushHistory,backfill,points,record,recentUploads,type Upload} from "./channelHistory"
 import {orgKey,getOrg,isHolo} from "./org"
 import {installMemberPages,StatusPill,Portrait,MemberBanner,IdolPage} from "./member"
 import {useFollowChanges} from "./memberRoute"
@@ -120,7 +120,7 @@ function HotWorks({play,query}:{play:ReturnType<typeof useVideoSheet>["play"],qu
   useEffect(()=>{
     let active=true
     wait(true)
-    void fillHistory(ordered,()=>active,()=>tick(n=>n+1),false).finally(()=>{if(active)wait(false)})
+    void fillHistory(ordered,()=>active,()=>tick(n=>n+1),false).finally(()=>{flushHistory();if(active)wait(false)})
     return ()=>{active=false}
   },[ordered])
   const entries=useMemo(()=>ordered.map(c=>({id:c.id,name:profileFor(c.name,c.photo||"",c).name})),[ordered,revision])
@@ -136,25 +136,25 @@ function ChannelRanking({channels,changed,play,section}:{section:number,play:Ret
   },[channels,metric])
   useEffect(()=>{
     let active=true
+    if(section===1)return
     const at=Storage.get<number>(orgKey("holodex_channels_v2")+"_at")
     if(at&&at<=Date.now()){
       record(channels.filter(c=>!points(c.id,1).length),at)
       tick(v=>v+1)
     }
-    if(section===1)return
     wait(true)
-    void fillHistory(ordered,()=>active,()=>tick(v=>v+1),metric===1).finally(()=>{if(active)wait(false)})
+    void fillHistory(ordered,()=>active,()=>tick(v=>v+1),metric===1).finally(()=>{flushHistory();if(active)wait(false)})
     return ()=>{active=false}
   },[ordered,metric,section])
   const entries:Entry[]=useMemo(()=>ordered.map(c=>{
     const p=profileFor(c.name,c.photo||"",c)
-    return {id:c.id,name:p.name,color:memberColor(org,c.id,p.name,c.english_name),points:points(c.id,metric?2:1),
+    return {id:c.id,name:p.name,color:memberColor(org,c.id,p.name,c.english_name),points:section===1?[]:points(c.id,metric?2:1),
       works:(open:boolean,date:number)=><RankedWorks key={c.id} id={c.id} open={open} date={date}
         play={v=>play({id:v.id,title:v.title,channel:c.id,talent:p.name,avatar:c.photo,type:"video"})}/>,
       portrait:(link=false)=> <NavigationLink buttonStyle="plain" accessibilityLabel={p.name+" 的主页"} destination={<IdolPage name={p.name} channelId={c.id} avatar={p.illustration} onChanged={changed}/>}>
         {link?<HStack spacing={4} padding={{horizontal:6}} frame={{height:40}} foregroundStyle="#057EB4"><Text font={14} fontWeight="semibold">成员主页</Text><Image systemName="chevron.right" font={11}/></HStack>:<Portrait p={p} size={36}/>}
       </NavigationLink>}
-  }),[metric,revision,ordered,changed,play])
+  }),[section,metric,revision,ordered,changed,play])
   return <VStack spacing={10}>
     {section===1?<LiveBoard entries={entries} play={play}/>:
     <Board weekly scope={org} title="频道排行" labels={["订阅数","视频播放数"]} accent="#057EB4" source="Holodex · DigitalCreators"

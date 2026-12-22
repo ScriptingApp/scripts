@@ -7,6 +7,26 @@ let memo:Store|undefined
 function history(){
   return memo??=Storage.get<Store>(key)||{}
 }
+// The history store contains all channels. Coalesce a burst of backfills,
+// and only persist freshness markers after the observations are saved.
+const markers=new Map<string,number>()
+let writeTimer:number|undefined
+let dirty=false
+export function flushHistory(){
+  clearTimeout(writeTimer)
+  writeTimer=undefined
+  if(!dirty)return
+  try{
+    if(!Storage.set(key,history()))return
+    dirty=false
+    for(const [k,at] of markers)Storage.set(k,at)
+    markers.clear()
+  }catch{}
+}
+function scheduleWrite(){
+  dirty=true
+  if(writeTimer===undefined)writeTimer=setTimeout(flushHistory,1200)
+}
 function count(v:unknown){
   const n=typeof v==="string"&&/^\d+$/.test(v)?Number(v):v
   return typeof n==="number"&&Number.isSafeInteger(n)&&n>=0?n:null
@@ -27,7 +47,7 @@ export function record(channels:Counts[],at=Date.now()){
     }else rows.push([d,a,b])
     changed=true
   }
-  if(changed)try{Storage.set(key,all)}catch{}
+  if(changed){dirty=true;if(writeTimer===undefined)flushHistory()}
 }
 export function points(id:string,k:1|2):[number,number][]{
   return (history()[id]||[]).flatMap(row=>row[k]===null?[]:[[row[0],row[k]!] as [number,number]])
@@ -67,7 +87,7 @@ function release(){
 export function backfill(id:string){
   const timestampKey="now_daily_v3_"+id
   if(!/^UC[\w-]{22}$/.test(id))return Promise.resolve(false)
-  if(Date.now()-(Storage.get<number>(timestampKey)||0)<day/2)return Promise.resolve(true)
+  if(Date.now()-(markers.get(timestampKey)??Storage.get<number>(timestampKey)??0)<day/2)return Promise.resolve(true)
   const prev=pending.get(id)
   if(prev)return prev
   const task=(async()=>{
@@ -88,8 +108,8 @@ export function backfill(id:string){
       byDate.set(d,[d,a??base?.[1]??null,b??base?.[2]??null])
     }
     all[id]=Array.from(byDate.values()).sort((a,b)=>a[0]-b[0])
-    Storage.set(key,all)
-    Storage.set(timestampKey,Date.now())
+    markers.set(timestampKey,Date.now())
+    scheduleWrite()
     return true
   })().catch(()=>false).finally(()=>{pending.delete(id);release()})
   pending.set(id,task)

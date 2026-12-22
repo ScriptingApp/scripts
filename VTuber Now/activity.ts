@@ -31,22 +31,61 @@ export function aggregate(events:Session[],days:number,end=Date.now()){
   }
   return [...map.values()]
 }
-const jobs=new Map<string,Promise<History>>()
-export function activity(org:string,days:number,id=""){
-  const key="vt_activity_v1_"+(id||org)+"_"+days
-  const old=Storage.get<History>(key)
-  if(old&&Date.now()-old.at< (old.complete?1800000:300000))return Promise.resolve(old)
+type Progress=(h:History)=>void
+type Job={promise:Promise<History>,listeners:Set<Progress>,keep:boolean,watchers:number,latest?:History}
+const jobs=new Map<string,Job>()
+const memory=new Map<string,History>()
+const cacheKey=(org:string,days:number,id:string)=>"vt_activity_v1_"+(id||org)+"_"+days
+function read(key:string){
+  const h=memory.get(key)??Storage.get<History>(key)
+  if(h&&memory.size<16)memory.set(key,h)
+  return h
+}
+function fresh(h?:History|null){return h&&Date.now()-h.at<(h.complete?1800000:300000)}
+export function cachedActivity(org:string,days:number,id=""){
+  const exact=read(cacheKey(org,days,id))
+  if(days!==7||fresh(exact)&&exact?.complete)return exact
+  const month=read(cacheKey(org,30,id))
+  if(!month?.complete||exact&&exact.at>=month.at)return exact
+  return {...month,events:month.events.filter(e=>e.start>=month.at-7*dayMs)}
+}
+export function watchActivity(org:string,days:number,update:Progress,failed:()=>void){
+  const key=cacheKey(org,days,"")
+  const cached=cachedActivity(org,days)
+  if(cached)update(cached)
+  let active=true
+  const promise=activity(org,days,"",true)
+  const job=jobs.get(key)
+  if(job){
+    job.watchers++
+    if(!cached?.complete){
+      job.listeners.add(update)
+      if(job.latest)update(job.latest)
+    }
+    promise.then(h=>{if(active)update(h)},()=>{if(active)failed()})
+  }
+  return ()=>{active=false;if(job){job.watchers--;job.listeners.delete(update)}}
+}
+export function activity(org:string,days:number,id="",watchOnly=false){
+  const key=cacheKey(org,days,id)
   const current=jobs.get(key)
-  if(current)return current
-  const task=(async()=>{
+  if(current){if(!watchOnly)current.keep=true;return current.promise}
+  const old=cachedActivity(org,days,id)
+  if(old&&fresh(old))return Promise.resolve(old)
+  const job:Job={listeners:new Set(),keep:!watchOnly,watchers:0,promise:run().finally(()=>jobs.delete(key))}
+  jobs.set(key,job)
+  return job.promise
+  async function run(){
     const at=Date.now(),since=at-days*dayMs,rows:Row[]=[]
     const path="videos?type=stream&status=past&include=live_info&sort=available_at&order=desc&limit=50&paginated=true&"+
       (id?"channel_id="+id:"org="+encodeURIComponent(org))+"&from="+encodeURIComponent(new Date(since).toISOString())+"&to="+encodeURIComponent(new Date(at).toISOString())
-    let complete=false,prior=""
+    let complete=false,prior="",lastPaint=0
+    const partial=new Map<string,Session>()
     for(let n=0;n<(id?6:80);n++){
-      if(!id&&org!==getOrg())break
+      if(!id&&org!==getOrg())return old||{at,events:[],complete:false}
       try{
         const res=await dex<Row[]|{items:Row[],total:number}>(path+"&offset="+rows.length)
+        if(!id&&((!job.keep&&!job.watchers)||org!==getOrg()))return old||{at,events:[],complete:false}
         const list=Array.isArray(res)?res:res.items
         if(!Array.isArray(list))throw Error()
         if(list.length&&list[0].id===prior)break
@@ -56,6 +95,13 @@ export function activity(org:string,days:number,id=""){
           complete=true;break
         }
         if(Date.parse(list[list.length-1].available_at||"")<since)break
+        // Render a lower bound after page one, then coalesce updates.
+        if(job.listeners.size)for(const item of sessions(list,since,at))partial.set(item.id,item)
+        if(partial.size&&job.listeners.size&&Date.now()-lastPaint>=1200){
+          lastPaint=Date.now()
+          job.latest={at,events:[...partial.values()],complete:false}
+          for(const notify of job.listeners)notify(job.latest)
+        }
       }catch{
         if(old&&old.complete)return old
         if(!rows.length)throw Error("无法读取回放")
@@ -64,11 +110,13 @@ export function activity(org:string,days:number,id=""){
     }
     const events=sessions(rows,since,at).filter(v=>!id||v.channel===id)
     const data={at,events,complete}
-    if(complete||events.length)try{Storage.set(key,data)}catch{}
+    if(complete||events.length){
+      if(memory.size>=16)memory.delete(memory.keys().next().value!)
+      memory.set(key,data)
+      try{Storage.set(key,data)}catch{}
+    }
     return data
-  })().finally(()=>jobs.delete(key))
-  jobs.set(key,task)
-  return task
+  }
 }
 export function audienceDays(html:string,id:string){
   if(!channelOK(id)||!html.includes("/channel/"+id+"/live"))return []

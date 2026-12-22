@@ -1,5 +1,4 @@
-import {memberColor} from "./oshi"
-import {ScrollView,GeometryReader,RoundedRectangle,Button,useColorScheme,HStack,VStack,Image,Text,DragGesture,Spacer,useEffect,useState,useMemo,type VirtualNode} from "scripting"
+import {LazyVStack,ScrollView,GeometryReader,RoundedRectangle,Button,useColorScheme,HStack,VStack,Image,Text,DragGesture,Spacer,useEffect,useState,useMemo,type VirtualNode} from "scripting"
 import {Trend,Switch,useReveal,revealDuration,compact,signed,iso,type Point} from "./trend"
 
 type Ink=`#${string}`
@@ -57,7 +56,7 @@ export function Board({scope,title,labels,source,accent,entries,metric,select,we
   const [period,setPeriod]=useState(weekly?saved?.period??7:30)
   const [cursor,seek]=useState<number|undefined>(saved?.open?saved.cursor:undefined)
   const [frame,advance]=useState(saved?.open?frames:0),[open,expand]=useState(saved?.open||"")
-  const data=useMemo(()=>timeline(entries.map(e=>({...e,color:memberColor(scope,e.id,e.name)}))),[entries,scope])
+  const data=useMemo(()=>timeline(entries),[entries,scope])
   const last=data.dates[data.dates.length-1]
   const rangeDates=useMemo(()=>data.dates.filter(d=>!month||d>last-30),[data,month,last])
   const paired=useMemo(()=>rangeDates.filter(d=>data.series.some(({map})=>map.has(d)&&map.has(d-period))),[data,rangeDates,period])
@@ -72,9 +71,22 @@ export function Board({scope,title,labels,source,accent,entries,metric,select,we
   const manual=cursor===undefined?-1:dates.indexOf(cursor)
   const date=manual>=0?dates[manual]:plan.days[Math.min(frame,steps)]
   const i=dates.indexOf(date)
-  const rows=standings(data,date,growth,period)
+  // Reuse the last frame's standings for movement arrows and re-renders.
+  const ranked=useMemo(()=>{
+    const cache=new Map<number,ReturnType<typeof standings>>()
+    return (day:number)=>{
+      let result=cache.get(day)
+      if(!result){
+        result=standings(data,day,growth,period)
+        if(cache.size>=3)cache.delete(cache.keys().next().value!)
+        cache.set(day,result)
+      }
+      return result
+    }
+  },[data,growth,period])
+  const rows=ranked(date)
   const previous=manual>=0?dates[i-1]:plan.days[Math.min(frame,steps)-1]
-  const prior=previous===undefined?[]:standings(data,previous,growth,period)
+  const prior=previous===undefined?[]:ranked(previous)
   const moves=movements(rows,prior)
   const slots=new Map(prior.map((r,i)=>[r.e.id,i]))
   const max=Math.max(plan.max,...rows.map(r=>Math.abs(r.score)))
@@ -88,49 +100,10 @@ export function Board({scope,title,labels,source,accent,entries,metric,select,we
     const timer=setTimeout(()=>advance(frame+1>=steps?frames:frame+1),frameDelay)
     return ()=>clearTimeout(timer)
   },[view,shown,running,frame,steps,busy,rows.length,entries.length])
-  const numberWidth=82
-  const cards=rows.map(({e,value,delta,score},rank)=>{
-    const active=open===e.id
-    const difference=delta===undefined?"—":signed(delta)
-    const ink=!delta?"secondaryLabel":delta>0?(dark?"#53DABC":"#087B63"):(dark?"#FFABA8":"#C83236")
-    const move=moves[rank]
-    const rise=(slots.get(e.id)??rank)-rank
-    const ratio=shown?Math.abs(score)/max:0
-    return <VStack key={e.id} spacing={3} transition={Transition.opacity()}
-      frame={{minHeight:54,maxWidth:"infinity"}}
-      zIndex={rise>0?rise+1:rise<0?1:0}
-      animation={{animation:Animation.snappy({duration:motion}),value:rank+":"+value+":"+score}}
-      padding={{horizontal:8,vertical:5}} background="secondarySystemGroupedBackground" clipShape={{type:"rect",cornerRadius:14}}>
-      <HStack spacing={6}>
-        <VStack spacing={1} frame={{width:26}}>
-          <Text monospacedDigit contentTransition="numericText" font={13} fontWeight={rank<3?"heavy":"medium"} foregroundStyle={rank<3?accent:"secondaryLabel"} frame={{width:26}} lineLimit={1} minScaleFactor={.8}>{String(rank+1).padStart(2,"0")}</Text>
-          {!!move&&<Text font={10} fontWeight="bold" lineLimit={1} minScaleFactor={.65} foregroundStyle={move>0?(dark?"#53DABC":"#087B63"):(dark?"#FFABA8":"#C83236")}>{(move>0?"↑":"↓")+Math.abs(move)}</Text>}
-        </VStack>
-        {e.portrait()}
-        <Button buttonStyle="plain" accessibilityLabel={e.name+" 的趋势"} action={()=>{advance(frames);seek(date);expand(active?"":e.id)}}>
-          <VStack spacing={5} frame={{maxWidth:"infinity",minHeight:52}} contentShape="rect">
-            <HStack spacing={4}>
-              <Text font={15} fontWeight="semibold" lineLimit={1} minScaleFactor={.86} frame={{maxWidth:"infinity",alignment:"leading"}}>{e.name}</Text>
-              <Text monospacedDigit contentTransition="numericText" font={17} fontWeight="bold" frame={{width:numberWidth,alignment:"trailing"}} foregroundStyle={growth?ink:"label"} lineLimit={1} minScaleFactor={.72} layoutPriority={1}>{growth?difference:compact(value)}</Text>
-            </HStack>
-            <HStack spacing={4}>
-              <VStack frame={{maxWidth:"infinity",height:6}} background="tertiarySystemFill" clipShape="capsule">
-                <GeometryReader>{g=><RoundedRectangle cornerRadius={3} fill={score<0?"#9373CE":e.color}
-                  frame={{width:g.size.width,height:6}}
-                  scaleEffect={{x:ratio,y:1,anchor:"leading"}} opacity={shown?1:.1}
-                  animation={shown?{animation:Animation.snappy({duration:revealDuration}),value:ratio}:undefined}/>}</GeometryReader>
-              </VStack>
-              <Text monospacedDigit contentTransition="numericText" font={13} fontWeight="medium" lineLimit={1} minScaleFactor={.8} frame={{width:numberWidth,alignment:"trailing"}}
-                foregroundStyle={growth?"secondaryLabel":ink}>{growth?compact(value):difference}</Text>
-            </HStack>
-          </VStack>
-        </Button>
-      </HStack>
-      {(active||!requested)&&metric===1&&e.works?.(active,date)}
-      {active&&<HStack frame={{maxWidth:"infinity",alignment:"trailing"}}>{e.portrait(true)}</HStack>}
-      {active&&<Trend key={e.id+metric} end={date} linkedMonth={month} title={labels[metric]} series={[{label:labels[metric],source,color:e.color,points:e.points}]}/>}
-    </VStack>
-  })
+  const context={open,dark,growth,shown,max,accent,metric,date,month,labels,source,requested:requested}
+  const cards=rows.map((row,rank)=><RankCard key={row.e.id} row={row} rank={rank} context={context}
+    rise={(slots.get(row.e.id)??rank)-rank} movement={moves[rank]}
+    toggle={()=>{advance(frames);seek(date);expand(open===row.e.id?"":row.e.id)}}/>)
   return <VStack spacing={10} frame={{maxWidth:"infinity"}}>
     <HStack spacing={3}>
       <HStack spacing={0} frame={{maxWidth:"infinity",height:38}} background="tertiarySystemFill" clipShape="capsule"
@@ -160,11 +133,59 @@ export function Board({scope,title,labels,source,accent,entries,metric,select,we
     </HStack>}
     {!!rows.length&&<ScrollView key={view} axes="vertical" scrollIndicator="visible"
         frame={{maxWidth:"infinity",maxHeight:"infinity"}}>
-        <VStack spacing={6} frame={{maxWidth:"infinity"}}
+        <LazyVStack spacing={6} frame={{maxWidth:"infinity"}}
           animation={{animation:Animation.snappy({duration:motion}),value:date}}>
           {cards}
-        </VStack>
+        </LazyVStack>
       </ScrollView>}
     {!rows.length&&<Text font={13} foregroundStyle="secondaryLabel">{busy?"正在读取记录…":error|| (growth&&data.dates.length?"缺少相隔 "+period+" 天的记录，可查看总量":"暂无可用记录")}</Text>}
   </VStack>
+}
+
+function RankCard({row,rank,context,movement,rise,toggle}:{
+  row:ReturnType<typeof standings>[number],rank:number,movement:number,rise:number,toggle:()=>void,
+  context:Pick<Props,"accent"|"metric"|"labels"|"source">&{open:string,dark:boolean,growth:boolean,shown:boolean,max:number,date:number,month:boolean,requested:boolean}
+}){
+    const {open,dark,growth,shown,max,accent,metric,date,month,labels,source,requested}=context
+    const {e,value,delta,score}=row
+    const numberWidth=82
+    const active=open===e.id
+    const difference=delta===undefined?"—":signed(delta)
+    const ink=!delta?"secondaryLabel":delta>0?(dark?"#53DABC":"#087B63"):(dark?"#FFABA8":"#C83236")
+    const move=movement
+    const ratio=shown?Math.abs(score)/max:0
+    return <VStack key={e.id} spacing={3} transition={Transition.opacity()}
+      frame={{minHeight:54,maxWidth:"infinity"}}
+      zIndex={rise>0?rise+1:rise<0?1:0}
+      animation={{animation:Animation.snappy({duration:motion}),value:rank+":"+value+":"+score}}
+      padding={{horizontal:8,vertical:5}} background="secondarySystemGroupedBackground" clipShape={{type:"rect",cornerRadius:14}}>
+      <HStack spacing={6}>
+        <VStack spacing={1} frame={{width:26}}>
+          <Text monospacedDigit contentTransition="numericText" font={13} fontWeight={rank<3?"heavy":"medium"} foregroundStyle={rank<3?accent:"secondaryLabel"} frame={{width:26}} lineLimit={1} minScaleFactor={.8}>{String(rank+1).padStart(2,"0")}</Text>
+          {!!move&&<Text font={10} fontWeight="bold" lineLimit={1} minScaleFactor={.65} foregroundStyle={move>0?(dark?"#53DABC":"#087B63"):(dark?"#FFABA8":"#C83236")}>{(move>0?"↑":"↓")+Math.abs(move)}</Text>}
+        </VStack>
+        {e.portrait()}
+        <Button buttonStyle="plain" accessibilityLabel={e.name+" 的趋势"} action={toggle}>
+          <VStack spacing={5} frame={{maxWidth:"infinity",minHeight:52}} contentShape="rect">
+            <HStack spacing={4}>
+              <Text font={15} fontWeight="semibold" lineLimit={1} minScaleFactor={.86} frame={{maxWidth:"infinity",alignment:"leading"}}>{e.name}</Text>
+              <Text monospacedDigit contentTransition="numericText" font={17} fontWeight="bold" frame={{width:numberWidth,alignment:"trailing"}} foregroundStyle={growth?ink:"label"} lineLimit={1} minScaleFactor={.72} layoutPriority={1}>{growth?difference:compact(value)}</Text>
+            </HStack>
+            <HStack spacing={4}>
+              <VStack frame={{maxWidth:"infinity",height:6}} background="tertiarySystemFill" clipShape="capsule">
+                <GeometryReader>{g=><RoundedRectangle cornerRadius={3} fill={score<0?"#9373CE":e.color}
+                  frame={{width:g.size.width,height:6}}
+                  scaleEffect={{x:ratio,y:1,anchor:"leading"}} opacity={shown?1:.1}
+                  animation={shown?{animation:Animation.snappy({duration:revealDuration}),value:ratio}:undefined}/>}</GeometryReader>
+              </VStack>
+              <Text monospacedDigit contentTransition="numericText" font={13} fontWeight="medium" lineLimit={1} minScaleFactor={.8} frame={{width:numberWidth,alignment:"trailing"}}
+                foregroundStyle={growth?"secondaryLabel":ink}>{growth?compact(value):difference}</Text>
+            </HStack>
+          </VStack>
+        </Button>
+      </HStack>
+      {(active||!requested)&&metric===1&&e.works?.(active,date)}
+      {active&&<HStack frame={{maxWidth:"infinity",alignment:"trailing"}}>{e.portrait(true)}</HStack>}
+      {active&&<Trend key={e.id+metric} end={date} linkedMonth={month} title={labels[metric]} series={[{label:labels[metric],source,color:e.color,points:e.points}]}/>}
+    </VStack>
 }
