@@ -1,6 +1,8 @@
 # VTuber Now
 
-中文 | [English](#english)
+[中文](#chinese) | [English](#english)
+
+<a id="chinese"></a>
 
 VTuber Now 汇集直播、预告、回放、投稿视频与多语切片，支持脚本内播放、成员关注及频道排行。选择 Hololive 即可查看官方日程。其他团体请在「首页右上角齿轮」连接 Holodex。
 
@@ -16,7 +18,7 @@ VTuber Now 汇集直播、预告、回放、投稿视频与多语切片，支持
 浏览直播与即将开始的场次，按状态、成员或关注筛选；点击条目可在脚本内播放。支持刷新及切换组织数据源。
 
 ### 成员
-搜索和筛选成员（全部、关注、直播中、已停更）；打开成员主页查看资料、频道及相关视频，并可关注或取消关注。频道排行可按订阅数或视频播放数查看。
+搜索和筛选成员（全部、关注、直播中、已停更）；打开成员主页查看资料、频道及相关视频，并可关注或取消关注。频道排行可按订阅数或视频播放数查看，趋势取决于已有观测数据，缺失数据不会补零。
 
 ### 发现 / 趋势
 浏览视频、回放与切片等内容；分类和推荐列表可用于发现相关片源，打开卡片进入播放器。
@@ -50,7 +52,7 @@ VTuber Now brings together live streams, schedules, archives, uploaded videos an
 Browse live and upcoming streams. Filter by status, member or followed creators, refresh the feed, and open an item for in-app playback. Organization data can be switched where available.
 
 ### Members
-Search and filter members (all, followed, live, or inactive). Open a profile for member/channel details and related videos, and follow or unfollow. Channel rankings support subscriber and video-view metrics.
+Search and filter members (all, followed, live, or inactive). Open a profile for member/channel details and related videos, and follow or unfollow. Channel rankings support subscriber and video-view metrics. Trends depend on available observations; missing values are not filled with zero.
 
 ### Discover / Trends
 Explore videos, archives and clips through categories and recommendations. Open a card to play its source.

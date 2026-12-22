@@ -1,5 +1,9 @@
 # VTuber Music
 
+[中文](#chinese) · [English](#english)
+
+<a id="chinese"></a>
+
 **中文** | 一站式浏览 VTuber 音乐动态、艺人与发行，并播放音乐内容。适用于 Scripting；支持 iPhone/iPad 与 Mac（通过 Scripting 运行）。
 
 **English** | Browse VTuber music updates, artists and releases, and play music content in one place. Runs in Scripting on iPhone/iPad and Mac.
@@ -76,3 +80,17 @@ Special thanks to Holodex and its contributors. VTuber Music is an independently
 - [Holodex](https://holodex.net/)
 - [Holodex GitHub](https://github.com/HolodexNet/Holodex)
 - [Holodex API Documentation](https://docs.holodex.net/)
+
+<a id="english"></a>
+## English guide
+
+Choose an organization on Home; Hololive is the default. If **Connect Musicdex** appears, open it and follow the setup prompt to configure the source, or use Hololive's public releases. Open Artists to browse performers, rankings and profiles, or Search for songs, artists and releases. Open a track for playback and links to available services. Save items to Library for later.
+
+The playback queue is the temporary list of tracks to play; personal playlists are saved collections. They have separate entries. Rankings use available source data: listener counts are point-in-time values and original-song trends depend on recorded observations. Missing or unavailable data can limit charts; network, content and region affect playback.
+
+The embedded YouTube player supports foreground playback only. Switching apps, returning to the home screen or locking the device stops background playback under [Google's YouTube policies](https://developers.google.com/youtube/terms/developer-policies#i.-additional-prohibitions). The script is independent and unofficial. Thanks to the Holodex team and community.
+
+## 使用补充
+
+首页可切换团体，默认 Hololive；出现「连接 Musicdex」时点击并按提示配置数据源。播放队列是临时待播列表，个人歌单是保存的曲目集合，两者入口分开。榜单依赖来源数据：月听众为时点值，原创播放趋势依赖已有观测；缺失或服务不可用会影响图表。内容和地区也会影响播放。
+
