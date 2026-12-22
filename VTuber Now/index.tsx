@@ -302,6 +302,12 @@ export default function Home(){
 function Main({compact,narrow,width=390,switchOrg}:{switchOrg?:(s:string)=>void,compact:boolean,narrow:boolean,width?:number}) {
   const viewer=useVideoSheet()
   const {items,loading,error,updated,reload}=useFeed()
+  const [selectedStream,selectStream]=useState(()=>{
+    const {widgetStream,org}=Script.queryParameters||{}
+    return widgetStream&&org===getOrg()?items.find(s=>s.id===widgetStream):undefined
+  })
+  const detailSheet={isPresented:!!selectedStream,onChanged:(open:boolean)=>{if(!open)selectStream(undefined)},
+    content:selectedStream?<NavigationStack><StreamDetail stream={selectedStream} width={width} onFollowChanged={changed}/></NavigationStack>:<VStack/>}
   const [filter, setFilter] = useState("全部")
   const [searching,setSearching]=useState(false)
   const [query, setQuery] = useState("")
@@ -386,7 +392,7 @@ function Main({compact,narrow,width=390,switchOrg}:{switchOrg?:(s:string)=>void,
         </HStack>
   </VStack>
   return <NavigationStack>
-    <ZStack sheet={viewer.sheet} toolbarVisibility={Device.isMac?undefined:{visibility:"hidden",bars:["navigationBar"]}}>
+    <ZStack sheet={selectedStream?detailSheet:viewer.sheet} toolbarVisibility={Device.isMac?undefined:{visibility:"hidden",bars:["navigationBar"]}}>
       {!Device.isMac && <RoundedRectangle cornerRadius={0} fill={palette.surface} ignoresSafeArea={{regions:"container"}}/>}
       <VStack spacing={0} frame={{maxWidth:"infinity",maxHeight:"infinity"}} background={palette.surface} safeAreaInset={{bottom:{spacing:0,content:
         <HStack spacing={8} padding={{horizontal:12,bottom:compact?5:8}}>

@@ -62,6 +62,12 @@ View artist listener counts or original-song play trends when data is available.
 
 The app fetches catalogs, artist information and music links from public pages and services; network requests are made to the relevant services. Keep personal keys out of screenshots and public issue reports. Playback and some features require an internet connection.
 
+### 小组件 / Widget
+
+小、中、大组件最多显示 1、2、5 首最近播放；没有播放记录时显示收藏。点击歌曲打开播放器，更新时机取决于系统刷新。
+
+Small, medium and large widgets show up to 1, 2 and 5 recently played tracks, falling back to favorites when there is no play history. Tap a track to open the player; refresh timing depends on the system.
+
 ## 页面截图 / Screenshots
 
 Mac Scripting 最新脚本测试副本截图；部分使用缓存及示例数据，播放界面仅展示布局。

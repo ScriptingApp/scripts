@@ -2,7 +2,7 @@ import {PlayerMotion} from "./playerMotion"
 import {ZoomButton,useCoverZoom,type ZoomStart,type Box} from "./zoom"
 import {orgKey,getOrg,orgLabel} from "./org"
 import {ChannelInfo} from "./channelInfo"
-import {Script,Device,RoundedRectangle,Button,Divider,HStack,Image,LazyHStack,LazyVStack,Menu,ProgressView,ScrollView,Slider,Spacer,Text,TextField,VStack,ZStack,useEffect,useMemo,useRef,useState} from "scripting"
+import {Widget,Script,Device,RoundedRectangle,Button,Divider,HStack,Image,LazyHStack,LazyVStack,Menu,ProgressView,ScrollView,Slider,Spacer,Text,TextField,VStack,ZStack,useEffect,useMemo,useRef,useState} from "scripting"
 import {ytWatch,openPlayer,releaseLinks} from "./catalogue"
 import {channels,matchSinger,resolveTrack} from "./playback"
 import {DexAccess} from "./access"
@@ -968,6 +968,13 @@ export function useMusicBrowser(options:Options){
   const [videoMode,setVideo]=useState(false)
   const [songs,save]=useState(()=>(Storage.get<SongCut[]>("dex_stars_v1")||[]).map(performanceCut))
   const [history,log]=useState(()=>(Storage.get<SongCut[]>("dex_history_v1")||[]).map(performanceCut))
+  useEffect(()=>{
+    const {widgetSong,source}=Script.queryParameters||{}
+    if(!widgetSong)return
+    const list=source==="stars"?songs:history
+    const index=list.findIndex(t=>idOf(t)===widgetSong)
+    if(index>=0)play(playable(source==="stars"?"我的收藏":"最近播放",list),index)
+  },[])
   const saved=useMemo(()=>new Set(songs.map(idOf)),[songs])
   const [notice,tell]=useState("")
   const timer=useRef<number>(),version=useRef(0)
@@ -1050,10 +1057,12 @@ export function useMusicBrowser(options:Options){
     const list=unique([t,...historyRef.current]).slice(0,100)
     historyRef.current=list
     log(list);Storage.set("dex_history_v1",list)
+    try{Widget.reloadAll()}catch{}
   }
   function toggle(t:SongCut){
     const list=saved.has(idOf(t))?songs.filter(s=>idOf(s)!==idOf(t)):[t,...songs]
     save(list);Storage.set("dex_stars_v1",list)
+    try{Widget.reloadAll()}catch{}
   }
   function reuse(song:SongCut|undefined){
     if(!song||!order||order.finished||!(mini||playing)||idOf(song)!==idOf(order.song)||song.end!==order.song.end)return false

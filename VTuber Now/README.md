@@ -30,7 +30,7 @@ VTuber Now 汇集直播、预告、回放、投稿视频与多语切片，支持
 可选菜单栏状态入口显示直播动态；点击打开紧凑列表并可播放场次。主脚本仍可独立运行。
 
 ### 小组件
-提供快速查看入口。组件显示受系统刷新策略与本机数据缓存影响。
+小、中、大组件最多显示 1、2、5 项本机直播，优先显示已关注成员；数据同步超过 30 分钟的场次不再列为直播。点击条目进入详情，更新时机取决于系统刷新。
 
 ## 说明
 数据及服务可用性取决于 Holodex 与相关视频平台。关注与统计保存在本机。
@@ -64,7 +64,7 @@ See live and upcoming streams from creators you follow in the selected organizat
 The optional menu-bar status entry surfaces live activity. Click it for a compact feed and playback. The main app remains usable independently.
 
 ### Widget
-Provides a quick-glance entry point. Content freshness depends on system refresh scheduling and local cached data.
+Small, medium and large widgets show up to 1, 2 and 5 local live streams, prioritizing followed members. Streams are no longer shown as live when the data is over 30 minutes old. Tap an item for details; refresh timing depends on the system.
 
 ## Notes
 Availability depends on Holodex and the relevant video platforms. Follows and statistics are stored locally.
