@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "version": 17,
-  "generatedAt": "2026-12-22T14:33:46Z",
+  "version": 18,
+  "generatedAt": "2026-12-22T20:31:26Z",
   "topic": "scripting-script",
   "source": "https://github.com/topics/scripting-script",
   "name": "Scripting App Unofficial Scripts",
@@ -3560,6 +3560,51 @@
       "sourceUrl": "https://github.com/ScriptingApp/Community-Scripts/tree/main/sources/Widget%20Animation%20Demo"
     },
     {
+      "slug": "pix-scripting",
+      "name": "Pix-Scripting",
+      "localizedNames": {
+        "zh": "Pix-Scripting"
+      },
+      "summary": {
+        "zh": "液态玻璃风格 Pixiv 客户端",
+        "en": "Liquid Glass Pixiv Client"
+      },
+      "icon": {
+        "symbol": "paintpalette",
+        "color": "rgba(0, 150, 250, 1)"
+      },
+      "author": {
+        "name": "chaoscard",
+        "github": "chaoscard",
+        "url": "https://github.com/chaoscard/Scripting"
+      },
+      "version": "1.9.0",
+      "path": "Pix-Scripting",
+      "repo": "chaoscard/Scripting",
+      "ref": "main",
+      "sha256": "034c0a58c7363b9a40d460cd27e8a0e8bcbb122a2806b440f4a0019181dbb461",
+      "capabilities": [
+        "widget",
+        "live_activity",
+        "app_intents",
+        "home_screen"
+      ],
+      "permissions": [],
+      "tags": [
+        "pixiv",
+        "illustration",
+        "novel",
+        "reader"
+      ],
+      "license": "MIT",
+      "trust": "unverified",
+      "addedAt": "2026-12-22T20:31:26Z",
+      "updatedAt": "2026-12-22T16:38:16Z",
+      "repoStars": 3,
+      "repoPushedAt": "2026-12-22T16:38:16Z",
+      "sourceUrl": "https://github.com/chaoscard/Scripting/tree/main/Pix-Scripting"
+    },
+    {
       "slug": "vplayer",
       "name": "VPlayer",
       "localizedNames": {},
@@ -3984,20 +4029,20 @@
         "name": "Mayntya",
         "github": "Mayntya"
       },
-      "version": "2.4.1",
+      "version": "2.4.2",
       "path": ".",
       "repo": "Mayntya/asmr-one-scripting",
       "ref": "main",
-      "sha256": "36cb5184842ea2fecda5c9bbb88653ed699ffa0db1ea2139fba273fb7a9adfaa",
+      "sha256": "153d533c1d079f04008d97c885efdd1463e0cef7207a3448e5db64a11f66434d",
       "capabilities": [],
       "permissions": [],
       "tags": [],
       "license": "MIT",
       "trust": "unverified",
       "addedAt": "2026-12-21T17:09:02Z",
-      "updatedAt": "2026-12-22T14:27:38Z",
+      "updatedAt": "2026-12-22T15:23:59Z",
       "repoStars": 0,
-      "repoPushedAt": "2026-12-22T14:27:38Z",
+      "repoPushedAt": "2026-12-22T15:23:59Z",
       "sourceUrl": "https://github.com/Mayntya/asmr-one-scripting"
     },
     {
@@ -4033,9 +4078,9 @@
       "license": "MIT",
       "trust": "unverified",
       "addedAt": "2026-12-20T17:42:23Z",
-      "updatedAt": "2026-12-22T08:43:46Z",
+      "updatedAt": "2026-12-22T18:10:04Z",
       "repoStars": 0,
-      "repoPushedAt": "2026-12-22T08:43:46Z",
+      "repoPushedAt": "2026-12-22T18:10:04Z",
       "contributors": [
         {
           "name": "socksprox — SFYGameTransferrer (inspiration)",
@@ -4084,9 +4129,9 @@
       "license": "MIT",
       "trust": "unverified",
       "addedAt": "2026-12-20T17:42:23Z",
-      "updatedAt": "2026-12-22T08:43:46Z",
+      "updatedAt": "2026-12-22T18:10:04Z",
       "repoStars": 0,
-      "repoPushedAt": "2026-12-22T08:43:46Z",
+      "repoPushedAt": "2026-12-22T18:10:04Z",
       "sourceUrl": "https://github.com/Yswag/Scripting/tree/main/fairdecrypt"
     },
     {
@@ -4164,9 +4209,9 @@
       "license": "MIT",
       "trust": "unverified",
       "addedAt": "2026-12-20T17:42:23Z",
-      "updatedAt": "2026-12-22T08:43:46Z",
+      "updatedAt": "2026-12-22T18:10:04Z",
       "repoStars": 0,
-      "repoPushedAt": "2026-12-22T08:43:46Z",
+      "repoPushedAt": "2026-12-22T18:10:04Z",
       "sourceUrl": "https://github.com/Yswag/Scripting/tree/main/guyso"
     },
     {
@@ -4307,9 +4352,9 @@
       "license": "MIT",
       "trust": "unverified",
       "addedAt": "2026-12-20T17:42:23Z",
-      "updatedAt": "2026-12-22T08:43:46Z",
+      "updatedAt": "2026-12-22T18:10:04Z",
       "repoStars": 0,
-      "repoPushedAt": "2026-12-22T08:43:46Z",
+      "repoPushedAt": "2026-12-22T18:10:04Z",
       "sourceUrl": "https://github.com/Yswag/Scripting/tree/main/rich4"
     },
     {
@@ -4345,9 +4390,9 @@
       "license": "MIT",
       "trust": "unverified",
       "addedAt": "2026-12-21T17:09:02Z",
-      "updatedAt": "2026-12-22T08:43:46Z",
+      "updatedAt": "2026-12-22T18:10:04Z",
       "repoStars": 0,
-      "repoPushedAt": "2026-12-22T08:43:46Z",
+      "repoPushedAt": "2026-12-22T18:10:04Z",
       "sourceUrl": "https://github.com/Yswag/Scripting/tree/main/save-it"
     },
     {
@@ -4382,9 +4427,9 @@
       "license": "MIT",
       "trust": "unverified",
       "addedAt": "2026-12-20T17:42:23Z",
-      "updatedAt": "2026-12-22T08:43:46Z",
+      "updatedAt": "2026-12-22T18:10:04Z",
       "repoStars": 0,
-      "repoPushedAt": "2026-12-22T08:43:46Z",
+      "repoPushedAt": "2026-12-22T18:10:04Z",
       "sourceUrl": "https://github.com/Yswag/Scripting/tree/main/sideinstaller"
     },
     {
@@ -4427,9 +4472,9 @@
       "license": "MIT",
       "trust": "unverified",
       "addedAt": "2026-12-20T21:28:45Z",
-      "updatedAt": "2026-12-22T08:43:46Z",
+      "updatedAt": "2026-12-22T18:10:04Z",
       "repoStars": 0,
-      "repoPushedAt": "2026-12-22T08:43:46Z",
+      "repoPushedAt": "2026-12-22T18:10:04Z",
       "sourceUrl": "https://github.com/Yswag/Scripting/tree/main/vesper"
     },
     {
@@ -4450,11 +4495,11 @@
       "author": {
         "name": "ykusu"
       },
-      "version": "1.0.0",
+      "version": "1.0.2",
       "path": "yobi",
       "repo": "Yswag/Scripting",
       "ref": "main",
-      "sha256": "ff3fcc0033bb24eea033eb5b3dddbedf68b12ce86b04ce7b9b1dc4507505a9f5",
+      "sha256": "79d49a4d0ee6bc097dbda917d723cfd86bd180b2cd89ef6e6b6cce531f42da23",
       "capabilities": [],
       "permissions": [],
       "tags": [
@@ -4466,9 +4511,9 @@
       "license": "MIT",
       "trust": "unverified",
       "addedAt": "2026-12-20T21:28:45Z",
-      "updatedAt": "2026-12-22T08:43:46Z",
+      "updatedAt": "2026-12-22T18:10:04Z",
       "repoStars": 0,
-      "repoPushedAt": "2026-12-22T08:43:46Z",
+      "repoPushedAt": "2026-12-22T18:10:04Z",
       "sourceUrl": "https://github.com/Yswag/Scripting/tree/main/yobi"
     }
   ]
