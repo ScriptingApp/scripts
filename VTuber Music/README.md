@@ -41,6 +41,10 @@ Search artists, songs and releases, then open a result for details or playback. 
 
 Play supported karaoke streams, MVs, songs or radio, and view track details and release-platform links. Playback depends on source availability and network access.
 
+受 Google 的 [YouTube 嵌入式播放器政策](https://developers.google.com/youtube/terms/developer-policies#i.-additional-prohibitions)限制，VTuber Music 内嵌播放仅支持前台；切换到其他应用、返回桌面或锁屏后无法继续后台播放。
+
+Due to Google’s [YouTube embedded player policies](https://developers.google.com/youtube/terms/developer-policies#i.-additional-prohibitions), embedded playback in VTuber Music is available only in the foreground. Playback cannot continue in the background after switching apps, returning to the home screen, or locking the screen.
+
 ### 音乐动态排行与趋势 / Music Rankings & Trends
 按可用数据呈现艺人听众数或原创曲播放走势；图表数据可能异步加载并缓存，来源暂不可用时页面会显示提示。
 
