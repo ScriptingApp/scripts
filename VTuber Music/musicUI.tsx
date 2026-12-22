@@ -1,3 +1,4 @@
+import {ZoomButton,useCoverZoom,type ZoomStart,type Box} from "./zoom"
 import {orgKey,getOrg,orgLabel} from "./org"
 import {ChannelInfo} from "./channelInfo"
 import {Script,Device,RoundedRectangle,Button,Divider,HStack,Image,LazyHStack,LazyVStack,Menu,ProgressView,ScrollView,Slider,Spacer,Text,TextField,VStack,ZStack,useEffect,useMemo,useRef,useState} from "scripting"
@@ -35,6 +36,7 @@ function useTerm(state:PageState,seed=""){
 }
 type Options={findRelease?:(artist:string,titles:string[])=>Promise<[string,string][]>,width:number,height:number,enabled:boolean,top?:number,bottom?:number}
 type Actions={
+  zoom:ZoomStart,
   findRelease:Options["findRelease"],
   continueSong:{current?:(revision:number)=>boolean},
   top:number,bottom:number,
@@ -171,15 +173,17 @@ function CreditPage({a,t}:{a:Actions,t:Credit}){
     <Button title="浏览艺人" action={()=>a.push({kind:"channels"})}/></VStack>:<ProgressView/>
 }
 function BarTitle({a,t,title,expand,status}:{a:Actions,t:SongCut,title:string,expand:()=>void,status?:string}){
+  const source=useRef<Box>()
+  function open(){a.zoom("song",source.current);expand()}
   return <HStack spacing={6} frame={{maxWidth:"infinity",height:50}}>
-    <Button buttonStyle="plain" accessibilityLabel="展开播放器" action={expand}>
+    <ZoomButton source={source} start={a.zoom} layer="song" label={"展开播放器"} tap={expand}>
       <HStack frame={{width:44,height:48}} contentShape="rect"><Cover url={t.art} w={36}/></HStack>
-    </Button>
+    </ZoomButton>
     <VStack spacing={0} alignment="leading" frame={{maxWidth:"infinity",alignment:"leading"}}>
-      <Button buttonStyle="plain" accessibilityLabel={"展开播放器 "+t.title} action={expand}>
+      <Button buttonStyle="plain" accessibilityLabel={"展开播放器 "+t.title} action={open}>
         <Text font={14} fontWeight="semibold" {...oneLine} frame={{maxWidth:"infinity",height:24,alignment:"leading"}} contentShape="rect">{title}</Text>
       </Button>
-      {status?<Button buttonStyle="plain" action={expand}><Text font={12} {...oneLine} frame={{height:24}}>{status}</Text></Button>:<ArtistLink a={a} t={t} size={12}/>}
+      {status?<Button buttonStyle="plain" action={open}><Text font={12} {...oneLine} frame={{height:24}}>{status}</Text></Button>:<ArtistLink a={a} t={t} size={12}/>}
     </VStack>
   </HStack>
 }
@@ -188,19 +192,20 @@ function TrackCell({a,t,tap,compact=false,queued=false}:{a:Actions,t:SongCut,tap
   const meta=queued?date:join(t.mv?"MV":"歌回",date)
   const split=!compact&&!queued&&!!t.date&&a.w<470
   const label=(queued?"切换到 ":"播放 ")+t.title
+  const source=useRef<Box>()
+  function open(){if(!queued)a.zoom("song",source.current);tap()}
   return <HStack spacing={10} frame={{maxWidth:"infinity",minHeight:compact?56:64}}>
-    <Button buttonStyle="plain" accessibilityLabel={label} action={tap}>
-      <HStack frame={{minWidth:44,minHeight:52}} contentShape="rect"><Cover url={t.art} w={compact?38:queued?44:48}/></HStack>
-    </Button>
+    <ZoomButton source={source} start={queued?()=>{}:a.zoom} layer="song" label={label} tap={tap}><HStack frame={{minWidth:44,minHeight:52}} contentShape="rect"><Cover url={t.art} w={compact?38:queued?44:48}/></HStack>
+    </ZoomButton>
     <VStack spacing={0} alignment="leading" frame={{maxWidth:"infinity",alignment:"leading"}}>
-      <Button buttonStyle="plain" accessibilityLabel={label+" "+t.artist} action={tap}>
+      <Button buttonStyle="plain" accessibilityLabel={label+" "+t.artist} action={open}>
         <Text foregroundStyle={a.current===idOf(t)?musicRed:"label"} font={compact?15:16} fontWeight="medium" {...(compact?oneLine:titleFit)}
           frame={{maxWidth:"infinity",minHeight:29,alignment:"leading"}} contentShape="rect">{t.title}</Text>
       </Button>
       <ArtistLink a={a} t={t} meta={compact||split?undefined:meta}/>
       {split&&<Text font={12} {...oneLine} foregroundStyle="secondaryLabel">{meta}</Text>}
     </VStack>
-    {!compact&&!!t.end&&<Button buttonStyle="plain" action={tap}><Text font={12} {...oneLine} layoutPriority={1} foregroundStyle="secondaryLabel" frame={{minHeight:44}} contentShape="rect">{timeOf(t)}</Text></Button>}
+    {!compact&&!!t.end&&<Button buttonStyle="plain" action={open}><Text font={12} {...oneLine} layoutPriority={1} foregroundStyle="secondaryLabel" frame={{minHeight:44}} contentShape="rect">{timeOf(t)}</Text></Button>}
   </HStack>
 }
 function Row({t,a,tap,compact=false,edit}:{edit?:{p:PersonalList,i:number},t:SongCut,a:Actions,tap:()=>void,compact?:boolean}){
@@ -255,7 +260,7 @@ function DiscoveryRail({a,items,group}:{a:Actions,items:Sequence[],group:Group})
             </VStack>
           </Button>}
           {hero&&s.tracks[0]&&<ArtistLink a={a} t={s.tracks[0]} size={16}/>}
-          <Button buttonStyle="plain" action={()=>a.push({kind:"detail",list:s})} accessibilityLabel={"打开歌单 "+s.name}>
+          <ZoomButton start={a.zoom} layer="list" label={"打开歌单 "+s.name} tap={()=>a.push({kind:"detail",list:s})}>
           <VStack spacing={5} alignment="leading">
             <ZStack alignment="bottomLeading" frame={{width:w,height:h}} background={iconStyle} clipShape={rect(hero?12:7)}>
               <Image systemName="music.note" foregroundStyle="secondaryLabel" frame={{width:w,height:h}}/>
@@ -270,7 +275,7 @@ function DiscoveryRail({a,items,group}:{a:Actions,items:Sequence[],group:Group})
               <Text font={12} foregroundStyle="secondaryLabel" lineLimit={1}>{s.caption}</Text>
             </VStack>}
           </VStack>
-        </Button></VStack>)}
+        </ZoomButton></VStack>)}
       </LazyHStack>
     </ScrollView>
   </VStack>
@@ -678,7 +683,7 @@ function Player({queueVisible,reveal,mini,expand,stop,videoMode,setVideo,q,chang
   const barWidth=dockWidth(a.w), progressWidth=Math.max(0,barWidth-196)
   return <ZStack alignment="top" frame={{width:mini?barWidth:a.w,height:mini?54:height}} clipShape={mini?rect(27):undefined}>
     <VStack spacing={0} frame={{width:mini?barWidth:a.w,height:mini?undefined:height}} foregroundStyle="label"
-    glassEffect={mini&&glassBar} clipShape={mini?rect(27):undefined} background={mini?(glassBar?"clear":"regularMaterial"):<ZStack offset={{x:0,y:(a.bottom-a.top)/2}} allowsHitTesting={false} accessibilityHidden>
+    glassEffect={mini&&glassBar} clipShape={mini?rect(27):undefined} background={mini?(glassBar?"rgba(255,255,255,0.72)":"regularMaterial"):<ZStack offset={{x:0,y:(a.bottom-a.top)/2}} allowsHitTesting={false} accessibilityHidden>
       <ZStack frame={{width:a.w,height:fullHeight}} clipped>
       <RoundedRectangle cornerRadius={0} fill={playerBase}/>
       {!!t.art&&<Image key={t.art} imageUrl={t.art} resizable scaleToFill frame={{width:a.w,height:fullHeight}} blur={48} opacity={.85}/>}
@@ -808,6 +813,7 @@ function Player({queueVisible,reveal,mini,expand,stop,videoMode,setVideo,q,chang
       </VStack>
     </ScrollView>}
   </VStack>
+    <RoundedRectangle cornerRadius={27} fill="#FFFFFF" frame={{width:barWidth,height:54}} opacity={mini?1:0} zIndex={-0.5} allowsHitTesting={false}/>
     <VStack key="media" offset={{x:0,y:showStage?52:0}} frame={{width:mini?barWidth:a.w,height:mini?54:screen+(showStage&&issue?78:0)}} clipped zIndex={showStage?1:-1} accessibilityHidden={!showStage} allowsHitTesting={showStage}>
       <MediaStage resumeOnReturn={resumeOnReturn} retry={retry} clipStart={t.start} onBuffer={setBuffer} onMessage={reportIssue} height={screen} control={control} revision={q.revision} id={t.video} start={position} end={t.end} auto
         onPosition={seconds=>{if(drag.current!==undefined)return;setProgress({revision:q.revision,seconds});resume.current={revision:q.revision,seconds};checkpoint(q,seconds)}}
@@ -940,6 +946,7 @@ function Saved({a,songs,history,queue,showRecent,state}:{state:PageState,showRec
 export function useMusicBrowser(options:Options){
   const org=getOrg(),previousOrg=useRef(org)
   const {width:w,height:h,enabled}=options
+  const zoom=useCoverZoom(w,h,options.top||0)
   const accent=musicRed
   const [access,connect]=useState(()=>!!dexKey())
   const [data,set]=useState(()=>access?cache<Discovery>(orgKey("home"))?.value:undefined)
@@ -1041,20 +1048,22 @@ export function useMusicBrowser(options:Options){
     save(list);Storage.set("dex_stars_v1",list)
   }
   function reuse(song:SongCut|undefined){
-    return !!(song&&order&&!order.finished&&(mini||playing)&&idOf(song)===idOf(order.song)
-      &&song.end===order.song.end&&continueSong.current?.(order.revision))
+    if(!song||!order||order.finished||!(mini||playing)||idOf(song)!==idOf(order.song)||song.end!==order.song.end)return false
+    // An attaching or failed player still owns this song. Expose its controls
+    // immediately instead of destroying its queue and starting a second load.
+    continueSong.current?.(order.revision)
+    return true
   }
   function play(s:Sequence,index:number,replace=false,mv=false){
-    if(!replace&&order&&s.tracks[index]&&idOf(order.song)===idOf(s.tracks[index])&&
-      order.source.id===s.id&&order.source.name===s.name&&order.source.tracks.length===s.tracks.length&&
-      s.tracks.every((t,i)=>idOf(t)===idOf(order.source.tracks[i]))&&reuse(s.tracks[index])){
-      if(mv){reveal(false);setVideo(true);present("expanded")}
+    if(!s.tracks[index])return
+    if(!replace&&reuse(s.tracks[index])){
+      reveal(false);setVideo(mv);present("expanded")
       return
     }
     reveal(false)
     setVideo(mv)
     resume.current=undefined
-    change(start(s,index,replace&&order?{...order,manual:[],shuffle:false,repeat:"none"}:order));present(mv?"expanded":"mini")
+    change(start(s,index,replace&&order?{...order,manual:[],shuffle:false,repeat:"none"}:order));present("expanded")
   }
   function add(s:Sequence,first=false){
     if(!s.tracks.length)return
@@ -1066,13 +1075,13 @@ export function useMusicBrowser(options:Options){
     clearTimeout(timer.current);timer.current=setTimeout(()=>tell(""),1900)
   }
   function pick(song:SongCut){
-    if(reuse(song))return
+    if(reuse(song)){reveal(false);setVideo(false);present("expanded");return}
     const prior=order&&!order.finished?order:undefined
     resume.current=undefined
     change(prior?{...prior,song,revision:prior.revision+1,history:idOf(song)===idOf(prior.song)?prior.history:[prior.song,...prior.history].slice(0,100)}:start(playable(song.title,[song])))
-    setVideo(false);present("mini")
+    reveal(false);setVideo(false);present("expanded")
   }
-  const a:Actions={findRelease:options.findRelease,continueSong,top:options.top||0,bottom:options.bottom||0,personal,push,toggle,add,play,saved,accent,w,pick,current:order&&(mini||playing)?idOf(order.song):undefined,notice}
+  const a:Actions={zoom:zoom.start,findRelease:options.findRelease,continueSong,top:options.top||0,bottom:options.bottom||0,personal,push,toggle,add,play,saved,accent,w,pick,current:order&&(mini||playing)?idOf(order.song):undefined,notice}
   const library=()=>push({kind:"library"})
   const setup=()=>push({kind:"access"})
   const configuration=<DexAccess accent={accent} changed={()=>{
@@ -1108,12 +1117,12 @@ export function useMusicBrowser(options:Options){
       <HStack padding={{horizontal:18}}><Line title="最近播放" more={()=>push({kind:"library",recent:true})}/></HStack>
       <ScrollView axes="horizontal" scrollIndicator="hidden">
         <LazyHStack alignment="top" spacing={12} padding={{horizontal:18}}>
-          {history.slice(0,10).map((t,i)=><VStack key={idOf(t)} spacing={0} frame={{width:side}}><Button buttonStyle="plain" accessibilityLabel={"播放 "+t.title+" · "+t.artist} action={()=>{if(!reuse(t))play(list,i)}}>
+          {history.slice(0,10).map((t,i)=><VStack key={idOf(t)} spacing={0} frame={{width:side}}><ZoomButton start={a.zoom} layer="song" label={"查看歌曲 "+t.title+" · "+t.artist} tap={()=>play(list,i)}>
             <VStack spacing={4} alignment="leading" frame={{width:side,alignment:"leading"}} contentShape="rect">
               <Cover url={t.art} w={side}/>
               <Text font={15} fontWeight="semibold" {...oneLine}>{t.title}</Text>
             </VStack>
-          </Button><ArtistLink a={a} t={t}/></VStack>)}
+          </ZoomButton><ArtistLink a={a} t={t}/></VStack>)}
         </LazyHStack>
       </ScrollView>
     </VStack>
@@ -1162,7 +1171,7 @@ export function useMusicBrowser(options:Options){
   function stop(){reveal(false);dismissBar(true);present("idle")}
   function bar(){
     if(!order||!hasBar)return null
-    return <HStack spacing={2} padding={{horizontal:9}} frame={{height:54}} background={glassBar?"clear":"regularMaterial"} glassEffect={glassBar} clipShape="capsule">
+    return <HStack spacing={2} padding={{horizontal:9}} frame={{height:54}} background={glassBar?"rgba(255,255,255,0.82)":"regularMaterial"} glassEffect={glassBar} clipShape="capsule">
       <BarTitle a={a} t={order.song} title={notice||order.song.title} expand={openPlayer}/>
       <Button buttonStyle="plain" accessibilityLabel="继续播放" action={resumeSong}><Image systemName="play.fill" foregroundStyle="label" frame={{width:42,height:44}} contentShape="rect"/></Button>
       {page?.kind!=="queue"&&<Button buttonStyle="plain" accessibilityLabel="管理播放队列" action={()=>push({kind:"queue"})}><Image systemName="list.bullet" frame={{width:42,height:44}} contentShape="rect"/></Button>}
@@ -1171,14 +1180,14 @@ export function useMusicBrowser(options:Options){
   }
   // Keep the media host outside conditional page and navigation subtrees.
   function playerLayer(){
-    return (playing||mini)&&order&&<VStack key="player" zIndex={mini&&queuePage?-1:0} allowsHitTesting={!mini||!queuePage} accessibilityHidden={mini&&queuePage} padding={{bottom:mini?(page?11:72):0}} frame={{width:w,height:playing?h:undefined,alignment:"bottom"}}>
+    return (playing||mini)&&order&&<VStack key="player" {...zoom.style("song")} zIndex={mini&&queuePage?-1:0} allowsHitTesting={!mini||!queuePage} accessibilityHidden={mini&&queuePage} padding={{bottom:mini?(page?11:72):0}} frame={{width:w,height:playing?h:undefined,alignment:"bottom"}}>
         <Player key="music-player" mini={mini} expand={openPlayer} stop={stop} videoMode={videoMode} setVideo={setVideo} q={order} resume={resume} change={change} queueVisible={queueVisible} reveal={reveal} done={back} a={a} remember={remember} height={h}/>
       </VStack>
   }
   function overlay(){
     if(!page)return null
-    return <ZStack key="music-overlay" alignment="bottom" frame={{width:w,height:active?h:undefined}} background={active?bg:"clear"}>
-      {!!page&&<VStack spacing={0} frame={{width:w,height:h}} opacity={playing?0:1} allowsHitTesting={!playing} accessibilityHidden={playing}>
+    return <ZStack key="music-overlay" {...zoom.style("list")} alignment="bottom" frame={{width:w,height:active?h:undefined}} background={active?bg:"clear"}>
+      {!!page&&<VStack spacing={0} frame={{width:w,height:h}} allowsHitTesting={!playing} accessibilityHidden={playing}>
         <HStack spacing={8} padding={{horizontal:14}} frame={{height:58}}>
           <Tool label="返回" symbol="chevron.left" tap={back}/>
           <Text font={20} fontWeight="heavy" {...oneLine}>{page.kind==="lookup"&&page.singer?page.singer.name:page.kind==="all"?groups[page.section]:page.kind==="detail"?(page.list.kind==="live"?streamType(page.list):page.list.kind==="radio"?"电台":page.list.caption==="歌回版本"||page.list.caption==="选择演出版本"?"演出版本":"播放列表"):labels[page.kind]}</Text>
@@ -1194,6 +1203,6 @@ export function useMusicBrowser(options:Options){
   }
   const popular=(singer:Singer)=><ArtistHot key={singer.id} singer={singer} a={a}/>
   const artists=()=>access?<More key={org} a={a} group="channels"/>:feed()
-  return {back,artists,popular,active,playing,feed,recentlyPlayed,overlay,playerLayer,refresh,library,lookup,bar,mini,hasBar,access,setup,push,play}
+  return {zoom,back,artists,popular,active,playing,feed,recentlyPlayed,overlay,playerLayer,refresh,library,lookup,bar,mini,hasBar,access,setup,push,play}
 }
 

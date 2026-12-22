@@ -1,3 +1,4 @@
+import {ZoomButton} from "./zoom"
 import {MusicRank} from "./musicRank"
 import {MusicTrend,cachedAudience,listeners} from "./musicTrend"
 import {getOrg,isHolo} from "./org"
@@ -416,9 +417,9 @@ function App({width:w,height:h,top=0,bottom=0}:{width:number,height:number,top?:
   }
   function row(s:Song,ink=false){
     return <HStack key={s.url} spacing={4}>
-      <Button buttonStyle="plain" accessibilityLabel={"打开作品 "+s.title} action={()=>{record();void choose(s)}}><Art song={s} size={49}/></Button>
+      <ZoomButton start={music.zoom.start} layer="release" label={"打开作品 "+s.title} tap={()=>{record();void choose(s)}}><Art song={s} size={49}/></ZoomButton>
       <VStack spacing={0} alignment="leading" padding={{leading:8}} frame={{maxWidth:"infinity",minHeight:64,alignment:"leading"}}>
-        <Button buttonStyle="plain" action={()=>{record();void choose(s)}}>
+        <Button buttonStyle="plain" action={()=>{music.zoom.start("release");record();void choose(s)}}>
           <Text font={16} fontWeight="medium" foregroundStyle={ink?bgInk:"label"} lineLimit={1} frame={{maxWidth:"infinity",minHeight:30,alignment:"leading"}} contentShape="rect">{s.title}</Text>
         </Button>
         <HStack spacing={6}>
@@ -436,12 +437,12 @@ function App({width:w,height:h,top=0,bottom=0}:{width:number,height:number,top?:
       <Text padding={{leading:18}} font={21} fontWeight="bold" foregroundStyle={ink?bgInk:"label"}>{title}</Text>
       <ScrollView axes="horizontal" scrollIndicator="hidden">
         <HStack spacing={12} padding={{horizontal:18}}>
-          {songs.map(s=><VStack key={s.url} spacing={0} alignment="leading" frame={{width:side}}><Button buttonStyle="plain" accessibilityLabel={"打开专辑 "+s.title} action={()=>void choose(s)}>
+          {songs.map(s=><VStack key={s.url} spacing={0} alignment="leading" frame={{width:side}}><ZoomButton start={music.zoom.start} layer="release" label={"打开专辑 "+s.title} tap={()=>void choose(s)}>
             <VStack alignment="leading" spacing={4} frame={{width:side}}>
               {artwork(s.cover,side,side)}
               <Text font={15} foregroundStyle={ink?bgInk:"label"} lineLimit={1}>{s.title}</Text>
             </VStack>
-          </Button>
+          </ZoomButton>
           {member?<Text font={13} foregroundStyle={ink?light:"secondaryLabel"} lineLimit={1}>{join(s.date?.slice(0,4),s.kind)}</Text>:credit(s.artist,13,ink)}
           </VStack>)}
         </HStack>
@@ -588,13 +589,13 @@ function App({width:w,height:h,top=0,bottom=0}:{width:number,height:number,top?:
             <ZStack key={s.url} frame={{width:size,height:cardHeight+28}} background="#181818" clipShape={{type:"rect",cornerRadius:20,style:"continuous"}}>
               <Image imageUrl={s.cover} resizable scaleToFill frame={{width:size,height:cardHeight+28}} clipped blur={25} opacity={.53}/>
               <HStack spacing={14} padding={14} frame={{width:size,height:cardHeight+28}} background={{colors:["rgba(10,10,10,0.05)","rgba(10,10,10,0.56)"],startPoint:{x:0,y:0},endPoint:{x:1,y:.7}}} contentShape="rect">
-                <Button buttonStyle="plain" accessibilityLabel={reason+" "+s.title+" "+s.artist} action={()=>void choose(s)}>{artwork(s.cover,side,side,10)}</Button>
+                <ZoomButton start={music.zoom.start} layer="release" label={reason+" "+s.title+" "+s.artist} tap={()=>void choose(s)}>{artwork(s.cover,side,side,10)}</ZoomButton>
                 <VStack alignment="leading" spacing={5} frame={{maxWidth:"infinity",height:cardHeight,alignment:"leading"}}>
                   <Text font={12} fontWeight="semibold" lineLimit={1} minScaleFactor={.85} foregroundStyle="white">{reason}</Text>
-                  <Button buttonStyle="plain" action={()=>void choose(s)}><Text font={wide?21:18} fontWeight="heavy" minScaleFactor={.9} lineLimit={2} multilineTextAlignment="leading" foregroundStyle="white">{s.title}</Text></Button>
+                  <Button buttonStyle="plain" action={()=>{music.zoom.start("release");void choose(s)}}><Text font={wide?21:18} fontWeight="heavy" minScaleFactor={.9} lineLimit={2} multilineTextAlignment="leading" foregroundStyle="white">{s.title}</Text></Button>
                   {credit(s.artist,14,true,"",true)}
                   <Spacer/>
-                  <Button buttonStyle="plain" action={()=>void choose(s)}><HStack spacing={5} frame={{minHeight:28}} contentShape="rect"><Text font={12} fontWeight="semibold" foregroundStyle="white">查看作品</Text><Image systemName="chevron.right" font={10} foregroundStyle="white"/></HStack></Button>
+                  <Button buttonStyle="plain" action={()=>{music.zoom.start("release");void choose(s)}}><HStack spacing={5} frame={{minHeight:28}} contentShape="rect"><Text font={12} fontWeight="semibold" foregroundStyle="white">查看作品</Text><Image systemName="chevron.right" font={10} foregroundStyle="white"/></HStack></Button>
                 </VStack>
               </HStack>
             </ZStack>
@@ -806,7 +807,7 @@ function App({width:w,height:h,top=0,bottom=0}:{width:number,height:number,top?:
         {(!lead||reading)&&destinations()}
         {!!linkFailure&&<Button title="未能打开播放器或网页，点此重试" action={()=>void platform(linkFailure)}/>}
         {!!info?.description&&<Button buttonStyle="plain" action={()=>setShowMore(!showMore)}><Text lineLimit={showMore?100:3} multilineTextAlignment="leading" foregroundStyle={light}>{info.description}</Text></Button>}
-        {!!status&&<Button title={status+" · 重试"} action={()=>void choose(s)}/>}
+        {!!status&&<Button title={status+" · 重试"} action={()=>{music.zoom.start("release");void choose(s)}}/>}
         {showFind&&<TextField title="在专辑中查找" textFieldStyle="plain" value={albumQuery} onChanged={setAlbumQuery} padding={10} background="rgba(0,0,0,0.06)" clipShape="capsule"/>}
         {!(tracks.length===1&&tracks[0].name.trim()===s.title.trim()&&lead&&!reading)&&<VStack spacing={0}>
           {tracks.map((t,i)=>t.name.toLowerCase().includes(albumQuery.trim().toLowerCase())?<VStack key={String(i)} spacing={0}>
@@ -846,8 +847,7 @@ function App({width:w,height:h,top=0,bottom=0}:{width:number,height:number,top?:
   return <ZStack alignment="bottom" frame={{width:w,height:h}} simultaneousGesture={edgeBack} environments={{colorScheme:"light"}} tint={accent} background={
     <RoundedRectangle cornerRadius={0} fill={bg} ignoresSafeArea={{regions:"container"}}/>
   }>
-    <ZStack alignment="bottom" frame={{width:w,height:h}} opacity={music.playing?0:1} accessibilityHidden={music.active} allowsHitTesting={!music.active}>
-    {selected&&<ZStack frame={{width:w,height:h}} background={backdrop(selected.cover)} allowsHitTesting={false}/>}
+    <ZStack alignment="bottom" frame={{width:w,height:h}} accessibilityHidden={music.active} allowsHitTesting={!music.active}>
     {ranking&&<VStack key="artist-ranking" opacity={immersive||chartID?0:1} accessibilityHidden={immersive||!!chartID} allowsHitTesting={!immersive&&!chartID} spacing={12} frame={{width:w,height:h,alignment:"top"}}>
       {heading(tabs[tab],isHolo()?()=>void refresh():undefined)}
       <VStack spacing={10} padding={{horizontal:18,bottom:music.mini||music.hasBar?146:76}}>
@@ -855,10 +855,13 @@ function App({width:w,height:h,top=0,bottom=0}:{width:number,height:number,top?:
         <MusicRank key={org} org={org} roster={directory?.items} visit={changeMember} channel={singer=>music.push({kind:"channel",singer})}/>
       </VStack>
     </VStack>}
-    {(!ranking||immersive||!!chartID)&&<ScrollView key={org+(chartID?"chart"+chartID:selected?.url||member?.url||String(tab))} frame={{width:w,height:h}}>
+    {(!ranking||!!member||!!chartID)&&<ScrollView key={org+(chartID?"chart"+chartID:member?.url||String(tab))} frame={{width:w,height:h}} allowsHitTesting={!selected} accessibilityHidden={!!selected}>
       <VStack spacing={0} frame={{width:w}} padding={{bottom:music.mini||music.hasBar?164:94}}>
-        {chartID?chartView():selected?albumView(selected):member?artist(member):tab===0?discovery():browse()}
+        {chartID?chartView():member?artist(member):tab===0?discovery():browse()}
       </VStack>
+    </ScrollView>}
+    {selected&&<ScrollView key={selected.url} frame={{width:w,height:h}} background={backdrop(selected.cover)} {...music.zoom.style("release")}>
+      <VStack spacing={0} frame={{width:w}} padding={{bottom:music.mini||music.hasBar?164:94}}>{albumView(selected)}</VStack>
     </ScrollView>}
     {immersive&&<VStack frame={{width:w,height:h,alignment:"top"}}>
       <HStack spacing={8} padding={{horizontal:14,top:8}}>

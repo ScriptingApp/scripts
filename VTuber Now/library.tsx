@@ -5,12 +5,12 @@ import {dex as fetchDex,reason} from "./dexClient"
 import {channelOK,videoOK} from "./videoModel"
 import {useVideoSheet} from "./player"
 import { RelatedLink } from "./related"
-import { AbortController, Menu,NavigationLink,Button,HStack,Image,ProgressView,LazyVGrid,TextField,RoundedRectangle,Spacer,Text,VStack,ZStack,fetch,useEffect,useState,useRef,useMemo } from "scripting"
+import { ScrollView,AbortController, Menu,NavigationLink,Button,HStack,Image,ProgressView,LazyVGrid,TextField,RoundedRectangle,Spacer,Text,VStack,ZStack,fetch,useEffect,useState,useRef,useMemo } from "scripting"
 import { memberChannel,loadFollowed,profileFor,recordWatch } from "./data"
 import {collabRows,type Collaboration,type Row,readArchive,archiveRows,sortClips,type ArchiveFilter} from "./archive"
 import { cachedStreams,videoInfo,holodexKey } from "./feed"
 import { featuredNames,interleave,parseMedia,shelves,yt,type Shelf } from "./media"
-import { CategoryBar,glass,usePalette,VideoCover } from "./mobile"
+import { VideoLink,CategoryBar,glass,usePalette,VideoCover } from "./mobile"
 import type { Content } from "./types"
 
 const group="hololive 官方"
@@ -167,6 +167,31 @@ function MediaSkeleton(){
   </VStack>
 }
 
+function MediaDetail({v}:{v:Content}){
+  const viewer=useVideoSheet()
+  function play(){
+    recordWatch(v.talent,v.type==="clip"?"clip":v.type==="replay"?"replay":"video")
+    viewer.play(v)
+  }
+  return <ScrollView sheet={viewer.sheet} navigationTitle={v.talent} navigationBarTitleDisplayMode="inline" background="systemGroupedBackground">
+    <VStack alignment="leading" spacing={16}>
+      <Button buttonStyle="plain" accessibilityLabel={"播放 "+v.title} action={play}>
+        <ZStack>
+          <VideoCover id={v.id} url={v.thumbnail}/>
+          <Image systemName="play.fill" foregroundStyle="white" font={23} frame={{width:54,height:54}} background="rgba(0,0,0,0.48)" clipShape="circle"/>
+        </ZStack>
+      </Button>
+      <VStack alignment="leading" spacing={14} padding={{horizontal:18,bottom:24}}>
+        <Text font={19} fontWeight="bold">{v.title}</Text>
+        <Text font={13} foregroundStyle="secondaryLabel">{[v.publishedAt,v.duration,v.viewCount,v.topic?.replace(/_/g," ")].filter(Boolean).join(" · ")}</Text>
+        <CreditLink credit={{name:v.talent,channelId:v.channel,avatar:v.avatar,clip:v.type==="clip",video:v.id}}/>
+        {v.sourceCredits?.map(c=><CreditLink key={c.channelId||c.video} credit={c} meta="原片成员"/>)}
+        <RelatedLink video={v}/>
+      </VStack>
+    </VStack>
+  </ScrollView>
+}
+
 function MediaTile({v,watchVideo,showKind}:{showKind?:boolean,v:Content,watchVideo:(v:Content)=>void}){
   const palette=usePalette()
   const credits=v.sourceCredits?.length?v.sourceCredits:v.sourceNames?.flatMap(name=>{
@@ -178,16 +203,16 @@ function MediaTile({v,watchVideo,showKind}:{showKind?:boolean,v:Content,watchVid
     watchVideo(v)
   }
   return <VStack spacing={0} background={palette.card} clipShape={{type:"rect",cornerRadius:16,style:"continuous"}}>
-    <Button buttonStyle="plain" accessibilityLabel={"播放 "+v.title} action={play}>
+    <VideoLink id={v.id} label={"查看详情 "+v.title} detail={<MediaDetail v={v}/>}>
       <ZStack alignment="bottomTrailing" background="#13223F">
         <VideoCover id={v.id} url={v.thumbnail}/>
         {(showKind||!!v.duration)&&<HStack spacing={5} padding={{horizontal:8,vertical:5}} background="rgba(10,14,24,0.84)" clipShape={{type:"rect",cornerRadius:7}} offset={{x:-9,y:-9}}>
           <Text font={12} fontWeight="bold" foregroundStyle="white">{[showKind?(v.type==="clip"?"烤肉":v.type==="replay"?"回放":"视频"):"",v.duration].filter(Boolean).join("  ")}</Text>
         </HStack>}
       </ZStack>
-    </Button>
+    </VideoLink>
     <VStack alignment="leading" spacing={9} padding={{horizontal:15,vertical:13}} frame={{maxWidth:"infinity",alignment:"leading"}}>
-      <Button buttonStyle="plain" action={play}><Text font={16} fontWeight="bold" lineLimit={2} multilineTextAlignment="leading">{v.title}</Text></Button>
+      <VideoLink id={v.id} label={"查看详情 "+v.title} detail={<MediaDetail v={v}/>}><Text font={16} fontWeight="bold" lineLimit={2} multilineTextAlignment="leading" frame={{maxWidth:"infinity",minHeight:32,alignment:"leading"}}>{v.title}</Text></VideoLink>
       {credits?.length?<VStack spacing={0} alignment="leading">
         {credits.map(c=><CreditLink key={c.channelId||c.video} credit={c} meta="原片成员"/>)}
       </VStack>:!!v.sourceNames?.length&&<Text font={12} lineLimit={1} foregroundStyle={palette.blue}>{"原片 · "+v.sourceNames.join("、")}</Text>}
@@ -205,6 +230,7 @@ function MediaTile({v,watchVideo,showKind}:{showKind?:boolean,v:Content,watchVid
         </HStack>
       </NavigationLink>
       <RelatedLink video={v} inline/>
+      <Button buttonStyle="plain" accessibilityLabel="直接播放" action={play}><Image systemName="play.fill" font={16} frame={{width:40,height:44}} contentShape="rect"/></Button>
       </HStack>
     </VStack>
   </VStack>

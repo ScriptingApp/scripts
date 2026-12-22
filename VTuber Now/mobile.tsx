@@ -1,6 +1,6 @@
 import {MemberRoute} from "./memberRoute"
 import { RelatedLink } from "./related"
-import {AppEvents,DragGesture,useEffect,useMemo,useRef,Button, RoundedRectangle, ScrollView, HStack, Image, NavigationLink, Spacer, Text, VStack, ZStack, Widget, useState, useColorScheme, type VirtualNode} from "scripting"
+import {NamespaceReader,AppEvents,DragGesture,useEffect,useMemo,useRef,Button, RoundedRectangle, ScrollView, HStack, Image, NavigationLink, Spacer, Text, VStack, ZStack, Widget, useState, useColorScheme, type VirtualNode} from "scripting"
 import {loadFollowed,saveFollowed} from "./data"
 import {Avatar} from "./panel"
 import type {Stream} from "./types"
@@ -125,6 +125,21 @@ export function LiveRail({items,compact}:{items:Stream[],compact:boolean}){
   </ScrollView>
 }
 
+// A namespace per card keeps repeated videos in separate feeds independent.
+export function VideoLink({id,label,detail,children}:{id:string,label:string,detail:VirtualNode,children:VirtualNode}){
+  const zoom=!Device.isMac&&parseInt(Device.systemVersion,10)>=18
+  return <NamespaceReader>{namespace=>
+    <NavigationLink accessibilityLabel={label} buttonStyle="plain" destination={
+      <VStack spacing={0} frame={{maxWidth:"infinity",maxHeight:"infinity"}}
+        toolbarVisibility={{visibility:"visible",bars:["navigationBar"]}}
+        navigationTransition={zoom?{type:"zoom",sourceID:id,namespace}:"automatic"}>
+        {detail}
+      </VStack>}>
+      <ZStack matchedTransitionSource={zoom?{id,namespace}:undefined} contentShape="rect">{children}</ZStack>
+    </NavigationLink>
+  }</NamespaceReader>
+}
+
 export function VideoCard({watch,s,changed,detail,compact,following,artist}:{watch:(s:Stream)=>void,artist?:VirtualNode,following:boolean,compact:boolean,s:Stream,changed:()=>void,detail:VirtualNode}){
   const palette=usePalette()
   const when=(s.day===day(Date.now())?"今天":s.day)+" "+s.time
@@ -135,7 +150,7 @@ export function VideoCard({watch,s,changed,detail,compact,following,artist}:{wat
     changed()
   }
   return <VStack spacing={0} background={palette.card} clipShape={{type:"rect",cornerRadius:16,style:"continuous"}}>
-    <Button buttonStyle="plain" action={()=>watch(s)} accessibilityLabel={"观看 "+s.talent}>
+    <VideoLink id={s.id} label={"查看详情 "+(s.title||s.talent)} detail={detail}>
       <ZStack alignment="bottomTrailing" background="#162239">
         <VideoCover id={s.id} url={s.thumbnail}/>
         <HStack spacing={5} padding={{horizontal:9,vertical:5}} background={s.isLive?"#E92450":"#111827DA"} clipShape="capsule" offset={{x:-10,y:-10}}>
@@ -143,12 +158,12 @@ export function VideoCard({watch,s,changed,detail,compact,following,artist}:{wat
           <Text font={11} fontWeight="bold" foregroundStyle="white">{s.isLive?(s.viewers!=null?"直播 · "+String(s.viewers).replace(/\B(?=(\d{3})+(?!\d))/g,",")+" 人观看":"直播"):when}</Text>
         </HStack>
       </ZStack>
-    </Button>
+    </VideoLink>
     <VStack alignment="leading" spacing={9} padding={{horizontal:18,vertical:13}} frame={{maxWidth:"infinity",alignment:"leading"}}>
       {!!s.topic&&!(s.title||"").toLowerCase().includes(s.topic.replace(/_/g," ").toLowerCase())&&<Text font={12} fontWeight="semibold" foregroundStyle={palette.blue} lineLimit={1}>{s.topic.replace(/_/g," ")}</Text>}
-      <Button buttonStyle="plain" action={()=>watch(s)}>
+      <VideoLink id={s.id} label={"查看详情 "+s.title} detail={detail}>
         <Text font={compact?15:16} fontWeight="bold" lineLimit={2} multilineTextAlignment="leading" frame={{maxWidth:"infinity",minHeight:32,alignment:"leading"}} contentShape="rect">{s.title || s.talent+(s.isLive?" 正在直播":" 的直播预告")}</Text>
-      </Button>
+      </VideoLink>
       <HStack spacing={8}>
       <NavigationLink buttonStyle="plain" accessibilityLabel={s.talent+" 的频道"} destination={artist||detail}>
         <HStack spacing={8} frame={{maxWidth:"infinity",minHeight:44}} contentShape="rect">
@@ -163,7 +178,7 @@ export function VideoCard({watch,s,changed,detail,compact,following,artist}:{wat
         <Image systemName={following?"heart.fill":"heart"} contentTransition="symbolEffectReplace" scaleEffect={following?1.13:1} animation={{animation:Animation.snappy({duration:0.22,extraBounce:0.16}),value:following}} foregroundStyle={following?"#F13457":"secondaryLabel"} font={16} frame={{width:40,height:44}} contentShape="rect"/>
       </Button>
       <RelatedLink video={s} inline/>
-      <NavigationLink buttonStyle="plain" accessibilityLabel="视频详情" destination={detail}><Image systemName="ellipsis" font={17} frame={{width:40,height:44}} contentShape="rect"/></NavigationLink>
+      <Button buttonStyle="plain" accessibilityLabel="直接播放" action={()=>watch(s)}><Image systemName="play.fill" font={16} frame={{width:40,height:44}} contentShape="rect"/></Button>
       </HStack>
     </VStack>
   </VStack>
