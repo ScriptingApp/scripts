@@ -1,3 +1,4 @@
+import {PlayerMotion} from "./playerMotion"
 import {ZoomButton,useCoverZoom,type ZoomStart,type Box} from "./zoom"
 import {orgKey,getOrg,orgLabel} from "./org"
 import {ChannelInfo} from "./channelInfo"
@@ -172,11 +173,11 @@ function CreditPage({a,t}:{a:Actions,t:Credit}){
   return message?<VStack spacing={12}><Text>{t.artist}</Text><Trouble message={message} retry={()=>retry(n=>n+1)}/>
     <Button title="浏览艺人" action={()=>a.push({kind:"channels"})}/></VStack>:<ProgressView/>
 }
-function BarTitle({a,t,title,expand,status}:{a:Actions,t:SongCut,title:string,expand:()=>void,status?:string}){
+function BarTitle({a,t,title,expand,status,animated=false}:{animated?:boolean,a:Actions,t:SongCut,title:string,expand:()=>void,status?:string}){
   const source=useRef<Box>()
-  function open(){a.zoom("song",source.current);expand()}
+  function open(){if(!animated)a.zoom("song",source.current);expand()}
   return <HStack spacing={6} frame={{maxWidth:"infinity",height:50}}>
-    <ZoomButton source={source} start={a.zoom} layer="song" label={"展开播放器"} tap={expand}>
+    <ZoomButton source={source} start={animated?()=>{}:a.zoom} layer="song" label={"展开播放器"} tap={expand}>
       <HStack frame={{width:44,height:48}} contentShape="rect"><Cover url={t.art} w={36}/></HStack>
     </ZoomButton>
     <VStack spacing={0} alignment="leading" frame={{maxWidth:"infinity",alignment:"leading"}}>
@@ -582,7 +583,7 @@ function playerLayout(width:number,height:number,platforms:boolean){
   const gap=Math.min(20,Math.max(7,Math.floor((height-side-reserve+49)/7)))
   return {side,gap,inset,compact}
 }
-function Player({queueVisible,reveal,mini,expand,stop,videoMode,setVideo,q,change,done,a,remember,height,resume}:{queueVisible:boolean,reveal:(v:boolean)=>void,mini:boolean,expand:()=>void,stop:()=>void,videoMode:boolean,setVideo:(v:boolean)=>void,q:Order,resume:{current?:{revision:number,seconds:number}},change:(v:Order)=>void,done:()=>void,a:Actions,remember:(t:SongCut)=>void,height:number}){
+function Player({barBottom,queueVisible,reveal,mini,expand,stop,videoMode,setVideo,q,change,done,a,remember,height,resume}:{barBottom:number,queueVisible:boolean,reveal:(v:boolean)=>void,mini:boolean,expand:()=>void,stop:()=>void,videoMode:boolean,setVideo:(v:boolean)=>void,q:Order,resume:{current?:{revision:number,seconds:number}},change:(v:Order)=>void,done:()=>void,a:Actions,remember:(t:SongCut)=>void,height:number}){
   const t=q.song,radio=q.source.kind==="radio"
   // Snapshot the time only on mounting or switching songs. Updating position
   // during playback must not reload the visible player.
@@ -681,7 +682,12 @@ function Player({queueVisible,reveal,mini,expand,stop,videoMode,setVideo,q,chang
     finally{running.current=false;if(active.current)busy(false)}
   }
   const barWidth=dockWidth(a.w), progressWidth=Math.max(0,barWidth-196)
-  return <ZStack alignment="top" frame={{width:mini?barWidth:a.w,height:mini?54:height}} clipShape={mini?rect(27):undefined}>
+  const motionTap=useRef<()=>void>()
+  const toggleSheet=()=>motionTap.current?.()
+  return <PlayerMotion mini={mini} bottom={barBottom} width={a.w} height={height} barWidth={barWidth}
+    side={side} gap={gap} cover={size=><Cover url={t.art} w={size}/>} art={t.art} title={t.title} artist={t.artist} revision={q.revision}
+    queue={queueVisible} expand={expand} collapse={done} trigger={motionTap}>
+  <ZStack alignment="top" frame={{width:mini?barWidth:a.w,height:mini?54:height}} clipShape={mini?rect(27):undefined}>
     <VStack spacing={0} frame={{width:mini?barWidth:a.w,height:mini?undefined:height}} foregroundStyle="label"
     glassEffect={mini&&glassBar} clipShape={mini?rect(27):undefined} background={mini?(glassBar?"rgba(255,255,255,0.72)":"regularMaterial"):<ZStack offset={{x:0,y:(a.bottom-a.top)/2}} allowsHitTesting={false} accessibilityHidden>
       <ZStack frame={{width:a.w,height:fullHeight}} clipped>
@@ -691,7 +697,7 @@ function Player({queueVisible,reveal,mini,expand,stop,videoMode,setVideo,q,chang
       </ZStack>
     </ZStack>}>
     <HStack spacing={6} padding={{horizontal:12}} frame={{height:mini?0:52}} clipped opacity={mini?0:1} accessibilityHidden={mini} allowsHitTesting={!mini}>
-      <Tool label={queueVisible?"返回播放":"收起播放器"} symbol={queueVisible?"chevron.left":"chevron.down"} tap={done}/>
+      <Tool label={queueVisible?"返回播放":"收起播放器"} symbol={queueVisible?"chevron.left":"chevron.down"} tap={toggleSheet}/>
       <Spacer/>
       <HStack spacing={0} padding={4} background={iconStyle} clipShape="capsule">
         {[false,true].map(v=><Button key={String(v)} buttonStyle="plain" accessibilityLabel={v?(t.mv?"观看 MV":"观看歌回"):"歌曲模式"} action={()=>{reveal(false);setVideo(v)}}>
@@ -715,7 +721,7 @@ function Player({queueVisible,reveal,mini,expand,stop,videoMode,setVideo,q,chang
     {mini?<VStack spacing={0}>
       <HStack spacing={0} padding={{horizontal:9}} frame={{height:54}}>
       <VStack spacing={0} frame={{maxWidth:"infinity"}}>
-        <BarTitle a={a} t={t} title={t.title} expand={expand} status={subtitle===t.artist?undefined:subtitle}/>
+        <BarTitle animated a={a} t={t} title={t.title} expand={toggleSheet} status={subtitle===t.artist?undefined:subtitle}/>
         <HStack spacing={0} frame={{width:progressWidth,height:2}} background="rgba(128,128,128,0.18)" allowsHitTesting={false}>
           <RoundedRectangle cornerRadius={1} fill={musicRed} frame={{width:length?progressWidth*(q.finished?1:Math.min(1,elapsed/length)):0,height:2}}/>
           <Spacer minLength={0}/>
@@ -822,6 +828,7 @@ function Player({queueVisible,reveal,mini,expand,stop,videoMode,setVideo,q,chang
         onEnd={()=>{mark(-1);void skip(false)}}/>
     </VStack>
   </ZStack>
+  </PlayerMotion>
 }
 const listKey="dex_personal_lists_v1"
 function usePersonalLists(){
@@ -1181,7 +1188,7 @@ export function useMusicBrowser(options:Options){
   // Keep the media host outside conditional page and navigation subtrees.
   function playerLayer(){
     return (playing||mini)&&order&&<VStack key="player" {...zoom.style("song")} zIndex={mini&&queuePage?-1:0} allowsHitTesting={!mini||!queuePage} accessibilityHidden={mini&&queuePage} padding={{bottom:mini?(page?11:72):0}} frame={{width:w,height:playing?h:undefined,alignment:"bottom"}}>
-        <Player key="music-player" mini={mini} expand={openPlayer} stop={stop} videoMode={videoMode} setVideo={setVideo} q={order} resume={resume} change={change} queueVisible={queueVisible} reveal={reveal} done={back} a={a} remember={remember} height={h}/>
+        <Player key="music-player" mini={mini} barBottom={page?11:72} expand={openPlayer} stop={stop} videoMode={videoMode} setVideo={setVideo} q={order} resume={resume} change={change} queueVisible={queueVisible} reveal={reveal} done={back} a={a} remember={remember} height={h}/>
       </VStack>
   }
   function overlay(){

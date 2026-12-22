@@ -1,7 +1,7 @@
 import {MemberRoute,CreditLink,type Credit} from "./memberRoute"
 import {dex,dexKey,reason} from "./dexClient"
 import {holodexLinks,orderedLinks,type LinkedVideo,type VideoLinks} from "./relations"
-import {createContext,useContext,NavigationStack,Button,Divider,GeometryReader,HStack,Image,ProgressView,ScrollView,Spacer,Text,VStack,useEffect,useRef,useState} from "scripting"
+import {createContext,useContext,ZStack,NavigationStack,Button,Divider,GeometryReader,HStack,Image,ProgressView,ScrollView,Spacer,Text,VStack,useEffect,useRef,useState} from "scripting"
 import {MediaStage,mediaTarget} from "./stage"
 
 import {recordWatch} from "./data"
@@ -110,7 +110,20 @@ function Viewer({video,close}:{video:Video,close:()=>void}){
   const [profile,showProfile]=useState<Credit>()
   const author=v.talent||v.author
   const previous=stack[stack.length-2]
-  const layout=(width:number,height:number)=><VStack spacing={0} frame={{width,height}} environments={{colorScheme:"dark"}} background="#10131A" foregroundStyle="white">
+  // Start large. Add the compact stop after presentation so the host does
+  // not select its smallest detent when a new video is opened.
+  const [resizable,enableResize]=useState(false)
+  useEffect(()=>{
+    if(Device.isMac)return
+    const id=setTimeout(()=>enableResize(true),400)
+    return ()=>clearTimeout(id)
+  },[])
+  const compactHeight=322
+  const layout=(width:number,height:number)=>{
+    const progress=Math.min(1,Math.max(0,(height-compactHeight)/180))
+    const videoHeight=Math.min(Math.max(202,width*9/16),210+progress*Math.max(0,height*.52-210))
+    return <VStack spacing={0} frame={{width,height}} environments={{colorScheme:"dark"}} background="#10131A" foregroundStyle="white">
+    {!Device.isMac&&<Spacer minLength={0} frame={{height:14}}/>}
     <HStack spacing={2} padding={{horizontal:8}} frame={{height:50}}>
       {(profile||previous)&&<Button buttonStyle="plain" accessibilityLabel={profile?"返回视频":profiles.current[profiles.current.length-1]?"返回成员主页":"返回上个视频"} action={previousVideo}><Image systemName="chevron.left" frame={{width:44,height:44}} contentShape="rect"/></Button>}
       {author&&!v.uncertain&&!profile?<Button buttonStyle="plain" accessibilityLabel={author+" 的主页"} action={()=>showProfile({name:author,video:v.id,channelId:v.channel,avatar:v.avatar,clip})}>
@@ -120,12 +133,22 @@ function Viewer({video,close}:{video:Video,close:()=>void}){
       <Button buttonStyle="plain" accessibilityLabel="分享视频" action={()=>void ShareSheet.present(["https://holodex.net/watch/"+v.id])}><Image systemName="square.and.arrow.up" frame={{width:44,height:44}} contentShape="rect"/></Button>
       <Button buttonStyle="plain" accessibilityLabel="关闭" action={close}><Image systemName="xmark" fontWeight="semibold" frame={{width:44,height:44}} contentShape="rect"/></Button>
     </HStack>
-    <MediaStage key={v.id+":"+stack.length+":"+v.seconds+":"+v.end} live={liveEdge(v)} id={v.id} start={v.seconds} end={v.end} auto volume={.12} height={Math.max(202,Math.min(width*9/16,height*.52))} onPosition={s=>{pos.current=s;rememberPosition(v,s)}} onEnd={()=>{pos.current=0;if(!liveEdge(v)&&v.end===undefined)positions.delete(v.id)}}/>
+    <MediaStage key={v.id+":"+stack.length+":"+v.seconds+":"+v.end} live={liveEdge(v)} id={v.id} start={v.seconds} end={v.end} auto volume={.12} height={videoHeight} onPosition={s=>{pos.current=s;rememberPosition(v,s)}} onEnd={()=>{pos.current=0;if(!liveEdge(v)&&v.end===undefined)positions.delete(v.id)}}/>
+    <ZStack frame={{maxWidth:"infinity",maxHeight:"infinity"}} clipped>
+      <Text font={14} fontWeight="semibold" lineLimit={1} padding={{horizontal:14}}
+        opacity={Math.max(0,1-progress*4)} accessibilityHidden={progress>=.25} allowsHitTesting={false}>{v.title}</Text>
+    <VStack spacing={0} frame={{maxWidth:"infinity",maxHeight:"infinity"}} clipped
+      opacity={progress} accessibilityHidden={progress<.5} allowsHitTesting={progress>=.5}>
     <PlaybackContext.Provider value={{play:go}}><NavigationStack key={v.id+(profile?":profile":":links")}>
       {profile?<MemberRoute {...profile}/>:<Links key={v.id} v={v} clip={clip} go={go}/>}
     </NavigationStack></PlaybackContext.Provider>
+    </VStack>
+    </ZStack>
   </VStack>
-  return Device.isMac?layout(412,580):<GeometryReader presentationDetents={["large"]}>{g=>layout(g.size.width,g.size.height)}</GeometryReader>
+  }
+  return Device.isMac?layout(412,580):<GeometryReader presentationDetents={resizable?[compactHeight,"large"]:["large"]}
+    presentationDragIndicator="visible" presentationContentInteraction="resizes"
+    presentationBackgroundInteraction={{enabledUpThrough:compactHeight}}>{g=>layout(g.size.width,g.size.height)}</GeometryReader>
 }
 
 // Keep relation fetches and language changes local to the list.
