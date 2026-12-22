@@ -1,4 +1,4 @@
-import {Button,HStack,Image,ProgressView,Text,VideoPlayer,VStack,ZStack,useEffect,useState} from "scripting"
+import {Button,HStack,Image,ProgressView,Text,VideoPlayer,WebView,VStack,ZStack,useEffect,useState} from "scripting"
 import {videoOK} from "./videoModel"
 
 // A watch page is only for the explicit external action, never an AVPlayer source.
@@ -21,19 +21,21 @@ type Media={
   change:()=>void,onStart:()=>void,onEnd:()=>void,onPosition:(s:number)=>void
 }
 export function MediaStage(media:Media){
-  const [failed,fail]=useState(false)
+  const [failed,fail]=useState("")
+  const [attempt,retry]=useState(0)
   const source=directVideo(media.source)
-  if(source&&!failed)return <NativeVideo media={media} source={source} fail={()=>fail(true)}/>
+  if(!failed&&source)return <NativeVideo media={media} source={source} fail={()=>fail("视频源无法播放")}/>
+  if(!failed&&videoOK(media.id))return <YouTubeVideo key={attempt} media={media} attempt={attempt} fail={fail}/>
   return <ZStack frame={{height:media.height,maxWidth:"infinity"}} background="#151D29" clipped>
     {videoOK(media.id)&&<Image imageUrl={"https://i.ytimg.com/vi/"+media.id+"/hqdefault.jpg"} resizable scaleToFill
       frame={{height:media.height,maxWidth:"infinity"}} clipped opacity={.48}/>}
     <VStack spacing={10}>
-      <Text font={14} fontWeight="semibold" foregroundStyle="white">{failed?"视频源无法播放":"暂无视频直链"}</Text>
+      <Text font={14} fontWeight="semibold" foregroundStyle="white">{failed||"暂无可播放的视频"}</Text>
       <HStack spacing={10}>
-        {failed&&<Button title="重试" buttonStyle="bordered" action={()=>fail(false)}/>}
+        {!!failed&&<Button title="重试" buttonStyle="bordered" action={()=>{retry(n=>n+1);fail("")}}/>}
         <Button buttonStyle="plain" action={media.change}>
           <HStack spacing={6} padding={{horizontal:16}} frame={{height:44}} foregroundStyle="#132337" background="white" clipShape="capsule">
-            <Image systemName="link" font={15}/><Text font={14} fontWeight="bold">{failed?"更换直链":"添加直链"}</Text>
+            <Image systemName="link" font={15}/><Text font={14} fontWeight="bold">{source?"更换直链":"添加直链"}</Text>
           </HStack>
         </Button>
       </HStack>
@@ -100,4 +102,90 @@ function NativeVideo({media,source,fail}:{media:Media,source:string,fail:()=>voi
     <VideoPlayer player={player} frame={{maxWidth:"infinity",height:media.height}}/>
     {!ready&&<ProgressView tint="white" allowsHitTesting={false}/>}
   </ZStack>
+}
+
+const errors:Record<number,string>={
+  2:"视频参数无效",5:"此设备无法播放该格式",100:"视频已删除或设为私密",
+  101:"发布者限制嵌入播放",150:"发布者限制嵌入播放",153:"未能验证播放器来源"
+}
+
+export function frameHTML(id:string,start:number,end:number|undefined,live:boolean,origin:string,alternate:boolean){
+  const target=mediaTarget(id,start,end)
+  if(!target)throw Error("无效视频编号")
+  const host=alternate?"https://www.youtube-nocookie.com":"https://www.youtube.com"
+  const timing=live?"":"&start="+target.start+(target.end?"&end="+target.end:"")
+  const src=host+"/embed/"+id+"?enablejsapi=1&playsinline=1&fs=1&controls=1&origin="+encodeURIComponent(origin)+timing
+  return `<!doctype html><html><head>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<style>
+html,body,iframe{width:100%;height:100%;margin:0;padding:0;border:0;display:block;overflow:hidden;background:#000}
+iframe{position:fixed;inset:0}
+</style></head><body>
+<iframe id="video" title="YouTube" frameborder="0" allowfullscreen allow="autoplay; encrypted-media; picture-in-picture; fullscreen" src="${src}"></iframe>
+<script>
+const stopAt=${live?0:target.end||0}
+let player, timer, finished=false, last=-1
+function send(code,seconds){window.webkit.messageHandlers.playback.postMessage({code,seconds:seconds||0})}
+function finish(){
+  if(finished)return
+  finished=true
+  clearInterval(timer)
+  send(-2)
+}
+function sample(){
+  const t=player.getCurrentTime()
+  if(stopAt && t>=stopAt){finish();player.pauseVideo();return}
+  if(Math.abs(t-last)>=1){last=t;send(-5,t)}
+}
+function onYouTubeIframeAPIReady(){
+  player=new YT.Player("video",{events:{
+    onReady(e){send(0);e.target.playVideo()},
+    onError(e){clearInterval(timer);send(e.data)},
+    onStateChange(e){
+      clearInterval(timer)
+      if(e.data===1){finished=false;send(-1);timer=setInterval(sample,stopAt?250:1000)}
+      if(e.data===2&&!finished)sample()
+      if(e.data===0)finish()
+    }
+  }})
+}
+</script><script src="https://www.youtube.com/iframe_api" onerror="send(-4)"></script></body></html>`
+}
+
+// The frame owns its controls. Resizing the sheet only changes its viewport.
+function YouTubeVideo({media,attempt,fail}:{media:Media,attempt:number,fail:(message:string)=>void}){
+  const [web]=useState(()=>new WebViewController({
+    allowsInlineMediaPlayback:true,allowsPictureInPictureMediaPlayback:true,
+    mediaTypesRequiringUserActionForPlayback:"none",
+    settings:Device.isMac?undefined:{isScrollEnabled:false,bounces:false,showsHorizontalScrollIndicator:false,showsVerticalScrollIndicator:false}
+  }))
+  useEffect(()=>{
+    let active=true,ready=false,started=false
+    function error(code:number){
+      if(!active)return
+      active=false
+      clearTimeout(timeout)
+      fail(errors[code]||"暂时无法连接 YouTube")
+    }
+    const timeout=setTimeout(()=>error(-4),18000)
+    web.shouldAllowRequest=async r=>r.navigationType!=="linkActivated"&&/^(https:|about:|data:)/.test(r.url)
+    async function load(){
+      await web.addScriptMessageHandler<{code:number,seconds:number}>("playback",({code,seconds})=>{
+        if(!active)return
+        if(code===0||code===-1){ready=true;clearTimeout(timeout)}
+        if(code===-1&&!started){started=true;media.onStart()}
+        if(code===-2)media.onEnd()
+        if(code===-5&&started&&!media.live&&Number.isFinite(seconds)&&seconds>=0)media.onPosition(seconds)
+        if(code>0||code===-4)error(code)
+      })
+      if(!active)return
+      const origin=Device.isMac?"https://com.scripting.mac":"https://com.scripting.ios"
+      const html=frameHTML(media.id,media.start??0,media.end,media.live,origin,attempt%2===1)
+      if(!await web.loadHTML(html,origin+"/")&&!ready)error(-4)
+    }
+    void load().catch(()=>{if(!ready)error(-4)})
+    return ()=>{active=false;clearTimeout(timeout);web.dispose()}
+  },[])
+  return <WebView controller={web} frame={{height:media.height,maxWidth:"infinity"}} background="black" clipped/>
 }

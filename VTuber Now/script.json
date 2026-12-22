@@ -3,7 +3,7 @@
   "runInApp": true,
   "color": "#2FBFE6",
   "icon": "play.tv.fill",
-  "description": "Browse VTuber live streams, schedules, archives, videos and multilingual clips, with source discovery and native playback for direct media links.",
+  "description": "Browse VTuber live streams, schedules, archives, videos and multilingual clips, with inline YouTube playback and native playback for direct links.",
   "version": "2.0.0",
   "author": { "name": "Scripting User" },
   "contributors": [],
@@ -14,8 +14,8 @@
     "ja": "VTuber Now"
   },
   "localizedDescriptions": {
-    "en": "Browse VTuber live streams, schedules, archives, videos and multilingual clips, with source discovery and native playback for direct media links.",
-    "zh": "查看 VTuber 直播、预告、回放、视频与多语切片，双向查找片源，有视频直链时使用系统播放器。",
-    "ja": "配信、予定、アーカイブ、動画、切り抜きを閲覧。動画の直リンクがある場合は標準プレーヤーで再生。"
+    "en": "Browse VTuber live streams, schedules, archives, videos and multilingual clips, with inline YouTube playback and native playback for direct links.",
+    "zh": "查看 VTuber 直播、预告、回放、视频与多语切片，支持内嵌 YouTube 和系统播放器直链播放。",
+    "ja": "配信、予定、アーカイブ、動画、切り抜きを閲覧。YouTube の埋め込み再生と直リンクの標準再生に対応。"
   }
 }

@@ -99,7 +99,7 @@ function Viewer({video,close,request}:{video:Video,close:()=>void,request?:numbe
   // Keep signed URLs only while this viewer is open. Never share them or use them as keys.
   const sources=useRef(new Map<string,string>())
   const [revision,bump]=useState(0)
-  const source=sources.current.get(v.id)||directVideo(v.url)
+  const source=sources.current.get(v.id)??directVideo(v.url)
   async function changeSource(){
     const entry=await Dialog.prompt({title:"视频直链",message:"仅在本次播放窗口内使用。支持 HTTPS 的 M3U8、MP4、MOV 和 M4V。",placeholder:"https://…",confirmLabel:"播放",cancelLabel:"取消"})
     if(entry===null)return
@@ -150,27 +150,28 @@ function Viewer({video,close,request}:{video:Video,close:()=>void,request?:numbe
   const compactHeight=322
   const layout=(width:number,height:number)=>{
     const progress=Math.min(1,Math.max(0,(height-compactHeight)/180))
-    const videoHeight=Math.min(Math.max(202,width*9/16),210+progress*Math.max(0,height*.52-210))
+    const videoHeight=Math.min(Math.max(202,width*9/16),height-94)
     return <VStack spacing={0} frame={{width,height}} environments={{colorScheme:"dark"}} background="#10131A" foregroundStyle="white">
-    {!Device.isMac&&<Spacer minLength={0} frame={{height:14}}/>}
+    <MediaStage key={v.id+":"+stack.length+":"+v.seconds+":"+v.end+":"+revision}
+      live={liveEdge(v)} id={v.id} source={source} start={pos.current} end={v.end} height={videoHeight}
+      change={()=>void changeSource()}
+      onStart={()=>recordWatch(author||v.title,liveEdge(v)?"stream":clip?"clip":v.type==="replay"||v.kind==="replay"?"replay":"video")}
+      onPosition={s=>{pos.current=s;rememberPosition(v,s)}}
+      onEnd={()=>{pos.current=0;if(!liveEdge(v)&&v.end===undefined)positions.delete(v.id)}}/>
     <HStack spacing={2} padding={{horizontal:8}} frame={{height:50}}>
       {(profile||previous)&&<Button buttonStyle="plain" accessibilityLabel={profile?"返回视频":profiles.current[profiles.current.length-1]?"返回成员主页":"返回上个视频"} action={previousVideo}><Image systemName="chevron.left" frame={{width:44,height:44}} contentShape="rect"/></Button>}
       {author&&!v.uncertain&&!profile?<Button buttonStyle="plain" accessibilityLabel={author+" 的主页"} action={()=>showProfile({name:author,video:v.id,channelId:v.channel,avatar:v.avatar,clip})}>
         <HStack frame={{height:44}} spacing={3} contentShape="rect"><Text font={15} fontWeight="semibold" lineLimit={1} minScaleFactor={.85}>{author}</Text><Image systemName="chevron.right" font={11}/></HStack>
       </Button>:<Text lineLimit={1} font={14}>{profile?.name||"VTuber Now"}</Text>}<Spacer/>
       <Menu buttonStyle="plain" label={<Image systemName="ellipsis" frame={{width:44,height:44}} contentShape="rect" accessibilityLabel="视频选项"/>}>
+        <Button title="重新加载视频" systemImage="arrow.clockwise" action={()=>bump(n=>n+1)}/>
         <Button title={source?"更换视频直链":"添加视频直链"} systemImage="link" action={()=>void changeSource()}/>
+        {!!source&&<Button title="切回 YouTube 播放" systemImage="play.rectangle" action={()=>{sources.current.set(v.id,"");bump(n=>n+1)}}/>}
         <Button title="在 YouTube 打开" systemImage="arrow.up.right" action={external}/>
       </Menu>
       <Button buttonStyle="plain" accessibilityLabel="分享视频" action={()=>void ShareSheet.present(["https://holodex.net/watch/"+v.id])}><Image systemName="square.and.arrow.up" frame={{width:44,height:44}} contentShape="rect"/></Button>
       <Button buttonStyle="plain" accessibilityLabel="关闭" action={close}><Image systemName="xmark" fontWeight="semibold" frame={{width:44,height:44}} contentShape="rect"/></Button>
     </HStack>
-    <MediaStage key={v.id+":"+stack.length+":"+v.seconds+":"+v.end+":"+revision}
-      live={liveEdge(v)} id={v.id} source={source} start={v.seconds} end={v.end} height={videoHeight}
-      change={()=>void changeSource()}
-      onStart={()=>recordWatch(author||v.title,liveEdge(v)?"stream":clip?"clip":v.type==="replay"||v.kind==="replay"?"replay":"video")}
-      onPosition={s=>{pos.current=s;rememberPosition(v,s)}}
-      onEnd={()=>{pos.current=0;if(!liveEdge(v)&&v.end===undefined)positions.delete(v.id)}}/>
     <ZStack frame={{maxWidth:"infinity",maxHeight:"infinity"}} clipped>
       <Text font={14} fontWeight="semibold" lineLimit={1} padding={{horizontal:14}}
         opacity={Math.max(0,1-progress*4)} accessibilityHidden={progress>=.25} allowsHitTesting={false}>{v.title}</Text>
@@ -184,7 +185,7 @@ function Viewer({video,close,request}:{video:Video,close:()=>void,request?:numbe
   </VStack>
   }
   return Device.isMac?layout(412,580):<GeometryReader presentationDetents={resizable?[compactHeight,"large"]:["large"]}
-    presentationDragIndicator="visible" presentationContentInteraction="resizes"
+    presentationDragIndicator="hidden" presentationContentInteraction="resizes"
     presentationBackgroundInteraction={{enabledUpThrough:compactHeight}}>{g=>layout(g.size.width,g.size.height)}</GeometryReader>
 }
 
