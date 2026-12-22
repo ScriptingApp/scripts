@@ -81,7 +81,7 @@ export function Header({items,updated,loading,reload,compact=false,names}:{names
       <Spacer/>
       <Text font={11} foregroundStyle="#D3EEFF">{loading?"刷新中…":updated?clock(updated)+" 更新":"等待日程"}</Text>
     </HStack>
-    <Text font={11} foregroundStyle="#D3EEFF">{!on?"已关闭开播和预告提醒":Storage.get("holo_alert_failed")?"提醒发送失败，请检查通知权限":(Device as typeof Device & { isMac: boolean }).isMac?"菜单栏运行时提醒关注成员开播和新预告":"提醒关注成员开播和新预告"}</Text>
+    <Text font={11} foregroundStyle="#D3EEFF">{!on?"已关闭开播和预告提醒":Storage.get("holo_alert_failed")?"提醒发送失败，请检查通知权限":Device.isMac?"菜单栏运行时提醒关注成员开播和新预告":"提醒关注成员开播和新预告"}</Text>
   </VStack>
 }
 export function Filters({filter,select,items,names}:{names:string[],filter:string,select:(s:string)=>void,items:Stream[]}){

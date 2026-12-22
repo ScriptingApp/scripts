@@ -102,7 +102,7 @@ export function ChannelInfo({id,initial,heading,share=false}:{id:string,initial?
       <Text font={23} fontWeight="bold" lineLimit={2} minScaleFactor={.8} multilineTextAlignment="center">{title.title}</Text>
       {!!title.subtitle&&<Text font={14} lineLimit={2} multilineTextAlignment="center" foregroundStyle="secondaryLabel">{title.subtitle}</Text>}
     </VStack>}
-    {heading&&<MusicTrend key={id} name={title?.title||heading.name} alias={c.english_name||heading.alias||""} org={c.org}/>}
+    {heading&&<MusicTrend key={id} id={id} name={title?.title||heading.name} alias={c.english_name||heading.alias||""} org={c.org}/>}
     {!!links.length&&<HStack spacing={0} frame={{maxWidth:"infinity"}}>
       {links.map(([label,url])=><Button key={label} buttonStyle="plain" accessibilityLabel={"打开 "+label+" 频道"} action={()=>void open(url)}>
         <VStack spacing={5} frame={{maxWidth:"infinity",height:58}} contentShape="rect">

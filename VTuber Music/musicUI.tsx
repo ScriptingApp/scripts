@@ -66,7 +66,7 @@ const rect=(cornerRadius:number)=>({type:"rect" as const,cornerRadius,style:"con
 const join=(...s:(string|undefined)[])=>s.filter(Boolean).join(" · ")
 const idOf=(t:SongCut)=>t.video+"@"+t.start
 const keyFor=(page:Screen)=>page.kind+(page.kind==="credit"?JSON.stringify([page.credit.channel,page.credit.video,page.credit.start,page.credit.artist,page.credit.performer]):page.kind==="personal"?page.id:page.kind==="detail"?page.list.id:page.kind==="channel"?page.singer.id:page.kind==="all"?page.section:"")
-const labels={credit:"艺人",match:"匹配演出",queue:"播放列表",personal:"我的歌单",library:"我的音乐",channels:"探索频道",access:"数据源设置",lookup:"搜索音乐",detail:"播放列表",channel:"艺人",all:"更多"}
+const labels={credit:"艺人",match:"匹配演出",queue:"播放队列",personal:"我的歌单",library:"我的音乐",channels:"探索频道",access:"数据源设置",lookup:"搜索音乐",detail:"播放列表",channel:"艺人",all:"更多"}
 export function Artwork({url,w,h=w}:{url:string,w:number,h?:number}){
   const [failed,mark]=useState("")
   const id=w>=100?url.match(/^https:\/\/holodex\.net\/statics\/channelImg\/(UC[\w-]{22})\/200\.png$/)?.[1]:undefined
@@ -160,7 +160,8 @@ function BarTitle({a,t,title,expand,status}:{a:Actions,t:SongCut,title:string,ex
   </HStack>
 }
 function TrackCell({a,t,tap,compact=false,queued=false}:{a:Actions,t:SongCut,tap:()=>void,compact?:boolean,queued?:boolean}){
-  const meta=queued?t.date:join(t.mv?"MV":"歌回",t.date)
+  const date=t.date?.replace(/^(\d{4})-(\d{2})-(\d{2})(?:[T ].*)?$/, "$1.$2.$3")
+  const meta=queued?date:join(t.mv?"MV":"歌回",date)
   const split=!compact&&!queued&&!!t.date&&a.w<470
   const label=(queued?"切换到 ":"播放 ")+t.title
   return <HStack spacing={10} frame={{maxWidth:"infinity",minHeight:compact?56:64}}>
@@ -514,12 +515,11 @@ function Channel({a,singer}:{a:Actions,singer:Singer}){
   </VStack>
 }
 function Upcoming({a,q,change,open,waiting=false}:{a:Actions,q:Order,change:(v:Order)=>void,open?:()=>void,waiting?:boolean}){
-  const [limit,more]=useState(25)
   const t=q.song,list=upcoming(q),radio=q.source.kind==="radio"
   return <VStack spacing={10}>
     <Text font={13} lineLimit={1} foregroundStyle="secondaryLabel" frame={{maxWidth:"infinity",alignment:"leading"}}>{q.source.name}</Text>
     <HStack><Line title="即将播放"/><Text font={13} layoutPriority={1} {...oneLine} foregroundStyle="secondaryLabel">{list.length+" 首"}</Text>
-      <Menu buttonStyle="plain" disabled={waiting} accessibilityLabel="播放列表选项" label={<Image systemName="ellipsis.circle" font={21} frame={{width:44,height:44}} contentShape="rect"/>}>
+      <Menu buttonStyle="plain" disabled={waiting} accessibilityLabel="播放队列选项" label={<Image systemName="ellipsis.circle" font={21} frame={{width:44,height:44}} contentShape="rect"/>}>
         <Button title="存为歌单" action={()=>void a.personal.nameList([t,...list])}/>
         {!!a.personal.lists.length&&<Button title="添加到已有歌单" action={()=>void a.personal.collect([t,...list])}/>}
         {!!list.length&&<Button title="清空待播" action={()=>change({...q,manual:[],next:[],repeat:"none",source:playable(t.title,[t])})}/>}
@@ -527,7 +527,7 @@ function Upcoming({a,q,change,open,waiting=false}:{a:Actions,q:Order,change:(v:O
     </HStack>
     {!list.length&&<Text foregroundStyle="secondaryLabel">{radio?"下一批将在播完后加载":q.finished?"播放完毕":"队列中没有更多歌曲"}</Text>}
     <LazyVStack spacing={4} disabled={waiting}>
-      {list.slice(0,limit).map((s,i)=><HStack spacing={8} key={s.id+":"+i}>
+      {list.map((s,i)=><HStack spacing={8} key={s.id+":"+i}>
         <TrackCell a={a} t={s} queued tap={()=>{change(select(q,i));open?.()}}/>
         <Menu buttonStyle="plain" accessibilityLabel={s.title+" 待播选项"} label={<Image systemName="ellipsis" frame={{width:44,height:44}} contentShape="rect"/>}>
           {i>0&&<Button title="下一首播放" action={()=>change(playNext(q,i))}/>}
@@ -536,7 +536,6 @@ function Upcoming({a,q,change,open,waiting=false}:{a:Actions,q:Order,change:(v:O
         </Menu>
       </HStack>)}
     </LazyVStack>
-    {list.length>limit&&<Button title="显示更多" action={()=>more(n=>n+25)}/>}
   </VStack>
 }
 
@@ -885,11 +884,11 @@ function Saved({a,songs,history,queue,showRecent}:{showRecent?:boolean,queue?:Or
         <Text font={a.w<360?14:15} {...oneLine} fontWeight="semibold" frame={{width:segmentWidth(a.w),height:36}} background={tab===i?"systemBackground":undefined} clipShape="capsule" contentShape="rect">{s}</Text>
       </Button>)}
     </HStack>
-    {tab===0&&queue&&<Button buttonStyle="plain" accessibilityLabel="管理播放列表" action={()=>a.push({kind:"queue"})}>
+    {tab===0&&queue&&<Button buttonStyle="plain" accessibilityLabel="管理播放队列" action={()=>a.push({kind:"queue"})}>
       <HStack spacing={10} frame={{maxWidth:"infinity",height:60}} contentShape="rect">
         <Cover url={queue.song.art} w={46}/>
         <VStack alignment="leading" spacing={3} frame={{maxWidth:"infinity",alignment:"leading"}}>
-          <Text font={15} fontWeight="semibold">播放列表</Text>
+          <Text font={15} fontWeight="semibold">播放队列</Text>
           <Text font={13} foregroundStyle="secondaryLabel" {...oneLine}>{queue.song.title}</Text>
         </VStack>
         <Image systemName="list.bullet" foregroundStyle={musicRed}/>
@@ -938,7 +937,7 @@ export function useMusicBrowser(options:Options){
   const continueSong=useRef<(revision:number)=>boolean>()
   const resume=useRef<{revision:number,seconds:number}|undefined>(initialPosition)
   function change(next?:Order){
-    if(storeQueue(next)===false)void Dialog.alert("未能保存播放列表")
+    if(storeQueue(next)===false)void Dialog.alert("未能保存播放队列")
     setOrder(next)
   }
   const page=stack[stack.length-1]
@@ -1105,12 +1104,12 @@ export function useMusicBrowser(options:Options){
       </VStack>:<ProgressView/>}
     </VStack>
     if(page.kind==="queue")return order?<VStack padding={{horizontal:18}} spacing={14}>
-      <Row a={a} t={order.song} tap={resumeSong}/>
-      <Button title={order.finished?"重新播放":"继续播放"} buttonStyle="plain" systemImage="play.fill" foregroundStyle={musicRed} action={resumeSong}/>
+      <Row a={a} t={order.song} tap={openPlayer}/>
+      <Button title={order.finished?"重新播放":mini?"返回播放器":"继续播放"} buttonStyle="plain" systemImage={mini&&!order.finished?"waveform":"play.fill"} foregroundStyle={musicRed} action={openPlayer}/>
       <Divider/>
-      <Upcoming a={a} q={order} change={change} open={resumeSong}/>
-      {!mini&&<Button buttonStyle="plain" title="清除播放列表" action={()=>{resume.current=undefined;change(undefined);back()}}/>}
-    </VStack>:<Text foregroundStyle="secondaryLabel">播放列表为空</Text>
+      <Upcoming a={a} q={order} change={change} open={openPlayer}/>
+      {!mini&&<Button buttonStyle="plain" title="清除播放队列" action={()=>{resume.current=undefined;change(undefined);back()}}/>}
+    </VStack>:<Text foregroundStyle="secondaryLabel">播放队列为空</Text>
     if(page.kind==="personal")return <Personal a={a} id={page.id} back={back}/>
     if(page.kind==="access")return <VStack padding={16}>{configuration}</VStack>
     if(page.kind==="credit")return <CreditPage key={keyFor(page)} t={page.credit} a={a}/>
@@ -1122,20 +1121,21 @@ export function useMusicBrowser(options:Options){
     if(page.kind==="lookup")return <Search a={a} seed={page.seed} initial={page.mode} singer={page.singer}/>
     return null
   }
-  const hasBar=!!order&&!playing&&!mini&&!dismissed&&page?.kind!=="match"
+  const queuePage=page?.kind==="queue"
+  const hasBar=!queuePage&&!!order&&!playing&&!mini&&!dismissed&&page?.kind!=="match"
   function stop(){dismissBar(true);present("idle")}
   function bar(){
     if(!order||!hasBar)return null
     return <HStack spacing={2} padding={{horizontal:9}} frame={{height:54}} background={glassBar?"clear":"regularMaterial"} glassEffect={glassBar} clipShape="capsule">
       <BarTitle a={a} t={order.song} title={notice||order.song.title} expand={openPlayer}/>
       <Button buttonStyle="plain" accessibilityLabel="继续播放" action={resumeSong}><Image systemName="play.fill" foregroundStyle="label" frame={{width:42,height:44}} contentShape="rect"/></Button>
-      {page?.kind!=="queue"&&<Button buttonStyle="plain" accessibilityLabel="管理播放列表" action={()=>push({kind:"queue"})}><Image systemName="list.bullet" frame={{width:42,height:44}} contentShape="rect"/></Button>}
+      {page?.kind!=="queue"&&<Button buttonStyle="plain" accessibilityLabel="管理播放队列" action={()=>push({kind:"queue"})}><Image systemName="list.bullet" frame={{width:42,height:44}} contentShape="rect"/></Button>}
       <Button buttonStyle="plain" accessibilityLabel="隐藏播放条" action={stop}><Image systemName="xmark" frame={{width:38,height:44}} contentShape="rect"/></Button>
     </HStack>
   }
   // Keep the media host outside conditional page and navigation subtrees.
   function playerLayer(){
-    return (playing||mini)&&order&&<VStack key="player" padding={{bottom:mini?(page?11:72):0}} frame={{width:w,height:playing?h:undefined,alignment:"bottom"}}>
+    return (playing||mini)&&order&&<VStack key="player" zIndex={mini&&queuePage?-1:0} allowsHitTesting={!mini||!queuePage} accessibilityHidden={mini&&queuePage} padding={{bottom:mini?(page?11:72):0}} frame={{width:w,height:playing?h:undefined,alignment:"bottom"}}>
         <Player key="music-player" mini={mini} expand={openPlayer} stop={stop} videoMode={videoMode} setVideo={setVideo} q={order} resume={resume} change={change} done={()=>{present("mini")}} a={a} remember={remember} height={h}/>
       </VStack>
   }
@@ -1150,7 +1150,7 @@ export function useMusicBrowser(options:Options){
           {stack.length>1&&<Tool label="回到主页" symbol="xmark" tap={()=>go([])}/>}
         </HStack>
         <ScrollView key={keyFor(page)} frame={{maxWidth:"infinity",maxHeight:"infinity"}}>
-          <VStack spacing={0} padding={{top:8,bottom:mini||hasBar?86:28}} frame={{width:w}}>{folder()}</VStack>
+          <VStack spacing={0} padding={{top:8,bottom:!queuePage&&(mini||hasBar)?86:28}} frame={{width:w}}>{folder()}</VStack>
         </ScrollView>
       </VStack>}
       {!!order&&!playing&&<VStack padding={{horizontal:13,bottom:11}}>{bar()}</VStack>}

@@ -9,8 +9,7 @@ import {AppEvents,DragGesture,GeometryReader,Menu,Button,Divider,HStack,VStack,Z
 import {releaseLinks,byRelease,openPlayer,albumRef,lookup,album,biography,discography,library,candidate,searchArtist,validSong,roster,rosterURL,officialSong,type Member,catalogue,pageURL,release,services,type Song,type Info} from "./catalogue"
 
 type Page={songs:Song[],next:boolean,page:number,at:number,bio?:ReturnType<typeof biography>}
-const hostDevice=typeof Device!=="undefined"?Device as typeof Device & {isMac?:boolean}:undefined
-const glass=parseInt(hostDevice?.systemVersion||"0",10)>=26
+const glass=parseInt(Device.systemVersion,10)>=26
 const tabs=["主页","艺人","资料库","搜索"]
 const icons=["house.fill","person.2.fill","square.stack.fill","magnifyingglass"]
 const key=(k:string)=>"hm_v1_"+k
@@ -208,7 +207,7 @@ function App({width:w,height:h,top=0,bottom=0}:{width:number,height:number,top?:
   const [member,setMember]=useState<Member|undefined>()
   const [org,setOrg]=useState(getOrg())
   const stats=useAudience((isHolo()&&tab===1)||!!member)
-  const [metric,setMetric]=useState<"all"|"listeners"|"followers">("all")
+  const [metric,setMetric]=useState<"all"|"rank"|"followers">("all")
   const [earliest,setEarliest]=useState(false)
   const [filter,setFilter]=useState("全部")
   const [,redraw]=useState(0)
@@ -452,7 +451,7 @@ function App({width:w,height:h,top=0,bottom=0}:{width:number,height:number,top?:
   function heading(text:string,action?:()=>void){
     return <HStack padding={{horizontal:18,top:10}}><Text font={33} fontWeight="heavy" lineLimit={1} minScaleFactor={.8}>{text}</Text><Spacer/>
       {action&&(busy?<ProgressView/>:<Icon name="arrow.clockwise" label="刷新" tap={action}/>)}
-      {!hostDevice?.isMac&&<Icon name="xmark" label="关闭" tap={()=>dismiss()}/>}
+      {!Device.isMac&&<Icon name="xmark" label="关闭" tap={()=>dismiss()}/>}
     </HStack>
   }
   function find(){
@@ -463,16 +462,16 @@ function App({width:w,height:h,top=0,bottom=0}:{width:number,height:number,top?:
     </HStack>
   }
   function person(m:Member,ranking?:{rank:number,score:number}){
-    const size=ranking?44:52
+    const size=ranking?40:52
     return <Button key={(ranking?metric:"plain")+"-"+m.url} buttonStyle="plain" action={()=>{record();changeMember(m)}}>
-      <HStack spacing={ranking?9:12} frame={{maxWidth:"infinity",minHeight:65}} contentShape="rect">
-        {ranking&&<Text font={16} lineLimit={1} minScaleFactor={.75} fontWeight="bold" foregroundStyle={ranking.rank<=3?accent:"secondaryLabel"} frame={{width:25}}>{ranking.rank}</Text>}
+      <HStack spacing={ranking?6:12} frame={{maxWidth:"infinity",minHeight:65}} contentShape="rect">
+        {ranking&&<Text monospacedDigit font={13} lineLimit={1} minScaleFactor={.75} fontWeight="bold" foregroundStyle={ranking.rank<=3?accent:"secondaryLabel"} frame={{width:26}}>{String(ranking.rank).padStart(2,"0")}</Text>}
         {artwork(m.avatar,size,size,size/2)}
         <VStack alignment="leading" spacing={3} frame={{maxWidth:"infinity",alignment:"leading"}}>
           <Text font={16} fontWeight="medium" lineLimit={1}>{m.alias||m.name}</Text>
           <Text font={13} lineLimit={1} foregroundStyle="secondaryLabel">{m.alias&&m.alias!==m.name?m.name:"艺人"}</Text>
         </VStack>
-        {ranking?<Text font={14} lineLimit={1} minScaleFactor={.76} fontWeight="semibold" frame={{width:73,alignment:"trailing"}}>{formatCount(ranking.score)}</Text>:stars.includes(m.url)&&<Image systemName="star.fill" foregroundStyle={accent}/>}
+        {ranking?<Text monospacedDigit font={16} lineLimit={1} minScaleFactor={.76} fontWeight="bold" frame={{width:82,alignment:"trailing"}}>{formatCount(ranking.score)}</Text>:stars.includes(m.url)&&<Image systemName="star.fill" foregroundStyle={accent}/>}
         <Image systemName="chevron.right" font={13} foregroundStyle="secondaryLabel"/>
       </HStack>
     </Button>
@@ -570,7 +569,7 @@ function App({width:w,height:h,top=0,bottom=0}:{width:number,height:number,top?:
     return <VStack spacing={21} alignment="leading">
       <HStack spacing={5} padding={{horizontal:18,top:10}}>
         <Text font={30} lineLimit={1} minScaleFactor={.8} fontWeight="heavy">新发现</Text><Spacer/>
-        <OrgMenu onChange={o=>{setOrg(o);setQuery("");setScope(false);setSearchMode("全部");setBusy(false)}}/>
+        <OrgMenu onChange={o=>{setOrg(o);setMetric("all");setQuery("");setScope(false);setSearchMode("全部");setBusy(false)}}/>
         <Menu buttonStyle="plain" accessibilityLabel="音乐选项" label={<Image systemName="ellipsis.circle" foregroundStyle={accent} font={21} frame={{width:44,height:44}} contentShape="rect"/>}>
           {music.access&&<Button title="最近更新" systemImage="clock" action={()=>music.push({kind:"lookup"})}/>}
           {music.access&&<Button title="歌回" systemImage="mic" action={()=>music.push({kind:"lookup",mode:"歌回"})}/>}
@@ -578,7 +577,7 @@ function App({width:w,height:h,top=0,bottom=0}:{width:number,height:number,top?:
           {isHolo()&&<Button title="年度下载榜" systemImage="chart.bar.fill" action={()=>showChart(annualID)}/>}
           <Button title="刷新" systemImage="arrow.clockwise" action={()=>{void refresh();void music.refresh()}}/>
           <Button title="音乐数据源" systemImage="gearshape" action={music.setup}/>
-          {!hostDevice?.isMac&&<Button title="关闭" systemImage="xmark" action={()=>dismiss()}/>}
+          {!Device.isMac&&<Button title="关闭" systemImage="xmark" action={()=>dismiss()}/>}
         </Menu>
       </HStack>
       {music.feed()}
@@ -612,16 +611,27 @@ function App({width:w,height:h,top=0,bottom=0}:{width:number,height:number,top?:
       </LazyVStack>}
     </VStack>
   }
+  const artistMode=!isHolo()&&metric==="followers"?"all":metric
+  function artistTabs(){
+    const modes=isHolo()&&stats?["all","rank","followers"] as const:["all","rank"] as const
+    return <HStack spacing={0} padding={3} background={card} clipShape="capsule">
+      {modes.map(mode=><Button key={mode} buttonStyle="plain" action={()=>setMetric(mode)}>
+        <Text font={14} fontWeight="semibold" lineLimit={1} frame={{width:segmentWidth(w,modes.length),height:35}}
+          foregroundStyle={artistMode===mode?accent:"secondaryLabel"} background={artistMode===mode?"white":"clear"} clipShape="capsule" contentShape="rect">
+          {mode==="all"?"名单":mode==="rank"?"音乐榜":"关注者"}
+        </Text>
+      </Button>)}
+    </HStack>
+  }
   function browse(){
-    const ranking=tab===1?<MusicRank key={org} org={org} roster={directory?.items} visit={changeMember} channel={singer=>music.push({kind:"channel",singer})}/>:null
-    if(!isHolo()&&tab===1)return <VStack spacing={14}>{heading(tabs[tab])}<VStack padding={{horizontal:18}}>{ranking}</VStack>{music.artists()}</VStack>
+    if(!isHolo()&&tab===1)return <VStack spacing={14}>{heading(tabs[tab])}<VStack padding={{horizontal:18}}>{artistTabs()}</VStack>{music.artists()}</VStack>
     const cutsOnly=tab===3&&music.access&&!scope&&searchMode!=="全部"
     const results=tab===1||(!isHolo()&&tab===3&&!scope)?[]:(tab===2?list:scope?likes:pool).filter(match)
     const people=!isHolo()||tab===2||cutsOnly?[]:(directory?.items||[]).filter(m=>!q||(m.name+" "+m.alias).toLowerCase().includes(q))
     const starred=new Set(stars)
-    const ranked=tab===1&&metric!=="all"&&stats?(directory?.items||[])
+    const ranked=tab===1&&artistMode==="followers"&&stats?(directory?.items||[])
       .flatMap(m=>{
-        const score=stats[artistKey(m.name)]?.[metric]
+        const score=stats[artistKey(m.name)]?.followers
         return score==null?[]:[{m,score}]
       })
       .sort((a,b)=>b.score-a.score)
@@ -632,7 +642,7 @@ function App({width:w,height:h,top=0,bottom=0}:{width:number,height:number,top?:
     return <VStack spacing={15}>
       {heading(tabs[tab],tab===1?()=>void refresh():undefined)}
       <VStack spacing={12} padding={{horizontal:18}}>
-        {ranking}
+        {tab===1&&artistTabs()}
         {find()}
         {tab===2&&<Button buttonStyle="plain" action={music.library}><HStack spacing={10} frame={{maxWidth:"infinity",height:43}} contentShape="rect"><Image systemName="music.note.list" foregroundStyle={accent}/><Text font={16} lineLimit={1} minScaleFactor={.8} fontWeight="semibold">我的歌单、收藏与最近播放</Text><Spacer/><Image systemName="chevron.right" foregroundStyle="secondaryLabel"/></HStack></Button>}
         {tab===3&&music.access&&<HStack spacing={0} padding={4} background={card} clipShape="capsule">
@@ -644,13 +654,6 @@ function App({width:w,height:h,top=0,bottom=0}:{width:number,height:number,top?:
           </Button>)}
         </HStack>}
         {tab===3&&!scope&&music.lookup(query,searchMode)}
-        {tab===1&&stats&&<HStack spacing={0} padding={4} background={card} clipShape="capsule">
-          {(["all","listeners","followers"] as const).map((mode,i)=><Button key={mode} buttonStyle="plain" action={()=>{setMetric(mode);setLimit(16)}}>
-            <HStack frame={{width:segmentWidth(w,3),height:36}} foregroundStyle={metric===mode?chipText:"label"} background={metric===mode?chip:card} clipShape="capsule" contentShape="rect">
-              <Spacer/><Text font={14} fontWeight="semibold">{["全部","月听众","关注者"][i]}</Text><Spacer/>
-            </HStack>
-          </Button>)}
-        </HStack>}
         {(tab===2||tab===3&&!music.access)&&<HStack spacing={0} padding={4} background={card} clipShape="capsule">
           {(tab===2?["已收藏","浏览记录"]:["全部作品","资料库"]).map((name,i)=><Button key={name} buttonStyle="plain" frame={{maxWidth:"infinity"}} action={()=>tab===2?setFilter(i?"最近打开":"全部"):setScope(!!i)}>
             <HStack frame={{width:segmentWidth(w,2),height:36}} foregroundStyle={(tab===2?filter==="最近打开":scope)===!!i?chipText:"label"} background={(tab===2?filter==="最近打开":scope)===!!i?chip:card} clipShape="capsule" contentShape="rect">
@@ -673,15 +676,17 @@ function App({width:w,height:h,top=0,bottom=0}:{width:number,height:number,top?:
                   fill={{colors:["clear","white"],startPoint:{x:.39,y:.5},endPoint:{x:.61,y:.5}}}/>}>
                   <Spacer/>{artwork(m.avatar,side*.61,side*.61,.1)}
                 </HStack>
-                <Text font={15} fontWeight="bold" lineLimit={1} foregroundStyle="white" shadow={{color:"rgba(20,15,32,0.85)",radius:2,y:1}} padding={10}>{m.alias||m.name}</Text>
+                <HStack padding={8}><Text font={15} fontWeight="bold" lineLimit={1} foregroundStyle="label" minScaleFactor={.8} padding={{horizontal:9,vertical:5}} background="rgba(255,255,255,0.89)" clipShape="capsule">{m.alias||m.name}</Text></HStack>
               </ZStack>
             </Button>)}
           </HStack>)}
         </LazyVStack>}
-        {ranked?<VStack key={metric} spacing={1}>{ranked.slice(0,limit).map(row=>person(row.m,row))}</VStack>:
-          tab!==2&&(tab===1||!!q||scope)&&<LazyVStack key="directory" spacing={1}>{candidates.slice(0,limit).map(m=>person(m))}</LazyVStack>}
-        {tab!==2&&candidates.length>limit&&<Button title="更多艺人" action={()=>setLimit(limit+16)}/>}
+        {tab===3&&!!q&&!cutsOnly&&!!candidates.length&&<Text font={18} fontWeight="bold" frame={{maxWidth:"infinity",alignment:"leading"}}>艺人</Text>}
+        {ranked?<VStack key={metric} spacing={1}>{ranked.map(row=>person(row.m,row))}</VStack>:
+          tab!==2&&(tab===1||!!q||scope)&&<LazyVStack key="directory" spacing={1}>{(tab===1?candidates:candidates.slice(0,limit)).map(m=>person(m))}</LazyVStack>}
+        {tab===3&&candidates.length>limit&&<Button title="更多艺人" action={()=>setLimit(limit+16)}/>}
         {(tab===2||tab===3&&!cutsOnly&&(q!==""||scope))&&<LazyVStack spacing={2}>
+          {tab===3&&!!q&&!!results.length&&<Text font={18} fontWeight="bold" frame={{maxWidth:"infinity",alignment:"leading"}} padding={{vertical:6}}>作品</Text>}
           {results.map(s=>row(s))}
           {!results.length&&(tab===2||!candidates.length)&&!busy&&!(tab===3&&music.access&&!scope)&&<Text padding={20} foregroundStyle="secondaryLabel">{q?"已加载的作品中没有匹配项":filter==="最近打开"?"还没有打开过作品":"点星标收藏作品"}</Text>}
         </LazyVStack>}
@@ -832,11 +837,19 @@ function App({width:w,height:h,top=0,bottom=0}:{width:number,height:number,top?:
   }>
     <ZStack alignment="bottom" frame={{width:w,height:h}} opacity={music.playing?0:1} accessibilityHidden={music.active} allowsHitTesting={!music.active}>
     {selected&&<ZStack frame={{width:w,height:h}} background={backdrop(selected.cover)} allowsHitTesting={false}/>}
+    {tab===1&&artistMode==="rank"&&!chartID&&!selected&&!member?
+    <VStack spacing={12} frame={{width:w,height:h,alignment:"top"}}>
+      {heading(tabs[tab],isHolo()?()=>void refresh():undefined)}
+      <VStack spacing={10} padding={{horizontal:18,bottom:music.mini||music.hasBar?146:76}}>
+        {artistTabs()}
+        <MusicRank key={org} org={org} roster={directory?.items} visit={changeMember} channel={singer=>music.push({kind:"channel",singer})}/>
+      </VStack>
+    </VStack>:
     <ScrollView key={org+(chartID?"chart"+chartID:selected?.url||member?.url||String(tab))} frame={{width:w,height:h}}>
       <VStack spacing={0} frame={{width:w}} padding={{bottom:music.mini||music.hasBar?164:94}}>
         {chartID?chartView():selected?albumView(selected):member?artist(member):tab===0?discovery():browse()}
       </VStack>
-    </ScrollView>
+    </ScrollView>}
     {immersive&&<VStack frame={{width:w,height:h,alignment:"top"}}>
       <HStack spacing={8} padding={{horizontal:14,top:8}}>
         {controls("chevron.left","返回",selected?back:()=>changeMember(),40,"rgba(255,255,255,0.88)")}
@@ -847,8 +860,8 @@ function App({width:w,height:h,top=0,bottom=0}:{width:number,height:number,top?:
         {member&&!selected&&controls("arrow.clockwise","刷新",()=>void refresh(),40,"rgba(255,255,255,0.88)")}
       </HStack>
     </VStack>}
-    {immersive&&<RoundedRectangle cornerRadius={0} frame={{width:w,height:music.mini||music.hasBar?178:108}}
-      fill={{colors:["rgba(255,255,255,0)","rgba(255,255,255,0.68)",bg],startPoint:"top",endPoint:"bottom"}} allowsHitTesting={false}/>}
+    <RoundedRectangle cornerRadius={0} frame={{width:w,height:music.mini||music.hasBar?178:108}}
+      fill={{colors:["rgba(255,255,255,0)","rgba(255,255,255,0.82)",bg],startPoint:"top",endPoint:"bottom"}} allowsHitTesting={false}/>
     <MusicDock w={w} tab={tab} go={go}/>
     {music.hasBar&&<VStack padding={{horizontal:12,bottom:72}}>{music.bar()}</VStack>}
     </ZStack>
@@ -858,7 +871,7 @@ function App({width:w,height:h,top=0,bottom=0}:{width:number,height:number,top?:
   </ZStack>
 }
 async function main(){
-  await Navigation.present({element:<GeometryReader>{p=><App width={p.size.width} height={p.size.height} top={p.safeAreaInsets.top} bottom={p.safeAreaInsets.bottom}/>}</GeometryReader>,width:780,height:790,newWindow:!!hostDevice?.isMac,modalPresentationStyle:"fullScreen",swipeBackBehavior:"dismiss"} as any)
+  await Navigation.present({element:<GeometryReader>{p=><App width={p.size.width} height={p.size.height} top={p.safeAreaInsets.top} bottom={p.safeAreaInsets.bottom}/>}</GeometryReader>,width:780,height:790,newWindow:Device.isMac,modalPresentationStyle:"fullScreen",swipeBackBehavior:"dismiss"})
   Script.exit()
 }
 void main()

@@ -178,7 +178,7 @@ function Frame(props:Session&{token:number,play:{current?:(()=>void)}}){
         if(e?.token===token)session.event(e.code,e.seconds)
       })
       if(!active)return
-      const origin=(Device as typeof Device & { isMac: boolean }).isMac?"https://com.scripting.mac":"https://com.scripting.ios"
+      const origin=Device.isMac?"https://com.scripting.mac":"https://com.scripting.ios"
       const html=frameHTML(media.id,cursor.seconds,media.end,media.auto,media.volume,token,media.live,cursor.retried,origin)
       const ok=await web.loadHTML(html,origin+"/")
       if(!ok)session.failed()

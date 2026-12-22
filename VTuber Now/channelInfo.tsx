@@ -1,3 +1,6 @@
+import {MemberActivity} from "./discovery"
+import {memberColor} from "./oshi"
+import {getOrg} from "./org"
 import {Trend} from "./trend"
 import {backfill,points,record} from "./channelHistory"
 import {Button,HStack,Image,Script,SVG,Text,VStack,useEffect,useState} from "scripting"
@@ -95,6 +98,7 @@ export function ChannelInfo({id,initial,heading,share=false,showLinks=true}:{sho
   if(!valid(id)&&!heading)return null
   const fallback=initial?.id===id?initial:{id}
   const c=data?.id===id?{...fallback,...data,twitter:data.twitter||fallback.twitter,twitch:data.twitch||fallback.twitch}:fallback
+  const color=memberColor(c.org||getOrg(),id,c.name||heading?.name,c.english_name||heading?.alias)
   const links=destinations(c)
   const title=heading?identity(heading,c):undefined
   async function open(url:string){
@@ -107,9 +111,10 @@ export function ChannelInfo({id,initial,heading,share=false,showLinks=true}:{sho
       {!!title.subtitle&&<Text font={14} lineLimit={2} multilineTextAlignment="center" foregroundStyle="secondaryLabel">{title.subtitle}</Text>}
     </VStack>}
     {valid(id)&&<Trend key={id} title="频道趋势" series={[
-      {label:"订阅数",source:filled?"Holodex · DigitalCreators":"Holodex",color:"#1687EC",pending:pending||filled===undefined,points:points(id,1)},
-      {label:"视频播放数",source:filled?"Holodex · DigitalCreators":"Holodex",color:"#7066E8",pending:pending||filled===undefined,points:points(id,2)}
+      {label:"订阅数",source:filled?"Holodex · DigitalCreators":"Holodex",color,pending:pending||filled===undefined,points:points(id,1)},
+      {label:"视频播放数",source:filled?"Holodex · DigitalCreators":"Holodex",color,pending:pending||filled===undefined,points:points(id,2)}
     ]}/>}
+    {valid(id)&&<MemberActivity views={points(id,2)} key={id+"activity"} id={id} color={color}/>}
     {showLinks&&!!links.length&&<HStack spacing={0} frame={{maxWidth:"infinity"}}>
       {links.map(([label,url])=><Button key={label} buttonStyle="plain" accessibilityLabel={"打开 "+label+" 频道"} action={()=>void open(url)}>
         <VStack spacing={5} frame={{maxWidth:"infinity",height:58}} contentShape="rect">

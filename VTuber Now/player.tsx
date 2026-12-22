@@ -114,7 +114,7 @@ function Viewer({video,close}:{video:Video,close:()=>void}){
       {profile?<MemberRoute {...profile}/>:<Links key={v.id} v={v} clip={clip} go={go}/>}
     </NavigationStack></PlaybackContext.Provider>
   </VStack>
-  return (Device as typeof Device & { isMac: boolean }).isMac?layout(412,580):<GeometryReader presentationDetents={["large"]}>{g=>layout(g.size.width,g.size.height)}</GeometryReader>
+  return Device.isMac?layout(412,580):<GeometryReader presentationDetents={["large"]}>{g=>layout(g.size.width,g.size.height)}</GeometryReader>
 }
 
 // Keep relation fetches and language changes local to the list.

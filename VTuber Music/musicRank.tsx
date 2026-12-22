@@ -1,37 +1,26 @@
-import {Button,Image,VStack,Text,useEffect,useMemo,useState} from "scripting"
+import {memberColor} from "./oshi"
+import {Button,HStack,Image,Text,useEffect,useMemo,useState} from "scripting"
 import {artistKey} from "./charts"
 import type {Member} from "./catalogue"
 import {channels} from "./playback"
 import type {Singer} from "./musicModel"
 import {cachedAudience,listeners,originalIndex,uniqueArtist,originals,type Plays} from "./musicTrend"
-import {Board,RankEntry,savedMetric,type Entry} from "./ranking"
+import {Board,savedMetric,type Entry} from "./ranking"
 import {day,type Point} from "./trend"
 
 type Props={org:string,roster?:Member[],visit:(m:Member)=>void,channel:(s:Singer)=>void}
 const accent="#D90825"
-const expanded=new Set<string>()
-const themes:Record<string,`#${string}`>={hoshimachisuisei:"#5A7FE8",sakuramiko:"#F28AA8",tokoyamitowa:"#8B72D8",gawrgura:"#40A6FF",houshoumarine:"#F04768",hakuikoyori:"#F095B7"}
-const colors=["#E36593","#8F79ED","#38AEDF","#DD8055","#04B8A0","#D76ECC"] as const
-export function MusicRank(props:Props){
-  const [open,toggle]=useState(expanded.has(props.org))
-  return <VStack spacing={8}>
-    <RankEntry title="音乐动态排行" accent={accent} open={open} toggle={()=>{
-      if(open)expanded.delete(props.org);else expanded.add(props.org)
-      toggle(!open)
-    }}/>
-    {open&&<Artists {...props}/>}
-  </VStack>
-}
-function Artists({org,roster,visit,channel}:Props){
+export function MusicRank({org,roster,visit,channel}:Props){
   const holo=org==="Hololive"
-  const [metric,select]=useState(holo?savedMetric(org):1)
+  const [choice,select]=useState(savedMetric(org))
+  const metric=holo?choice:1
   const [people,setPeople]=useState<Singer[]>([]),[stats,setStats]=useState(cachedAudience)
   const [plays,save]=useState<Record<string,Point[]>>({})
-  const [busy,wait]=useState(true),[error,fail]=useState(""),[size,load]=useState(10),[more,next]=useState(false)
+  const [busy,wait]=useState(true),[error,fail]=useState("")
   useEffect(()=>{
     if(holo)return
     let active=true
-    channels().then(v=>{if(active)setPeople(v)}).catch(()=>{if(active)fail("无法读取艺人，请检查数据源设置")})
+    channels().then(v=>{if(active){setPeople(v);if(!v.length){fail("暂无艺人记录");wait(false)}}}).catch(()=>{if(active){fail("无法读取艺人，请检查数据源设置");wait(false)}})
     return ()=>{active=false}
   },[org])
   const artists=useMemo(()=>holo?(roster||[]).map(m=>({id:m.url,name:m.name,alias:m.alias,photo:m.avatar,go:()=>visit(m)})):
@@ -40,10 +29,10 @@ function Artists({org,roster,visit,channel}:Props){
   const identity=JSON.stringify(artists.map(a=>[a.id,a.name,a.alias]))
   useEffect(()=>{
     let active=true
-    wait(true);fail("");next(false)
+    wait(true);fail("")
+    if(!holo&&!artists.length)return
     async function fill(){
       if(!metric){
-        if(!holo){fail("该团体暂无月听众来源");return}
         const data=await listeners()
         if(active)setStats(data)
         return
@@ -60,25 +49,29 @@ function Artists({org,roster,visit,channel}:Props){
         return !old||Date.now()-old.at>=day/2
       })
       save({...values})
-      next(queue.length>size)
-      for(let i=0;i<Math.min(size,queue.length)&&active;i+=2){
+      let updated=0
+      for(let i=0;i<queue.length&&active;i+=2){
         await Promise.all(queue.slice(i,i+2).map(a=>originals([a.name,a.alias],p=>{values[a.id]=p.points}).catch(()=>{})))
-        if(active)save({...values})
+        if(active&&(i+2>=queue.length||Date.now()-updated>=900)){
+          updated=Date.now()
+          save({...values})
+        }
       }
+      if(active&&!Object.keys(values).length)fail("暂无可核实的原创曲播放记录")
     }
     fill().catch(()=>{if(active)fail("数据源暂不可用")}).finally(()=>{if(active)wait(false)})
     return ()=>{active=false}
-  },[identity,metric,size,holo])
+  },[identity,metric,holo])
   const entries:Entry[]=useMemo(()=>artists.map(a=>{
     const item=holo&&stats&&(stats.items[artistKey(a.alias)]||stats.items[artistKey(a.name)])
     const name=a.alias||a.name
-    const color=themes[artistKey(a.name)]||themes[artistKey(a.alias)]||colors[Array.from(a.id).reduce((sum,c)=>sum+c.charCodeAt(0),0)%colors.length]
+    const color=memberColor(org,a.id,a.name,a.alias)
     return {id:a.id,name,color,points:metric?plays[a.id]||[]:item&&stats?.series[item.id]||[],
-      portrait:()=> <Button buttonStyle="plain" action={a.go} accessibilityLabel={name+" 的主页"}>
-        {a.photo?<Image imageUrl={a.photo} resizable scaleToFill frame={{width:38,height:38}} clipShape="circle"/>:
-          <Text frame={{width:38,height:38}} background="secondarySystemFill" clipShape="circle">{name.slice(0,1)}</Text>}
+      portrait:(link=false)=> <Button buttonStyle="plain" action={a.go} accessibilityLabel={name+" 的主页"}>
+        {link?<HStack spacing={4} padding={{horizontal:6}} frame={{height:40}} foregroundStyle={accent}><Text font={14} fontWeight="semibold">艺人主页</Text><Image systemName="chevron.right" font={11}/></HStack>:a.photo?<Image imageUrl={a.photo} resizable scaleToFill frame={{width:40,height:40}} clipShape="circle"/>:
+          <Text frame={{width:40,height:40}} background="secondarySystemFill" clipShape="circle">{name.slice(0,1)}</Text>}
       </Button>}
-  }),[identity,stats,plays,metric,visit,channel])
-  return <Board scope={org} title="音乐排行" labels={["每月听众","原创曲播放数"]} source={metric?"Chart Log · 含合作":"Spotify"}
-    accent={accent} metric={metric} select={select} busy={busy} entries={entries} error={error} more={metric&&more?()=>load(size+10):undefined}/>
+  }),[org,artists,stats,plays,metric])
+  return <Board scope={org} title="音乐排行" labels={[holo?"每月听众":"","原创曲播放数"]} source={metric?"Chart Log · 含合作":"Spotify"}
+    accent={accent} metric={metric} select={select} busy={busy} entries={entries} error={error}/>
 }

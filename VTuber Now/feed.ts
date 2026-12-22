@@ -205,7 +205,7 @@ export function useFeed(monitor=false) {
       setItems(fresh)
       setUpdated(lastUpdate())
       setError("")
-      if(monitor||!(Device as typeof Device & { isMac: boolean }).isMac) await syncFollowNotifications(fresh,true,monitor)
+      if(monitor||!Device.isMac) await syncFollowNotifications(fresh,true,monitor)
     } catch(e) {if(mounted.current)setError(String(e))}
     finally {busy.current=false;if(mounted.current)setLoading(false)}
   }

@@ -3,10 +3,7 @@ import {useFollowChanges} from "./memberRoute"
 import {getOrg,orgLabel} from "./org"
 import {PlaybackContext,useVideoSheet} from "./player"
 import {loadFollowed} from "./data"
-import { NavigationStack,Button,HStack,Image,Text,VStack,ScrollView,LazyVStack,useState } from "scripting"
-// Mac-only APIs are present at runtime but absent from the current scripting type exports.
-declare const MacMenuBarStatus: { present(content: any): Promise<unknown> }
-declare const MacMenuBar: { present(content: any, options: {width: number; height: number}): Promise<unknown> }
+import { NavigationStack,MacMenuBarStatus,MacMenuBar,Button,HStack,Image,Text,VStack,ScrollView,LazyVStack,useState } from "scripting"
 import { useFeed,ranked } from "./feed"
 import { Avatar,Header,Filters,StreamRow,filterItems } from "./panel"
 

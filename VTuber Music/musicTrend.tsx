@@ -1,3 +1,5 @@
+import {memberColor} from "./oshi"
+import {getOrg} from "./org"
 import {fetch,useState,useEffect} from "scripting"
 import {Trend,today,day,type Point} from "./trend"
 import {artistKey,audience,statsSite,type Audience} from "./charts"
@@ -60,7 +62,10 @@ export async function originalIndex(){
   return directory.list
 }
 export function uniqueArtist(list:Directory["list"],names:string[]){
-  const keys=names.filter(Boolean).map(artistKey)
+  const keys=names.filter(Boolean).flatMap(name=>{
+    const clean=name.replace(/【[^】]*】/g,"").trim()
+    return [name,clean,...clean.split(/\s+[／/]\s+/)].map(artistKey).filter(Boolean)
+  })
   const matches=list.filter(([slug,name])=>keys.includes(artistKey(name))||keys.includes(artistKey(slug))||keys.includes(artistKey(slug.split("-").reverse().join(""))))
   const unique=[...new Set(matches.map(m=>m[0]))]
   return unique.length===1?unique[0]:undefined
@@ -111,7 +116,7 @@ export async function originals(names:string[],show:(p:Plays)=>void){
   }
   show(await job)
 }
-export function MusicTrend({name,alias,org}:{name:string,alias:string,org?:string}){
+export function MusicTrend({name,alias,org,id=""}:{id?:string,name:string,alias:string,org?:string}){
   const [data,set]=useState(cachedAudience),[plays,save]=useState<Plays>()
   const [a,wait]=useState(true),[b,more]=useState(true)
   const holo=!org||org==="Hololive"
@@ -124,8 +129,9 @@ export function MusicTrend({name,alias,org}:{name:string,alias:string,org?:strin
   },[name,alias,holo])
   const match=holo&&(data?.items[artistKey(alias)]||data?.items[artistKey(name)])
   const history=match&&data?.series[match.id]||[]
-  return <Trend title="音乐趋势" series={[
-    {label:"每月听众",color:"#D90825",source:"Spotify",points:history,pending:a&&holo},
-    {label:"原创曲播放数",color:"#C83220",source:plays?"Chart Log · "+plays.count+" 支含合作":"Chart Log",points:plays?.points||[],pending:b}
-  ]}/>
+  const color=memberColor(org||getOrg(),id,name,alias)
+  return <Trend key={String(holo)} title="音乐趋势" series={[
+    {label:"每月听众",color,source:"Spotify",points:history,pending:a&&holo},
+    {label:"原创曲播放数",color,source:plays?"Chart Log · "+plays.count+" 支含合作":"Chart Log",points:plays?.points||[],pending:b}
+  ].slice(holo?0:1)}/>
 }

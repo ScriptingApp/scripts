@@ -52,16 +52,35 @@ export function parseHistory(html:string,id:string):Row[]{
   }
   return rows
 }
+// History and visible video rows share the same two network slots.
+let available=2
+const waiting:Array<()=>void>=[]
+async function acquire(){
+  if(available>0){available--;return}
+  await new Promise<void>(resolve=>waiting.push(resolve))
+}
+function release(){
+  const next=waiting.shift()
+  if(next)next()
+  else available++
+}
 export function backfill(id:string){
-  const timestampKey="now_daily_"+id
+  const timestampKey="now_daily_v3_"+id
   if(!/^UC[\w-]{22}$/.test(id))return Promise.resolve(false)
   if(Date.now()-(Storage.get<number>(timestampKey)||0)<day/2)return Promise.resolve(true)
   const prev=pending.get(id)
   if(prev)return prev
   const task=(async()=>{
+    await acquire()
     const res=await fetch("https://digitalcreators.jp/channel/ja/"+id+"/videos",{timeout:9})
     if(!res.ok)return false
-    const rows=parseHistory(await res.text(),id)
+    const html=await res.text()
+    const uploads=parseUploads(html,id)
+    if(uploads.length){
+      uploadCache.set(id,uploads)
+      try{Storage.set("now_uploads_"+id,uploads)}catch{}
+    }
+    const rows=parseHistory(html,id)
     if(!rows.length)return false
     const all=history(),byDate=new Map(rows.map(r=>[r[0],r]))
     for(const [d,a,b] of all[id]||[]){
@@ -72,7 +91,33 @@ export function backfill(id:string){
     Storage.set(key,all)
     Storage.set(timestampKey,Date.now())
     return true
-  })().catch(()=>false).finally(()=>pending.delete(id))
+  })().catch(()=>false).finally(()=>{pending.delete(id);release()})
   pending.set(id,task)
   return task
+}
+
+// One channel response supplies both the daily series and the recent uploads.
+export type Upload={id:string,title:string,date:string,duration:string,views:number,likes?:number,comments?:number}
+export function parseUploads(html:string,channel:string):Upload[]{
+  if(!/^UC[\w-]{22}$/.test(channel)||!html.includes('rel="canonical" href="https://digitalcreators.jp/channel/ja/'+channel+'/'))return []
+  const table=html.split('video-list-table"')[1]?.split('</table>')[0]||""
+  const list=new Map<string,Upload>()
+  for(const row of table.split(/<tr\b/).slice(1)){
+    const cells=Array.from(row.matchAll(/<td\b[^>]*>([\s\S]*?)<\/td>/g))
+    const path=cells[1]?.[1].match(/href="\/channel\/ja\/(UC[\w-]{22})\/videos\/([\w-]{11})\/"/)
+    const views=count(cells[4]?.[0].match(/data-value="(\d+)"/)?.[1])
+    if(!path||path[1]!==channel||views===null)continue
+    const title=cells[1][1].replace(/<[^>]*>/g,"").replace(/&quot;/g,'"').replace(/&#0?39;|&apos;/g,"'").replace(/&amp;/g,"&").trim()
+    const date=cells[2][1].match(/\d{4}\/\d{2}\/\d{2}/)?.[0].replace(/\//g,"-")
+    const duration=cells[3][1].match(/(?:\d+:)?\d+:\d{2}/)?.[0]||""
+    if(title&&date)list.set(path[2],{id:path[2],title,date,duration,views,
+      likes:count(cells[5]?.[0].match(/data-value="(\d+)"/)?.[1])??undefined,
+      comments:count(cells[6]?.[0].match(/data-value="(\d+)"/)?.[1])??undefined})
+  }
+  return [...list.values()].sort((a,b)=>b.views-a.views||b.date.localeCompare(a.date))
+}
+const uploadCache=new Map<string,Upload[]>()
+export function recentUploads(id:string){
+  if(!uploadCache.has(id))uploadCache.set(id,Storage.get<Upload[]>("now_uploads_"+id)||[])
+  return uploadCache.get(id)!
 }

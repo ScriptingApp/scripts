@@ -76,7 +76,7 @@ export function IdolPage({ name, channelId, avatar, onChanged }: { name: string;
   }
   const palette=usePalette()
   const [more,setMore]=useState(false)
-  return <ScrollView sheet={viewer.sheet} navigationTitle={name} navigationBarTitleDisplayMode="inline" background={palette.surface}>
+  return <ScrollView sheet={viewer.sheet} toolbarVisibility={{visibility:"visible",bars:["navigationBar"]}} navigationTitle={name} navigationBarTitleDisplayMode="inline" background={palette.surface}>
     <VStack spacing={10} padding={{top:12,bottom:28}}>
       <VStack spacing={10} padding={{horizontal:12}}>
         <MemberBanner p={profile} status={current?(current.isLive?"●  正在直播":current.day+"  "+current.time+" 开播"):"本频道暂无直播安排"}/>
