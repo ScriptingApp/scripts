@@ -1,4 +1,4 @@
-import {AppEvents,DragGesture,Image,RoundedRectangle,Text,VStack,ZStack,useMemo,useRef,useState,useEffect,type VirtualNode} from "scripting"
+import {AppEvents,DragGesture,HStack,ProgressView,Image,RoundedRectangle,Text,VStack,ZStack,useMemo,useRef,useState,useEffect,type VirtualNode} from "scripting"
 
 const motion={threshold:10,projection:.17,commit:.37,snap:.26,handle:56,bar:54}
 const clamp=(v:number)=>Math.max(0,Math.min(1,v))
@@ -16,6 +16,7 @@ export function landing(mini:boolean,dy:number,speed:number,travel:number){
 type Props={
   mini:boolean,width:number,height:number,barWidth:number,bottom:number,side:number,gap:number,
   title:string,artist:string,art:string,cover:(size:number)=>VirtualNode,revision:number,queue:boolean,
+  fraction:number,playing:boolean,pending:boolean,accent:`#${string}`,
   expand:()=>void,collapse:()=>void,trigger:{current?:()=>void},children:VirtualNode
 }
 
@@ -27,42 +28,56 @@ export function PlayerMotion(p:Props){
   const [phase,set]=useState<{value:number,snap:boolean}>()
   const drag=useRef<"idle"|"reject"|"tracking"|"snap">("idle")
   const timer=useRef<number>()
+  const generation=useRef(0)
+  const origin=useRef<{x:number,y:number}>()
   const latest=useRef(p)
   latest.current=p
   const base=mini?0:1
   function reset(){
+    generation.current++
+    origin.current=undefined
     clearTimeout(timer.current)
     drag.current="idle"
     set(undefined)
   }
   function settle(open:boolean){
     if(drag.current==="snap")return
+    clearTimeout(timer.current)
+    const ticket=++generation.current
     drag.current="snap"
     set({value:open?1:0,snap:true})
     timer.current=setTimeout(()=>{
+      if(ticket!==generation.current)return
+      if(p.revision!==latest.current.revision||p.queue!==latest.current.queue||mini!==latest.current.mini){reset();return}
       if(open===latest.current.mini)(open?latest.current.expand:latest.current.collapse)()
       reset()
     },motion.snap*1000)
   }
   function tap(){
+    if(drag.current==="reject")reset()
     if(drag.current!=="idle")return
     if(p.queue){p.collapse();return}
     drag.current="tracking"
     set({value:base,snap:false})
-    timer.current=setTimeout(()=>settle(mini),20)
+    const ticket=++generation.current
+    timer.current=setTimeout(()=>{if(ticket===generation.current)settle(mini)},20)
   }
   p.trigger.current=tap
   useEffect(()=>{
     const scene=AppEvents?.scenePhase
     const cancel=(v:string)=>{if(v!=="active"&&drag.current!=="idle")reset()}
     scene?.addListener(cancel)
-    return ()=>{scene?.removeListener(cancel);clearTimeout(timer.current);p.trigger.current=undefined}
+    return ()=>{scene?.removeListener(cancel);generation.current++;clearTimeout(timer.current);p.trigger.current=undefined}
   },[])
   useEffect(()=>{if(drag.current!=="idle")reset()},[mini,w,h,bottom,p.revision,p.queue])
   const gesture=useMemo(()=>DragGesture({minDistance:motion.threshold,coordinateSpace:"local"})
     .onChanged(({startLocation,translation:t})=>{
-      if(drag.current==="snap"||drag.current==="reject")return
+      if(drag.current==="snap")return
+      // A system-cancelled gesture can miss onEnded. Never inherit its axis.
+      if(origin.current&&(origin.current.x!==startLocation.x||origin.current.y!==startLocation.y))reset()
+      if(drag.current==="reject")return
       if(drag.current==="idle"){
+        origin.current=startLocation
         if(p.queue||startLocation.y>motion.handle||startLocation.x<20||
           Math.abs(t.height)<1.25*Math.abs(t.width)||(mini?t.height>=0:t.height<=0)){
           drag.current="reject";return
@@ -75,8 +90,8 @@ export function PlayerMotion(p:Props){
       if(drag.current==="tracking"){
         const speed=velocity?.height??((predictedEndTranslation?.height??translation.height)-translation.height)/.3
         settle(landing(mini,translation.height,speed,travel))
-      }else if(drag.current==="reject")drag.current="idle"
-    }),[mini,travel,p.queue])
+      }else if(drag.current==="reject")reset()
+    }),[mini,travel,p.queue,p.revision])
   const t=phase?.value??base
   const width=mix(barWidth,w,t),height=mix(motion.bar,h,t)
   const side=mix(36,p.side,t)
@@ -85,6 +100,9 @@ export function PlayerMotion(p:Props){
   const x=mix(13,(w-p.side)/2,t),y=mix(9,52+p.gap,t)
   const snap={animation:phase?.snap?Animation.spring({duration:motion.snap,bounce:.025}):Animation.linear(0),value:t}
   const below=clamp((t-.12)/.10)
+  const rail=Math.max(1,width-40)
+  const controlsY=y+side+p.gap+60
+  const controlsOpacity=clamp((height-controlsY-80)/48)
   const info=(stacked:boolean)=><VStack alignment="leading" spacing={3}
     frame={{width:Math.max(1,width-(stacked?40:x+side+22)),alignment:"leading"}}
     opacity={stacked?below:1-below}
@@ -94,17 +112,32 @@ export function PlayerMotion(p:Props){
   </VStack>
   return <ZStack alignment="top" frame={{width:mini?barWidth:w,height:mini?motion.bar:h,alignment:"top"}}
     contentShape="rect" simultaneousGesture={gesture}>
-    <ZStack opacity={phase ? .01 : 1}>{p.children}</ZStack>
+    <ZStack opacity={phase&&!mini ? .01 : 1} allowsHitTesting={!phase} accessibilityHidden={!!phase}>{p.children}</ZStack>
     {phase&&<ZStack alignment="top" frame={{width:w,height:h}} offset={{x:0,y:shift}}
       allowsHitTesting={false} accessibilityHidden animation={snap}>
       <RoundedRectangle cornerRadius={0} fill="black" opacity={.22*t}/>
       <ZStack offset={{x:0,y:travel*(1-t)}}><ZStack alignment="topLeading" frame={{width,height,alignment:"topLeading"}} background={<ZStack frame={{width,height}} background="#FFFFFF" clipped>
-        {!!p.art&&<Image imageUrl={p.art} resizable scaleToFill frame={{width:w,height:h}} blur={40} opacity={.21*t}/>}
+        <RoundedRectangle cornerRadius={0} fill="#FFFFFF" frame={{width,height}}/>
+        {!!p.art&&<Image imageUrl={p.art} resizable scaleToFill frame={{width:w,height:h*1.55}} blur={40} opacity={.21*t}/>}
       </ZStack>}
         clipShape={{type:"rect",cornerRadius:radius,style:"continuous"}}>
         <ZStack offset={{x,y}}>{p.cover(side)}</ZStack>
         {info(false)}
         {info(true)}
+        <VStack spacing={16} frame={{width:rail}} opacity={controlsOpacity}
+          offset={{x:20,y:Math.max(controlsY,height-116)}}>
+          <ZStack alignment="leading">
+            <RoundedRectangle cornerRadius={2} fill="#DDDDE2" frame={{width:rail,height:4}}/>
+            <RoundedRectangle cornerRadius={2} fill={p.accent} frame={{width:rail*clamp(p.fraction),height:4}}/>
+          </ZStack>
+          <HStack spacing={Math.min(44,rail/7)} foregroundStyle="#232327">
+            <Image systemName="backward.end.fill" font={21}/>
+            <ZStack frame={{width:58,height:58}} background={p.accent} clipShape="capsule">
+              {p.pending?<ProgressView tint="white"/>:<Image systemName={p.playing?"pause.fill":"play.fill"} foregroundStyle="white" font={24}/>}
+            </ZStack>
+            <Image systemName="forward.end.fill" font={21}/>
+          </HStack>
+        </VStack>
       </ZStack></ZStack>
     </ZStack>}
   </ZStack>

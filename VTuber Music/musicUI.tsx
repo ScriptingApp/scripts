@@ -686,13 +686,14 @@ function Player({barBottom,queueVisible,reveal,mini,expand,stop,videoMode,setVid
   const toggleSheet=()=>motionTap.current?.()
   return <PlayerMotion mini={mini} bottom={barBottom} width={a.w} height={height} barWidth={barWidth}
     side={side} gap={gap} cover={size=><Cover url={t.art} w={size}/>} art={t.art} title={t.title} artist={t.artist} revision={q.revision}
+    fraction={elapsed/Math.max(1,length)} playing={audible} pending={pending} accent={musicRed}
     queue={queueVisible} expand={expand} collapse={done} trigger={motionTap}>
   <ZStack alignment="top" frame={{width:mini?barWidth:a.w,height:mini?54:height}} clipShape={mini?rect(27):undefined}>
     <VStack spacing={0} frame={{width:mini?barWidth:a.w,height:mini?undefined:height}} foregroundStyle="label"
     glassEffect={mini&&glassBar} clipShape={mini?rect(27):undefined} background={mini?(glassBar?"rgba(255,255,255,0.72)":"regularMaterial"):<ZStack offset={{x:0,y:(a.bottom-a.top)/2}} allowsHitTesting={false} accessibilityHidden>
       <ZStack frame={{width:a.w,height:fullHeight}} clipped>
       <RoundedRectangle cornerRadius={0} fill={playerBase}/>
-      {!!t.art&&<Image key={t.art} imageUrl={t.art} resizable scaleToFill frame={{width:a.w,height:fullHeight}} blur={48} opacity={.85}/>}
+      {!!t.art&&<Image key={t.art} imageUrl={t.art} resizable scaleToFill frame={{width:a.w,height:fullHeight*1.55}} blur={48} opacity={.85}/>}
       <RoundedRectangle cornerRadius={0} fill={{colors:["rgba(255,255,255,0.70)","rgba(255,255,255,0.86)",playerBase],startPoint:"top",endPoint:"bottom"}}/>
       </ZStack>
     </ZStack>}>

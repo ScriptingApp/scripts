@@ -59,12 +59,24 @@ export function resumeVideo(v:Video):Video{
 export const PlaybackContext=createContext<{play?:(video:Video)=>void}>()
 export function useVideoSheet(){
   const viewer=useContext(PlaybackContext)
-  const [entry,set]=useState<{video:Video,key:number}>()
+  const [entry,set]=useState<{video:Video,key:number,request:number}>()
   const serial=useRef(0)
-  function play(video:Video){if(viewer?.play){viewer.play(video);return}set({video:resumeVideo(video),key:++serial.current})}
-  const close=()=>set(undefined)
+  const active=useRef<number>()
+  function play(video:Video){
+    if(viewer?.play){viewer.play(video);return}
+    const request=++serial.current
+    // A tap behind the compact sheet belongs to this same navigation stack.
+    const key=active.current??request
+    active.current=key
+    set({video,key,request})
+  }
+  function close(){
+    if(!entry||entry.key!==active.current)return
+    active.current=undefined
+    set(undefined)
+  }
   const sheet={isPresented:!!entry,onChanged:(open:boolean)=>{if(!open)close()},
-    content:entry?<Viewer key={entry.key} video={entry.video} close={close}/>:<VStack/>}
+    content:entry?<Viewer key={entry.key} request={entry.request} video={entry.video} close={close}/>:<VStack/>}
   function watch(s:Stream){
     recordWatch(s.talent,"stream")
     play({...s,kind:"stream"})
@@ -81,10 +93,10 @@ export function moveVideo(stack:Video[],target:Video,position:number){
   const seconds=liveEdge(current)?undefined:position??current.seconds
   return [...stack.slice(-12,-1),{...current,seconds},target]
 }
-function Viewer({video,close}:{video:Video,close:()=>void}){
-  const [stack,setStack]=useState([video])
+function Viewer({video,close,request}:{video:Video,close:()=>void,request?:number}){
+  const [stack,setStack]=useState(()=>[resumeVideo(video)])
   const v=stack[stack.length-1],clip=v.clip??(v.type==="clip")
-  const pos=useRef(video.seconds??0)
+  const pos=useRef(v.seconds??0)
   function external(){
     const target=videoTarget({...v,seconds:pos.current})
     if(target)void Safari.openURL(target.url).catch(()=>false).then(ok=>{if(!ok)void Dialog.alert("未能打开 YouTube")})
@@ -113,11 +125,17 @@ function Viewer({video,close}:{video:Video,close:()=>void}){
   // Start large. Add the compact stop after presentation so the host does
   // not select its smallest detent when a new video is opened.
   const [resizable,enableResize]=useState(false)
+  const handled=useRef(request)
   useEffect(()=>{
+    if(handled.current!==request){
+      handled.current=request
+      go(video)
+      enableResize(false)
+    }
     if(Device.isMac)return
     const id=setTimeout(()=>enableResize(true),400)
     return ()=>clearTimeout(id)
-  },[])
+  },[request])
   const compactHeight=322
   const layout=(width:number,height:number)=>{
     const progress=Math.min(1,Math.max(0,(height-compactHeight)/180))
@@ -138,7 +156,7 @@ function Viewer({video,close}:{video:Video,close:()=>void}){
       <Text font={14} fontWeight="semibold" lineLimit={1} padding={{horizontal:14}}
         opacity={Math.max(0,1-progress*4)} accessibilityHidden={progress>=.25} allowsHitTesting={false}>{v.title}</Text>
     <VStack spacing={0} frame={{maxWidth:"infinity",maxHeight:"infinity"}} clipped
-      opacity={progress} accessibilityHidden={progress<.5} allowsHitTesting={progress>=.5}>
+      opacity={Math.max(0,(progress-.25)/.75)} accessibilityHidden={progress<.5} allowsHitTesting={progress>=.5}>
     <PlaybackContext.Provider value={{play:go}}><NavigationStack key={v.id+(profile?":profile":":links")}>
       {profile?<MemberRoute {...profile}/>:<Links key={v.id} v={v} clip={clip} go={go}/>}
     </NavigationStack></PlaybackContext.Provider>
