@@ -53,7 +53,7 @@ function Room({id,retry}:{id:string,retry:()=>void}){
   },[state,dark,web])
   return <ZStack frame={{maxWidth:"infinity",maxHeight:"infinity"}} clipped>
     <WebView controller={web} frame={{maxWidth:"infinity",maxHeight:"infinity"}}
-      opacity={state==="ready"?1:0} accessibilityHidden={state!=="ready"} allowsHitTesting={state==="ready"}/>
+      animation={{animation:Animation.easeOut(.18),value:state==="ready"}} opacity={state==="ready"?1:0} accessibilityHidden={state!=="ready"} allowsHitTesting={state==="ready"}/>
     {state==="loading"&&<HStack><ProgressView/><Text font={14} foregroundStyle="secondaryLabel">正在连接弹幕…</Text></HStack>}
     {state==="failed"&&<VStack spacing={8}><Text foregroundStyle="secondaryLabel">暂时无法显示弹幕</Text><Button title="重试" action={retry}/></VStack>}
   </ZStack>

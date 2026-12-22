@@ -191,8 +191,22 @@ function Viewer({video,close,request}:{video:Video,close:()=>void,request?:numbe
     presentationBackgroundInteraction={{enabledUpThrough:compactHeight}}>{g=>layout(g.size.width,g.size.height)}</GeometryReader>
 }
 
+// Let the sheet settle before starting chat. Keep short reversals local.
+const panelTiming={start:320,retain:8000,fade:.16}
+function useWarmPanel(visible:boolean,delay:number){
+  const [mounted,mount]=useState(false)
+  useEffect(()=>{
+    if(visible===mounted)return
+    const timer=setTimeout(()=>mount(visible),visible?delay:panelTiming.retain)
+    return ()=>clearTimeout(timer)
+  },[visible,mounted,delay])
+  return mounted
+}
 function LivePanel({v,expanded,go}:{v:Video,expanded:boolean,go:(video:Video)=>void}){
   const [clips,select]=useState(false)
+  const chat=useWarmPanel(expanded&&!clips,panelTiming.start)
+  const showLinks=useWarmPanel(expanded&&clips,0)
+  const fade={animation:Animation.easeOut(panelTiming.fade),value:clips}
   return <VStack spacing={0} frame={{maxWidth:"infinity",maxHeight:"infinity",alignment:"top"}}>
     <Text font={16} fontWeight="semibold" lineLimit={2} multilineTextAlignment="leading"
       frame={{maxWidth:"infinity",alignment:"leading"}} padding={{horizontal:14,bottom:6}}>{v.title}</Text>
@@ -202,14 +216,23 @@ function LivePanel({v,expanded,go}:{v:Video,expanded:boolean,go:(video:Video)=>v
         return <Button key={title} buttonStyle="plain" action={()=>select(i===1)}>
           <VStack spacing={0} contentShape="rect">
             <Text font={15} fontWeight="semibold" foregroundStyle={picked?"systemBlue":"secondaryLabel"} frame={{height:41}}>{title}</Text>
-            <VStack frame={{width:24,height:3}} background="systemBlue" clipShape="capsule" opacity={picked?1:0}/>
+            <VStack frame={{width:24,height:3}} background="systemBlue" clipShape="capsule" opacity={picked?1:0} animation={fade}/>
           </VStack>
         </Button>
       })}
       <Spacer/>
     </HStack>
     <Divider/>
-    {clips?<Links v={v} clip={false} go={go} embedded/>:expanded?<LiveChat id={v.id}/>:<Spacer/>}
+    <ZStack frame={{maxWidth:"infinity",maxHeight:"infinity"}} clipped>
+      <VStack frame={{maxWidth:"infinity",maxHeight:"infinity"}} opacity={clips?0:1}
+        animation={fade} allowsHitTesting={!clips} accessibilityHidden={clips}>
+        {chat?<LiveChat key={v.id} id={v.id}/>:expanded&&!clips?<ProgressView/>:null}
+      </VStack>
+      <VStack frame={{maxWidth:"infinity",maxHeight:"infinity"}} opacity={clips?1:0}
+        animation={fade} allowsHitTesting={clips} accessibilityHidden={!clips}>
+        {showLinks&&<Links v={v} clip={false} go={go} embedded/>}
+      </VStack>
+    </ZStack>
   </VStack>
 }
 

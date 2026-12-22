@@ -1,6 +1,6 @@
 import {AppEvents,DragGesture,HStack,ProgressView,Image,RoundedRectangle,Text,VStack,ZStack,useMemo,useRef,useState,useEffect,type VirtualNode} from "scripting"
 
-const motion={threshold:10,projection:.17,commit:.37,snap:.26,handle:56,bar:54}
+const motion={minStep:.5,threshold:10,projection:.17,commit:.37,snap:.26,handle:56,bar:54}
 const clamp=(v:number)=>Math.max(0,Math.min(1,v))
 const mix=(from:number,to:number,p:number)=>from+(to-from)*p
 
@@ -29,12 +29,14 @@ export function PlayerMotion(p:Props){
   const drag=useRef<"idle"|"reject"|"tracking"|"snap">("idle")
   const timer=useRef<number>()
   const generation=useRef(0)
+  const lastY=useRef<number>()
   const origin=useRef<{x:number,y:number}>()
   const latest=useRef(p)
   latest.current=p
   const base=mini?0:1
   function reset(){
     generation.current++
+    lastY.current=undefined
     origin.current=undefined
     clearTimeout(timer.current)
     drag.current="idle"
@@ -84,7 +86,10 @@ export function PlayerMotion(p:Props){
         }
         drag.current="tracking"
       }
-      set({value:clamp(base-t.height/travel),snap:false})
+      const y=clamp(base-t.height/travel)*travel
+      if(lastY.current!==undefined&&Math.abs(lastY.current-y)<motion.minStep)return
+      lastY.current=y
+      set({value:y/travel,snap:false})
     })
     .onEnded(({translation,velocity,predictedEndTranslation})=>{
       if(drag.current==="tracking"){
@@ -98,7 +103,8 @@ export function PlayerMotion(p:Props){
   const radius=mix(27,12,t)
   const shift=mini?-travel:0
   const x=mix(13,(w-p.side)/2,t),y=mix(9,52+p.gap,t)
-  const snap={animation:phase?.snap?Animation.spring({duration:motion.snap,bounce:.025}):Animation.linear(0),value:t}
+  const easing=useMemo(()=>phase?.snap?Animation.spring({duration:motion.snap,bounce:.025}):Animation.linear(0),[!!phase?.snap])
+  const snap={animation:easing,value:t}
   const below=clamp((t-.12)/.10)
   const rail=Math.max(1,width-40)
   const controlsY=y+side+p.gap+60
@@ -118,10 +124,11 @@ export function PlayerMotion(p:Props){
       <RoundedRectangle cornerRadius={0} fill="black" opacity={.22*t}/>
       <ZStack offset={{x:0,y:travel*(1-t)}}><ZStack alignment="topLeading" frame={{width,height,alignment:"topLeading"}} background={<ZStack frame={{width,height}} background="#FFFFFF" clipped>
         <RoundedRectangle cornerRadius={0} fill="#FFFFFF" frame={{width,height}}/>
-        {!!p.art&&<Image imageUrl={p.art} resizable scaleToFill frame={{width:w,height:h*1.55}} blur={40} opacity={.21*t}/>}
+        {!!p.art&&<Image imageUrl={p.art} resizable scaleToFill frame={{width:w/3,height:h*1.55/3}} blur={40/3} scaleEffect={{x:3,y:3}} opacity={.21*t}/>}
       </ZStack>}
         clipShape={{type:"rect",cornerRadius:radius,style:"continuous"}}>
-        <ZStack offset={{x,y}}>{p.cover(side)}</ZStack>
+        {/* Keep the artwork at one resolution throughout the gesture. */}
+        <ZStack offset={{x,y}}><ZStack scaleEffect={{x:side/p.side,y:side/p.side,anchor:"topLeading"}}>{p.cover(p.side)}</ZStack></ZStack>
         {info(false)}
         {info(true)}
         <VStack spacing={16} frame={{width:rail}} opacity={controlsOpacity}
