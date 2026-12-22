@@ -93,4 +93,3 @@ The embedded YouTube player supports foreground playback only. Switching apps, r
 ## 使用补充
 
 首页可切换团体，默认 Hololive；出现「连接 Musicdex」时点击并按提示配置数据源。播放队列是临时待播列表，个人歌单是保存的曲目集合，两者入口分开。榜单依赖来源数据：月听众为时点值，原创播放趋势依赖已有观测；缺失或服务不可用会影响图表。内容和地区也会影响播放。
-
