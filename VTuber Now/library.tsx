@@ -6,7 +6,7 @@ import {channelOK,videoOK} from "./videoModel"
 import {useVideoSheet} from "./player"
 import { RelatedLink } from "./related"
 import { ScrollView,AbortController, Menu,NavigationLink,Button,HStack,Image,ProgressView,LazyVGrid,TextField,RoundedRectangle,Spacer,Text,VStack,ZStack,fetch,useEffect,useState,useRef,useMemo } from "scripting"
-import { memberChannel,loadFollowed,profileFor,recordWatch } from "./data"
+import { memberChannel,loadFollowed,profileFor } from "./data"
 import {collabRows,type Collaboration,type Row,readArchive,archiveRows,sortClips,type ArchiveFilter} from "./archive"
 import { cachedStreams,videoInfo,holodexKey } from "./feed"
 import { featuredNames,interleave,parseMedia,shelves,yt,type Shelf } from "./media"
@@ -170,7 +170,6 @@ function MediaSkeleton(){
 function MediaDetail({v}:{v:Content}){
   const viewer=useVideoSheet()
   function play(){
-    recordWatch(v.talent,v.type==="clip"?"clip":v.type==="replay"?"replay":"video")
     viewer.play(v)
   }
   return <ScrollView sheet={viewer.sheet} navigationTitle={v.talent} navigationBarTitleDisplayMode="inline" background="systemGroupedBackground">
@@ -199,7 +198,6 @@ function MediaTile({v,watchVideo,showKind}:{showKind?:boolean,v:Content,watchVid
     return c?[{name:c.name,channelId:c.id,avatar:c.photo,video:""}]:[]
   })
   function play(){
-    recordWatch(v.talent,v.type==="clip"?"clip":v.type==="replay"?"replay":"video")
     watchVideo(v)
   }
   return <VStack spacing={0} background={palette.card} clipShape={{type:"rect",cornerRadius:16,style:"continuous"}}>

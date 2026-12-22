@@ -4,7 +4,7 @@
 
 <a id="chinese"></a>
 
-VTuber Now 汇集直播、预告、回放、投稿视频与多语切片，支持脚本内播放、成员关注及频道排行。选择 Hololive 即可查看官方日程。其他团体请在「首页右上角齿轮」连接 Holodex。
+VTuber Now 汇集直播、预告、回放、投稿视频与多语切片，支持直链播放、成员关注及频道排行。选择 Hololive 即可查看官方日程。其他团体请在「首页右上角齿轮」连接 Holodex。
 
 ## 第一次使用
 
@@ -15,7 +15,7 @@ VTuber Now 汇集直播、预告、回放、投稿视频与多语切片，支持
 ## 页面说明
 
 ### 首页 / 直播动态
-浏览直播与即将开始的场次，按状态、成员或关注筛选；点击条目可在脚本内播放。支持刷新及切换组织数据源。
+浏览直播与即将开始的场次，按状态、成员或关注筛选；点击条目打开详情。支持刷新及切换组织数据源。
 
 ### 成员
 搜索和筛选成员（全部、关注、直播中、已停更）；打开成员主页查看资料、频道及相关视频，并可关注或取消关注。频道排行可按订阅数或视频播放数查看，趋势取决于已有观测数据，缺失数据不会补零。
@@ -27,10 +27,14 @@ VTuber Now 汇集直播、预告、回放、投稿视频与多语切片，支持
 查看当前团体已关注成员的直播与预告，按栏目浏览回放、视频及切片。
 
 ### Mac 菜单栏
-可选菜单栏状态入口显示直播动态；点击打开紧凑列表并可播放场次。主脚本仍可独立运行。
+可选菜单栏状态入口显示直播动态；点击打开紧凑列表及场次详情。主脚本仍可独立运行。
 
 ### 小组件
 小、中、大组件最多显示 1、2、5 项本机直播，优先显示已关注成员；数据同步超过 30 分钟的场次不再列为直播。点击条目进入详情，更新时机取决于系统刷新。
+
+## 播放
+
+不内嵌 YouTube。iOS 系统播放器仅播放 HTTPS 直链 MP4、M4V、MOV 或 M3U8；没有直链时显示封面，可在窗口内手动添加直链。仅在用户选择「更多」菜单时外跳 YouTube。
 
 ## 说明
 数据及服务可用性取决于 Holodex 与相关视频平台。关注与统计保存在本机。
@@ -38,7 +42,7 @@ VTuber Now 汇集直播、预告、回放、投稿视频与多语切片，支持
 <a id="english"></a>
 ## English
 
-VTuber Now brings together live streams, schedules, archives, uploaded videos and multilingual clips, with in-app playback, follows and channel rankings. Select Hololive for the official schedule, or connect Holodex in **Home → Settings (gear icon)** for other organizations.
+VTuber Now brings together live streams, schedules, archives, uploaded videos and multilingual clips, with direct media playback, follows and channel rankings. Select Hololive for the official schedule, or connect Holodex in **Home → Settings (gear icon)** for other organizations.
 
 ### First run
 
@@ -49,7 +53,7 @@ VTuber Now brings together live streams, schedules, archives, uploaded videos an
 ## Pages
 
 ### Home / Live feed
-Browse live and upcoming streams. Filter by status, member or followed creators, refresh the feed, and open an item for in-app playback. Organization data can be switched where available.
+Browse live and upcoming streams. Filter by status, member or followed creators, refresh the feed, and open an item for details. Organization data can be switched where available.
 
 ### Members
 Search and filter members (all, followed, live, or inactive). Open a profile for member/channel details and related videos, and follow or unfollow. Channel rankings support subscriber and video-view metrics. Trends depend on available observations; missing values are not filled with zero.
@@ -61,10 +65,14 @@ Under Members, open Growth or Live rankings. Tap a row to expand its trend or ta
 See live and upcoming streams from creators you follow in the selected organization. Browse their archives, videos and clips by category.
 
 ### Mac menu bar
-The optional menu-bar status entry surfaces live activity. Click it for a compact feed and playback. The main app remains usable independently.
+The optional menu-bar status entry surfaces live activity. Click it for a compact feed and stream details. The main app remains usable independently.
 
 ### Widget
 Small, medium and large widgets show up to 1, 2 and 5 local live streams, prioritizing followed members. Streams are no longer shown as live when the data is over 30 minutes old. Tap an item for details; refresh timing depends on the system.
+
+## Playback
+
+YouTube is not embedded. The iOS native player supports HTTPS direct MP4, M4V, MOV and M3U8 links. Without a direct link the cover is shown; a link can be added manually in the window. YouTube opens externally only when selected by the user from the More menu.
 
 ## Notes
 Availability depends on Holodex and the relevant video platforms. Follows and statistics are stored locally.

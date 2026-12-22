@@ -1,13 +1,13 @@
 import {MemberRoute,CreditLink,type Credit} from "./memberRoute"
 import {dex,dexKey,reason} from "./dexClient"
 import {holodexLinks,orderedLinks,type LinkedVideo,type VideoLinks} from "./relations"
-import {createContext,useContext,ZStack,NavigationStack,Button,Divider,GeometryReader,HStack,Image,ProgressView,ScrollView,Spacer,Text,VStack,useEffect,useRef,useState} from "scripting"
-import {MediaStage,mediaTarget} from "./stage"
+import {createContext,useContext,ZStack,NavigationStack,Menu,Button,Divider,GeometryReader,HStack,Image,ProgressView,ScrollView,Spacer,Text,VStack,useEffect,useRef,useState} from "scripting"
+import {MediaStage,mediaTarget,directVideo} from "./stage"
 
 import {recordWatch} from "./data"
 import type {Stream} from "./types"
 
-export type Video={channel?:string,avatar?:string,uncertain?:boolean,id:string,title:string,talent?:string,author?:string,type?:string,clip?:boolean,kind?:string,isLive?:boolean,seconds?:number,end?:number}
+export type Video={url?:string,channel?:string,avatar?:string,uncertain?:boolean,id:string,title:string,talent?:string,author?:string,type?:string,clip?:boolean,kind?:string,isLive?:boolean,seconds?:number,end?:number}
 // Keep public metadata and positions only for this run. Never cache media or credentials.
 const policy={fresh:300000,changing:45000,stale:1800000,entries:48,rows:1500,positions:100}
 const positions=new Map<string,number>()
@@ -78,7 +78,6 @@ export function useVideoSheet(){
   const sheet={isPresented:!!entry,onChanged:(open:boolean)=>{if(!open)close()},
     content:entry?<Viewer key={entry.key} request={entry.request} video={entry.video} close={close}/>:<VStack/>}
   function watch(s:Stream){
-    recordWatch(s.talent,"stream")
     play({...s,kind:"stream"})
   }
   return {sheet,watch,play}
@@ -97,6 +96,18 @@ function Viewer({video,close,request}:{video:Video,close:()=>void,request?:numbe
   const [stack,setStack]=useState(()=>[resumeVideo(video)])
   const v=stack[stack.length-1],clip=v.clip??(v.type==="clip")
   const pos=useRef(v.seconds??0)
+  // Keep signed URLs only while this viewer is open. Never share them or use them as keys.
+  const sources=useRef(new Map<string,string>())
+  const [revision,bump]=useState(0)
+  const source=sources.current.get(v.id)||directVideo(v.url)
+  async function changeSource(){
+    const entry=await Dialog.prompt({title:"视频直链",message:"仅在本次播放窗口内使用。支持 HTTPS 的 M3U8、MP4、MOV 和 M4V。",placeholder:"https://…",confirmLabel:"播放",cancelLabel:"取消"})
+    if(entry===null)return
+    const url=directVideo(entry)
+    if(!url){await Dialog.alert("请输入视频文件或 HLS 直链，不能使用网页地址");return}
+    sources.current.set(v.id,url)
+    bump(n=>n+1)
+  }
   function external(){
     const target=videoTarget({...v,seconds:pos.current})
     if(target)void Safari.openURL(target.url).catch(()=>false).then(ok=>{if(!ok)void Dialog.alert("未能打开 YouTube")})
@@ -147,11 +158,19 @@ function Viewer({video,close,request}:{video:Video,close:()=>void,request?:numbe
       {author&&!v.uncertain&&!profile?<Button buttonStyle="plain" accessibilityLabel={author+" 的主页"} action={()=>showProfile({name:author,video:v.id,channelId:v.channel,avatar:v.avatar,clip})}>
         <HStack frame={{height:44}} spacing={3} contentShape="rect"><Text font={15} fontWeight="semibold" lineLimit={1} minScaleFactor={.85}>{author}</Text><Image systemName="chevron.right" font={11}/></HStack>
       </Button>:<Text lineLimit={1} font={14}>{profile?.name||"VTuber Now"}</Text>}<Spacer/>
-      <Button buttonStyle="plain" accessibilityLabel="在 YouTube 打开" action={external}><HStack spacing={4} frame={{height:44}} contentShape="rect"><Text font={13} fontWeight="semibold">YouTube</Text><Image systemName="arrow.up.right" font={11}/></HStack></Button>
+      <Menu buttonStyle="plain" label={<Image systemName="ellipsis" frame={{width:44,height:44}} contentShape="rect" accessibilityLabel="视频选项"/>}>
+        <Button title={source?"更换视频直链":"添加视频直链"} systemImage="link" action={()=>void changeSource()}/>
+        <Button title="在 YouTube 打开" systemImage="arrow.up.right" action={external}/>
+      </Menu>
       <Button buttonStyle="plain" accessibilityLabel="分享视频" action={()=>void ShareSheet.present(["https://holodex.net/watch/"+v.id])}><Image systemName="square.and.arrow.up" frame={{width:44,height:44}} contentShape="rect"/></Button>
       <Button buttonStyle="plain" accessibilityLabel="关闭" action={close}><Image systemName="xmark" fontWeight="semibold" frame={{width:44,height:44}} contentShape="rect"/></Button>
     </HStack>
-    <MediaStage key={v.id+":"+stack.length+":"+v.seconds+":"+v.end} live={liveEdge(v)} id={v.id} start={v.seconds} end={v.end} auto volume={.12} height={videoHeight} onPosition={s=>{pos.current=s;rememberPosition(v,s)}} onEnd={()=>{pos.current=0;if(!liveEdge(v)&&v.end===undefined)positions.delete(v.id)}}/>
+    <MediaStage key={v.id+":"+stack.length+":"+v.seconds+":"+v.end+":"+revision}
+      live={liveEdge(v)} id={v.id} source={source} start={v.seconds} end={v.end} height={videoHeight}
+      change={()=>void changeSource()}
+      onStart={()=>recordWatch(author||v.title,liveEdge(v)?"stream":clip?"clip":v.type==="replay"||v.kind==="replay"?"replay":"video")}
+      onPosition={s=>{pos.current=s;rememberPosition(v,s)}}
+      onEnd={()=>{pos.current=0;if(!liveEdge(v)&&v.end===undefined)positions.delete(v.id)}}/>
     <ZStack frame={{maxWidth:"infinity",maxHeight:"infinity"}} clipped>
       <Text font={14} fontWeight="semibold" lineLimit={1} padding={{horizontal:14}}
         opacity={Math.max(0,1-progress*4)} accessibilityHidden={progress>=.25} allowsHitTesting={false}>{v.title}</Text>

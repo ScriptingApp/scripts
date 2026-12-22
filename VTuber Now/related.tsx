@@ -6,7 +6,6 @@ import {cachedRelations,readRelations,useVideoSheet} from "./player"
 import {ZStack,Button, HStack, Image, NavigationLink, ScrollView, Spacer, Text, VStack, fetch, useEffect, useRef, useState} from "scripting"
 import {parseMedia,yt} from "./media"
 import {feedEntries,readDescription,refsFrom,reverse,type Entry} from "./relations"
-import {recordWatch} from "./data"
 import type {Content,Stream} from "./types"
 
 type Item=LinkedVideo
@@ -111,7 +110,6 @@ function timeText(s:number){
 function RelatedPage({initial}:{initial:Item}){
   const viewer=useVideoSheet()
   function play(item:Item){
-    recordWatch(item.author||item.title,item.kind||(item.clip?"clip":"video"))
     viewer.play(item)
   }
   restoreIndex()
