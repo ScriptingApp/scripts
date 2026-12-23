@@ -39,6 +39,11 @@ export function originalMV(t:SongCut){
 }
 
 // Musicdex art can belong to the original recording, even for unrelated covers.
+export function validCut(t:SongCut){
+  return !!t&&videoOK(t.video)&&typeof t.title==="string"&&Number.isFinite(t.start)&&t.start>=0&&
+    (t.end==null||Number.isFinite(t.end)&&t.end>t.start)&&
+    [t.artist,t.original,t.performer].every(s=>s==null||typeof s==="string")
+}
 export function performanceCut(t:SongCut):SongCut{
   const artist=t.artist||t.performer||""
   const art=originalMV(t)&&t.art?t.art:still(t.video)||photo(t.channel)
@@ -68,7 +73,7 @@ export function sequence(p:any,video?:any):Sequence|undefined{
   let meta:any={}
   if(id.startsWith(":"))try{meta=JSON.parse(p.description)||{}}catch{}
   const type=id.split("[")[0],author=str(meta.channel?.english_name)||str(meta.channel?.name)
-  const kind:Sequence["kind"]=video||type===":video"?"live":p.type==="ugp"?"community":p.type?.startsWith("radio")?"radio":"mix"
+  const kind:Sequence["kind"]=video||type===":video"?"live":p.type==="ugp"?"community":str(p.type).startsWith("radio")?"radio":"mix"
   const titles:Record<string,string>={
     ":video":str(video?.title)||str(meta.title),":weekly":"本周的 "+orgLabel(getOrg()),":latest":orgLabel(getOrg())+" 新歌",
     ":dailyrandom":author||"每日推荐",":artist":author||"艺人电台",":hot":"热门歌曲电台",

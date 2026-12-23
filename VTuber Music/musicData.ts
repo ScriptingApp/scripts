@@ -1,6 +1,6 @@
-import {orgKey,getOrg} from "./org"
+import {orgKey,getOrg,orgs} from "./org"
 import {dex,dexKey,musicPath,reason} from "./dexClient"
-import {artists,cuts,discovery,sequence,sequences,singerOK,videoOK,unique,type MusicGroup,type Sequence,type Discovery} from "./musicModel"
+import {validCut,artists,cuts,discovery,sequence,sequences,singerOK,videoOK,unique,type SongCut,type MusicGroup,type Sequence,type Discovery} from "./musicModel"
 
 export const cacheMinutes=10
 const prefix="dex_public_v3_"
@@ -12,10 +12,18 @@ function remember<T>(id:string,item:Cached<T>){
   memory.set(id,item)
   if(memory.size>maxEntries+1)memory.delete(memory.keys().next().value!)
 }
+function validCache(id:string,value:any){
+  if(!value)return false
+  const tracks=(rows:SongCut[])=>Array.isArray(rows)&&rows.every(validCut)
+  if(id.startsWith("hot_"))return tracks(value)
+  if(id.startsWith("latest_")||id.startsWith("list_")||id.includes("::list_"))return tracks(value.tracks)
+  return tracks(value.hot)&&Array.isArray(value.artists)&&value.artists.every((a:any)=>singerOK(a?.id))&&
+    ["live","mix","community","radio"].every(k=>Array.isArray(value[k])&&value[k].every((s:any)=>s?.id&&tracks(s.tracks)))
+}
 export function cache<T>(id:string):Cached<T>|undefined{
   try{
     const item=(memory.get(id) as Cached<T>|undefined)??Storage.get<Cached<T>>(prefix+id)
-    if(!item||item.format!==5||!Number.isFinite(item.at)||Date.now()-item.at>maxAge)return
+    if(!item||item.format!==5||!Number.isFinite(item.at)||item.at>Date.now()||Date.now()-item.at>maxAge||!validCache(id,item.value))return
     remember(id,item)
     return item
   }catch{return}
@@ -26,9 +34,10 @@ function save<T>(id:string,value:T){
   try{
     if(id!=="home"&&!id.endsWith("::home")){
       const index=prefix+"pages"
-      const keys=[id,...(Storage.get<string[]>(index)||[]).filter(k=>k!==id)]
+      const saved=Storage.get<string[]>(index)
+      const keys=[id,...(Array.isArray(saved)?saved:[]).filter(k=>typeof k==="string"&&k!==id)]
       for(const old of keys.slice(maxEntries)){
-        if(old.startsWith("hot_")||old.startsWith("list_")||old.startsWith("latest_")||singerOK(old))Storage.remove(prefix+old)
+        if(old.startsWith("hot_")||orgs.some(org=>old.startsWith(orgKey("list_",org)))||old.startsWith("latest_")||singerOK(old))Storage.remove(prefix+old)
         memory.delete(old)
       }
       if(!Storage.set(index,keys.slice(0,maxEntries)))return
@@ -53,7 +62,9 @@ export async function hotSongs(channel?:string,force=false){
     const page=cache<Discovery>(channel)
     if(page&&fresh(page)&&page.value.hot.length)return page.value.hot
   }
-  const value=unique(cuts(await dex<unknown>("songs/hot?"+(channel?"channel_id="+channel:"org="+encodeURIComponent(getOrg())))))
+  const rows=await dex<unknown>("songs/hot?"+(channel?"channel_id="+channel:"org="+encodeURIComponent(getOrg())))
+  if(!Array.isArray(rows))throw Error("热门歌曲格式异常")
+  const value=unique(cuts(rows))
   if(channel&&value.length)save(key,value)
   return value
 }
@@ -65,6 +76,7 @@ export async function musicHome(force=false,channel?:string,ready?:(d:Discovery)
   const prior=hit?.value
   let received:Discovery|undefined,hot=prior?.hot||[]
   const publish=()=>{
+    if(!channel&&org!==getOrg())return
     const base=received||prior||discovery(undefined)
     if(received||hot.length)ready?.({...base,hot})
   }
@@ -77,14 +89,16 @@ export async function musicHome(force=false,channel?:string,ready?:(d:Discovery)
       return first
     }),
     hotSongs(channel,force).then(songs=>{
-      if(songs.length){hot=songs;if(!received)publish()}
+      if(songs.length){hot=songs;publish()}
+      return songs
     })
   ])
   if(!channel&&org!==getOrg())throw Error("团体已切换")
   if(a.status==="rejected"&&!hot.length)throw a.reason
   if(!received&&!hot.length)throw Error("empty")
   const data={...(received||prior||(a.status==="fulfilled"?a.value:discovery(undefined))),hot}
-  if(a.status==="fulfilled"&&(received||hot.length)&&b.status==="fulfilled")save(id,data)
+  // A failed section may still be displayed from cache, but must not renew it.
+  if(received&&b.status==="fulfilled"&&(b.value.length||!prior?.hot.length))save(id,data)
   return data
 }
 const listKey=(s:Sequence)=>orgKey("list_")+s.kind+"_"+encodeURIComponent(s.id)
@@ -102,6 +116,7 @@ export async function readSequence(s:Sequence,force=false){
   }
   const path="musicdex/"+(s.kind==="radio"?"radio":"playlist")+"/"+encodeURIComponent(s.id)
   const data=await dex<any>(path)
+  if(!s.id.startsWith(":")&&data?.id!==s.id&&s.kind!=="radio")throw Error("歌单编号不一致")
   const detail=sequence(data)
   if(!detail?.tracks.length)throw Error("empty")
   const result={...s,tracks:detail.tracks,art:s.art||detail.art}
@@ -111,10 +126,12 @@ export async function readSequence(s:Sequence,force=false){
 export async function moreLists(group:MusicGroup,offset=0){
   const kind={mix:"sgp",radio:"radio",community:"ugp"}[group]
   const res=await dex<any>(musicPath()+"playlists?type="+kind+"&offset="+offset)
+  if(!Array.isArray(res.items))throw Error("歌单分页格式异常")
   return {list:sequences(res.items),next:offset+res.items.length,more:res.items.length>0&&(res.total==null||offset+res.items.length<Number(res.total))}
 }
 export async function moreChannels(offset=0){
   const data=await dex<any[]>("channels?org="+encodeURIComponent(getOrg())+"&type=vtuber&limit=100&sort=suborg&offset="+offset)
+  if(!Array.isArray(data))throw Error("频道分页格式异常")
   return {list:artists(data),next:offset+data.length,more:data.length===100}
 }
 export async function latest(opts:{channel?:string,video?:string,offset?:number}={}){
@@ -126,6 +143,7 @@ export async function latest(opts:{channel?:string,video?:string,offset?:number}
     if(hit&&fresh(hit))return hit.value
   }
   const page=await dex<any>("songs/latest",{body:{...(channel?{channel_id:channel}:video?{video_id:video}:{org:getOrg()}),limit:40,offset,paginated:true}})
+  if(!Array.isArray(page.items))throw Error("曲目分页格式异常")
   const result=pageResult(cuts(page.items),offset,page.items.length,Number(page.total))
   if(!offset&&result.tracks.length)save(id,result)
   return result
@@ -162,7 +180,7 @@ export async function songSearch(term:string,offset=0,mode:"全部"|"歌回"|"MV
   const res=await dex<any>("musicdex/elasticsearch/search",{body})
   const hits=res.responses?.[0]?.hits
   if(!Array.isArray(hits?.hits))throw Error("search")
-  const rows=hits.hits.map((v:any)=>v._source).filter((x:any)=>channel?x?.channel_id===channel:x?.org===org)
+  const rows=hits.hits.map((v:any)=>v?._source).filter((x:any)=>channel?x?.channel_id===channel:x?.org===org)
   const total=hits.total?.relation==="gte"?NaN:Number(hits.total?.value??hits.total)
   const result=pageResult(cuts(rows),offset,hits.hits.length,total,edge)
   // Restart a chronological window before the search service's 10k limit.

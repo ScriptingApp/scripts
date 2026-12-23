@@ -58,9 +58,17 @@ let restored=false
 function restore(){
   if(restored)return
   restored=true
-  for(const [key,page] of Storage.get<[string,Page][]>(cacheKey)||[]){
-    if(Date.now()-page.at<86400000)pages.set(key,page)
-  }
+  try{
+    const saved=Storage.get<[string,Page][]>(cacheKey)
+    if(!Array.isArray(saved))return
+    for(const pair of saved.slice(-6)){
+      if(!Array.isArray(pair))continue
+      const [key,page]=pair
+      if(typeof key!=="string"||key.includes("|search:")||!Array.isArray(page?.items))continue
+      const age=Date.now()-page.at
+      if(age>=0&&age<86400000&&page.items.every(v=>v&&videoOK(v.id)&&typeof v.title==="string"&&typeof v.talent==="string"))pages.set(key,page)
+    }
+  }catch{}
 }
 let writePending=false
 function remember(key:string,result:Page){
@@ -72,7 +80,7 @@ function remember(key:string,result:Page){
   writePending=true
   setTimeout(()=>{
     writePending=false
-    Storage.set(cacheKey,[...pages].filter(([k,v])=>!k.includes("|search:")&&v.items.length<=150).slice(-6))
+    try{Storage.set(cacheKey,[...pages].filter(([k,v])=>!k.includes("|search:")&&v.items.length<=150).slice(-6))}catch{}
   },200)
 }
 type RequestSlot={task:Promise<Page>,controller:AbortController,users:Set<object>}

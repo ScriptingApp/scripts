@@ -1,10 +1,14 @@
 import {HStack,Image,Link,Script,Spacer,Text,VStack,Widget,ZStack} from "scripting"
-import {performanceCut,type SongCut} from "./musicModel"
+import {validCut,performanceCut,type SongCut} from "./musicModel"
 
 const accent="#CE1032", tint="#FFE3EB", symbol="music.note"
-const history=Storage.get<SongCut[]>("dex_history_v1")||[]
+function savedTracks(key:string){
+  const rows=Storage.get<SongCut[]>(key)
+  return Array.isArray(rows)?rows.filter(validCut):[]
+}
+const history=savedTracks("dex_history_v1")
 const source=history.length?"history":"stars"
-const tracks=history.length?history:Storage.get<SongCut[]>("dex_stars_v1")||[]
+const tracks=history.length?history:savedTracks("dex_stars_v1")
 const rows=tracks.slice(0,5).map(performanceCut).map(t=>({
   title:t.title,subtitle:t.artist,art:t.art,badge:t.mv?"MV":"歌回",
   url:Script.createRunURLScheme(Script.name,{widgetSong:t.video+"@"+t.start,source})

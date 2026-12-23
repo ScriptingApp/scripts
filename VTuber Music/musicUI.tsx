@@ -1075,12 +1075,16 @@ export function useMusicBrowser(options:Options){
   function remember(t:SongCut){
     const list=unique([t,...historyRef.current]).slice(0,100)
     historyRef.current=list
-    log(list);Storage.set("dex_history_v1",list)
+    log(list)
+    try{if(Storage.set("dex_history_v1",list)===false)return}catch{return}
     try{Widget.reloadAll()}catch{}
   }
   function toggle(t:SongCut){
     const list=saved.has(idOf(t))?songs.filter(s=>idOf(s)!==idOf(t)):[t,...songs]
-    save(list);Storage.set("dex_stars_v1",list)
+    try{
+      if(Storage.set("dex_stars_v1",list)===false)throw Error()
+    }catch{void Dialog.alert("未能保存收藏，请检查本机存储空间");return}
+    save(list)
     try{Widget.reloadAll()}catch{}
   }
   function reuse(song:SongCut|undefined){

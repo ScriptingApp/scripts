@@ -11,6 +11,7 @@ export type AudienceDay={date:string,peak:number,avg:number}
 export function sessions(rows:Row[],since:number,end:number){
   const events=new Map<string,Session>()
   for(const r of rows){
+    if(!r)continue
     const start=Date.parse(r.start_actual||r.live_info?.start_actual||"")
     const channel=r.channel?.id
     if(r.type!=="stream"||r.status!=="past"||!channelOK(channel)||!videoOK(r.id)||!Number.isFinite(start)||start<since||start>end)continue
@@ -38,7 +39,8 @@ const memory=new Map<string,History>()
 const cacheKey=(org:string,days:number,id:string)=>"vt_activity_v1_"+(id||org)+"_"+days
 function read(key:string){
   const h=memory.get(key)??Storage.get<History>(key)
-  if(h&&memory.size<16)memory.set(key,h)
+  if(!h||!Array.isArray(h.events)||!Number.isFinite(h.at)||h.at>Date.now())return
+  if(memory.size<16)memory.set(key,h)
   return h
 }
 function fresh(h?:History|null){return h&&Date.now()-h.at<(h.complete?1800000:300000)}
@@ -87,13 +89,14 @@ export function activity(org:string,days:number,id="",watchOnly=false){
         const res=await dex<Row[]|{items:Row[],total:number}>(path+"&offset="+rows.length)
         if(!id&&((!job.keep&&!job.watchers)||org!==getOrg()))return old||{at,events:[],complete:false}
         const list=Array.isArray(res)?res:res.items
-        if(!Array.isArray(list))throw Error()
+        if(!Array.isArray(list)||list.some(r=>!r||typeof r.id!=="string"))throw Error()
         if(list.length&&list[0].id===prior)break
         prior=list[0]?.id
         rows.push(...list)
-        if(!list.length||(!Array.isArray(res)&&rows.length>=Number(res.total))||(Array.isArray(res)&&list.length<50)){
-          complete=true;break
-        }
+        const total=Array.isArray(res)||res.total==null?NaN:Number(res.total)
+        const counted=Number.isSafeInteger(total)&&total>=rows.length
+        if(!list.length){complete=!counted||rows.length===total;break}
+        if(counted&&rows.length===total){complete=true;break}
         if(Date.parse(list[list.length-1].available_at||"")<since)break
         // Render a lower bound after page one, then coalesce updates.
         if(job.listeners.size)for(const item of sessions(list,since,at))partial.set(item.id,item)
@@ -108,6 +111,7 @@ export function activity(org:string,days:number,id="",watchOnly=false){
         break
       }
     }
+    if(!complete&&old?.complete)return old
     const events=sessions(rows,since,at).filter(v=>!id||v.channel===id)
     const data={at,events,complete}
     if(complete||events.length){

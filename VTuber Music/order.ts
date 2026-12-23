@@ -1,4 +1,4 @@
-import {performanceCut,type SongCut,type Sequence} from "./musicModel"
+import {validCut,performanceCut,type SongCut,type Sequence} from "./musicModel"
 
 // Queued songs take priority over the remaining playlist, as in Musicdex.
 export type Order={
@@ -77,8 +77,9 @@ export function playNext(q:Order,index:number):Order{
 const queueKey="dex_queue_v1",positionKey="dex_position_v1"
 export function restoreQueue(){
   const q=Storage.get<Order>(queueKey)
-  if(!q?.song?.video||!Array.isArray(q.source?.tracks)||!Array.isArray(q.manual)||
-     !Array.isArray(q.history)||!Array.isArray(q.next)||q.next.some(i=>!q.source.tracks[i]))return undefined
+  if(!q||!validCut(q.song)||!Array.isArray(q.source?.tracks)||!Array.isArray(q.manual)||
+     !Array.isArray(q.history)||!Array.isArray(q.next)||!q.source.tracks.every(validCut)||!q.manual.every(validCut)||!q.history.every(validCut)||
+     q.next.some(i=>!Number.isInteger(i)||!q.source.tracks[i]))return undefined
   const tracks=q.source.tracks.map(performanceCut)
   const art=q.source.art===q.source.tracks[0]?.art?tracks[0]?.art||"":q.source.art
   return {...q,song:performanceCut(q.song),manual:q.manual.map(performanceCut),

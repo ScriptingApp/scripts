@@ -7,10 +7,10 @@ const accent="#0071AF", tint="#DDF3FF", symbol="play.tv.fill"
 const shared={shared:true}
 const stamp=Storage.get<number>(orgKey("holo_updated"),shared)||0
 const time=Date.now()
-const fresh=stamp>0 && time-stamp<30*60000
+const fresh=stamp>0 && stamp<=time && time-stamp<30*60000
 const names=loadFollowed()
 const saved=Storage.get<Stream[]>(orgKey("latest_streams"),shared)||[]
-const rows=matchFollowed(saved,names)
+const rows=matchFollowed(Array.isArray(saved)?saved.filter(s=>s&&typeof s.talent==="string"&&/^[\w-]{11}$/.test(s.id)):[],names)
   .filter(s=>s.id && (s.isLive?fresh:!s.start||s.start>time))
   .sort((a,b)=>Number(b.isLive)-Number(a.isLive)||Number(names.includes(b.talent))-Number(names.includes(a.talent))||
     (a.isLive?(b.viewers||0)-(a.viewers||0):(a.start||0)-(b.start||0)))

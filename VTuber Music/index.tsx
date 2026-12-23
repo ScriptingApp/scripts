@@ -146,7 +146,7 @@ function App({width:w,height:h,top=0,bottom=0}:{width:number,height:number,top?:
   const [tab,setTab]=useState(0)
   const [home,setHome]=useState<Page|undefined>(()=>{
     const p=Storage.get<Page>(key("0"))
-    return p&&p.songs.every(officialSong)?p:undefined
+    return p&&Number.isFinite(p.at)&&p.at<=Date.now()&&Array.isArray(p.songs)&&p.songs.every(s=>s&&officialSong(s))?p:undefined
   })
   const [directory,setDirectory]=useState<Directory|undefined>(()=>Storage.get<Directory>(key("directory"))??undefined)
   const [member,setMember]=useState<Member|undefined>()

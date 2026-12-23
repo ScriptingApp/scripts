@@ -8,8 +8,14 @@ import { matchFollowed, memberChannel, profileFor, loadFollowed } from "./data"
 import type { Stream } from "./types"
 
 const shared={shared:true}
-export const cachedStreams=()=>Storage.get<Stream[]>(orgKey("latest_streams"),shared) || []
-export const lastUpdate=()=>Storage.get<number>(orgKey("holo_updated"),shared) || 0
+export function cachedStreams(){
+  const rows=Storage.get<Stream[]>(orgKey("latest_streams"),shared)
+  return Array.isArray(rows)?rows.filter(s=>s&&typeof s.talent==="string"&&typeof s.title==="string"&&/^[\w-]{11}$/.test(s.id)):[]
+}
+export function lastUpdate(){
+  const at=Storage.get<number>(orgKey("holo_updated"),shared)
+  return typeof at==="number"&&at>0&&at<=Date.now()?at:0
+}
 export const holodexKey=()=>dexKey?.()||""
 const schedule="https://schedule.hololive.tv/lives/hololive"
 type Video={live_viewers?:number,topic_id?:string,id:string,title:string,status:string,start_actual?:string,start_scheduled?:string,available_at?:string,channel?:{name:string,id:string,photo:string,english_name?:string}}
@@ -50,7 +56,7 @@ async function download(force:boolean):Promise<Stream[]> {
         isLive:v.status==="live",avatar:v.channel?.photo||"",channel:v.channel?.id,
         thumbnail:"https://i.ytimg.com/vi/"+v.id+"/mqdefault.jpg",url:"https://www.youtube.com/watch?v="+v.id}
     })
-    if(isHolo()&&!parsed.length)throw Error("Holodex empty")
+    if((isHolo()||videos.length)&&!parsed.length)throw Error("Holodex empty")
     Storage.set(orgKey("holo_source"),"Holodex · /api/v2/live",{shared:true})
     retryDexAt=0
     return parsed
@@ -160,7 +166,10 @@ async function enrich(items:Stream[],stamp:number,token:number){
   try{Widget.reloadAll()}catch{}
 }
 async function refresh(force:boolean) {
-  if(!force && Date.now()-lastUpdate()<55000) return cachedStreams()
+  if(!force && Date.now()-lastUpdate()<55000){
+    const saved=cachedStreams()
+    if(saved.length||!isHolo()&&Array.isArray(Storage.get(orgKey("latest_streams"),shared)))return saved
+  }
   const org=getOrg(),items=await download(force)
   if(org!==getOrg())throw Error("团体已切换")
   const old=cachedStreams()
@@ -170,10 +179,13 @@ async function refresh(force:boolean) {
     s.title ||= prev?.title || ""
     s.channel ||= prev?.channel
   }
-  const changed=JSON.stringify(old)!==JSON.stringify(items)
-  if(changed)Storage.set(orgKey("latest_streams"),items,shared)
+  const changed=!old.length||JSON.stringify(old)!==JSON.stringify(items)
   const stamp=Date.now(),token=++generation
-  Storage.set(orgKey("holo_updated"),stamp,shared)
+  // Never tell widgets a previous live list is fresh when the new write failed.
+  try{
+    if(changed&&Storage.set(orgKey("latest_streams"),items,shared)===false)return items
+    if(Storage.set(orgKey("holo_updated"),stamp,shared)===false)return items
+  }catch{return items}
   // Release the first frame before requesting optional titles.
   setTimeout(()=>{
     if(org!==getOrg()||token!==generation)return

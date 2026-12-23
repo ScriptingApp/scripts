@@ -5,7 +5,16 @@ type Store=Record<string,Row[]>
 const key="now_channel_days_v1",day=86400000
 let memo:Store|undefined
 function history(){
-  return memo??=Storage.get<Store>(key)||{}
+  if(!memo){
+    const saved=Storage.get<Store>(key)
+    memo=saved&&typeof saved==="object"&&!Array.isArray(saved)?saved:{}
+    for(const id of Object.keys(memo)){
+      const series=memo[id]
+      if(!Array.isArray(series)){delete memo[id];continue}
+      memo[id]=series.filter(r=>Array.isArray(r)&&Number.isInteger(r[0])&&r[0]<=Math.floor(Date.now()/day))
+    }
+  }
+  return memo
 }
 // The history store contains all channels. Coalesce a burst of backfills,
 // and only persist freshness markers after the observations are saved.
@@ -47,7 +56,7 @@ export function record(channels:Counts[],at=Date.now()){
     }else rows.push([d,a,b])
     changed=true
   }
-  if(changed){dirty=true;if(writeTimer===undefined)flushHistory()}
+  if(changed)scheduleWrite()
 }
 export function points(id:string,k:1|2):[number,number][]{
   return (history()[id]||[]).flatMap(row=>row[k]===null?[]:[[row[0],row[k]!] as [number,number]])
@@ -97,7 +106,7 @@ export function backfill(id:string){
     const html=await res.text()
     const uploads=parseUploads(html,id)
     if(uploads.length){
-      uploadCache.set(id,uploads)
+      rememberUploads(id,uploads)
       try{Storage.set("now_uploads_"+id,uploads)}catch{}
     }
     const rows=parseHistory(html,id)
@@ -137,7 +146,11 @@ export function parseUploads(html:string,channel:string):Upload[]{
   return [...list.values()].sort((a,b)=>b.views-a.views||b.date.localeCompare(a.date))
 }
 const uploadCache=new Map<string,Upload[]>()
+function rememberUploads(id:string,rows:Upload[]){
+  if(!uploadCache.has(id)&&uploadCache.size>=100)uploadCache.delete(uploadCache.keys().next().value!)
+  uploadCache.set(id,Array.isArray(rows)?rows:[])
+}
 export function recentUploads(id:string){
-  if(!uploadCache.has(id))uploadCache.set(id,Storage.get<Upload[]>("now_uploads_"+id)||[])
+  if(!uploadCache.has(id))rememberUploads(id,Storage.get<Upload[]>("now_uploads_"+id)||[])
   return uploadCache.get(id)!
 }

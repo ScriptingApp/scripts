@@ -5,30 +5,43 @@ import {singerOK,photo,playable,unique,type Singer,type SongCut,type Sequence} f
 
 const normalize=(s:string)=>s.normalize("NFKC").toLowerCase().replace(/[\s·・.‐’'\-]/g,"")
 let directory:Singer[]|undefined,loading:Promise<Singer[]>|undefined
-let owner=""
+let owner="",updated=0,revision=0
 export async function channels(){
   const org=getOrg(),directoryKey=orgKey("dex_artist_directory_v1")
   if(owner!==org){owner=org;directory=undefined;loading=undefined}
-  if(directory)return directory
+  if(directory&&Date.now()>=updated&&Date.now()-updated<86400000)return directory
   if(loading)return loading
   const saved=Storage.get<{at:number,list:Singer[]}>(directoryKey)
-  if(saved?.list?.length&&Date.now()-saved.at<86400000)return directory=saved.list
-  loading=(async()=>{
+  const fallback=Array.isArray(saved?.list)&&saved.list.every(s=>s&&singerOK(s.id)&&typeof s.name==="string")?saved:undefined
+  if(fallback?.list.length&&Date.now()>=fallback.at&&Date.now()-fallback.at<86400000){
+    updated=fallback.at
+    return directory=fallback.list
+  }
+  const ticket=++revision
+  const request=(async()=>{
     const rows=new Map<string,Singer>()
     for(let offset=0;offset<2000;offset+=100){
       const page=await moreChannels(offset)
-      if(org!==getOrg())return []
+      if(org!==getOrg()||owner!==org||ticket!==revision)return []
+      const before=rows.size
       for(const singer of page.list)rows.set(singer.id,singer)
       if(!page.more)break
+      if(rows.size===before)throw Error("频道分页未推进")
     }
     const result=[...rows.values()]
     if(result.length){
       directory=result
-      Storage.set(directoryKey,{at:Date.now(),list:result})
+      updated=Date.now()
+      try{Storage.set(directoryKey,{at:updated,list:result})}catch{}
     }
     return result
-  })().finally(()=>{if(owner===org)loading=undefined})
-  return loading
+  })().catch(error=>{
+    if(ticket!==revision||owner!==org||org!==getOrg())return []
+    if(fallback?.list.length&&Date.now()>=fallback.at&&Date.now()-fallback.at<7*86400000)return fallback.list
+    throw error
+  })
+  loading=request
+  try{return await request}finally{if(loading===request)loading=undefined}
 }
 export function matchSinger(people:Singer[],names:string[]){
   const wanted=new Set(names.map(normalize).filter(Boolean))
