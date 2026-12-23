@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "version": 21,
-  "generatedAt": "2026-12-23T14:50:26Z",
+  "version": 22,
+  "generatedAt": "2026-12-23T20:35:27Z",
   "topic": "scripting-script",
   "source": "https://github.com/topics/scripting-script",
   "name": "Scripting App Unofficial Scripts",
@@ -4207,9 +4207,9 @@
       "license": "MIT",
       "trust": "unverified",
       "addedAt": "2026-12-20T17:42:23Z",
-      "updatedAt": "2026-12-22T18:10:04Z",
+      "updatedAt": "2026-12-23T17:01:17Z",
       "repoStars": 0,
-      "repoPushedAt": "2026-12-22T18:10:04Z",
+      "repoPushedAt": "2026-12-23T17:01:17Z",
       "contributors": [
         {
           "name": "socksprox — SFYGameTransferrer (inspiration)",
@@ -4258,9 +4258,9 @@
       "license": "MIT",
       "trust": "unverified",
       "addedAt": "2026-12-20T17:42:23Z",
-      "updatedAt": "2026-12-22T18:10:04Z",
+      "updatedAt": "2026-12-23T17:01:17Z",
       "repoStars": 0,
-      "repoPushedAt": "2026-12-22T18:10:04Z",
+      "repoPushedAt": "2026-12-23T17:01:17Z",
       "sourceUrl": "https://github.com/Yswag/Scripting/tree/main/fairdecrypt"
     },
     {
@@ -4338,9 +4338,9 @@
       "license": "MIT",
       "trust": "unverified",
       "addedAt": "2026-12-20T17:42:23Z",
-      "updatedAt": "2026-12-22T18:10:04Z",
+      "updatedAt": "2026-12-23T17:01:17Z",
       "repoStars": 0,
-      "repoPushedAt": "2026-12-22T18:10:04Z",
+      "repoPushedAt": "2026-12-23T17:01:17Z",
       "sourceUrl": "https://github.com/Yswag/Scripting/tree/main/guyso"
     },
     {
@@ -4486,9 +4486,9 @@
       "license": "MIT",
       "trust": "unverified",
       "addedAt": "2026-12-20T17:42:23Z",
-      "updatedAt": "2026-12-22T18:10:04Z",
+      "updatedAt": "2026-12-23T17:01:17Z",
       "repoStars": 0,
-      "repoPushedAt": "2026-12-22T18:10:04Z",
+      "repoPushedAt": "2026-12-23T17:01:17Z",
       "sourceUrl": "https://github.com/Yswag/Scripting/tree/main/rich4"
     },
     {
@@ -4524,9 +4524,9 @@
       "license": "MIT",
       "trust": "unverified",
       "addedAt": "2026-12-21T17:09:02Z",
-      "updatedAt": "2026-12-22T18:10:04Z",
+      "updatedAt": "2026-12-23T17:01:17Z",
       "repoStars": 0,
-      "repoPushedAt": "2026-12-22T18:10:04Z",
+      "repoPushedAt": "2026-12-23T17:01:17Z",
       "sourceUrl": "https://github.com/Yswag/Scripting/tree/main/save-it"
     },
     {
@@ -4544,11 +4544,11 @@
         "name": "Yswag",
         "github": "Yswag"
       },
-      "version": "0.4.7",
+      "version": "0.5.0",
       "path": "sideinstaller",
       "repo": "Yswag/Scripting",
       "ref": "main",
-      "sha256": "f1a33a8405f0e6345e94fb75089a3b41bc58117eca91b324a13e8022de964ee5",
+      "sha256": "cf212e1ecb39770ce6f35e3e0880ded5498b7ed5b58c5621c5a43d15429ba3a2",
       "capabilities": [
         "live_activity",
         "intent"
@@ -4561,9 +4561,9 @@
       "license": "MIT",
       "trust": "unverified",
       "addedAt": "2026-12-20T17:42:23Z",
-      "updatedAt": "2026-12-22T18:10:04Z",
+      "updatedAt": "2026-12-23T17:01:17Z",
       "repoStars": 0,
-      "repoPushedAt": "2026-12-22T18:10:04Z",
+      "repoPushedAt": "2026-12-23T17:01:17Z",
       "sourceUrl": "https://github.com/Yswag/Scripting/tree/main/sideinstaller"
     },
     {
@@ -4606,9 +4606,9 @@
       "license": "MIT",
       "trust": "unverified",
       "addedAt": "2026-12-20T21:28:45Z",
-      "updatedAt": "2026-12-22T18:10:04Z",
+      "updatedAt": "2026-12-23T17:01:17Z",
       "repoStars": 0,
-      "repoPushedAt": "2026-12-22T18:10:04Z",
+      "repoPushedAt": "2026-12-23T17:01:17Z",
       "sourceUrl": "https://github.com/Yswag/Scripting/tree/main/vesper"
     },
     {
@@ -4645,9 +4645,9 @@
       "license": "MIT",
       "trust": "unverified",
       "addedAt": "2026-12-20T21:28:45Z",
-      "updatedAt": "2026-12-22T18:10:04Z",
+      "updatedAt": "2026-12-23T17:01:17Z",
       "repoStars": 0,
-      "repoPushedAt": "2026-12-22T18:10:04Z",
+      "repoPushedAt": "2026-12-23T17:01:17Z",
       "sourceUrl": "https://github.com/Yswag/Scripting/tree/main/yobi"
     }
   ]
