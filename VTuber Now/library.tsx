@@ -51,7 +51,7 @@ async function identify(name:string,list:ReturnType<typeof directory>){
   if(hosts.size===1)return list.find(c=>hosts.has(c.id))?.id
 }
 const clipStep=24
-type Page={total?:number,at:number,items:Content[],next?:number}
+type Page={preview?:boolean,total?:number,at:number,items:Content[],next?:number}
 const cacheKey="hololive_media_v1"
 const pages=new Map<string,Page>()
 let restored=false
@@ -92,12 +92,45 @@ function release(owner:object){
     slot.controller.abort()
   }
 }
-function page(kind:Shelf,name:string,force:boolean,owner:object,filter?:ArchiveFilter,append=false,snapshot?:Page):Promise<Page>{
+const memberWait=12000
+const listError=(e:unknown)=>e instanceof Error&&e.message==="列表加载超时"?e.message:reason(e)
+const backupDelay=3000
+const freshPage=(p:Page)=>Date.now()-p.at<(p.preview?60000:900000)
+async function bounded<T>(task:Promise<T>,ms:number):Promise<T>{
+  let timer:ReturnType<typeof setTimeout>|undefined
+  try{
+    return await Promise.race([task,new Promise<never>((_,reject)=>{
+      timer=setTimeout(()=>reject(Error("列表加载超时")),ms)
+    })])
+  }finally{if(timer!==undefined)clearTimeout(timer)}
+}
+// Only the first, newest, unfiltered member shelf can use a channel preview.
+// Keep the archive alive if YouTube returns an empty tab or a consent page.
+function firstPage(main:Promise<Page>,backup:()=>Promise<Page>){
+  return new Promise<Page>((resolve,reject)=>{
+    let started=false,failed=false,mainFailed=false,problem:unknown
+    function start(){
+      if(started)return
+      started=true
+      backup().then(resolve,()=>{failed=true;if(mainFailed)reject(problem)})
+    }
+    const timer=setTimeout(start,backupDelay)
+    main.then(value=>{clearTimeout(timer);resolve(value)},error=>{
+      clearTimeout(timer);problem=error;mainFailed=true
+      if(failed)reject(error)
+      else start()
+    })
+  })
+}
+function page(kind:Shelf,name:string,force:boolean,owner:object,filter?:ArchiveFilter,append=false,snapshot?:Page,member?:string):Promise<Page>{
   const k=kind+"|"+name
   const saved=snapshot||pages.get(k)
-  if(!force && !append && saved && Date.now()-saved.at<900000)return Promise.resolve(saved)
+  if(!force && !append && saved && freshPage(saved))return Promise.resolve(saved)
   const pending=fetching.get(k)
-  if(pending){pending.users.add(owner);return pending.task}
+  if(pending){
+    pending.users.add(owner)
+    return member?bounded(pending.task,memberWait):pending.task
+  }
   const controller=new AbortController()
   const signal=controller.signal
   const requestedOrg=getOrg()
@@ -124,7 +157,6 @@ function page(kind:Shelf,name:string,force:boolean,owner:object,filter?:ArchiveF
       const items=[...byID.values()]
       sortClips(items,filter.oldest)
       const result={items,total,at:Date.now(),next:more?offset:undefined}
-      remember(k,result)
       return result
     }
     const channel=kind!=="烤肉"?await resolveMember(name):translators[name]?yt+"/"+translators[name]:searchURL(name)
@@ -146,10 +178,31 @@ function page(kind:Shelf,name:string,force:boolean,owner:object,filter?:ArchiveF
     check()
     if(!items.length && saved?.items.length)throw Error("未读取到新内容")
     const result={items,at:Date.now()}
-    remember(k,result)
     return result
   }
-  const task=load().finally(()=>{if(fetching.get(k)?.controller===controller)fetching.delete(k)})
+  async function preview():Promise<Page>{
+    check()
+    const channel=yt+"/channel/"+filter!.channel
+    const url=channel+(kind==="回放"?"/streams":"/videos")
+    const res=await fetch(url,{signal,timeout:7,headers:{"Accept-Language":"en-US,en;q=0.8","User-Agent":"Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Safari/605.1.15"}})
+    if(!res.ok)throw Error("频道暂不可用")
+    const html=await res.text()
+    check()
+    const items=parseMedia(html,kind,channel,member)
+    if(!items.length)throw Error("频道无可用预览")
+    return {items,at:Date.now(),preview:true}
+  }
+  const canPreview=member&&filter&&channelOK(filter.channel)&&kind!=="烤肉"&&!filter.oldest&&!filter.term&&!append&&!saved?.items.length
+  const request=canPreview?firstPage(load(),preview):load()
+  const task=(member?bounded(request,memberWait):request).then(result=>{
+    check()
+    remember(k,result)
+    if("preview" in result&&result.preview)controller.abort()
+    return result
+  }).catch(error=>{
+    if(!signal.aborted)controller.abort()
+    throw error
+  }).finally(()=>{if(fetching.get(k)?.controller===controller)fetching.delete(k)})
   fetching.set(k,{task,controller,users:new Set([owner])})
   return task
 }
@@ -334,9 +387,9 @@ export function Library({kind,member,channelId,query="",rosterVersion,uploader=f
     return channelOK(id)?id:member&&channelOK(resolved)?resolved:undefined
   },[source,rosterVersion,channelId,resolved,member,kind])
   useEffect(()=>{
-    if(!member||channel||uploader||!holodexKey())return
+    if(!member||channel||!holodexKey())return
     let active=true
-    void refreshChannels().catch(()=>directory()).then(list=>active?identify(member,list):undefined).then(id=>{if(active)resolve(id||"")}).catch(()=>{if(active)resolve("")})
+    void bounded(refreshChannels().catch(()=>directory()).then(list=>active?identify(member,list):undefined),5000).then(id=>{if(active)resolve(id||"")}).catch(()=>{if(active)resolve("")})
     return ()=>{active=false}
   },[member,channel])
   const preferDex=useMemo(()=>!!holodexKey()&&(source==="精选"||!!channel),[source,channel,round,rosterVersion])
@@ -364,15 +417,15 @@ export function Library({kind,member,channelId,query="",rosterVersion,uploader=f
     const ticket=++seq.current
     setNotice("")
     if(preferDex){
-      if(!force&&!append&&dex&&Date.now()-dex.at<900000){setLoading(false);return}
+      if(!force&&!append&&dex&&freshPage(dex)){setLoading(false);return}
       setLoading(true)
       try{
-        await page(kind,dexName,force,owner.current,{channel,lang,term,oldest,clipper:byUploader},append)
+        await page(kind,dexName,force,owner.current,{channel,lang,term,oldest,clipper:byUploader},append,undefined,member)
         if(seq.current===ticket){refresh(v=>v+1);setLoading(false);if(append)setLimit(n=>n+step)}
         return
       }catch(error){
         if(seq.current!==ticket)return
-        if(!isHolo()||term||dex||lang!=="zh"||member||oldest){setNotice(reason(error)+(dex?"，已保留上次内容":local?"，仅搜索已加载内容":""));setLoading(false);return}
+        if(!isHolo()||term||dex||lang!=="zh"||member||oldest){setNotice(listError(error)+(dex?"，已保留上次内容":local?"，仅搜索已加载内容":""));setLoading(false);return}
         setNotice("Holodex 暂不可用，显示频道列表")
       }
     }
@@ -385,7 +438,7 @@ export function Library({kind,member,channelId,query="",rosterVersion,uploader=f
       while(seq.current===ticket&&pending.length){
         const n=pending.shift()!
         try{
-          await page(kind,n,force,owner.current)
+          await page(kind,n,force,owner.current,undefined,false,undefined,member)
           if(seq.current===ticket)refresh(v=>v+1)
         }catch{failed.push(n)}
       }
@@ -400,14 +453,16 @@ export function Library({kind,member,channelId,query="",rosterVersion,uploader=f
     const id=owner.current
     setLimit(step)
     if(preferDex){setLoading(!dex);setNotice("")}
-    const timer=setTimeout(()=>void reload(),term&&!dex?420:shown.length?90:25)
+    const immediate=member&&!term&&!shown.length
+    if(immediate)void reload()
+    const timer=immediate?undefined:setTimeout(()=>void reload(),term&&!dex?420:shown.length?90:25)
     const rotate=automatic?setInterval(()=>setRound(n=>n+1),900000):undefined
-    return ()=>{clearTimeout(timer);if(rotate!==undefined)clearInterval(rotate);seq.current++;release(id)}
+    return ()=>{if(timer!==undefined)clearTimeout(timer);if(rotate!==undefined)clearInterval(rotate);seq.current++;release(id)}
   },[kind,source,round,preferDex,dexName,identifying,selected.join("|")])
   const refreshControl=<Button buttonStyle="plain" accessibilityLabel="刷新列表" action={()=>void reload(true)}>
         {loading?<ProgressView frame={{width:44,height:44}}/>:<Image systemName="arrow.clockwise" font={15} foregroundStyle={palette.blue} frame={{width:44,height:44}} contentShape="rect"/>}
       </Button>
-  const countLabel=byTime?(dex?.total!=null?"共 "+dex.total+" 条":"已加载 "+shown.length+" 条"):shown.length+" 条"
+  const countLabel=dex?.preview?"YouTube · 最新":byTime?(dex?.total!=null?"共 "+dex.total+" 条":"已加载 "+shown.length+" 条"):shown.length+" 条"
   return <VStack sheet={viewer.sheet} spacing={10}>
 
     {!member&&<HStack spacing={8} padding={{horizontal:18}}>
@@ -488,7 +543,8 @@ function Collabs({name,channelId}:{name:string,channelId?:string}){
     async function load(){
       fail("");wait(true)
       const channel=channelOK(channelId)?channelId:await identify(name,directory())
-      if(!channel||!channelOK(channel)){if(!signal.aborted)fail("未找到成员频道");return}
+      if(signal.aborted)return
+      if(!channel||!channelOK(channel)){fail("未找到成员频道");return}
       const data=await fetchDex<Row[]|{items:Row[],total:number}>("channels/"+channel+"/collabs?include=live_info&paginated=true&limit=25&offset="+offset,{signal})
       if(signal.aborted)return
       const rows=Array.isArray(data)?data:data.items
@@ -497,7 +553,10 @@ function Collabs({name,channelId}:{name:string,channelId?:string}){
       has(rows.length>0&&(Array.isArray(data)||data.total==null||offset+rows.length<data.total))
       cursor.current=offset+rows.length
     }
-    void load().catch(e=>{if(!signal.aborted)fail(reason(e))}).finally(()=>{if(!signal.aborted)wait(false)})
+    void bounded(load(),memberWait).then(()=>{if(!signal.aborted)wait(false)},e=>{
+      if(signal.aborted)return
+      fail(listError(e));wait(false);controller.abort()
+    })
     return ()=>controller.abort()
   },[name,channelId,offset,round])
   return <VStack sheet={viewer.sheet} spacing={12} padding={{bottom:20}}>
