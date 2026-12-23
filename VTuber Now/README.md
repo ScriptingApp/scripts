@@ -10,7 +10,7 @@ VTuber Now 汇集直播、预告、回放、投稿视频与多语切片，支持
 
 1. 在首页选团体，点击直播卡片上的爱心关注主播。
 2. 打开「关注」，在「直播中」和「预告」之间切换。首页也会优先显示已关注的场次。
-3. 打开铃铛并允许 Scripting 发送通知。首次加载不会补发旧预告。已安排的定时通知可在脚本关闭后触发；新预告和实际开播需要刷新才能发现。
+3. 打开铃铛并允许 Scripting 发送通知。首次加载不会补发旧预告。最近 24 场关注直播的预定提醒由 iOS 按时发送，关闭脚本后仍可收到。将 VTuber Now 小组件添加到主屏幕，系统刷新时还会检查当前团体的新预告和临时开播。刷新可能延迟或错过短直播。
 
 ## 页面说明
 
@@ -52,7 +52,7 @@ VTuber Now brings together live streams, schedules, archives, uploaded videos an
 
 1. Choose an organization on Home and tap the heart on a stream card.
 2. Switch between live and upcoming streams in Following. Home also lists followed streams first.
-3. Enable the bell and allow Scripting notifications. The initial refresh does not announce existing schedules. Scheduled reminders can fire while the script is closed; detecting new announcements and actual starts requires a refresh.
+3. Enable the bell and allow Scripting notifications. The initial refresh does not announce existing schedules. iOS schedules the next 24 reminders for followed streams, even when the script is closed. Add the VTuber Now Home Screen widget to check for new announcements and unscheduled streams in the selected group. iOS controls refresh timing, so alerts can be delayed and short streams may be missed.
 
 ## Pages
 

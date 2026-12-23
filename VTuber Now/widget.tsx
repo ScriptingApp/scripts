@@ -1,10 +1,19 @@
 import {HStack,Image,Link,Script,Spacer,Text,VStack,Widget,ZStack} from "scripting"
 import {getOrg,orgKey,orgLabel} from "./org"
 import {matchFollowed,loadFollowed} from "./data"
+import {updateWidgetFeed} from "./feed"
 import type {Stream} from "./types"
 
 const accent="#0071AF", tint="#DDF3FF", symbol="play.tv.fill"
 const shared={shared:true}
+async function refreshTimeline(){
+  let timer:ReturnType<typeof setTimeout>|undefined
+  try{
+    await Promise.race([updateWidgetFeed(),new Promise<void>(done=>{timer=setTimeout(done,10000)})])
+  }catch{/* Keep the last successful snapshot on a failed refresh. */}
+  finally{if(timer!==undefined)clearTimeout(timer)}
+}
+function presentTimeline(){
 const stamp=Storage.get<number>(orgKey("holo_updated"),shared)||0
 const time=Date.now()
 const fresh=stamp>0 && stamp<=time && time-stamp<30*60000
@@ -70,3 +79,5 @@ function Content(){
   </VStack>
 }
 Widget.present(<Content/>,{policy:"after",date:new Date(time+15*60000)})
+}
+void refreshTimeline().then(presentTimeline)

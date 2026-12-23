@@ -36,7 +36,7 @@ export async function collectLivePages(read:(offset:number)=>Promise<Video[]>){
   return [...unique.values()]
 }
 let retryDexAt=0
-async function download(force:boolean):Promise<Stream[]> {
+async function download(force:boolean,widget=false):Promise<Stream[]> {
   const org=getOrg(),key=holodexKey()
   if(key&&(!isHolo()||force||Date.now()>=retryDexAt)) try {
     const channels=directory()
@@ -44,10 +44,10 @@ async function download(force:boolean):Promise<Stream[]> {
     const path=livePath()
     const videos=await collectLivePages(offset=>{
       if(org!==getOrg())throw Error('团体已切换')
-      return dex<Video[]>(offset?path+'&offset='+offset:path,{timeout:offset?5:8})
+      return dex<Video[]>(offset?path+'&offset='+offset:path,{timeout:widget?4:offset?5:8})
     })
     if(org!==getOrg())throw Error("团体已切换")
-    void refreshChannels().catch(()=>{})
+    if(!widget)void refreshChannels().catch(()=>{})
     const parsed=videos.filter(v=>["live","upcoming"].includes(v.status)&&/^[\w-]{11}$/.test(v.id)).map(v=>{
       const start=Date.parse(v.start_actual||v.start_scheduled||v.available_at||"")||Date.now()
       const c=channels.find(t=>t.id===v.channel?.id)
@@ -57,17 +57,18 @@ async function download(force:boolean):Promise<Stream[]> {
         thumbnail:"https://i.ytimg.com/vi/"+v.id+"/mqdefault.jpg",url:"https://www.youtube.com/watch?v="+v.id}
     })
     if((isHolo()||videos.length)&&!parsed.length)throw Error("Holodex empty")
-    Storage.set(orgKey("holo_source"),"Holodex · /api/v2/live",{shared:true})
+    if(!widget)Storage.set(orgKey("holo_source"),"Holodex · /api/v2/live",{shared:true})
     retryDexAt=0
     return parsed
   } catch(e) {if(org!==getOrg()||!isHolo())throw e;retryDexAt=Date.now()+300000;console.warn("Holodex 不可用，切换到官方日程")}
   if(!isHolo())throw Error("请在设置中连接 Holodex")
-  const res=await fetch(schedule,{timeout:15})
+  const res=await fetch(schedule,{timeout:widget?5:15})
   if(!res.ok) throw Error("日程请求失败 "+res.status)
   const catalog=new Map<string,string>()
   const samples=new Map<string,string>()
   const items=parseSchedule(await res.text(),Date.now(),catalog,samples)
   if(org!==getOrg())throw Error("团体已切换")
+  if(widget)return items
   Storage.set(orgKey("holo_source"),key?"官方日程（Holodex 暂不可用）":"官方日程（Holodule）",{shared:true})
   const ids=Object.fromEntries(samples)
   const previous=Storage.get<Record<string,string>>(orgKey("holo_samples"))||{}
@@ -194,6 +195,22 @@ async function refresh(force:boolean) {
   },0)
   return items
 }
+// A WidgetKit timeline run has no mounted view or foreground polling loop.
+// Do not invalidate the timeline from inside its own refresh.
+export async function updateWidgetFeed(){
+  const owner=getOrg(),stamp=lastUpdate()
+  if(Date.now()-stamp<5*60000)return
+  const fresh=await download(false,true)
+  if(owner!==readOrg()||lastUpdate()!==stamp)return
+  const old=new Map(cachedStreams().map(s=>[s.id,s]))
+  for(const s of fresh){
+    s.title ||= old.get(s.id)?.title||""
+    s.channel ||= old.get(s.id)?.channel
+  }
+  if(Storage.set(orgKey("latest_streams"),fresh,shared)!==false)
+    Storage.set(orgKey("holo_updated"),Date.now(),shared)
+  if(!Device.isMac&&Storage.get("holo_alerts",shared)!=null)await syncFollowNotifications(fresh,true)
+}
 export function useFeed(monitor=false) {
   const [items,setItems]=useState(()=>cachedStreams())
   const [loading,setLoading]=useState(()=>!lastUpdate())
@@ -218,7 +235,13 @@ export function useFeed(monitor=false) {
       setUpdated(lastUpdate())
       setError("")
       if(monitor||!Device.isMac) await syncFollowNotifications(fresh,true,monitor)
-    } catch(e) {if(mounted.current)setError(String(e))}
+    } catch(e) {
+      if(mounted.current){
+        setError(String(e))
+        const saved=cachedStreams()
+        if(!Device.isMac&&saved.length)await syncFollowNotifications(saved)
+      }
+    }
     finally {busy.current=false;if(mounted.current)setLoading(false)}
   }
   useEffect(()=>{
