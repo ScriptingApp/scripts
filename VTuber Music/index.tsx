@@ -1,3 +1,4 @@
+import {ChannelArt} from "./channelArt"
 import {memberTheme} from "./oshi"
 import {GlassDock} from "./glassDock"
 import {ZoomButton} from "./zoom"
@@ -646,12 +647,10 @@ function App({width:w,height:h,top=0,bottom=0}:{width:number,height:number,top?:
       <Performer key={m.url} channel={page?.bio?.channel} header={who=>{
         const theme=memberTheme("Hololive",who?.id||"",false,m.name,m.alias,who?.name)
         return <VStack spacing={4}>
-      <ZStack frame={{width:w,height:262}} clipped>
-        <Image imageUrl={who?.photo||m.avatar} resizable scaleToFill frame={{width:w,height:262}} clipped blur={14}/>
-        <VStack frame={{width:w,height:262}} background={{colors:[theme.soft,theme.wash,"rgba(255,255,255,0.82)",bg],startPoint:"top",endPoint:"bottom"}}/>
         <VStack spacing={12} padding={{horizontal:18,top:44}}>
+          <ChannelArt key={who?.id||m.url} id={who?.id}/>
           <HStack spacing={14}>
-            {artwork(who?.photo||m.avatar,82,82,8)}
+            <ZStack padding={2} background={theme.color} clipShape="circle">{artwork(who?.photo||m.avatar,68,68,34)}</ZStack>
             <VStack spacing={5} alignment="leading" frame={{maxWidth:"infinity",alignment:"leading"}}>
               <Text font={21} lineLimit={2} minScaleFactor={.82} fontWeight="bold">{who?.name||name}</Text>
               <Text font={14} lineLimit={2} foregroundStyle={light}>{page?.bio?.unit||m.name}</Text>
@@ -669,7 +668,6 @@ function App({width:w,height:h,top=0,bottom=0}:{width:number,height:number,top?:
             {controls("square.and.arrow.up","分享艺人",()=>void ShareSheet.present([who?"https://music.holodex.net/channel/"+who.id:m.url]))}
           </HStack>
         </VStack>
-      </ZStack>
       {bio&&<VStack spacing={6} padding={{horizontal:18}}>
         <Text font={17} fontWeight="bold">{m.name}</Text>
         <Text foregroundStyle={light} multilineTextAlignment="center">{join(page?.bio?.unit,page?.bio?.debut,page?.bio?.fans)}</Text>

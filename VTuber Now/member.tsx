@@ -1,6 +1,7 @@
+import {ChannelArt} from "./channelArt"
 import {getOrg} from "./org"
 import {memberTheme} from "./oshi"
-import {Image,Text,Button,ScrollView,Spacer,HStack,VStack,ZStack,SVG,Widget,useColorScheme,useMemo,useState} from "scripting"
+import {Image,Text,Button,ScrollView,Spacer,HStack,VStack,ZStack,Widget,useColorScheme,useMemo,useState} from "scripting"
 import {channelID,directory} from "./people"
 import {memberChannel,profileFor,loadFollowed,saveFollowed,isFollowed,type IdolProfile} from "./data"
 import {channelURL,cachedStreams} from "./feed"
@@ -20,14 +21,6 @@ export function StatusPill({ stream }: { stream: Stream }) {
   )
 }
 
-const orbit=`<svg xmlns="http://www.w3.org/2000/svg" width="360" height="146" viewBox="0 0 360 146" preserveAspectRatio="none">
-<g fill="none" stroke="#C5EDFF" stroke-width="1">
-<path opacity=".38" d="M120 175 Q303 87 312 -23"/><path opacity=".22" d="M138 170 Q322 94 331 -24"/>
-<path opacity=".36" d="M213 165 Q309 102 393 92"/><circle cx="328" cy="27" r="57" opacity=".18"/>
-</g><path fill="#AFEEFF" opacity=".20" d="M171 146Q274 98 360 22V146Z"/>
-<path fill="#AEF8FF" opacity=".14" d="M208 146Q314 96 360 92V146Z"/>
-<g fill="#E3FAFF"><circle cx="269" cy="26" r="2"/><circle cx="317" cy="88" r="2"/><circle cx="281" cy="114" r="1.7"/>
-<path d="M306 32Q307 44 318 45Q307 46 306 58Q304 46 294 45Q304 44 306 32M338 18Q339 24 345 25Q339 26 338 32Q337 26 331 25Q337 24 338 18"/></g></svg>`
 export function Portrait({p,size,live=false}:{p:IdolProfile,size:number,live?:boolean}){
   return <ZStack padding={2} background={live?"#FF365E":"#FFFFFFAA"} clipShape="circle">
     <ZStack frame={{width:size,height:size}} background={p.color as any} clipShape="circle">
@@ -39,17 +32,14 @@ export function Portrait({p,size,live=false}:{p:IdolProfile,size:number,live?:bo
 export function MemberBanner({p,status,theme:given}:{theme?:ReturnType<typeof memberTheme>,p:IdolProfile,status:string}){
   const dark=useColorScheme()==="dark"
   const theme=given??memberTheme(getOrg(),memberChannel(p.name)?.id||"",dark,p.name)
-  return <ZStack frame={{maxWidth:"infinity",height:142}} background={{colors:[theme.wash,theme.soft],startPoint:{x:0,y:0.25},endPoint:{x:1,y:1}}} clipShape={{type:"rect",cornerRadius:22,style:"continuous"}}>
-    <SVG code={orbit.replace(/#[A-F0-9]{6}/g,theme.color)} resizable frame={{maxWidth:"infinity",height:142}}/>
-    <HStack spacing={14} padding={{horizontal:18}}>
-      <ZStack background={theme.color} clipShape="circle" padding={2}><Portrait p={{...p,color:theme.color}} size={72}/></ZStack>
-      <VStack alignment="leading" spacing={5} frame={{maxWidth:"infinity",alignment:"leading"}}>
-        <Text font={12} foregroundStyle={theme.ink} fontWeight="semibold" lineLimit={1}>{p.group}</Text>
-        <Text font={21} fontWeight="heavy" foregroundStyle="label" lineLimit={2}>{p.name}</Text>
-        <Text font={12} foregroundStyle="label" lineLimit={1}>{status}</Text>
-      </VStack>
-    </HStack>
-  </ZStack>
+  return <HStack spacing={14} padding={{horizontal:6,vertical:8}} frame={{maxWidth:"infinity"}}>
+    <ZStack padding={2} background={theme.color} clipShape="circle"><Portrait p={{...p,color:theme.color}} size={68}/></ZStack>
+    <VStack alignment="leading" spacing={4} frame={{maxWidth:"infinity",alignment:"leading"}}>
+      <Text font={23} fontWeight="heavy" foregroundStyle="label" lineLimit={2} minScaleFactor={.8}>{p.name}</Text>
+      {!!p.group&&<Text font={13} foregroundStyle="secondaryLabel" lineLimit={1}>{p.group}</Text>}
+      <Text font={13} fontWeight="semibold" foregroundStyle={theme.ink} lineLimit={1}>{status}</Text>
+    </VStack>
+  </HStack>
 }
 export function IdolPage({ name, channelId, avatar, onChanged }: { name: string; channelId?:string; avatar?: string; onChanged?: () => void }) {
   const viewer=useVideoSheet()
@@ -84,6 +74,7 @@ export function IdolPage({ name, channelId, avatar, onChanged }: { name: string;
   return <ScrollView sheet={viewer.sheet} toolbarVisibility={{visibility:"visible",bars:["navigationBar"]}} navigationTitle={name} navigationBarTitleDisplayMode="inline" background={palette.surface}>
     <VStack spacing={10} padding={{top:12,bottom:28}}>
       <VStack spacing={10} padding={{horizontal:12}}>
+        <ChannelArt key={id||name} id={id}/>
         <MemberBanner theme={theme} p={profile} status={current?(current.isLive?"●  正在直播":current.day+"  "+current.time+" 开播"):"本频道暂无直播安排"}/>
         <VStack animation={{animation:Animation.snappy({duration:0.2}),value:more}} spacing={12} padding={14} background={palette.card} clipShape={{type:"rect",cornerRadius:18}}>
           {!!profile.bio&&(!more||!id)&&<Text font={14} foregroundStyle="secondaryLabel" multilineTextAlignment="leading" frame={{maxWidth:"infinity",alignment:"leading"}}>{profile.bio}</Text>}

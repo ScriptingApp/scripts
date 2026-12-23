@@ -1,3 +1,4 @@
+import {ChannelArt} from "./channelArt"
 import {memberTheme} from "./oshi"
 import {PlayerMotion} from "./playerMotion"
 import {ZoomButton,useCoverZoom,type ZoomStart,type Box} from "./zoom"
@@ -540,7 +541,8 @@ function Channel({a,singer}:{a:Actions,singer:Singer}){
   },[round,singer.id])
   const theme=memberTheme(getOrg(),singer.id,false,singer.name,singer.alias)
   return <VStack spacing={18}>
-    <VStack spacing={12} padding={{horizontal:18,top:12}} background={{colors:[theme.wash,"#FFFFFF"],startPoint:"top",endPoint:"bottom"}}>
+    <VStack spacing={12} padding={{horizontal:18,top:12}}>
+      <ChannelArt key={singer.id} id={singer.id}/>
       <ZStack padding={3} background={theme.color} clipShape="circle"><Cover url={singer.photo} w={94} round icon="person.fill"/></ZStack>
       <ChannelInfo key={singer.id} id={singer.id} heading={singer} share/>
     </VStack>
