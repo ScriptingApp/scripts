@@ -112,6 +112,9 @@ export function MediaStage(props:Media){
     if(ref)ref.current=retry
     return ()=>{if(ref)ref.current=undefined}
   },[props.retry])
+  useEffect(()=>{
+    if(!target)latest.current.onMessage?.("没有有效的视频编号")
+  },[props.id,props.revision])
   if(!target)return <Text>没有有效的视频编号</Text>
   return <VStack spacing={0} frame={{maxWidth:"infinity"}}>
     <Frame key={attempt?"youtube-frame-"+attempt:"youtube-frame"} cursor={cursor} height={props.height} revision={[props.id,target.start,target.end,props.revision,attempt].join(":")} latest={latest} report={set}/>
@@ -121,7 +124,10 @@ export function MediaStage(props:Media){
         <HStack spacing={6} frame={{height:36}} contentShape="rect"><Image systemName="arrow.clockwise" font={14}/><Text font={13}>重新加载</Text></HStack>
       </Button>
       <Spacer/>
-      {<Button buttonStyle="plain" accessibilityLabel="外部播放" action={()=>void Safari.openURL(target.url)}>
+      {<Button buttonStyle="plain" accessibilityLabel="外部播放" action={async()=>{
+        const dst=mediaTarget(props.id,cursor.current.seconds,props.end)
+        if(!dst||!await Safari.openURL(dst.url).catch(()=>false))await Dialog.alert("未能打开 YouTube")
+      }}>
         <HStack spacing={6} frame={{height:36}} contentShape="rect"><Text font={13}>外部播放</Text><Image systemName="arrow.up.right" font={13}/></HStack>
       </Button>}
     </HStack>}
@@ -178,6 +184,11 @@ function Frame({height,latest,report,revision,cursor}:{height?:number,latest:{cu
   useEffect(()=>{
     web.shouldAllowRequest=async r=>r.navigationType!=="linkActivated"&&/^(https:|about:|data:)/.test(r.url)
     ready.current=web.addScriptMessageHandler<PlaybackEvent>("playback",event=>receive.current?.(event))
+    const terminated=()=>{
+      pageReady.current=false
+      receive.current?.({token:generation.current,code:-8,seconds:0,at:Date.now()})
+    }
+    void web.addEventListener?.("webContentProcessTerminated",terminated).catch(()=>{})
     const interrupt=()=>{interrupted.current=true}
     if(!isMacHost)SharedAudioSession.addInterruptionListener(interrupt)
     return ()=>{
@@ -189,6 +200,7 @@ function Frame({height,latest,report,revision,cursor}:{height?:number,latest:{cu
     const control=latest.current.control
     let timer:number|undefined, retried=false, playing=false, wanted=!!latest.current.auto
     let phase="",last=-1,foreground=true,endedOffscreen=false
+    let stalledSince=0
     let exit:ExitSample|undefined,pausedAt=0
     let epoch=0
     let returning=false,reattaching=false,linkAttempt=0
@@ -252,6 +264,7 @@ function Frame({height,latest,report,revision,cursor}:{height?:number,latest:{cu
         exit=undefined
       }
       if(foreground===(state==="active"))return
+      stalledSince=0
       foreground=state==="active"
       if(!foreground){returning=false;cancel();return}
       if(endedOffscreen){endedOffscreen=false;latest.current.onEnd?.();return}
@@ -268,6 +281,7 @@ function Frame({height,latest,report,revision,cursor}:{height?:number,latest:{cu
       linkAttempt++
       cancel()
       returning=false
+      stalledSince=0
       wanted=playing=false
       status("")
       latest.current.onPause?.()
@@ -292,7 +306,11 @@ function Frame({height,latest,report,revision,cursor}:{height?:number,latest:{cu
       cancel()
       phase=next
       const token=generation.current
-      timer=setTimeout(()=>recover(token),deadlines[next])
+      // Alternating PLAYING and BUFFERING events without advancing time
+      // must not renew the deadline indefinitely.
+      if(!stalledSince)stalledSince=Date.now()
+      const remaining=deadlines.connect-(Date.now()-stalledSince)
+      timer=setTimeout(()=>recover(token),Math.max(0,Math.min(deadlines[next],remaining)))
     }
     function save(seconds:number){
       const {clipStart=0,end}=latest.current
@@ -309,6 +327,7 @@ function Frame({height,latest,report,revision,cursor}:{height?:number,latest:{cu
         else if(foreground&&playing&&wanted)pausedAt=event.at||Date.now()
       }
       if(code===0){
+        if(phase==="connect")stalledSince=0
         pageReady.current=true
         cancel()
         if(wanted)watch("buffer")
@@ -324,6 +343,7 @@ function Frame({height,latest,report,revision,cursor}:{height?:number,latest:{cu
       if(code===-5){
         if(seconds!==last&&Number.isFinite(seconds)){
           last=seconds
+          stalledSince=0
           save(seconds)
           if(playing&&wanted){cancel();status("");watch("progress")}
         }
@@ -356,6 +376,7 @@ function Frame({height,latest,report,revision,cursor}:{height?:number,latest:{cu
         if(playing||wanted)stop("")
         return
       }
+      if(code===-8){stop("播放器已断开，请重新加载");return}
       if(code===-4){recover(token);return}
       stop(code===-3?"自动播放受限，请点播放键继续":errors[code]||"播放器加载失败，请重试")
     }
@@ -379,6 +400,7 @@ function Frame({height,latest,report,revision,cursor}:{height?:number,latest:{cu
         report("");status("正在缓冲…");watch("buffer")
       }else{
         wanted=false
+        stalledSince=0
         cancel();status("")
       }
       const checkVisible=returning?" && !document.hidden && player.getPlayerState()===2":""
@@ -396,6 +418,7 @@ function Frame({height,latest,report,revision,cursor}:{height?:number,latest:{cu
       cancel()
       playing=false
       last=-1
+      stalledSince=0
       report("")
       if(retried)latest.current.onPause?.()
       status(retried?"正在重新连接…":"正在缓冲…")

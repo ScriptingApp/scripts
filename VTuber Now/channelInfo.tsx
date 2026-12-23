@@ -77,9 +77,13 @@ export function identity(h:Heading,c:Details){
 const icons:Record<string,string>={
   X:'<rect width="32" height="32" rx="8" fill="#101014"/><path d="M6 6h6.6l14 20H20zm3.2 1.7 11.7 16.6h2.5L11.7 7.7z" fill="white" fill-rule="evenodd"/><path d="M6 26 14.3 16.5M17.6 13 24 6" stroke="white" stroke-width="1.8"/>',
   Twitch:'<rect width="32" height="32" rx="8" fill="#9146FF"/><path d="M8 5h19v13l-5 5h-5l-4 4h-3v-4H5V10z" fill="white"/><path d="M10 7h15v10l-4 4h-4l-3 3v-3h-4z" fill="#9146FF"/><path d="M16 10v6m5-6v6" stroke="white" stroke-width="2"/>',
-  YouTube:'<rect width="32" height="22" y="5" rx="6" fill="#FF0033"/><path d="M13 11v10l9-5z" fill="white"/>'
+}
+export function YouTubeIcon(){
+  return <Image systemName="play.fill" font={12} foregroundStyle="white" frame={{width:28,height:20}}
+    background="#FF0033" clipShape={{type:"rect",cornerRadius:6}} accessibilityHidden/>
 }
 function PlatformIcon({label}:{label:string}){
+  if(label==="YouTube")return <VStack frame={{width:28,height:28}}><YouTubeIcon/></VStack>
   if(icons[label])return <SVG code={'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="32" height="32">'+icons[label]+'</svg>'} resizable frame={{width:28,height:28}}/>
   return <Image filePath={Script.directory+"/"+label.toLowerCase()+".png"} resizable scaleToFit frame={{width:28,height:28}} clipShape={{type:"rect",cornerRadius:7}}/>
 }

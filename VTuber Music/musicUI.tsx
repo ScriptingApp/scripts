@@ -1,7 +1,7 @@
 import {PlayerMotion} from "./playerMotion"
 import {ZoomButton,useCoverZoom,type ZoomStart,type Box} from "./zoom"
 import {orgKey,getOrg,orgLabel} from "./org"
-import {ChannelInfo} from "./channelInfo"
+import {ChannelInfo,YouTubeIcon} from "./channelInfo"
 import {Widget,Script,Device,RoundedRectangle,Button,Divider,HStack,Image,LazyHStack,LazyVStack,Menu,ProgressView,ScrollView,Slider,Spacer,Text,TextField,VStack,ZStack,useEffect,useMemo,useRef,useState} from "scripting"
 import {ytWatch,openPlayer,releaseLinks} from "./catalogue"
 import {channels,matchSinger,resolveTrack} from "./playback"
@@ -10,7 +10,7 @@ import {dexKey} from "./dexClient"
 import {type Cursor,type SongOrder,cache,homeFresh,cachedHot,cachedSearch,hotSongs,cachedSequence,latest,moreChannels,moreLists,musicHome,readSequence,songSearch,warning} from "./musicData"
 import {originalMV,performanceCut,photo,singerOK,sharpArt,streamBadge,streamType,duration,link,playable,songURL,unique,type Discovery,type MusicGroup,type Sequence,type Singer,type SongCut} from "./musicModel"
 import {type PersonalList,moveTrack,playNext,storeQueue,restoreQueue,checkpoint,lastPosition,advance,addTracks,cycle,previous,remove,select,start,toggleShuffle,upcoming,type Order} from "./order"
-import {MediaStage,isMacHost} from "./stage"
+import {MediaStage,isMacHost,mediaTarget} from "./stage"
 
 // Keep durations and controls readable while long titles use the available lines.
 const titleFit={lineLimit:2,minScaleFactor:.9,multilineTextAlignment:"leading" as const,fixedSize:{horizontal:false,vertical:true}}
@@ -55,6 +55,10 @@ function songTarget(song:SongCut){
 async function openYouTubeMusic(url?:string){
   if(!url||!await openPlayer(url,target=>Safari.openURL(target)))await Dialog.alert("未能打开 YouTube Music")
 }
+function MusicIcon(){
+  return <Image systemName="play.circle" font={22} foregroundStyle="white" frame={{width:30,height:30}}
+    background="#FF0033" clipShape="circle" accessibilityHidden/>
+}
 export function PlatformRow({links,width,title,open}:{links:ReturnType<typeof releaseLinks>,width:number,title:string,open?:(url:string)=>void}){
   if(!links.length)return null
   const gap=6,cell=Math.floor((width-(links.length-1)*gap)/links.length)
@@ -67,7 +71,7 @@ export function PlatformRow({links,width,title,open}:{links:ReturnType<typeof re
       accessibilityLabel={"在 "+label+" 打开 "+title} action={()=>void launch(url,label)}>
       <ZStack alignment="topTrailing" frame={{width:cell,height:62}} background="rgba(0,0,0,0.05)" clipShape={rect(15)} contentShape="rect">
         <VStack spacing={4} frame={{width:cell,height:62}}>
-          <Image filePath={Script.directory+"/"+icon} resizable scaleToFit frame={{width:30,height:30}}/>
+          {label==="YouTube Music"?<MusicIcon/>:<Image filePath={Script.directory+"/"+icon} resizable scaleToFit frame={{width:30,height:30}}/>}
           <Text font={12} fontWeight="medium" lineLimit={1} minScaleFactor={.76} foregroundStyle="label" frame={{width:cell-6}}>{label}</Text>
         </VStack>
         <Image systemName="arrow.up.right" font={10} foregroundStyle="rgba(0,0,0,0.55)" padding={7}/>
@@ -638,6 +642,10 @@ function Player({barBottom,queueVisible,reveal,mini,expand,stop,videoMode,setVid
   }
   const [resumeOnReturn,setResumeOnReturn]=useState(()=>!isMacHost&&Storage.get<boolean>("dex_resume_on_return")!==false)
   const showStage=!mini&&video&&!queueVisible
+  async function openVideo(){
+    const dest=mediaTarget(t.video,t.start+elapsed,t.end)
+    if(!dest||!await Safari.openURL(dest.url).catch(()=>false))await Dialog.alert("未能打开 YouTube")
+  }
   const pending=(ready!==q.revision||!!buffer&&!audible)&&!issue&&!q.finished
   const canSkip=!!(radio||q.manual.length||q.next.length||q.repeat==="all")
   const retryable=issue.includes("重新加载")||issue.includes("重试")
@@ -669,7 +677,9 @@ function Player({barBottom,queueVisible,reveal,mini,expand,stop,videoMode,setVid
         frame={{width:mini?44:size,height:mini?48:size}} background={!mini&&main?musicRed:"clear"} clipShape="capsule" contentShape="rect"/>
     </Button>
   }
-  const playButton=retryable?transport("重试播放","arrow.clockwise",()=>retry.current?.(),true):pending?<ProgressView frame={{width:mini?44:diameter,height:mini?48:diameter}} background={mini?"clear":iconStyle} clipShape="capsule"/>:transport(audible?"暂停":"播放",audible?"pause.fill":"play.fill",togglePlayback,true)
+  const playButton=retryable?transport("重试播放","arrow.clockwise",()=>retry.current?.(),true):pending?<Button buttonStyle="plain" accessibilityLabel="重新加载播放" action={()=>retry.current?.()}>
+    <ProgressView frame={{width:mini?44:diameter,height:mini?48:diameter}} background={mini?"clear":iconStyle} clipShape="capsule" contentShape="rect"/>
+  </Button>:transport(audible?"暂停":"播放",audible?"pause.fill":"play.fill",togglePlayback,true)
   async function skip(byHand:boolean){
     if(running.current||(byHand&&!canSkip))return
     const v=advance(q,byHand)
@@ -702,15 +712,19 @@ function Player({barBottom,queueVisible,reveal,mini,expand,stop,videoMode,setVid
       <Spacer/>
       <HStack spacing={0} padding={4} background={iconStyle} clipShape="capsule">
         {[false,true].map(v=><Button key={String(v)} buttonStyle="plain" accessibilityLabel={v?(t.mv?"观看 MV":"观看歌回"):"歌曲模式"} action={()=>{reveal(false);setVideo(v)}}>
-          <Text font={14} fontWeight="semibold" frame={{width:Math.min(78,(a.w-160)/2),height:36}} foregroundStyle={video===v?"white":"label"} background={video===v?musicRed:"clear"} clipShape="capsule" contentShape="rect">{v?(t.mv?"MV":"歌回"):"歌曲"}</Text>
+          <Text font={14} fontWeight="semibold" frame={{width:Math.min(78,(a.w-(showStage?210:160))/2),height:36}} foregroundStyle={video===v?"white":"label"} background={video===v?musicRed:"clear"} clipShape="capsule" contentShape="rect">{v?(t.mv?"MV":"歌回"):"歌曲"}</Text>
         </Button>)}
       </HStack>
       <Spacer/>
+      {showStage&&<Button buttonStyle="plain" accessibilityLabel="在 YouTube 打开" action={()=>void openVideo()}>
+        <VStack frame={{width:44,height:44}} contentShape="rect"><YouTubeIcon/></VStack>
+      </Button>}
       <Menu buttonStyle="plain" accessibilityLabel="更多操作" label={<Image systemName="ellipsis" font={18} frame={{width:44,height:44}} contentShape="rect"/>}>
         {!isMacHost&&<Button title={resumeOnReturn?"关闭返回续播":"开启返回续播"} systemImage="play.circle" action={()=>{
           Storage.set("dex_resume_on_return",!resumeOnReturn)
           setResumeOnReturn(!resumeOnReturn)
         }}/>}
+        {!showStage&&<Button title="在 YouTube 打开" systemImage="play.rectangle" action={()=>void openVideo()}/>}
         <Button title="恢复播放器声音" systemImage="speaker.wave.3.fill" action={()=>control.current?.("restoreSound")}/>
         <Button title="后退十秒" disabled={length<=1} systemImage="gobackward.10" action={()=>jump(-10)}/>
         <Button title="前进十秒" disabled={length<=1} systemImage="goforward.10" action={()=>jump(10)}/>
@@ -719,6 +733,7 @@ function Player({barBottom,queueVisible,reveal,mini,expand,stop,videoMode,setVid
       </Menu>
     </HStack>
     <RoundedRectangle cornerRadius={0} fill="clear" frame={{height:showStage?screen+(issue?78:0):0}} allowsHitTesting={false}/>
+    {showStage&&!issue&&!!buffer&&<Text font={13} foregroundStyle="secondaryLabel" frame={{height:28}}>{buffer}</Text>}
     {mini?<VStack spacing={0}>
       <HStack spacing={0} padding={{horizontal:9}} frame={{height:54}}>
       <VStack spacing={0} frame={{maxWidth:"infinity"}}>
@@ -753,7 +768,7 @@ function Player({barBottom,queueVisible,reveal,mini,expand,stop,videoMode,setVid
           </VStack>
           {!platforms&&<Button buttonStyle="plain" accessibilityLabel={"在 YouTube Music "+target.version+" "+t.title} action={()=>void openYouTubeMusic(target.url)}>
             <ZStack frame={{width:44,height:44}} contentShape="rect">
-              <Image filePath={Script.directory+"/youtubeMusic.png"} resizable scaleToFit frame={{width:29,height:29}}/>
+              <MusicIcon/>
             </ZStack>
           </Button>}
           <Button buttonStyle="plain" accessibilityLabel="收藏歌曲" action={()=>a.toggle(t)}>
@@ -795,7 +810,7 @@ function Player({barBottom,queueVisible,reveal,mini,expand,stop,videoMode,setVid
           </ZStack>
           <HStack>
             <Text font={12} foregroundStyle="rgba(0,0,0,0.65)">{duration(elapsed)}</Text><Spacer/>
-            {!!buffer&&<Text font={12} {...oneLine}>{buffer}</Text>}
+            {!showStage&&!!buffer&&<Text font={12} {...oneLine}>{buffer}</Text>}
             <Spacer/><Text font={12} foregroundStyle="rgba(0,0,0,0.65)">{duration(length)}</Text>
           </HStack>
         </VStack>}

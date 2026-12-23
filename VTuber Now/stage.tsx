@@ -1,4 +1,4 @@
-import {Button,HStack,Image,ProgressView,Text,VideoPlayer,WebView,VStack,ZStack,useEffect,useState} from "scripting"
+import {AppEvents,Button,HStack,Image,ProgressView,Spacer,Text,VideoPlayer,WebView,VStack,ZStack,useEffect,useState} from "scripting"
 import {videoOK} from "./videoModel"
 
 // A watch page is only for the explicit external action, never an AVPlayer source.
@@ -25,7 +25,7 @@ export function MediaStage(media:Media){
   const [attempt,retry]=useState(0)
   const source=directVideo(media.source)
   if(!failed&&source)return <NativeVideo media={media} source={source} fail={()=>fail("视频源无法播放")}/>
-  if(!failed&&videoOK(media.id))return <YouTubeVideo key={attempt} media={media} attempt={attempt} fail={fail}/>
+  if(!failed&&videoOK(media.id))return <YouTubeVideo key={attempt} media={media} reload={()=>retry(i=>i+1)} attempt={attempt} fail={fail}/>
   return <ZStack frame={{height:media.height,maxWidth:"infinity"}} background="#151D29" clipped>
     {videoOK(media.id)&&<Image imageUrl={"https://i.ytimg.com/vi/"+media.id+"/hqdefault.jpg"} resizable scaleToFill
       frame={{height:media.height,maxWidth:"infinity"}} clipped opacity={.48}/>}
@@ -141,11 +141,13 @@ function sample(){
 function onYouTubeIframeAPIReady(){
   player=new YT.Player("video",{events:{
     onReady(e){send(0);e.target.playVideo()},
+    onAutoplayBlocked(){send(-3)},
     onError(e){clearInterval(timer);send(e.data)},
     onStateChange(e){
       clearInterval(timer)
       if(e.data===1){finished=false;send(-1);timer=setInterval(sample,stopAt?250:1000)}
-      if(e.data===2&&!finished)sample()
+      if(e.data===3)send(-7)
+      if(e.data===2&&!finished){sample();if(!finished)send(-6)}
       if(e.data===0)finish()
     }
   }})
@@ -154,29 +156,68 @@ function onYouTubeIframeAPIReady(){
 }
 
 // The frame owns its controls. Resizing the sheet only changes its viewport.
-function YouTubeVideo({media,attempt,fail}:{media:Media,attempt:number,fail:(message:string)=>void}){
+function YouTubeVideo({media,attempt,fail,reload}:{media:Media,attempt:number,reload:()=>void,fail:(message:string)=>void}){
   const [web]=useState(()=>new WebViewController({
     allowsInlineMediaPlayback:true,allowsPictureInPictureMediaPlayback:true,
     mediaTypesRequiringUserActionForPlayback:"none",
     settings:Device.isMac?undefined:{isScrollEnabled:false,bounces:false,showsHorizontalScrollIndicator:false,showsVerticalScrollIndicator:false}
   }))
+  const [hint,show]=useState("正在连接…")
   useEffect(()=>{
-    let active=true,ready=false,started=false
+    let active=true,ready=false,started=false,foreground=true
+    let phase="connect",last=-1,blocked=false,stalled=false
+    let timeout:number|undefined
+    // A ready iframe can still be blocked. Keep its controls usable.
+    function arm(){
+      clearTimeout(timeout)
+      if(!active||!foreground||!phase)return
+      timeout=setTimeout(()=>{
+        if(!active||!foreground)return
+        if(phase==="connect")error(-4)
+        else {stalled=true;show(phase==="start"?"请点画面播放":"播放停滞，请重试")}
+      },phase==="connect"?18000:phase==="start"?5000:14000)
+    }
+    function scene(state:string){
+      foreground=state==="active"
+      arm()
+    }
+    const scenes=Device.isMac?undefined:AppEvents?.scenePhase
+    scenes?.addListener(scene)
     function error(code:number){
       if(!active)return
       active=false
       clearTimeout(timeout)
       fail(errors[code]||"暂时无法连接 YouTube")
     }
-    const timeout=setTimeout(()=>error(-4),18000)
+    arm()
+    const terminated=()=>error(-4)
+    void web.addEventListener?.("webContentProcessTerminated",terminated).catch(()=>{})
     web.shouldAllowRequest=async r=>r.navigationType!=="linkActivated"&&/^(https:|about:|data:)/.test(r.url)
     async function load(){
       await web.addScriptMessageHandler<{code:number,seconds:number}>("playback",({code,seconds})=>{
         if(!active)return
-        if(code===0||code===-1){ready=true;clearTimeout(timeout)}
-        if(code===-1&&!started){started=true;media.onStart()}
-        if(code===-2)media.onEnd()
-        if(code===-5&&started&&!media.live&&Number.isFinite(seconds)&&seconds>=0)media.onPosition(seconds)
+        if(code===0||code===-1)ready=true
+        if(code===0&&!started){phase="start";show("正在加载…");arm()}
+        if(code===-3){blocked=true;phase="";arm();show("请点画面播放")}
+        if(code===-7&&!blocked&&phase!=="buffer"){
+          if(phase!=="progress"){phase="buffer";arm()}
+          if(!stalled)show("正在缓冲…")
+        }
+        if(code===-1){
+          blocked=false
+          if(phase!=="progress"){phase="progress";stalled=false;arm()}
+          if(!stalled)show("")
+          if(!started){started=true;media.onStart()}
+        }
+        if(code===-2||code===-6){
+          phase="";stalled=false;arm();show("")
+          if(code===-2)media.onEnd()
+        }
+        if(code===-5&&started&&Number.isFinite(seconds)&&seconds>=0&&seconds!==last){
+          last=seconds
+          if(phase==="progress"){stalled=false;arm();show("")}
+          if(!media.live)media.onPosition(seconds)
+        }
         if(code>0||code===-4)error(code)
       })
       if(!active)return
@@ -185,7 +226,18 @@ function YouTubeVideo({media,attempt,fail}:{media:Media,attempt:number,fail:(mes
       if(!await web.loadHTML(html,origin+"/")&&!ready)error(-4)
     }
     void load().catch(()=>{if(!ready)error(-4)})
-    return ()=>{active=false;clearTimeout(timeout);web.dispose()}
+    return ()=>{
+      active=false
+      scenes?.removeListener(scene)
+      clearTimeout(timeout)
+      web.dispose()
+    }
   },[])
-  return <WebView controller={web} frame={{height:media.height,maxWidth:"infinity"}} background="black" clipped/>
+  return <VStack spacing={0}>
+    <WebView controller={web} frame={{height:media.height,maxWidth:"infinity"}} background="black" clipped/>
+    {!!hint&&<HStack padding={{horizontal:14}} frame={{height:44}}>
+      <Text font={13} foregroundStyle="secondaryLabel">{hint}</Text><Spacer/>
+      <Button title="重新加载" action={reload}/>
+    </HStack>}
+  </VStack>
 }

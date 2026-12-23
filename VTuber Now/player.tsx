@@ -1,3 +1,4 @@
+import {YouTubeIcon} from "./channelInfo"
 import {LiveChat} from "./liveChat"
 import {MemberRoute,CreditLink,type Credit} from "./memberRoute"
 import {dex,dexKey,reason} from "./dexClient"
@@ -164,11 +165,13 @@ function Viewer({video,close,request}:{video:Video,close:()=>void,request?:numbe
       {author&&!v.uncertain&&!profile?<Button buttonStyle="plain" accessibilityLabel={author+" 的主页"} action={()=>showProfile({name:author,video:v.id,channelId:v.channel,avatar:v.avatar,clip})}>
         <HStack frame={{height:44}} spacing={3} contentShape="rect"><Text font={15} fontWeight="semibold" lineLimit={1} minScaleFactor={.85}>{author}</Text><Image systemName="chevron.right" font={11}/></HStack>
       </Button>:<Text lineLimit={1} font={14}>{profile?.name||"VTuber Now"}</Text>}<Spacer/>
+      <Button buttonStyle="plain" accessibilityLabel="在 YouTube 打开" action={external}>
+        <VStack frame={{width:44,height:44}} contentShape="rect"><YouTubeIcon/></VStack>
+      </Button>
       <Menu buttonStyle="plain" label={<Image systemName="ellipsis" frame={{width:44,height:44}} contentShape="rect" accessibilityLabel="视频选项"/>}>
         <Button title="重新加载视频" systemImage="arrow.clockwise" action={()=>bump(n=>n+1)}/>
         <Button title={source?"更换视频直链":"添加视频直链"} systemImage="link" action={()=>void changeSource()}/>
         {!!source&&<Button title="切回 YouTube 播放" systemImage="play.rectangle" action={()=>{sources.current.set(v.id,"");bump(n=>n+1)}}/>}
-        <Button title="在 YouTube 打开" systemImage="arrow.up.right" action={external}/>
       </Menu>
       <Button buttonStyle="plain" accessibilityLabel="分享视频" action={()=>void ShareSheet.present(["https://holodex.net/watch/"+v.id])}><Image systemName="square.and.arrow.up" frame={{width:44,height:44}} contentShape="rect"/></Button>
       <Button buttonStyle="plain" accessibilityLabel="关闭" action={close}><Image systemName="xmark" fontWeight="semibold" frame={{width:44,height:44}} contentShape="rect"/></Button>
