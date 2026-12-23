@@ -1,14 +1,14 @@
 {
   "schemaVersion": 1,
-  "version": 30,
-  "generatedAt": "2026-12-23T00:42:13Z",
+  "version": 31,
+  "generatedAt": "2026-12-23T07:06:22Z",
   "officialUpdatedAt": "2026-12-21T16:55:12Z",
   "name": "Scripting App Scripts",
   "homepage": "https://scripting.fun",
   "discover": {
     "topic": "scripting-script",
-    "generatedAt": "2026-12-23T00:42:13Z",
-    "count": 120
+    "generatedAt": "2026-12-23T07:06:22Z",
+    "count": 121
   },
   "scripts": [
     {
@@ -592,10 +592,52 @@
       "license": "MIT",
       "trust": "unverified",
       "addedAt": "2026-12-19T18:16:43Z",
-      "updatedAt": "2026-12-22T10:05:16Z",
+      "updatedAt": "2026-12-23T03:31:06Z",
       "repoStars": 70,
-      "repoPushedAt": "2026-12-22T10:05:16Z",
+      "repoPushedAt": "2026-12-23T03:31:06Z",
       "sourceUrl": "https://github.com/BlackCCCat/Scripting-Scripts/tree/main/AI-Dashboard"
+    },
+    {
+      "slug": "blackcccat-audiovolume",
+      "name": "AudioVolume",
+      "localizedNames": {},
+      "summary": {
+        "en": "在 Mac 窗口与菜单栏调节系统、应用和网页音量。需要支持 AppVolume 的 Scripting 官网版。"
+      },
+      "icon": {
+        "symbol": "speaker.wave.2.fill",
+        "color": "systemBlue"
+      },
+      "author": {
+        "name": "BlackCCCat",
+        "github": "BlackCCCat",
+        "url": "https://github.com/BlackCCCat"
+      },
+      "version": "2.1.0",
+      "path": "AudioVolume",
+      "repo": "BlackCCCat/Scripting-Scripts",
+      "ref": "main",
+      "sha256": "8ea32b127aa5dabc6cb93e44cb84ace67566a69700f4c87c73b6f7ed2026e808",
+      "capabilities": [],
+      "permissions": [
+        "appVolume",
+        "shellExecution",
+        "objcRuntime",
+        "cRuntime",
+        "scriptingAgentRun"
+      ],
+      "tags": [
+        "macos",
+        "audio",
+        "utility"
+      ],
+      "license": "MIT",
+      "trust": "unverified",
+      "addedAt": "2026-12-23T07:06:22Z",
+      "updatedAt": "2026-12-23T03:31:06Z",
+      "repoStars": 70,
+      "repoPushedAt": "2026-12-23T03:31:06Z",
+      "sourceUrl": "https://github.com/BlackCCCat/Scripting-Scripts/tree/main/AudioVolume"
     },
     {
       "slug": "blackcccat-awake",
@@ -632,9 +674,9 @@
       "license": "MIT",
       "trust": "unverified",
       "addedAt": "2026-12-19T18:16:43Z",
-      "updatedAt": "2026-12-22T10:05:16Z",
+      "updatedAt": "2026-12-23T03:31:06Z",
       "repoStars": 70,
-      "repoPushedAt": "2026-12-22T10:05:16Z",
+      "repoPushedAt": "2026-12-23T03:31:06Z",
       "sourceUrl": "https://github.com/BlackCCCat/Scripting-Scripts/tree/main/Awake"
     },
     {
@@ -675,9 +717,9 @@
       "license": "MIT",
       "trust": "unverified",
       "addedAt": "2026-12-19T18:16:43Z",
-      "updatedAt": "2026-12-22T10:05:16Z",
+      "updatedAt": "2026-12-23T03:31:06Z",
       "repoStars": 70,
-      "repoPushedAt": "2026-12-22T10:05:16Z",
+      "repoPushedAt": "2026-12-23T03:31:06Z",
       "sourceUrl": "https://github.com/BlackCCCat/Scripting-Scripts/tree/main/CAIS"
     },
     {
@@ -716,9 +758,9 @@
       "license": "MIT",
       "trust": "unverified",
       "addedAt": "2026-12-19T18:16:43Z",
-      "updatedAt": "2026-12-22T10:05:16Z",
+      "updatedAt": "2026-12-23T03:31:06Z",
       "repoStars": 70,
-      "repoPushedAt": "2026-12-22T10:05:16Z",
+      "repoPushedAt": "2026-12-23T03:31:06Z",
       "sourceUrl": "https://github.com/BlackCCCat/Scripting-Scripts/tree/main/Calendar-Pomodoro"
     },
     {
@@ -759,9 +801,9 @@
       "license": "MIT",
       "trust": "unverified",
       "addedAt": "2026-12-19T18:16:43Z",
-      "updatedAt": "2026-12-22T10:05:16Z",
+      "updatedAt": "2026-12-23T03:31:06Z",
       "repoStars": 70,
-      "repoPushedAt": "2026-12-22T10:05:16Z",
+      "repoPushedAt": "2026-12-23T03:31:06Z",
       "sourceUrl": "https://github.com/BlackCCCat/Scripting-Scripts/tree/main/Custom-Alarm"
     },
     {
@@ -806,9 +848,9 @@
       "license": "MIT",
       "trust": "unverified",
       "addedAt": "2026-12-19T18:16:43Z",
-      "updatedAt": "2026-12-22T10:05:16Z",
+      "updatedAt": "2026-12-23T03:31:06Z",
       "repoStars": 70,
-      "repoPushedAt": "2026-12-22T10:05:16Z",
+      "repoPushedAt": "2026-12-23T03:31:06Z",
       "contributors": [
         {
           "name": "ios151",
@@ -861,9 +903,9 @@
       "license": "MIT",
       "trust": "unverified",
       "addedAt": "2026-12-19T18:16:43Z",
-      "updatedAt": "2026-12-22T10:05:16Z",
+      "updatedAt": "2026-12-23T03:31:06Z",
       "repoStars": 70,
-      "repoPushedAt": "2026-12-22T10:05:16Z",
+      "repoPushedAt": "2026-12-23T03:31:06Z",
       "contributors": [
         {
           "name": "BlackCCCat",
@@ -906,9 +948,9 @@
       "license": "MIT",
       "trust": "unverified",
       "addedAt": "2026-12-19T18:16:43Z",
-      "updatedAt": "2026-12-22T10:05:16Z",
+      "updatedAt": "2026-12-23T03:31:06Z",
       "repoStars": 70,
-      "repoPushedAt": "2026-12-22T10:05:16Z",
+      "repoPushedAt": "2026-12-23T03:31:06Z",
       "sourceUrl": "https://github.com/BlackCCCat/Scripting-Scripts/tree/main/Fonts-Installer"
     },
     {
@@ -944,9 +986,9 @@
       "license": "MIT",
       "trust": "unverified",
       "addedAt": "2026-12-19T18:16:43Z",
-      "updatedAt": "2026-12-22T10:05:16Z",
+      "updatedAt": "2026-12-23T03:31:06Z",
       "repoStars": 70,
-      "repoPushedAt": "2026-12-22T10:05:16Z",
+      "repoPushedAt": "2026-12-23T03:31:06Z",
       "sourceUrl": "https://github.com/BlackCCCat/Scripting-Scripts/tree/main/Gas-Info"
     },
     {
@@ -994,9 +1036,9 @@
       "license": "MIT",
       "trust": "unverified",
       "addedAt": "2026-12-19T18:16:43Z",
-      "updatedAt": "2026-12-22T10:05:16Z",
+      "updatedAt": "2026-12-23T03:31:06Z",
       "repoStars": 70,
-      "repoPushedAt": "2026-12-22T10:05:16Z",
+      "repoPushedAt": "2026-12-23T03:31:06Z",
       "contributors": [
         {
           "name": "BlackCCCat",
@@ -1041,9 +1083,9 @@
       "license": "MIT",
       "trust": "unverified",
       "addedAt": "2026-12-19T18:16:43Z",
-      "updatedAt": "2026-12-22T10:05:16Z",
+      "updatedAt": "2026-12-23T03:31:06Z",
       "repoStars": 70,
-      "repoPushedAt": "2026-12-22T10:05:16Z",
+      "repoPushedAt": "2026-12-23T03:31:06Z",
       "contributors": [
         {
           "name": "BlackCCCat",
@@ -1091,9 +1133,9 @@
       "license": "MIT",
       "trust": "unverified",
       "addedAt": "2026-12-19T18:16:43Z",
-      "updatedAt": "2026-12-22T10:05:16Z",
+      "updatedAt": "2026-12-23T03:31:06Z",
       "repoStars": 70,
-      "repoPushedAt": "2026-12-22T10:05:16Z",
+      "repoPushedAt": "2026-12-23T03:31:06Z",
       "sourceUrl": "https://github.com/BlackCCCat/Scripting-Scripts/tree/main/Memory-Days"
     },
     {
@@ -1131,9 +1173,9 @@
       "license": "MIT",
       "trust": "unverified",
       "addedAt": "2026-12-19T18:16:43Z",
-      "updatedAt": "2026-12-22T10:05:16Z",
+      "updatedAt": "2026-12-23T03:31:06Z",
       "repoStars": 70,
-      "repoPushedAt": "2026-12-22T10:05:16Z",
+      "repoPushedAt": "2026-12-23T03:31:06Z",
       "sourceUrl": "https://github.com/BlackCCCat/Scripting-Scripts/tree/main/Package-Helper"
     },
     {
@@ -1173,9 +1215,9 @@
       "license": "MIT",
       "trust": "unverified",
       "addedAt": "2026-12-19T18:16:43Z",
-      "updatedAt": "2026-12-22T10:05:16Z",
+      "updatedAt": "2026-12-23T03:31:06Z",
       "repoStars": 70,
-      "repoPushedAt": "2026-12-22T10:05:16Z",
+      "repoPushedAt": "2026-12-23T03:31:06Z",
       "sourceUrl": "https://github.com/BlackCCCat/Scripting-Scripts/tree/main/Password-Generator"
     },
     {
@@ -1209,9 +1251,9 @@
       "license": "MIT",
       "trust": "unverified",
       "addedAt": "2026-12-19T18:16:43Z",
-      "updatedAt": "2026-12-22T10:05:16Z",
+      "updatedAt": "2026-12-23T03:31:06Z",
       "repoStars": 70,
-      "repoPushedAt": "2026-12-22T10:05:16Z",
+      "repoPushedAt": "2026-12-23T03:31:06Z",
       "sourceUrl": "https://github.com/BlackCCCat/Scripting-Scripts/tree/main/PDFHelper"
     },
     {
@@ -1248,9 +1290,9 @@
       "license": "MIT",
       "trust": "unverified",
       "addedAt": "2026-12-19T18:16:43Z",
-      "updatedAt": "2026-12-22T10:05:16Z",
+      "updatedAt": "2026-12-23T03:31:06Z",
       "repoStars": 70,
-      "repoPushedAt": "2026-12-22T10:05:16Z",
+      "repoPushedAt": "2026-12-23T03:31:06Z",
       "sourceUrl": "https://github.com/BlackCCCat/Scripting-Scripts/tree/main/PhotoSlide"
     },
     {
@@ -1285,9 +1327,9 @@
       "license": "MIT",
       "trust": "unverified",
       "addedAt": "2026-12-19T18:16:43Z",
-      "updatedAt": "2026-12-22T10:05:16Z",
+      "updatedAt": "2026-12-23T03:31:06Z",
       "repoStars": 70,
-      "repoPushedAt": "2026-12-22T10:05:16Z",
+      "repoPushedAt": "2026-12-23T03:31:06Z",
       "sourceUrl": "https://github.com/BlackCCCat/Scripting-Scripts/tree/main/Regex-Tester"
     },
     {
@@ -1324,9 +1366,9 @@
       "license": "MIT",
       "trust": "unverified",
       "addedAt": "2026-12-19T18:16:43Z",
-      "updatedAt": "2026-12-22T10:05:16Z",
+      "updatedAt": "2026-12-23T03:31:06Z",
       "repoStars": 70,
-      "repoPushedAt": "2026-12-22T10:05:16Z",
+      "repoPushedAt": "2026-12-23T03:31:06Z",
       "sourceUrl": "https://github.com/BlackCCCat/Scripting-Scripts/tree/main/Rime-Wanxiang-Updater"
     },
     {
@@ -1363,9 +1405,9 @@
       "license": "MIT",
       "trust": "unverified",
       "addedAt": "2026-12-19T18:16:43Z",
-      "updatedAt": "2026-12-22T10:05:16Z",
+      "updatedAt": "2026-12-23T03:31:06Z",
       "repoStars": 70,
-      "repoPushedAt": "2026-12-22T10:05:16Z",
+      "repoPushedAt": "2026-12-23T03:31:06Z",
       "sourceUrl": "https://github.com/BlackCCCat/Scripting-Scripts/tree/main/Scripting-Rime-Keyboard"
     },
     {
@@ -1404,9 +1446,9 @@
       "license": "MIT",
       "trust": "unverified",
       "addedAt": "2026-12-19T18:16:43Z",
-      "updatedAt": "2026-12-22T10:05:16Z",
+      "updatedAt": "2026-12-23T03:31:06Z",
       "repoStars": 70,
-      "repoPushedAt": "2026-12-22T10:05:16Z",
+      "repoPushedAt": "2026-12-23T03:31:06Z",
       "sourceUrl": "https://github.com/BlackCCCat/Scripting-Scripts/tree/main/ScriptingPort"
     },
     {
@@ -1446,9 +1488,9 @@
       "license": "MIT",
       "trust": "unverified",
       "addedAt": "2026-12-19T18:16:43Z",
-      "updatedAt": "2026-12-22T10:05:16Z",
+      "updatedAt": "2026-12-23T03:31:06Z",
       "repoStars": 70,
-      "repoPushedAt": "2026-12-22T10:05:16Z",
+      "repoPushedAt": "2026-12-23T03:31:06Z",
       "sourceUrl": "https://github.com/BlackCCCat/Scripting-Scripts/tree/main/Sleep-Tracker"
     },
     {
@@ -1486,9 +1528,9 @@
       "license": "MIT",
       "trust": "unverified",
       "addedAt": "2026-12-19T18:16:43Z",
-      "updatedAt": "2026-12-22T10:05:16Z",
+      "updatedAt": "2026-12-23T03:31:06Z",
       "repoStars": 70,
-      "repoPushedAt": "2026-12-22T10:05:16Z",
+      "repoPushedAt": "2026-12-23T03:31:06Z",
       "sourceUrl": "https://github.com/BlackCCCat/Scripting-Scripts/tree/main/Surge-Module-Manager"
     },
     {
@@ -1524,9 +1566,9 @@
       "license": "MIT",
       "trust": "unverified",
       "addedAt": "2026-12-19T18:16:43Z",
-      "updatedAt": "2026-12-22T10:05:16Z",
+      "updatedAt": "2026-12-23T03:31:06Z",
       "repoStars": 70,
-      "repoPushedAt": "2026-12-22T10:05:16Z",
+      "repoPushedAt": "2026-12-23T03:31:06Z",
       "sourceUrl": "https://github.com/BlackCCCat/Scripting-Scripts/tree/main/SysInfo"
     },
     {
@@ -1566,9 +1608,9 @@
       "license": "MIT",
       "trust": "unverified",
       "addedAt": "2026-12-19T18:16:43Z",
-      "updatedAt": "2026-12-22T10:05:16Z",
+      "updatedAt": "2026-12-23T03:31:06Z",
       "repoStars": 70,
-      "repoPushedAt": "2026-12-22T10:05:16Z",
+      "repoPushedAt": "2026-12-23T03:31:06Z",
       "sourceUrl": "https://github.com/BlackCCCat/Scripting-Scripts/tree/main/TG-Stickers-Keyboard"
     },
     {
@@ -1608,9 +1650,9 @@
       "license": "MIT",
       "trust": "unverified",
       "addedAt": "2026-12-19T18:16:43Z",
-      "updatedAt": "2026-12-22T10:05:16Z",
+      "updatedAt": "2026-12-23T03:31:06Z",
       "repoStars": 70,
-      "repoPushedAt": "2026-12-22T10:05:16Z",
+      "repoPushedAt": "2026-12-23T03:31:06Z",
       "sourceUrl": "https://github.com/BlackCCCat/Scripting-Scripts/tree/main/Translator"
     },
     {
@@ -1657,9 +1699,9 @@
       "license": "MIT",
       "trust": "unverified",
       "addedAt": "2026-12-19T18:16:43Z",
-      "updatedAt": "2026-12-22T10:05:16Z",
+      "updatedAt": "2026-12-23T03:31:06Z",
       "repoStars": 70,
-      "repoPushedAt": "2026-12-22T10:05:16Z",
+      "repoPushedAt": "2026-12-23T03:31:06Z",
       "contributors": [
         {
           "name": "ios151",
@@ -1708,9 +1750,9 @@
       "license": "MIT",
       "trust": "unverified",
       "addedAt": "2026-12-19T18:16:43Z",
-      "updatedAt": "2026-12-22T10:05:16Z",
+      "updatedAt": "2026-12-23T03:31:06Z",
       "repoStars": 70,
-      "repoPushedAt": "2026-12-22T10:05:16Z",
+      "repoPushedAt": "2026-12-23T03:31:06Z",
       "sourceUrl": "https://github.com/BlackCCCat/Scripting-Scripts/tree/main/Workbuddy2API"
     },
     {
@@ -1748,9 +1790,9 @@
       "license": "MIT",
       "trust": "unverified",
       "addedAt": "2026-12-19T18:16:43Z",
-      "updatedAt": "2026-12-22T10:05:16Z",
+      "updatedAt": "2026-12-23T03:31:06Z",
       "repoStars": 70,
-      "repoPushedAt": "2026-12-22T10:05:16Z",
+      "repoPushedAt": "2026-12-23T03:31:06Z",
       "sourceUrl": "https://github.com/BlackCCCat/Scripting-Scripts/tree/main/ZDict"
     },
     {
@@ -4039,9 +4081,9 @@
       "license": "MIT",
       "trust": "unverified",
       "addedAt": "2026-12-22T06:33:44Z",
-      "updatedAt": "2026-12-22T07:47:29Z",
+      "updatedAt": "2026-12-23T02:18:57Z",
       "repoStars": 1,
-      "repoPushedAt": "2026-12-22T07:47:29Z",
+      "repoPushedAt": "2026-12-23T02:18:57Z",
       "sourceUrl": "https://github.com/Keywos/Scripting/tree/main/scripts/battery-health"
     },
     {
@@ -4082,9 +4124,9 @@
       "license": "MIT",
       "trust": "unverified",
       "addedAt": "2026-12-22T06:33:44Z",
-      "updatedAt": "2026-12-22T07:47:29Z",
+      "updatedAt": "2026-12-23T02:18:57Z",
       "repoStars": 1,
-      "repoPushedAt": "2026-12-22T07:47:29Z",
+      "repoPushedAt": "2026-12-23T02:18:57Z",
       "sourceUrl": "https://github.com/Keywos/Scripting/tree/main/scripts/calendar"
     },
     {
@@ -4124,9 +4166,9 @@
       "license": "MIT",
       "trust": "unverified",
       "addedAt": "2026-12-22T06:33:44Z",
-      "updatedAt": "2026-12-22T07:47:29Z",
+      "updatedAt": "2026-12-23T02:18:57Z",
       "repoStars": 1,
-      "repoPushedAt": "2026-12-22T07:47:29Z",
+      "repoPushedAt": "2026-12-23T02:18:57Z",
       "sourceUrl": "https://github.com/Keywos/Scripting/tree/main/scripts/FileStore"
     },
     {
@@ -4166,9 +4208,9 @@
       "license": "MIT",
       "trust": "unverified",
       "addedAt": "2026-12-22T06:33:44Z",
-      "updatedAt": "2026-12-22T07:47:29Z",
+      "updatedAt": "2026-12-23T02:18:57Z",
       "repoStars": 1,
-      "repoPushedAt": "2026-12-22T07:47:29Z",
+      "repoPushedAt": "2026-12-23T02:18:57Z",
       "sourceUrl": "https://github.com/Keywos/Scripting/tree/main/scripts/health"
     },
     {
@@ -4207,9 +4249,9 @@
       "license": "MIT",
       "trust": "unverified",
       "addedAt": "2026-12-22T06:33:44Z",
-      "updatedAt": "2026-12-22T07:47:29Z",
+      "updatedAt": "2026-12-23T02:18:57Z",
       "repoStars": 1,
-      "repoPushedAt": "2026-12-22T07:47:29Z",
+      "repoPushedAt": "2026-12-23T02:18:57Z",
       "sourceUrl": "https://github.com/Keywos/Scripting/tree/main/scripts/lan-file-transfer"
     },
     {
@@ -4231,11 +4273,11 @@
         "name": "Keywos",
         "github": "Keywos"
       },
-      "version": "1.0.3",
+      "version": "1.1.0",
       "path": "scripts/Power-X",
       "repo": "Keywos/Scripting",
       "ref": "main",
-      "sha256": "e42bd86ac9b1c72ca91ddb922f083f6d53040ed7a778bdd66b0e4991706ebcb6",
+      "sha256": "0512b4cc2e82cb83cead82c6a42e880169d3bb2d166a2e83d59d5f19cd1a9581",
       "capabilities": [],
       "permissions": [
         "cRuntime",
@@ -4252,9 +4294,9 @@
       "license": "MIT",
       "trust": "unverified",
       "addedAt": "2026-12-22T06:33:44Z",
-      "updatedAt": "2026-12-22T07:47:29Z",
+      "updatedAt": "2026-12-23T02:18:57Z",
       "repoStars": 1,
-      "repoPushedAt": "2026-12-22T07:47:29Z",
+      "repoPushedAt": "2026-12-23T02:18:57Z",
       "sourceUrl": "https://github.com/Keywos/Scripting/tree/main/scripts/Power-X"
     },
     {
@@ -4331,9 +4373,9 @@
       "license": "MIT",
       "trust": "unverified",
       "addedAt": "2026-12-22T06:33:44Z",
-      "updatedAt": "2026-12-22T07:47:29Z",
+      "updatedAt": "2026-12-23T02:18:57Z",
       "repoStars": 1,
-      "repoPushedAt": "2026-12-22T07:47:29Z",
+      "repoPushedAt": "2026-12-23T02:18:57Z",
       "sourceUrl": "https://github.com/Keywos/Scripting/tree/main/scripts/texture-photo"
     },
     {
@@ -4599,7 +4641,7 @@
       "path": "scripts/vtuber-music",
       "repo": "hamletroyophelia/VTuber-Scripting",
       "ref": "main",
-      "sha256": "ebad03308ed6883edc8875fe823055a801ef95bb9c5d6697b24db325bd8e7e5f",
+      "sha256": "5aff8f3fe2ad40ea223e6f63108ad27568a65136264078e14346d4ba8ccaa648",
       "capabilities": [
         "widget"
       ],
@@ -4611,9 +4653,9 @@
       "license": "NOASSERTION",
       "trust": "unverified",
       "addedAt": "2026-12-21T17:09:02Z",
-      "updatedAt": "2026-12-22T14:04:15Z",
+      "updatedAt": "2026-12-23T05:41:46Z",
       "repoStars": 0,
-      "repoPushedAt": "2026-12-22T14:04:15Z",
+      "repoPushedAt": "2026-12-23T05:41:46Z",
       "sourceUrl": "https://github.com/hamletroyophelia/VTuber-Scripting/tree/main/scripts/vtuber-music"
     },
     {
@@ -4639,7 +4681,7 @@
       "path": "scripts/vtuber-now",
       "repo": "hamletroyophelia/VTuber-Scripting",
       "ref": "main",
-      "sha256": "a9c8f754068f3fedf3a50e34c15cc4bdb625e0a8e513a5580e0ef6176081ec4d",
+      "sha256": "cfa32ea1247669a402e5299513bae000beaf56e291d287737ee4bdf33a370b35",
       "capabilities": [
         "widget"
       ],
@@ -4652,9 +4694,9 @@
       "license": "NOASSERTION",
       "trust": "unverified",
       "addedAt": "2026-12-21T17:09:02Z",
-      "updatedAt": "2026-12-22T14:04:15Z",
+      "updatedAt": "2026-12-23T05:41:46Z",
       "repoStars": 0,
-      "repoPushedAt": "2026-12-22T14:04:15Z",
+      "repoPushedAt": "2026-12-23T05:41:46Z",
       "sourceUrl": "https://github.com/hamletroyophelia/VTuber-Scripting/tree/main/scripts/vtuber-now"
     },
     {
