@@ -3,7 +3,7 @@ import {LiveChat} from "./liveChat"
 import {MemberRoute,CreditLink,type Credit} from "./memberRoute"
 import {dex,dexKey,reason} from "./dexClient"
 import {holodexLinks,orderedLinks,type LinkedVideo,type VideoLinks} from "./relations"
-import {createContext,useContext,ZStack,NavigationStack,Menu,Button,Divider,GeometryReader,HStack,Image,ProgressView,ScrollView,Spacer,Text,VStack,useEffect,useRef,useState} from "scripting"
+import {DragGesture,createContext,useContext,ZStack,NavigationStack,Menu,Button,Divider,GeometryReader,HStack,Image,ProgressView,ScrollView,Spacer,Text,VStack,useEffect,useRef,useState} from "scripting"
 import {MediaStage,mediaTarget,directVideo} from "./stage"
 
 import {recordWatch} from "./data"
@@ -135,25 +135,29 @@ function Viewer({video,close,request}:{video:Video,close:()=>void,request?:numbe
   const [profile,showProfile]=useState<Credit>()
   const author=v.talent||v.author
   const previous=stack[stack.length-2]
-  // Start large. Add the compact stop after presentation so the host does
-  // not select its smallest detent when a new video is opened.
-  const [resizable,enableResize]=useState(false)
+  // The host may select the shortest stop when its list changes.
+  // Offer one height at a time and only change it on explicit actions.
+  const [compact,resize]=useState(false)
+  const compactHeight=322
   const handled=useRef(request)
   useEffect(()=>{
-    if(handled.current!==request){
-      handled.current=request
-      go(video)
-      enableResize(false)
-    }
-    if(Device.isMac)return
-    const id=setTimeout(()=>enableResize(true),400)
-    return ()=>clearTimeout(id)
+    if(handled.current===request)return
+    handled.current=request
+    resize(false)
+    go(video)
   },[request])
-  const compactHeight=322
   const layout=(width:number,height:number)=>{
     const progress=Math.min(1,Math.max(0,(height-compactHeight)/180))
     const videoHeight=Math.min(Math.max(202,width*9/16),height-94)
-    return <VStack spacing={0} frame={{width,height}} background="systemBackground" foregroundStyle="label">
+    return <VStack spacing={0} frame={{width,height}} background="systemBackground" foregroundStyle="label"
+      simultaneousGesture={Device.isMac?undefined:DragGesture({minDistance:12,coordinateSpace:"local"})
+        .onEnded(({startLocation,translation})=>{
+          // Leave vertical scrolling in chat and related lists alone.
+          if(!compact&&startLocation.y>videoHeight+50)return
+          const {width:dx,height:dy}=translation
+          if(Math.abs(dy)<42||Math.abs(dy)<Math.abs(dx)*1.4)return
+          if(compact?dy<0:dy>0)resize(!compact)
+        })}>
     <MediaStage key={v.id+":"+stack.length+":"+v.seconds+":"+v.end+":"+revision}
       live={liveEdge(v)} id={v.id} source={source} start={pos.current} end={v.end} height={videoHeight}
       change={()=>void changeSource()}
@@ -169,6 +173,7 @@ function Viewer({video,close,request}:{video:Video,close:()=>void,request?:numbe
         <VStack frame={{width:44,height:44}} contentShape="rect"><YouTubeIcon/></VStack>
       </Button>
       <Menu buttonStyle="plain" label={<Image systemName="ellipsis" frame={{width:44,height:44}} contentShape="rect" accessibilityLabel="视频选项"/>}>
+        {!Device.isMac&&<Button title={compact?"展开视频":"收起视频"} systemImage={compact?"chevron.up":"chevron.down"} action={()=>resize(!compact)}/>}
         <Button title="重新加载视频" systemImage="arrow.clockwise" action={()=>bump(n=>n+1)}/>
         <Button title={source?"更换视频直链":"添加视频直链"} systemImage="link" action={()=>void changeSource()}/>
         {!!source&&<Button title="切回 YouTube 播放" systemImage="play.rectangle" action={()=>{sources.current.set(v.id,"");bump(n=>n+1)}}/>}
@@ -189,9 +194,9 @@ function Viewer({video,close,request}:{video:Video,close:()=>void,request?:numbe
     </ZStack>
   </VStack>
   }
-  return Device.isMac?layout(412,580):<GeometryReader presentationDetents={resizable?[compactHeight,"large"]:["large"]}
-    presentationDragIndicator="hidden" presentationContentInteraction="resizes"
-    presentationBackgroundInteraction={{enabledUpThrough:compactHeight}}>{g=>layout(g.size.width,g.size.height)}</GeometryReader>
+  return Device.isMac?layout(412,580):<GeometryReader presentationDetents={compact?[compactHeight]:["large"]}
+    interactiveDismissDisabled={!compact} presentationDragIndicator="hidden" presentationContentInteraction="scrolls"
+    presentationBackgroundInteraction={compact?{enabledUpThrough:compactHeight}:"disabled"}>{g=>layout(g.size.width,g.size.height)}</GeometryReader>
 }
 
 // Let the sheet settle before starting chat. Keep short reversals local.
