@@ -1,6 +1,7 @@
+import {GlassDock,usePillDrag} from "./glassDock"
 import {MemberRoute} from "./memberRoute"
 import { RelatedLink } from "./related"
-import {NamespaceReader,AppEvents,DragGesture,useEffect,useMemo,useRef,Button, RoundedRectangle, ScrollView, HStack, Image, NavigationLink, Spacer, Text, VStack, ZStack, Widget, useState, useColorScheme, type VirtualNode} from "scripting"
+import {NamespaceReader,useEffect,Button, RoundedRectangle, ScrollView, HStack, Image, NavigationLink, Spacer, Text, VStack, ZStack, Widget, useState, useColorScheme, type VirtualNode} from "scripting"
 import {loadFollowed,saveFollowed} from "./data"
 import {Avatar} from "./panel"
 import type {Stream} from "./types"
@@ -16,70 +17,8 @@ export function usePalette(){
     card:dark?"#191D26" as const:"#FFFFFF" as const}
 }
 const tabs=[["首页","house.fill"],["关注","heart.fill"],["成员","person.2.fill"]]
-// Drag the stationary selected button, never the moving shape. Only release changes pages.
-function usePillDrag(index:number,count:number,cell:number,select:(i:number)=>void){
-  const [x,move]=useState<number|undefined>()
-  const commit=useRef(select)
-  commit.current=select
-  const revision=useRef(0)
-  const active=useRef(false)
-  const signature=index+"-"+count+"-"+cell
-  const current=useRef(signature)
-  current.current=signature
-  function settle(){
-    active.current=false
-    revision.current++
-    move(undefined)
-  }
-  useEffect(()=>{
-    if(active.current)settle()
-    const scene=AppEvents?.scenePhase
-    const cancel=(phase:string)=>{if(phase!=="active"&&active.current)settle()}
-    scene?.addListener(cancel)
-    return ()=>scene?.removeListener(cancel)
-  },[signature])
-  const gesture=useMemo(()=>{
-    const position=(dx:number)=>Math.max(0,Math.min((count-1)*cell,index*cell+dx))
-    return DragGesture({minDistance:3,coordinateSpace:"global"})
-      .onChanged(({translation})=>{
-        if(current.current!==signature)return
-        if(!active.current&&Math.abs(translation.width)<Math.abs(translation.height))return
-        active.current=true
-        move(position(translation.width))
-      })
-      .onEnded(({translation})=>{
-        if(!active.current||current.current!==signature)return
-        const target=Math.round(position(translation.width)/cell)
-        settle()
-        if(target!==index&&Math.abs(translation.height)<72)commit.current(target)
-      })
-  },[signature])
-  // The animation key stays fixed during tracking, including direction changes.
-  const offset=x??index*cell
-  return {gesture,offset,preview:Math.round(offset/cell),dragging:x!==undefined,
-    snap:{animation:Animation.easeOut?.(.15)??Animation.snappy({duration:.15}),value:index+":"+revision.current}}
-}
-
 export function Dock({tab,select,compact,width}:{width:number,compact:boolean,tab:number,select:(i:number)=>void}){
-  const cell=Math.floor(width/tabs.length),height=compact?48:57
-  const drag=usePillDrag(tab,tabs.length,cell,select)
-  const pill=Math.min(82,Math.round(cell*.78)),inset=(cell-pill)/2
-  // Only move the highlight. Keep the material and all hit targets stationary.
-  return <ZStack alignment="leading" frame={{width:cell*tabs.length,height}} background={glass?"clear":"regularMaterial"} clipShape="capsule" glassEffect={glass}>
-    <RoundedRectangle cornerRadius={height/2} fill="#85858D" opacity={drag.dragging?.24:.16} frame={{width:pill,height:height-(drag.dragging?6:10)}}
-      offset={{x:drag.offset+inset,y:0}} animation={drag.snap} allowsHitTesting={false}/>
-    <HStack spacing={0}>
-      {tabs.map(([label,icon],i)=><Button key={label} buttonStyle="plain" accessibilityLabel={label} highPriorityGesture={tab===i?drag.gesture:undefined} action={()=>select(i)} contentShape="rect">
-        <ZStack contentShape="rect" frame={{width:cell,height}}>
-          <RoundedRectangle cornerRadius={0} fill="#FFFFFF04" frame={{width:cell,height}}/>
-          <VStack spacing={2}>
-            <Image systemName={icon} font={19} foregroundStyle={drag.preview===i?"#007AFF":"label"}/>
-            {!compact && <Text font={11} fontWeight="semibold" foregroundStyle={drag.preview===i?"#007AFF":"label"}>{label}</Text>}
-          </VStack>
-        </ZStack>
-      </Button>)}
-    </HStack>
-  </ZStack>
+  return <GlassDock width={width} items={tabs} tab={tab} select={select} compact={compact} accent="#007AFF"/>
 }
 // Keep list and menu thumbnails small. Only wide cards request a larger image.
 export function VideoCover({id,url}:{id:string,url:string}){

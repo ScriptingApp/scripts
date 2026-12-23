@@ -1,3 +1,4 @@
+import {GlassDock} from "./glassDock"
 import {ZoomButton} from "./zoom"
 import {MusicRank} from "./musicRank"
 import {MusicTrend,cachedAudience,listeners} from "./musicTrend"
@@ -6,11 +7,10 @@ import {ChannelInfo} from "./channelInfo"
 import {Artwork,musicRed as accent,playerBase,PlatformRow,useMusicBrowser,segmentWidth,dockWidth} from "./musicUI"
 import {ReleasePlayer,Performer,leadTrack} from "./playback"
 import {artistKey,thumbnail,annualID,sources,feed,parseChart,recommend,ordered,type Chart} from "./charts"
-import {AppEvents,DragGesture,GeometryReader,Menu,Button,Divider,HStack,VStack,ZStack,Image,Text,ScrollView,LazyVStack,Spacer,TextField,ProgressView,RoundedRectangle,Navigation,Script,fetch,useState,useRef,useMemo,useEffect} from "scripting"
+import {DragGesture,GeometryReader,Menu,Button,Divider,HStack,VStack,ZStack,Image,Text,ScrollView,LazyVStack,Spacer,TextField,ProgressView,RoundedRectangle,Navigation,Script,fetch,useState,useRef,useMemo,useEffect} from "scripting"
 import {releaseLinks,byRelease,openPlayer,albumRef,lookup,album,biography,discography,library,candidate,searchArtist,validSong,roster,rosterURL,officialSong,type Member,catalogue,pageURL,release,services,type Song,type Info} from "./catalogue"
 
 type Page={songs:Song[],next:boolean,page:number,at:number,bio?:ReturnType<typeof biography>}
-const glass=parseInt(Device.systemVersion,10)>=26
 const tabs=["主页","艺人","资料库","搜索"]
 const icons=["house.fill","person.2.fill","square.stack.fill","magnifyingglass"]
 const key=(k:string)=>"hm_v1_"+k
@@ -129,70 +129,12 @@ async function retrieve(s:Song){
   return data
 }
 
-// Drag the stationary selected button, never the moving shape. Only release changes pages.
-function usePillDrag(index:number,count:number,cell:number,select:(i:number)=>void){
-  const [x,move]=useState<number|undefined>()
-  const commit=useRef(select)
-  commit.current=select
-  const revision=useRef(0)
-  const active=useRef(false)
-  const signature=index+"-"+count+"-"+cell
-  const current=useRef(signature)
-  current.current=signature
-  function settle(){
-    active.current=false
-    revision.current++
-    move(undefined)
-  }
-  useEffect(()=>{
-    if(active.current)settle()
-    const scene=AppEvents?.scenePhase
-    const cancel=(phase:string)=>{if(phase!=="active"&&active.current)settle()}
-    scene?.addListener(cancel)
-    return ()=>scene?.removeListener(cancel)
-  },[signature])
-  const gesture=useMemo(()=>{
-    const position=(dx:number)=>Math.max(0,Math.min((count-1)*cell,index*cell+dx))
-    return DragGesture({minDistance:3,coordinateSpace:"global"})
-      .onChanged(({translation})=>{
-        if(current.current!==signature)return
-        if(!active.current&&Math.abs(translation.width)<Math.abs(translation.height))return
-        active.current=true
-        move(position(translation.width))
-      })
-      .onEnded(({translation})=>{
-        if(!active.current||current.current!==signature)return
-        const target=Math.round(position(translation.width)/cell)
-        settle()
-        if(target!==index&&Math.abs(translation.height)<72)commit.current(target)
-      })
-  },[signature])
-  // The animation key stays fixed during tracking, including direction changes.
-  const offset=x??index*cell
-  return {gesture,offset,preview:Math.round(offset/cell),dragging:x!==undefined,
-    snap:{animation:Animation.easeOut?.(.15)??Animation.snappy({duration:.15}),value:index+":"+revision.current}}
-}
-
+const dockItems=tabs.map((label,i)=>[label,icons[i]])
 function MusicDock({w,tab,go}:{w:number,tab:number,go:(i:number)=>void}){
-    const cell=(dockWidth(w)-8)/4
-    const drag=usePillDrag(tab,tabs.length,cell,go)
-    const pill=Math.min(82,Math.round(cell*.78)),inset=(cell-pill)/2
-    return <VStack padding={{horizontal:12,bottom:8}}>
-      <ZStack alignment="leading" padding={4} frame={{width:cell*4+8}} background={glass?"clear":"regularMaterial"} glassEffect={glass} clipShape="capsule">
-        <RoundedRectangle cornerRadius={25} frame={{width:pill,height:drag.dragging?51:47}} fill="#808080" opacity={drag.dragging?.24:.16}
-          offset={{x:drag.offset+inset,y:0}} animation={drag.snap} allowsHitTesting={false}/>
-        <HStack spacing={0}>
-          {[0,1,2,3].map(i=><Button key={i} buttonStyle="plain" accessibilityLabel={tabs[i]} highPriorityGesture={tab===i?drag.gesture:undefined} action={()=>go(i)}>
-            <ZStack frame={{width:cell,height:49}} contentShape="rect">
-              <VStack spacing={2} foregroundStyle={drag.preview===i?accent:"label"}>
-                <Image systemName={icons[i]} font={19}/><Text font={11} fontWeight="semibold">{tabs[i]}</Text>
-              </VStack>
-            </ZStack>
-          </Button>)}
-        </HStack>
-      </ZStack>
-    </VStack>
-  }
+  return <VStack padding={{horizontal:12,bottom:8}}>
+    <GlassDock width={dockWidth(w)} items={dockItems} tab={tab} select={go} accent={accent}/>
+  </VStack>
+}
 
 import {OrgMenu} from "./orgMenu"
 function App({width:w,height:h,top=0,bottom=0}:{width:number,height:number,top?:number,bottom?:number}){
