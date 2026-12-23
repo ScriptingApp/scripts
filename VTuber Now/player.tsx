@@ -139,6 +139,11 @@ function Viewer({video,close,request}:{video:Video,close:()=>void,request?:numbe
   // Offer one height at a time and only change it on explicit actions.
   const [compact,resize]=useState(false)
   const compactHeight=322
+  // Animate the explicit target only. Geometry changes during the slide must
+  // not restart the transition or move the player a second time.
+  const slide={animation:Animation.snappy({duration:0.32,extraBounce:0}),value:compact}
+  const fadePanel={animation:Animation.easeOut(0.22),value:compact}
+  const panelTravel=10
   const handled=useRef(request)
   useEffect(()=>{
     if(handled.current===request)return
@@ -153,7 +158,7 @@ function Viewer({video,close,request}:{video:Video,close:()=>void,request?:numbe
       simultaneousGesture={Device.isMac?undefined:DragGesture({minDistance:12,coordinateSpace:"local"})
         .onEnded(({startLocation,translation})=>{
           // Leave vertical scrolling in chat and related lists alone.
-          if(!compact&&startLocation.y>videoHeight+50)return
+          if(startLocation.y>videoHeight+50)return
           const {width:dx,height:dy}=translation
           if(Math.abs(dy)<42||Math.abs(dy)<Math.abs(dx)*1.4)return
           if(compact?dy<0:dy>0)resize(!compact)
@@ -183,19 +188,21 @@ function Viewer({video,close,request}:{video:Video,close:()=>void,request?:numbe
     </HStack>
     <ZStack frame={{maxWidth:"infinity",maxHeight:"infinity"}} clipped>
       <Text font={14} fontWeight="semibold" lineLimit={1} padding={{horizontal:14}}
-        opacity={Math.max(0,1-progress*4)} accessibilityHidden={progress>=.25} allowsHitTesting={false}>{v.title}</Text>
+        opacity={compact?1:0} offset={{x:0,y:compact?0:-panelTravel}} animation={fadePanel}
+        accessibilityHidden={!compact} allowsHitTesting={false}>{v.title}</Text>
     <VStack spacing={0} frame={{maxWidth:"infinity",maxHeight:"infinity"}} clipped
-      opacity={Math.max(0,(progress-.25)/.75)} accessibilityHidden={progress<.5} allowsHitTesting={progress>=.5}>
+      opacity={compact?0:1} offset={{x:0,y:compact?panelTravel:0}} animation={fadePanel}
+      accessibilityHidden={compact||progress<.5} allowsHitTesting={!compact&&progress>=.5}>
     <PlaybackContext.Provider value={{play:go}}><NavigationStack key={v.id+(profile?":profile":":links")}>
       {profile?<MemberRoute {...profile}/>:(v.isLive===true||v.type==="live")&&videoTarget(v)?
-        <LivePanel key={v.id} v={v} expanded={progress>=.5} go={go}/>:<Links key={v.id} v={v} clip={clip} go={go}/>}
+        <LivePanel key={v.id} v={v} expanded={!compact&&progress>=.5} go={go}/>:<Links key={v.id} v={v} clip={clip} go={go}/>}
     </NavigationStack></PlaybackContext.Provider>
     </VStack>
     </ZStack>
   </VStack>
   }
   return Device.isMac?layout(412,580):<GeometryReader presentationDetents={compact?[compactHeight]:["large"]}
-    interactiveDismissDisabled={!compact} presentationDragIndicator="hidden" presentationContentInteraction="scrolls"
+    interactiveDismissDisabled={!compact} presentationDragIndicator="hidden" presentationContentInteraction="scrolls" animation={slide}
     presentationBackgroundInteraction={compact?{enabledUpThrough:compactHeight}:"disabled"}>{g=>layout(g.size.width,g.size.height)}</GeometryReader>
 }
 
