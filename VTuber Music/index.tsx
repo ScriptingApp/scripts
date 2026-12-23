@@ -1,3 +1,4 @@
+import {memberTheme} from "./oshi"
 import {GlassDock} from "./glassDock"
 import {ZoomButton} from "./zoom"
 import {MusicRank} from "./musicRank"
@@ -642,10 +643,12 @@ function App({width:w,height:h,top=0,bottom=0}:{width:number,height:number,top?:
     const name=m.alias||m.name,first=list[0],size=Math.min(w,430)
     const works=byRelease(list.filter(s=>(filter==="全部"||filter===s.kind)&&match(s)),earliest)
     return <VStack spacing={12} foregroundStyle={bgInk}>
-      <Performer key={m.url} channel={page?.bio?.channel} header={who=>(<VStack spacing={4}>
+      <Performer key={m.url} channel={page?.bio?.channel} header={who=>{
+        const theme=memberTheme("Hololive",who?.id||"",false,m.name,m.alias,who?.name)
+        return <VStack spacing={4}>
       <ZStack frame={{width:w,height:262}} clipped>
         <Image imageUrl={who?.photo||m.avatar} resizable scaleToFill frame={{width:w,height:262}} clipped blur={14}/>
-        <VStack frame={{width:w,height:262}} background={{colors:[bg,"rgba(255,255,255,0.72)","rgba(255,255,255,0.82)",bg],startPoint:"top",endPoint:"bottom"}}/>
+        <VStack frame={{width:w,height:262}} background={{colors:[theme.soft,theme.wash,"rgba(255,255,255,0.82)",bg],startPoint:"top",endPoint:"bottom"}}/>
         <VStack spacing={12} padding={{horizontal:18,top:44}}>
           <HStack spacing={14}>
             {artwork(who?.photo||m.avatar,82,82,8)}
@@ -655,7 +658,7 @@ function App({width:w,height:h,top=0,bottom=0}:{width:number,height:number,top?:
             </VStack>
           </HStack>
           <Button buttonStyle="plain" accessibilityLabel="收藏艺人" action={()=>star(m)}>
-            <HStack spacing={8} frame={{width:w-36,height:44}} background="rgba(0,0,0,0.06)" clipShape={{type:"rect",cornerRadius:10}} contentShape="rect">
+            <HStack spacing={8} frame={{width:w-36,height:44}} background={mystar?theme.soft:theme.color} foregroundStyle={mystar?theme.ink:theme.onColor} clipShape={{type:"rect",cornerRadius:10}} contentShape="rect">
               <Image systemName={mystar?"heart.fill":"heart"}/><Text font={15} fontWeight="semibold">{mystar?"已收藏":"收藏艺人"}</Text>
             </HStack>
           </Button>
@@ -672,8 +675,8 @@ function App({width:w,height:h,top=0,bottom=0}:{width:number,height:number,top?:
         <Text foregroundStyle={light} multilineTextAlignment="center">{join(page?.bio?.unit,page?.bio?.debut,page?.bio?.fans)}</Text>
         {who&&<ChannelInfo key={who.id} id={who.id} initial={{id:who.id,twitter:page?.bio?.twitter}}/>}
       </VStack>}
-      <VStack padding={{horizontal:18}}><MusicTrend key={m.url} name={m.name} alias={m.alias} org="Hololive"/></VStack>
-      </VStack>)} popular={music.popular} artist={m.name} alias={m.alias} access={music.access} connect={music.setup} search={performances} open={singer=>music.push({kind:"channel",singer})}/>
+      <VStack padding={{horizontal:18}}><MusicTrend id={who?.id} key={m.url} name={m.name} alias={m.alias} org="Hololive"/></VStack>
+      </VStack>}} popular={music.popular} artist={m.name} alias={m.alias} access={music.access} connect={music.setup} search={performances} open={singer=>music.push({kind:"channel",singer})}/>
 
       {first&&<HStack padding={{horizontal:18}}>
         <HStack spacing={10} padding={10} background="rgba(0,0,0,0.04)" clipShape={{type:"rect",cornerRadius:18}}>

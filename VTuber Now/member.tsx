@@ -1,4 +1,6 @@
-import {Image,Text,Button,ScrollView,Spacer,HStack,VStack,ZStack,SVG,Widget,useMemo,useState} from "scripting"
+import {getOrg} from "./org"
+import {memberTheme} from "./oshi"
+import {Image,Text,Button,ScrollView,Spacer,HStack,VStack,ZStack,SVG,Widget,useColorScheme,useMemo,useState} from "scripting"
 import {channelID,directory} from "./people"
 import {memberChannel,profileFor,loadFollowed,saveFollowed,isFollowed,type IdolProfile} from "./data"
 import {channelURL,cachedStreams} from "./feed"
@@ -34,15 +36,17 @@ export function Portrait({p,size,live=false}:{p:IdolProfile,size:number,live?:bo
     </ZStack>
   </ZStack>
 }
-export function MemberBanner({p,status}:{p:IdolProfile,status:string}){
-  return <ZStack frame={{maxWidth:"infinity",height:142}} background={{colors:["#101D41","#203E84",p.color as any],startPoint:{x:0,y:0.25},endPoint:{x:1,y:1}}} clipShape={{type:"rect",cornerRadius:22,style:"continuous"}}>
-    <SVG code={orbit} resizable frame={{maxWidth:"infinity",height:142}}/>
+export function MemberBanner({p,status,theme:given}:{theme?:ReturnType<typeof memberTheme>,p:IdolProfile,status:string}){
+  const dark=useColorScheme()==="dark"
+  const theme=given??memberTheme(getOrg(),memberChannel(p.name)?.id||"",dark,p.name)
+  return <ZStack frame={{maxWidth:"infinity",height:142}} background={{colors:[theme.wash,theme.soft],startPoint:{x:0,y:0.25},endPoint:{x:1,y:1}}} clipShape={{type:"rect",cornerRadius:22,style:"continuous"}}>
+    <SVG code={orbit.replace(/#[A-F0-9]{6}/g,theme.color)} resizable frame={{maxWidth:"infinity",height:142}}/>
     <HStack spacing={14} padding={{horizontal:18}}>
-      <Portrait p={p} size={72}/>
+      <ZStack background={theme.color} clipShape="circle" padding={2}><Portrait p={{...p,color:theme.color}} size={72}/></ZStack>
       <VStack alignment="leading" spacing={5} frame={{maxWidth:"infinity",alignment:"leading"}}>
-        <Text font={12} foregroundStyle="#BFEFFF" fontWeight="semibold" lineLimit={1}>{p.group}</Text>
-        <Text font={21} fontWeight="heavy" foregroundStyle="white" lineLimit={2}>{p.name}</Text>
-        <Text font={12} foregroundStyle="white" lineLimit={1}>{status}</Text>
+        <Text font={12} foregroundStyle={theme.ink} fontWeight="semibold" lineLimit={1}>{p.group}</Text>
+        <Text font={21} fontWeight="heavy" foregroundStyle="label" lineLimit={2}>{p.name}</Text>
+        <Text font={12} foregroundStyle="label" lineLimit={1}>{status}</Text>
       </VStack>
     </HStack>
   </ZStack>
@@ -75,18 +79,19 @@ export function IdolPage({ name, channelId, avatar, onChanged }: { name: string;
     onChanged?.()
   }
   const palette=usePalette()
+  const theme=memberTheme(getOrg(),id||"",useColorScheme()==="dark",name,channel?.name,profile.name)
   const [more,setMore]=useState(false)
   return <ScrollView sheet={viewer.sheet} toolbarVisibility={{visibility:"visible",bars:["navigationBar"]}} navigationTitle={name} navigationBarTitleDisplayMode="inline" background={palette.surface}>
     <VStack spacing={10} padding={{top:12,bottom:28}}>
       <VStack spacing={10} padding={{horizontal:12}}>
-        <MemberBanner p={profile} status={current?(current.isLive?"●  正在直播":current.day+"  "+current.time+" 开播"):"本频道暂无直播安排"}/>
+        <MemberBanner theme={theme} p={profile} status={current?(current.isLive?"●  正在直播":current.day+"  "+current.time+" 开播"):"本频道暂无直播安排"}/>
         <VStack animation={{animation:Animation.snappy({duration:0.2}),value:more}} spacing={12} padding={14} background={palette.card} clipShape={{type:"rect",cornerRadius:18}}>
           {!!profile.bio&&(!more||!id)&&<Text font={14} foregroundStyle="secondaryLabel" multilineTextAlignment="leading" frame={{maxWidth:"infinity",alignment:"leading"}}>{profile.bio}</Text>}
           <HStack spacing={4}>
             <Button buttonStyle="plain" action={toggle}>
-              <HStack animation={{animation:Animation.snappy({duration:0.22,extraBounce:0.12}),value:following}} spacing={5} frame={{width:98,height:44}} background={following?"#FB376018":"#2677F6"} clipShape="capsule">
-                <Image systemName={following?"heart.fill":"heart"} contentTransition="symbolEffectReplace" scaleEffect={following?1.13:1} foregroundStyle={following?"#F1355B":"white"}/>
-                <Text font={14} fontWeight="semibold" lineLimit={1} minScaleFactor={.85} foregroundStyle={following?"label":"white"}>{following?"已关注":"关注"}</Text>
+              <HStack animation={{animation:Animation.snappy({duration:0.22,extraBounce:0.12}),value:following}} spacing={5} frame={{width:98,height:44}} background={following?theme.soft:theme.color} clipShape="capsule">
+                <Image systemName={following?"heart.fill":"heart"} contentTransition="symbolEffectReplace" scaleEffect={following?1.13:1} foregroundStyle={following?theme.ink:theme.onColor}/>
+                <Text font={14} fontWeight="semibold" lineLimit={1} minScaleFactor={.85} foregroundStyle={following?theme.ink:theme.onColor}>{following?"已关注":"关注"}</Text>
               </HStack>
             </Button>
             <Spacer minLength={0}/>

@@ -1,4 +1,5 @@
-import {memberColor} from "./oshi"
+import {useColorScheme} from "scripting"
+import {memberTheme,memberColor} from "./oshi"
 import {WorkCover,WorksBoard,LiveBoard,byAudience} from "./discovery"
 import {Board,savedMetric,type Entry} from "./ranking"
 import {loadChannel} from "./channelInfo"
@@ -248,9 +249,10 @@ const topics:Record<string,RegExp>={
 
 function StreamDetail({ stream, width, onFollowChanged }: { stream: Stream; width:number; onFollowChanged?: () => void }) {
   const viewer=useVideoSheet()
+  const theme=memberTheme(getOrg(),stream.channel||memberChannel(stream.talent)?.id||"",useColorScheme()==="dark",stream.talent)
   const clipsURL = `https://holo-clips.com/watch/${stream.id}`
   return (
-    <ScrollView sheet={viewer.sheet} toolbarVisibility={{visibility:"visible",bars:["navigationBar"]}} navigationTitle={stream.talent} navigationBarTitleDisplayMode="inline" background="systemGroupedBackground">
+    <ScrollView sheet={viewer.sheet} toolbarVisibility={{visibility:"visible",bars:["navigationBar"]}} navigationTitle={stream.talent} navigationBarTitleDisplayMode="inline" background={theme.wash}>
       <VStack spacing={20} padding={{ bottom: 36 }}>
         <Button buttonStyle="plain" action={()=>{viewer.watch(stream)}}>
           <ZStack alignment="bottomTrailing" background="#13223F">
@@ -267,17 +269,17 @@ function StreamDetail({ stream, width, onFollowChanged }: { stream: Stream; widt
                 <Text font={18} fontWeight="bold" foregroundStyle="label">{stream.talent}</Text>
                 <Text font={13} foregroundStyle="secondaryLabel">成员主页 · 关注 · 频道会员</Text>
               </VStack>
-              <Image systemName="chevron.right" font={14} foregroundStyle="secondaryLabel" />
+              <Image systemName="chevron.right" font={14} foregroundStyle={theme.ink} />
             </HStack>
           </NavigationLink>
           <Button action={() => { viewer.watch(stream) }} buttonStyle="plain" frame={{ maxWidth: "infinity" }}>
-            <HStack spacing={9} frame={{width:Math.min(width-36,440),height:50}} contentShape="rect" background={{ colors: [PINK, "#FF3D6E"], startPoint: { x: 0, y: 0 }, endPoint: { x: 1, y: 1 } }} clipShape="capsule">
-              <Image systemName="play.fill" foregroundStyle="white" font={18} />
-              <Text font={17} fontWeight="bold" foregroundStyle="white">{stream.isLive?"观看直播":"查看预告"}</Text>
+            <HStack spacing={9} frame={{width:Math.min(width-36,440),height:50}} contentShape="rect" background={theme.color} clipShape="capsule">
+              <Image systemName="play.fill" foregroundStyle={theme.onColor} font={18} />
+              <Text font={17} fontWeight="bold" foregroundStyle={theme.onColor}>{stream.isLive?"观看直播":"查看预告"}</Text>
             </HStack>
           </Button>
-          <RelatedLink video={stream}/>
-          <Button title="在 holo-clips 继续搜索" buttonStyle="plain" action={()=>{void Safari.openURL(clipsURL)}}/>
+          <RelatedLink video={stream} theme={theme}/>
+          <Button foregroundStyle={theme.ink} title="在 holo-clips 继续搜索" buttonStyle="plain" action={()=>{void Safari.openURL(clipsURL)}}/>
         </VStack>
       </VStack>
     </ScrollView>

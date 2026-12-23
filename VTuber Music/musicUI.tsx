@@ -1,3 +1,4 @@
+import {memberTheme} from "./oshi"
 import {PlayerMotion} from "./playerMotion"
 import {ZoomButton,useCoverZoom,type ZoomStart,type Box} from "./zoom"
 import {orgKey,getOrg,orgLabel} from "./org"
@@ -537,9 +538,10 @@ function Channel({a,singer}:{a:Actions,singer:Singer}){
     musicHome(round>0,singer.id,first=>{if(active)set(first)}).then(v=>{if(active)set(v)}).catch(e=>{if(active)fail(warning(e))})
     return ()=>{active=false}
   },[round,singer.id])
+  const theme=memberTheme(getOrg(),singer.id,false,singer.name,singer.alias)
   return <VStack spacing={18}>
-    <VStack spacing={12} padding={{horizontal:18}}>
-      <Cover url={singer.photo} w={94} round icon="person.fill"/>
+    <VStack spacing={12} padding={{horizontal:18,top:12}} background={{colors:[theme.wash,"#FFFFFF"],startPoint:"top",endPoint:"bottom"}}>
+      <ZStack padding={3} background={theme.color} clipShape="circle"><Cover url={singer.photo} w={94} round icon="person.fill"/></ZStack>
       <ChannelInfo key={singer.id} id={singer.id} heading={singer} share/>
     </VStack>
     {data?<Shelves data={data} a={a} singer={singer}/>:error?<Trouble message={error} retry={()=>retry(n=>n+1)}/>:<ProgressView/>}

@@ -9,7 +9,11 @@ function add(org:string,table:Record<string,string>){
   for(const [name,rgb] of Object.entries(table)){
     const color:Ink=`#${rgb}`
     if(/^UC[\w-]{22}$/.test(name))byId.set(name,color)
-    else byName.set(org+":"+key(name),color)
+    else {
+      byName.set(org+":"+key(name),color)
+      const local=name.split(/\sCh\.\s+/i)[1]
+      if(local)byName.set(org+":"+key(local),color)
+    }
   }
 }
 add("Hololive",{
@@ -615,4 +619,17 @@ export function readable(color:Ink,dark:boolean):Ink{
   const luma=channels[0]*.299+channels[1]*.587+channels[2]*.114
   const factor=dark?Math.max(0,(168-luma)/Math.max(1,255-luma)):Math.min(1,100/Math.max(1,luma))
   return `#${channels.map(c=>Math.round(dark?c+(255-c)*factor:c*factor).toString(16).padStart(2,"0")).join("")}`
+}
+
+export function memberTheme(org:string,id:string,dark:boolean,...names:(string|undefined)[]){
+  const color=memberColor(org,id,...names)
+  const rgb=[1,3,5].map(i=>parseInt(color.slice(i,i+2),16))
+  const [r,g,b]=rgb.map(v=>v/255).map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4)
+  // Pick the higher contrast foreground, including for pale yellow and white.
+  const onColor:Ink=.2126*r+.7152*g+.0722*b>.179?"#000000":"#FFFFFF"
+  function blend(base:number,amount:number):Ink{
+    return `#${rgb.map(v=>Math.round(base+(v-base)*amount).toString(16).padStart(2,"0")).join("")}`
+  }
+  const base=dark?18:255
+  return {color,onColor,wash:blend(base,.09),soft:blend(base,.22),ink:blend(dark?255:0,.45)}
 }

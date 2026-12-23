@@ -1,3 +1,4 @@
+import type {memberTheme} from "./oshi"
 import {CreditLink} from "./memberRoute"
 import {getOrg,isHolo} from "./org"
 import {dexKey,reason} from "./dexClient"
@@ -235,7 +236,7 @@ function RelatedPage({initial}:{initial:Item}){
     </VStack>
   </ScrollView>
 }
-export function RelatedLink({video,inline=false}:{video:Content|Stream,inline?:boolean}){
+export function RelatedLink({video,theme,inline=false}:{video:Content|Stream,inline?:boolean,theme?:ReturnType<typeof memberTheme>}){
   const item=asItem(video)
   if(inline)return <NavigationLink destination={<RelatedPage initial={item}/>} buttonStyle="plain" accessibilityLabel={item.clip?"查看原直播 / 视频":"关联烤肉切片"}>
     <HStack spacing={4} frame={{height:36}}>
@@ -244,11 +245,11 @@ export function RelatedLink({video,inline=false}:{video:Content|Stream,inline?:b
     </HStack>
   </NavigationLink>
   return <NavigationLink destination={<RelatedPage initial={item}/>} buttonStyle="plain">
-    <HStack spacing={6} padding={{horizontal:12,vertical:9}} frame={{maxWidth:"infinity"}} background="#3482FF13" clipShape={{type:"rect",cornerRadius:11}}>
-      <Image systemName={item.clip?"link":"captions.bubble.fill"} font={13} foregroundStyle="#3482FF"/>
-      <Text font={13} fontWeight="semibold" foregroundStyle="#3482FF">{item.clip?"查看原直播 / 视频":"关联烤肉切片"}</Text>
+    <HStack spacing={6} padding={{horizontal:12,vertical:9}} frame={{maxWidth:"infinity"}} background={theme?.soft??"#3482FF13"} clipShape={{type:"rect",cornerRadius:11}}>
+      <Image systemName={item.clip?"link":"captions.bubble.fill"} font={13} foregroundStyle={theme?.ink??"#3482FF"}/>
+      <Text font={13} fontWeight="semibold" foregroundStyle={theme?.ink??"#3482FF"}>{item.clip?"查看原直播 / 视频":"关联烤肉切片"}</Text>
       <Spacer/>
-      <Image systemName="chevron.right" font={11} foregroundStyle="#3482FF"/>
+      <Image systemName="chevron.right" font={11} foregroundStyle={theme?.ink??"#3482FF"}/>
     </HStack>
   </NavigationLink>
 }
