@@ -342,14 +342,16 @@ export function Library({kind,member,channelId,query="",rosterVersion,uploader=f
   const dex=preferDex?pages.get(kind+"|"+dexName):undefined
   const local=term?cached(baseName):undefined
   const scoped=!isHolo()||identifying||!!member&&preferDex||preferDex&&oldest
-  const activeSources=dex||local?["Holodex"]:selected
   const lists=useMemo(()=>dex?[dex.items]:local?[local.items]:scoped?[]:selected.map(n=>cached(n)?.items||[]),[dex,local,scoped,selected,kind,revision])
   const q=query.trim().toLowerCase()
   const visible=useMemo(()=>lists.map(list=>list.filter(v=>
     (!q||!!dex||(v.title+" "+v.talent+" "+(v.topic||"")).toLowerCase().includes(q))
   )),[lists,q,dex])
   const shown=useMemo(()=>interleave(visible),[visible])
-  const contributing=activeSources.filter((_,i)=>visible[i].length)
+  // Only the mixed local feed has one list per selected source. While a
+  // member archive is cold, visible is empty until its first request runs.
+  const contributing=source==="精选"&&!dex&&!local&&!scoped
+    ?selected.filter((_,i)=>visible[i]?.length):[]
   async function reload(force=false,append=false){
     const ticket=++seq.current
     setNotice("")
