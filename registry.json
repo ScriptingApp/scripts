@@ -1,13 +1,13 @@
 {
   "schemaVersion": 1,
-  "version": 33,
-  "generatedAt": "2026-12-23T20:35:27Z",
+  "version": 34,
+  "generatedAt": "2026-12-24T00:46:30Z",
   "officialUpdatedAt": "2026-12-21T16:55:12Z",
   "name": "Scripting App Scripts",
   "homepage": "https://scripting.fun",
   "discover": {
     "topic": "scripting-script",
-    "generatedAt": "2026-12-23T20:35:27Z",
+    "generatedAt": "2026-12-24T00:46:30Z",
     "count": 123
   },
   "scripts": [
