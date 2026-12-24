@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "version": 25,
-  "generatedAt": "2026-12-24T15:04:29Z",
+  "version": 26,
+  "generatedAt": "2026-12-24T20:35:41Z",
   "topic": "scripting-script",
   "source": "https://github.com/topics/scripting-script",
   "name": "Scripting App Unofficial Scripts",
@@ -225,9 +225,9 @@
       "license": "MIT",
       "trust": "unverified",
       "addedAt": "2026-12-19T18:16:43Z",
-      "updatedAt": "2026-12-24T14:29:00Z",
+      "updatedAt": "2026-12-24T16:49:21Z",
       "repoStars": 70,
-      "repoPushedAt": "2026-12-24T14:29:00Z",
+      "repoPushedAt": "2026-12-24T16:49:21Z",
       "sourceUrl": "https://github.com/BlackCCCat/Scripting-Scripts/tree/main/AI-Dashboard"
     },
     {
@@ -264,9 +264,9 @@
       "license": "MIT",
       "trust": "unverified",
       "addedAt": "2026-12-23T07:06:22Z",
-      "updatedAt": "2026-12-24T14:29:00Z",
+      "updatedAt": "2026-12-24T16:49:21Z",
       "repoStars": 70,
-      "repoPushedAt": "2026-12-24T14:29:00Z",
+      "repoPushedAt": "2026-12-24T16:49:21Z",
       "sourceUrl": "https://github.com/BlackCCCat/Scripting-Scripts/tree/main/AudioVolume"
     },
     {
@@ -304,9 +304,9 @@
       "license": "MIT",
       "trust": "unverified",
       "addedAt": "2026-12-19T18:16:43Z",
-      "updatedAt": "2026-12-24T14:29:00Z",
+      "updatedAt": "2026-12-24T16:49:21Z",
       "repoStars": 70,
-      "repoPushedAt": "2026-12-24T14:29:00Z",
+      "repoPushedAt": "2026-12-24T16:49:21Z",
       "sourceUrl": "https://github.com/BlackCCCat/Scripting-Scripts/tree/main/Awake"
     },
     {
@@ -347,9 +347,9 @@
       "license": "MIT",
       "trust": "unverified",
       "addedAt": "2026-12-19T18:16:43Z",
-      "updatedAt": "2026-12-24T14:29:00Z",
+      "updatedAt": "2026-12-24T16:49:21Z",
       "repoStars": 70,
-      "repoPushedAt": "2026-12-24T14:29:00Z",
+      "repoPushedAt": "2026-12-24T16:49:21Z",
       "sourceUrl": "https://github.com/BlackCCCat/Scripting-Scripts/tree/main/CAIS"
     },
     {
@@ -388,9 +388,9 @@
       "license": "MIT",
       "trust": "unverified",
       "addedAt": "2026-12-19T18:16:43Z",
-      "updatedAt": "2026-12-24T14:29:00Z",
+      "updatedAt": "2026-12-24T16:49:21Z",
       "repoStars": 70,
-      "repoPushedAt": "2026-12-24T14:29:00Z",
+      "repoPushedAt": "2026-12-24T16:49:21Z",
       "sourceUrl": "https://github.com/BlackCCCat/Scripting-Scripts/tree/main/Calendar-Pomodoro"
     },
     {
@@ -431,9 +431,9 @@
       "license": "MIT",
       "trust": "unverified",
       "addedAt": "2026-12-19T18:16:43Z",
-      "updatedAt": "2026-12-24T14:29:00Z",
+      "updatedAt": "2026-12-24T16:49:21Z",
       "repoStars": 70,
-      "repoPushedAt": "2026-12-24T14:29:00Z",
+      "repoPushedAt": "2026-12-24T16:49:21Z",
       "sourceUrl": "https://github.com/BlackCCCat/Scripting-Scripts/tree/main/Custom-Alarm"
     },
     {
@@ -478,9 +478,9 @@
       "license": "MIT",
       "trust": "unverified",
       "addedAt": "2026-12-19T18:16:43Z",
-      "updatedAt": "2026-12-24T14:29:00Z",
+      "updatedAt": "2026-12-24T16:49:21Z",
       "repoStars": 70,
-      "repoPushedAt": "2026-12-24T14:29:00Z",
+      "repoPushedAt": "2026-12-24T16:49:21Z",
       "contributors": [
         {
           "name": "ios151",
@@ -533,9 +533,9 @@
       "license": "MIT",
       "trust": "unverified",
       "addedAt": "2026-12-19T18:16:43Z",
-      "updatedAt": "2026-12-24T14:29:00Z",
+      "updatedAt": "2026-12-24T16:49:21Z",
       "repoStars": 70,
-      "repoPushedAt": "2026-12-24T14:29:00Z",
+      "repoPushedAt": "2026-12-24T16:49:21Z",
       "contributors": [
         {
           "name": "BlackCCCat",
@@ -578,9 +578,9 @@
       "license": "MIT",
       "trust": "unverified",
       "addedAt": "2026-12-19T18:16:43Z",
-      "updatedAt": "2026-12-24T14:29:00Z",
+      "updatedAt": "2026-12-24T16:49:21Z",
       "repoStars": 70,
-      "repoPushedAt": "2026-12-24T14:29:00Z",
+      "repoPushedAt": "2026-12-24T16:49:21Z",
       "sourceUrl": "https://github.com/BlackCCCat/Scripting-Scripts/tree/main/Fonts-Installer"
     },
     {
@@ -616,9 +616,9 @@
       "license": "MIT",
       "trust": "unverified",
       "addedAt": "2026-12-19T18:16:43Z",
-      "updatedAt": "2026-12-24T14:29:00Z",
+      "updatedAt": "2026-12-24T16:49:21Z",
       "repoStars": 70,
-      "repoPushedAt": "2026-12-24T14:29:00Z",
+      "repoPushedAt": "2026-12-24T16:49:21Z",
       "sourceUrl": "https://github.com/BlackCCCat/Scripting-Scripts/tree/main/Gas-Info"
     },
     {
@@ -641,11 +641,11 @@
         "github": "ios151",
         "url": "https://github.com/ios151"
       },
-      "version": "2.6.2",
+      "version": "2.6.3",
       "path": "Loopback",
       "repo": "BlackCCCat/Scripting-Scripts",
       "ref": "main",
-      "sha256": "59cfa87071f68d9923b079cab544553a97baf232b7c989fb32417cee883b0c72",
+      "sha256": "ae0ac82589f068b38b26421c6bdc91805f9f987bf9bce31db376a864b44cf3ad",
       "capabilities": [
         "live_activity",
         "home_screen"
@@ -666,9 +666,9 @@
       "license": "MIT",
       "trust": "unverified",
       "addedAt": "2026-12-19T18:16:43Z",
-      "updatedAt": "2026-12-24T14:29:00Z",
+      "updatedAt": "2026-12-24T16:49:21Z",
       "repoStars": 70,
-      "repoPushedAt": "2026-12-24T14:29:00Z",
+      "repoPushedAt": "2026-12-24T16:49:21Z",
       "contributors": [
         {
           "name": "BlackCCCat",
@@ -713,9 +713,9 @@
       "license": "MIT",
       "trust": "unverified",
       "addedAt": "2026-12-19T18:16:43Z",
-      "updatedAt": "2026-12-24T14:29:00Z",
+      "updatedAt": "2026-12-24T16:49:21Z",
       "repoStars": 70,
-      "repoPushedAt": "2026-12-24T14:29:00Z",
+      "repoPushedAt": "2026-12-24T16:49:21Z",
       "contributors": [
         {
           "name": "BlackCCCat",
@@ -763,9 +763,9 @@
       "license": "MIT",
       "trust": "unverified",
       "addedAt": "2026-12-19T18:16:43Z",
-      "updatedAt": "2026-12-24T14:29:00Z",
+      "updatedAt": "2026-12-24T16:49:21Z",
       "repoStars": 70,
-      "repoPushedAt": "2026-12-24T14:29:00Z",
+      "repoPushedAt": "2026-12-24T16:49:21Z",
       "sourceUrl": "https://github.com/BlackCCCat/Scripting-Scripts/tree/main/Memory-Days"
     },
     {
@@ -803,9 +803,9 @@
       "license": "MIT",
       "trust": "unverified",
       "addedAt": "2026-12-19T18:16:43Z",
-      "updatedAt": "2026-12-24T14:29:00Z",
+      "updatedAt": "2026-12-24T16:49:21Z",
       "repoStars": 70,
-      "repoPushedAt": "2026-12-24T14:29:00Z",
+      "repoPushedAt": "2026-12-24T16:49:21Z",
       "sourceUrl": "https://github.com/BlackCCCat/Scripting-Scripts/tree/main/Package-Helper"
     },
     {
@@ -845,9 +845,9 @@
       "license": "MIT",
       "trust": "unverified",
       "addedAt": "2026-12-19T18:16:43Z",
-      "updatedAt": "2026-12-24T14:29:00Z",
+      "updatedAt": "2026-12-24T16:49:21Z",
       "repoStars": 70,
-      "repoPushedAt": "2026-12-24T14:29:00Z",
+      "repoPushedAt": "2026-12-24T16:49:21Z",
       "sourceUrl": "https://github.com/BlackCCCat/Scripting-Scripts/tree/main/Password-Generator"
     },
     {
@@ -881,9 +881,9 @@
       "license": "MIT",
       "trust": "unverified",
       "addedAt": "2026-12-19T18:16:43Z",
-      "updatedAt": "2026-12-24T14:29:00Z",
+      "updatedAt": "2026-12-24T16:49:21Z",
       "repoStars": 70,
-      "repoPushedAt": "2026-12-24T14:29:00Z",
+      "repoPushedAt": "2026-12-24T16:49:21Z",
       "sourceUrl": "https://github.com/BlackCCCat/Scripting-Scripts/tree/main/PDFHelper"
     },
     {
@@ -920,9 +920,9 @@
       "license": "MIT",
       "trust": "unverified",
       "addedAt": "2026-12-19T18:16:43Z",
-      "updatedAt": "2026-12-24T14:29:00Z",
+      "updatedAt": "2026-12-24T16:49:21Z",
       "repoStars": 70,
-      "repoPushedAt": "2026-12-24T14:29:00Z",
+      "repoPushedAt": "2026-12-24T16:49:21Z",
       "sourceUrl": "https://github.com/BlackCCCat/Scripting-Scripts/tree/main/PhotoSlide"
     },
     {
@@ -957,9 +957,9 @@
       "license": "MIT",
       "trust": "unverified",
       "addedAt": "2026-12-19T18:16:43Z",
-      "updatedAt": "2026-12-24T14:29:00Z",
+      "updatedAt": "2026-12-24T16:49:21Z",
       "repoStars": 70,
-      "repoPushedAt": "2026-12-24T14:29:00Z",
+      "repoPushedAt": "2026-12-24T16:49:21Z",
       "sourceUrl": "https://github.com/BlackCCCat/Scripting-Scripts/tree/main/Regex-Tester"
     },
     {
@@ -996,9 +996,9 @@
       "license": "MIT",
       "trust": "unverified",
       "addedAt": "2026-12-19T18:16:43Z",
-      "updatedAt": "2026-12-24T14:29:00Z",
+      "updatedAt": "2026-12-24T16:49:21Z",
       "repoStars": 70,
-      "repoPushedAt": "2026-12-24T14:29:00Z",
+      "repoPushedAt": "2026-12-24T16:49:21Z",
       "sourceUrl": "https://github.com/BlackCCCat/Scripting-Scripts/tree/main/Rime-Wanxiang-Updater"
     },
     {
@@ -1035,9 +1035,9 @@
       "license": "MIT",
       "trust": "unverified",
       "addedAt": "2026-12-19T18:16:43Z",
-      "updatedAt": "2026-12-24T14:29:00Z",
+      "updatedAt": "2026-12-24T16:49:21Z",
       "repoStars": 70,
-      "repoPushedAt": "2026-12-24T14:29:00Z",
+      "repoPushedAt": "2026-12-24T16:49:21Z",
       "sourceUrl": "https://github.com/BlackCCCat/Scripting-Scripts/tree/main/Scripting-Rime-Keyboard"
     },
     {
@@ -1076,9 +1076,9 @@
       "license": "MIT",
       "trust": "unverified",
       "addedAt": "2026-12-19T18:16:43Z",
-      "updatedAt": "2026-12-24T14:29:00Z",
+      "updatedAt": "2026-12-24T16:49:21Z",
       "repoStars": 70,
-      "repoPushedAt": "2026-12-24T14:29:00Z",
+      "repoPushedAt": "2026-12-24T16:49:21Z",
       "sourceUrl": "https://github.com/BlackCCCat/Scripting-Scripts/tree/main/ScriptingPort"
     },
     {
@@ -1118,9 +1118,9 @@
       "license": "MIT",
       "trust": "unverified",
       "addedAt": "2026-12-19T18:16:43Z",
-      "updatedAt": "2026-12-24T14:29:00Z",
+      "updatedAt": "2026-12-24T16:49:21Z",
       "repoStars": 70,
-      "repoPushedAt": "2026-12-24T14:29:00Z",
+      "repoPushedAt": "2026-12-24T16:49:21Z",
       "sourceUrl": "https://github.com/BlackCCCat/Scripting-Scripts/tree/main/Sleep-Tracker"
     },
     {
@@ -1158,9 +1158,9 @@
       "license": "MIT",
       "trust": "unverified",
       "addedAt": "2026-12-19T18:16:43Z",
-      "updatedAt": "2026-12-24T14:29:00Z",
+      "updatedAt": "2026-12-24T16:49:21Z",
       "repoStars": 70,
-      "repoPushedAt": "2026-12-24T14:29:00Z",
+      "repoPushedAt": "2026-12-24T16:49:21Z",
       "sourceUrl": "https://github.com/BlackCCCat/Scripting-Scripts/tree/main/Surge-Module-Manager"
     },
     {
@@ -1196,9 +1196,9 @@
       "license": "MIT",
       "trust": "unverified",
       "addedAt": "2026-12-19T18:16:43Z",
-      "updatedAt": "2026-12-24T14:29:00Z",
+      "updatedAt": "2026-12-24T16:49:21Z",
       "repoStars": 70,
-      "repoPushedAt": "2026-12-24T14:29:00Z",
+      "repoPushedAt": "2026-12-24T16:49:21Z",
       "sourceUrl": "https://github.com/BlackCCCat/Scripting-Scripts/tree/main/SysInfo"
     },
     {
@@ -1238,9 +1238,9 @@
       "license": "MIT",
       "trust": "unverified",
       "addedAt": "2026-12-19T18:16:43Z",
-      "updatedAt": "2026-12-24T14:29:00Z",
+      "updatedAt": "2026-12-24T16:49:21Z",
       "repoStars": 70,
-      "repoPushedAt": "2026-12-24T14:29:00Z",
+      "repoPushedAt": "2026-12-24T16:49:21Z",
       "sourceUrl": "https://github.com/BlackCCCat/Scripting-Scripts/tree/main/TG-Stickers-Keyboard"
     },
     {
@@ -1280,9 +1280,9 @@
       "license": "MIT",
       "trust": "unverified",
       "addedAt": "2026-12-19T18:16:43Z",
-      "updatedAt": "2026-12-24T14:29:00Z",
+      "updatedAt": "2026-12-24T16:49:21Z",
       "repoStars": 70,
-      "repoPushedAt": "2026-12-24T14:29:00Z",
+      "repoPushedAt": "2026-12-24T16:49:21Z",
       "sourceUrl": "https://github.com/BlackCCCat/Scripting-Scripts/tree/main/Translator"
     },
     {
@@ -1329,9 +1329,9 @@
       "license": "MIT",
       "trust": "unverified",
       "addedAt": "2026-12-19T18:16:43Z",
-      "updatedAt": "2026-12-24T14:29:00Z",
+      "updatedAt": "2026-12-24T16:49:21Z",
       "repoStars": 70,
-      "repoPushedAt": "2026-12-24T14:29:00Z",
+      "repoPushedAt": "2026-12-24T16:49:21Z",
       "contributors": [
         {
           "name": "ios151",
@@ -1380,9 +1380,9 @@
       "license": "MIT",
       "trust": "unverified",
       "addedAt": "2026-12-19T18:16:43Z",
-      "updatedAt": "2026-12-24T14:29:00Z",
+      "updatedAt": "2026-12-24T16:49:21Z",
       "repoStars": 70,
-      "repoPushedAt": "2026-12-24T14:29:00Z",
+      "repoPushedAt": "2026-12-24T16:49:21Z",
       "sourceUrl": "https://github.com/BlackCCCat/Scripting-Scripts/tree/main/Workbuddy2API"
     },
     {
@@ -1420,9 +1420,9 @@
       "license": "MIT",
       "trust": "unverified",
       "addedAt": "2026-12-19T18:16:43Z",
-      "updatedAt": "2026-12-24T14:29:00Z",
+      "updatedAt": "2026-12-24T16:49:21Z",
       "repoStars": 70,
-      "repoPushedAt": "2026-12-24T14:29:00Z",
+      "repoPushedAt": "2026-12-24T16:49:21Z",
       "sourceUrl": "https://github.com/BlackCCCat/Scripting-Scripts/tree/main/ZDict"
     },
     {
@@ -4076,6 +4076,272 @@
       "sourceUrl": "https://github.com/tourist723/VPlayer"
     },
     {
+      "slug": "cloudflare",
+      "name": "Cloudflare",
+      "localizedNames": {
+        "en": "Cloudflare",
+        "ja": "Cloudflare",
+        "zh": "Cloudflare"
+      },
+      "summary": {
+        "en": "Manage Cloudflare zones, security events, global traffic distribution, zone operations, Workers, Pages, KV, R2, D1, routes, secrets, Tunnels, DNS, WAF and Rules via Cloudflare API.",
+        "zh": "通过 Cloudflare API 管理域名、安全事件、全球流量分布、运维开关、Workers、Pages、KV、R2、D1、路由、Secrets、Tunnel、DNS、WAF 与规则引擎。"
+      },
+      "icon": {
+        "symbol": "cloud.fill",
+        "color": "rgba(246, 130, 31, 1)"
+      },
+      "author": {
+        "name": "dookcss",
+        "github": "dookcss",
+        "url": "https://github.com/dookcss"
+      },
+      "version": "2.9.5",
+      "path": "scripts/cloudflare",
+      "repo": "dookcss/scripting",
+      "ref": "main",
+      "sha256": "d0991d8b657cc40737530f9d11232e66eb89c4ac7fdd8d8339a39f3fb9aa9278",
+      "capabilities": [
+        "widget",
+        "app_intents",
+        "home_screen"
+      ],
+      "permissions": [],
+      "tags": [
+        "cloudflare",
+        "devops"
+      ],
+      "license": "MIT",
+      "trust": "unverified",
+      "addedAt": "2026-12-24T20:35:41Z",
+      "updatedAt": "2026-12-24T15:52:15Z",
+      "repoStars": 2,
+      "repoPushedAt": "2026-12-24T15:52:15Z",
+      "sourceUrl": "https://github.com/dookcss/scripting/tree/main/scripts/cloudflare"
+    },
+    {
+      "slug": "hongguo",
+      "name": "Hongguo",
+      "localizedNames": {
+        "ja": "紅果",
+        "en": "Hongguo",
+        "zh": "红果",
+        "de": "Hongguo",
+        "es": "Hongguo",
+        "pt": "Hongguo",
+        "fr": "Hongguo",
+        "ru": "Hongguo",
+        "it": "Hongguo"
+      },
+      "summary": {
+        "ja": "紅果ショートドラマの閲覧と再生：おすすめ、ランキング、カテゴリ、検索、3行横スクロール話数選択、自動連続再生、内蔵再生と有料話ローカル復号、キャッシュ管理に対応。",
+        "en": "Browse and play Hongguo short dramas: home, rankings, categories with tag filters, search, 3-row paginated episode selection, auto-play next episode, inline playback with paid-episode local decryption, and cache management.",
+        "zh": "红果短剧浏览与播放：首页推荐、热播榜单、分类浏览与标签筛选、关键词搜索，选集三行横向翻页，支持连播自动切集、播放历史记忆与续播、内嵌播放与付费集本地解密，自带缓存管理。",
+        "de": "Hongguo-Kurzdramen durchsuchen und abspielen: Empfehlungen, Ranglisten, Kategorien, Suche, 3-zeilige seitenweise Episodenauswahl, automatisches Weiterspielen, Wiedergabe mit lokaler Bezahlfolgen-Entschlüsselung und Cache-Verwaltung.",
+        "es": "Explora y reproduce cortos de Hongguo: recomendaciones, rankings, categorías, búsqueda, selección de episodios paginada en 3 filas, reproducción continua automática, reproducción con descifrado local y gestión de caché.",
+        "pt": "Explore e assista curtas da Hongguo: recomendações, rankings, categorias, busca, seleção de episódios paginada em 3 linhas, reprodução contínua automática, reprodução com descriptografia local e gerenciamento de cache.",
+        "fr": "Parcourez et lisez les dramas courts Hongguo : recommandations, classements, catégories, recherche, sélection d'épisodes paginée sur 3 lignes, lecture automatique de l'épisode suivant, lecture avec déchiffrement local et gestion du cache.",
+        "ru": "Просмотр и воспроизведение коротких драм Hongguo: рекомендации, рейтинги, категории, поиск, 3-строчный постраничный выбор серий, автовоспроизведение следующей серии, воспроизведение с локальной расшифровкой и управление кешем.",
+        "it": "Esplora e riproduci i corti di Hongguo: consigli, classifiche, categorie, ricerca, selezione episodi impaginata su 3 righe, riproduzione automatica episodio successivo, riproduzione con decrittazione locale e gestione della cache."
+      },
+      "icon": {
+        "symbol": "play.rectangle.fill",
+        "color": "rgba(238, 92, 98,1)"
+      },
+      "author": {
+        "name": "dookcss",
+        "github": "dookcss",
+        "url": "https://github.com/dookcss"
+      },
+      "version": "0.9.9",
+      "path": "scripts/hongguo",
+      "repo": "dookcss/scripting",
+      "ref": "main",
+      "sha256": "bcf2b80feef667966189ffc2456c245dd7d44ed3e5e77f4505f3edf11b437643",
+      "capabilities": [],
+      "permissions": [],
+      "tags": [
+        "video",
+        "drama"
+      ],
+      "license": "MIT",
+      "trust": "unverified",
+      "addedAt": "2026-12-24T20:35:41Z",
+      "updatedAt": "2026-12-24T15:52:15Z",
+      "repoStars": 2,
+      "repoPushedAt": "2026-12-24T15:52:15Z",
+      "sourceUrl": "https://github.com/dookcss/scripting/tree/main/scripts/hongguo"
+    },
+    {
+      "slug": "kuw",
+      "name": "KuGou Concept",
+      "localizedNames": {
+        "en": "KuGou Concept",
+        "zh": "酷狗概念版",
+        "ja": "Kugou コンセプト"
+      },
+      "summary": {
+        "ja": "Kugou コンセプト — 曲検索、オンライン再生、歌詞表示、毎日チェックイン",
+        "en": "KuGou Concept — search songs, stream online, view lyrics, daily check-in",
+        "zh": "酷狗概念版 — 搜索歌曲、在线播放、歌词查看、每日签到领会员"
+      },
+      "icon": {
+        "symbol": "music.quarternote.3",
+        "color": "rgba(102, 196, 235, 1)"
+      },
+      "author": {
+        "name": "dookcss",
+        "github": "dookcss",
+        "url": "https://github.com/dookcss"
+      },
+      "version": "1.1.7",
+      "path": "scripts/kuw",
+      "repo": "dookcss/scripting",
+      "ref": "main",
+      "sha256": "5ea09c65d2cf6e046d8e5f9dc95320c6a596e204dc40eba015475c5326d14b04",
+      "capabilities": [
+        "home_screen"
+      ],
+      "permissions": [],
+      "tags": [
+        "music",
+        "media"
+      ],
+      "license": "MIT",
+      "trust": "unverified",
+      "addedAt": "2026-12-24T20:35:41Z",
+      "updatedAt": "2026-12-24T15:52:15Z",
+      "repoStars": 2,
+      "repoPushedAt": "2026-12-24T15:52:15Z",
+      "sourceUrl": "https://github.com/dookcss/scripting/tree/main/scripts/kuw"
+    },
+    {
+      "slug": "posthouse",
+      "name": "Posthouse",
+      "localizedNames": {
+        "zh": "邮驿",
+        "en": "Posthouse"
+      },
+      "summary": {
+        "zh": "支持多邮箱账号管理，QQ、163/126、企业邮、新浪、阿里云、139 等国内邮箱支持本机加密直连收发（不经过中转），同时支持通过 Cloudflare Worker 中转收发 Gmail、Outlook 等外网邮箱。",
+        "en": "Email client tool supporting direct encrypted IMAP/SMTP connections for QQ, 163/126, Tencent/NetEase Exmail, Sina, Aliyun, and 139 Mail, as well as optional Cloudflare Worker relay for Gmail and Outlook."
+      },
+      "icon": {
+        "symbol": "envelope.fill",
+        "color": "rgba(128, 138, 148,1)"
+      },
+      "author": {
+        "name": "dookcss",
+        "github": "dookcss",
+        "url": "https://github.com/dookcss"
+      },
+      "version": "1.8.1",
+      "path": "scripts/posthouse",
+      "repo": "dookcss/scripting",
+      "ref": "main",
+      "sha256": "6acafe2ec5d7e34e95eeec176e2f44d1be1a3d2aabe7da6aec3acfc9fe46223c",
+      "capabilities": [
+        "home_screen"
+      ],
+      "permissions": [],
+      "tags": [
+        "email",
+        "productivity"
+      ],
+      "license": "MIT",
+      "trust": "unverified",
+      "addedAt": "2026-12-24T20:35:41Z",
+      "updatedAt": "2026-12-24T15:52:15Z",
+      "repoStars": 2,
+      "repoPushedAt": "2026-12-24T15:52:15Z",
+      "sourceUrl": "https://github.com/dookcss/scripting/tree/main/scripts/posthouse"
+    },
+    {
+      "slug": "qinglong",
+      "name": "QingLong",
+      "localizedNames": {
+        "en": "QingLong",
+        "zh": "青龙"
+      },
+      "summary": {
+        "en": "QingLong panel OpenAPI client for managing subscriptions, scheduled tasks, environment variables, scripts, logs, and system status.",
+        "zh": "管理订阅、定时任务与环境变量"
+      },
+      "icon": {
+        "symbol": "leaf.fill",
+        "image": "https://raw.githubusercontent.com/dookcss/scripting/main/icons/qinglong.png",
+        "color": "#5A9E8C"
+      },
+      "author": {
+        "name": "dookcss",
+        "github": "dookcss",
+        "url": "https://github.com/dookcss"
+      },
+      "version": "2.4.2",
+      "path": "scripts/qinglong",
+      "repo": "dookcss/scripting",
+      "ref": "main",
+      "sha256": "2972d4816830e8df2769ff44933f11994b1385794ca88ab9d76cccefdf0bffbb",
+      "capabilities": [
+        "home_screen"
+      ],
+      "permissions": [],
+      "tags": [
+        "qinglong",
+        "devops"
+      ],
+      "license": "MIT",
+      "trust": "unverified",
+      "addedAt": "2026-12-24T20:35:41Z",
+      "updatedAt": "2026-12-24T15:52:15Z",
+      "repoStars": 2,
+      "repoPushedAt": "2026-12-24T15:52:15Z",
+      "sourceUrl": "https://github.com/dookcss/scripting/tree/main/scripts/qinglong"
+    },
+    {
+      "slug": "qqmusic",
+      "name": "QQ Music",
+      "localizedNames": {
+        "zh": "QQ音乐",
+        "en": "QQ Music"
+      },
+      "summary": {
+        "en": "A third-party QQ Music client: QR login, personalized home feed, playlists, multi-category search, multi-quality playback and lyrics.",
+        "zh": "QQ音乐第三方客户端：登录、首页个性化推荐、歌单管理、四类搜索、多档音质播放与歌词。"
+      },
+      "icon": {
+        "symbol": "music.note",
+        "image": "https://raw.githubusercontent.com/dookcss/scripting/main/icons/qqmusic.png",
+        "color": "rgba(49, 194, 124,1)"
+      },
+      "author": {
+        "name": "dookcss",
+        "github": "dookcss",
+        "url": "https://github.com/dookcss"
+      },
+      "version": "1.0.0",
+      "path": "scripts/qqmusic",
+      "repo": "dookcss/scripting",
+      "ref": "main",
+      "sha256": "ffbe2a46f14ad41329037e28b5355988ae4127d2424c93257929b37dc2be1cad",
+      "capabilities": [
+        "live_activity",
+        "home_screen"
+      ],
+      "permissions": [],
+      "tags": [
+        "music",
+        "media"
+      ],
+      "license": "MIT",
+      "trust": "unverified",
+      "addedAt": "2026-12-24T20:35:41Z",
+      "updatedAt": "2026-12-24T15:52:15Z",
+      "repoStars": 2,
+      "repoPushedAt": "2026-12-24T15:52:15Z",
+      "sourceUrl": "https://github.com/dookcss/scripting/tree/main/scripts/qqmusic"
+    },
+    {
       "slug": "shift-calendar",
       "name": "Shift Calendar",
       "localizedNames": {
@@ -4114,9 +4380,9 @@
       "license": "GPL-3.0-only",
       "trust": "unverified",
       "addedAt": "2026-12-23T14:50:26Z",
-      "updatedAt": "2026-12-24T14:32:11Z",
+      "updatedAt": "2026-12-24T15:04:53Z",
       "repoStars": 2,
-      "repoPushedAt": "2026-12-24T14:32:11Z",
+      "repoPushedAt": "2026-12-24T15:04:53Z",
       "sourceUrl": "https://github.com/KyleNiu0x00/Scripting/tree/main/%E6%8E%92%E7%8F%AD%E6%97%A5%E5%8E%86"
     },
     {
@@ -4160,9 +4426,9 @@
       "license": "GPL-3.0-only",
       "trust": "unverified",
       "addedAt": "2026-12-23T14:50:26Z",
-      "updatedAt": "2026-12-24T14:32:11Z",
+      "updatedAt": "2026-12-24T15:04:53Z",
       "repoStars": 2,
-      "repoPushedAt": "2026-12-24T14:32:11Z",
+      "repoPushedAt": "2026-12-24T15:04:53Z",
       "sourceUrl": "https://github.com/KyleNiu0x00/Scripting/tree/main/%E5%A4%A9%E6%B0%94%E6%97%A5%E7%A8%8B%E5%B0%8F%E7%BB%84%E4%BB%B6%E6%95%B0%E6%8D%AE%E7%89%88"
     },
     {
@@ -4739,9 +5005,9 @@
       "license": "MIT",
       "trust": "unverified",
       "addedAt": "2026-12-20T17:42:23Z",
-      "updatedAt": "2026-12-23T17:01:17Z",
+      "updatedAt": "2026-12-24T18:35:24Z",
       "repoStars": 0,
-      "repoPushedAt": "2026-12-23T17:01:17Z",
+      "repoPushedAt": "2026-12-24T18:35:24Z",
       "contributors": [
         {
           "name": "socksprox — SFYGameTransferrer (inspiration)",
@@ -4898,9 +5164,9 @@
       "license": "MIT",
       "trust": "unverified",
       "addedAt": "2026-12-20T17:42:23Z",
-      "updatedAt": "2026-12-23T17:01:17Z",
+      "updatedAt": "2026-12-24T18:35:24Z",
       "repoStars": 0,
-      "repoPushedAt": "2026-12-23T17:01:17Z",
+      "repoPushedAt": "2026-12-24T18:35:24Z",
       "sourceUrl": "https://github.com/Yswag/Scripting/tree/main/fairdecrypt"
     },
     {
@@ -5019,9 +5285,9 @@
       "license": "MIT",
       "trust": "unverified",
       "addedAt": "2026-12-20T17:42:23Z",
-      "updatedAt": "2026-12-23T17:01:17Z",
+      "updatedAt": "2026-12-24T18:35:24Z",
       "repoStars": 0,
-      "repoPushedAt": "2026-12-23T17:01:17Z",
+      "repoPushedAt": "2026-12-24T18:35:24Z",
       "sourceUrl": "https://github.com/Yswag/Scripting/tree/main/guyso"
     },
     {
@@ -5246,9 +5512,9 @@
       "license": "MIT",
       "trust": "unverified",
       "addedAt": "2026-12-20T17:42:23Z",
-      "updatedAt": "2026-12-23T17:01:17Z",
+      "updatedAt": "2026-12-24T18:35:24Z",
       "repoStars": 0,
-      "repoPushedAt": "2026-12-23T17:01:17Z",
+      "repoPushedAt": "2026-12-24T18:35:24Z",
       "sourceUrl": "https://github.com/Yswag/Scripting/tree/main/rich4"
     },
     {
@@ -5284,9 +5550,9 @@
       "license": "MIT",
       "trust": "unverified",
       "addedAt": "2026-12-21T17:09:02Z",
-      "updatedAt": "2026-12-23T17:01:17Z",
+      "updatedAt": "2026-12-24T18:35:24Z",
       "repoStars": 0,
-      "repoPushedAt": "2026-12-23T17:01:17Z",
+      "repoPushedAt": "2026-12-24T18:35:24Z",
       "sourceUrl": "https://github.com/Yswag/Scripting/tree/main/save-it"
     },
     {
@@ -5304,11 +5570,11 @@
         "name": "Yswag",
         "github": "Yswag"
       },
-      "version": "0.5.0",
+      "version": "0.5.2",
       "path": "sideinstaller",
       "repo": "Yswag/Scripting",
       "ref": "main",
-      "sha256": "cf212e1ecb39770ce6f35e3e0880ded5498b7ed5b58c5621c5a43d15429ba3a2",
+      "sha256": "4cee6903f849cad6378e1ec93d2a5c4527fc2934827a2043de65a7835411e533",
       "capabilities": [
         "live_activity",
         "intent"
@@ -5321,9 +5587,9 @@
       "license": "MIT",
       "trust": "unverified",
       "addedAt": "2026-12-20T17:42:23Z",
-      "updatedAt": "2026-12-23T17:01:17Z",
+      "updatedAt": "2026-12-24T18:35:24Z",
       "repoStars": 0,
-      "repoPushedAt": "2026-12-23T17:01:17Z",
+      "repoPushedAt": "2026-12-24T18:35:24Z",
       "sourceUrl": "https://github.com/Yswag/Scripting/tree/main/sideinstaller"
     },
     {
@@ -5399,9 +5665,9 @@
       "license": "MIT",
       "trust": "unverified",
       "addedAt": "2026-12-20T21:28:45Z",
-      "updatedAt": "2026-12-23T17:01:17Z",
+      "updatedAt": "2026-12-24T18:35:24Z",
       "repoStars": 0,
-      "repoPushedAt": "2026-12-23T17:01:17Z",
+      "repoPushedAt": "2026-12-24T18:35:24Z",
       "sourceUrl": "https://github.com/Yswag/Scripting/tree/main/vesper"
     },
     {
@@ -5482,9 +5748,9 @@
       "license": "MIT",
       "trust": "unverified",
       "addedAt": "2026-12-20T21:28:45Z",
-      "updatedAt": "2026-12-23T17:01:17Z",
+      "updatedAt": "2026-12-24T18:35:24Z",
       "repoStars": 0,
-      "repoPushedAt": "2026-12-23T17:01:17Z",
+      "repoPushedAt": "2026-12-24T18:35:24Z",
       "sourceUrl": "https://github.com/Yswag/Scripting/tree/main/yobi"
     }
   ]
