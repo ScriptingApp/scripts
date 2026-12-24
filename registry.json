@@ -1,14 +1,14 @@
 {
   "schemaVersion": 1,
-  "version": 36,
-  "generatedAt": "2026-12-24T07:19:42Z",
+  "version": 37,
+  "generatedAt": "2026-12-24T15:04:29Z",
   "officialUpdatedAt": "2026-12-24T01:55:29Z",
   "name": "Scripting App Scripts",
   "homepage": "https://scripting.fun",
   "discover": {
     "topic": "scripting-script",
-    "generatedAt": "2026-12-24T07:19:42Z",
-    "count": 126
+    "generatedAt": "2026-12-24T15:04:29Z",
+    "count": 143
   },
   "scripts": [
     {
@@ -667,9 +667,9 @@
       "license": "MIT",
       "trust": "unverified",
       "addedAt": "2026-12-19T18:16:43Z",
-      "updatedAt": "2026-12-23T11:50:32Z",
+      "updatedAt": "2026-12-24T14:29:00Z",
       "repoStars": 70,
-      "repoPushedAt": "2026-12-23T11:50:32Z",
+      "repoPushedAt": "2026-12-24T14:29:00Z",
       "sourceUrl": "https://github.com/BlackCCCat/Scripting-Scripts/tree/main/AI-Dashboard"
     },
     {
@@ -706,9 +706,9 @@
       "license": "MIT",
       "trust": "unverified",
       "addedAt": "2026-12-23T07:06:22Z",
-      "updatedAt": "2026-12-23T11:50:32Z",
+      "updatedAt": "2026-12-24T14:29:00Z",
       "repoStars": 70,
-      "repoPushedAt": "2026-12-23T11:50:32Z",
+      "repoPushedAt": "2026-12-24T14:29:00Z",
       "sourceUrl": "https://github.com/BlackCCCat/Scripting-Scripts/tree/main/AudioVolume"
     },
     {
@@ -746,9 +746,9 @@
       "license": "MIT",
       "trust": "unverified",
       "addedAt": "2026-12-19T18:16:43Z",
-      "updatedAt": "2026-12-23T11:50:32Z",
+      "updatedAt": "2026-12-24T14:29:00Z",
       "repoStars": 70,
-      "repoPushedAt": "2026-12-23T11:50:32Z",
+      "repoPushedAt": "2026-12-24T14:29:00Z",
       "sourceUrl": "https://github.com/BlackCCCat/Scripting-Scripts/tree/main/Awake"
     },
     {
@@ -789,9 +789,9 @@
       "license": "MIT",
       "trust": "unverified",
       "addedAt": "2026-12-19T18:16:43Z",
-      "updatedAt": "2026-12-23T11:50:32Z",
+      "updatedAt": "2026-12-24T14:29:00Z",
       "repoStars": 70,
-      "repoPushedAt": "2026-12-23T11:50:32Z",
+      "repoPushedAt": "2026-12-24T14:29:00Z",
       "sourceUrl": "https://github.com/BlackCCCat/Scripting-Scripts/tree/main/CAIS"
     },
     {
@@ -830,9 +830,9 @@
       "license": "MIT",
       "trust": "unverified",
       "addedAt": "2026-12-19T18:16:43Z",
-      "updatedAt": "2026-12-23T11:50:32Z",
+      "updatedAt": "2026-12-24T14:29:00Z",
       "repoStars": 70,
-      "repoPushedAt": "2026-12-23T11:50:32Z",
+      "repoPushedAt": "2026-12-24T14:29:00Z",
       "sourceUrl": "https://github.com/BlackCCCat/Scripting-Scripts/tree/main/Calendar-Pomodoro"
     },
     {
@@ -873,9 +873,9 @@
       "license": "MIT",
       "trust": "unverified",
       "addedAt": "2026-12-19T18:16:43Z",
-      "updatedAt": "2026-12-23T11:50:32Z",
+      "updatedAt": "2026-12-24T14:29:00Z",
       "repoStars": 70,
-      "repoPushedAt": "2026-12-23T11:50:32Z",
+      "repoPushedAt": "2026-12-24T14:29:00Z",
       "sourceUrl": "https://github.com/BlackCCCat/Scripting-Scripts/tree/main/Custom-Alarm"
     },
     {
@@ -920,9 +920,9 @@
       "license": "MIT",
       "trust": "unverified",
       "addedAt": "2026-12-19T18:16:43Z",
-      "updatedAt": "2026-12-23T11:50:32Z",
+      "updatedAt": "2026-12-24T14:29:00Z",
       "repoStars": 70,
-      "repoPushedAt": "2026-12-23T11:50:32Z",
+      "repoPushedAt": "2026-12-24T14:29:00Z",
       "contributors": [
         {
           "name": "ios151",
@@ -975,9 +975,9 @@
       "license": "MIT",
       "trust": "unverified",
       "addedAt": "2026-12-19T18:16:43Z",
-      "updatedAt": "2026-12-23T11:50:32Z",
+      "updatedAt": "2026-12-24T14:29:00Z",
       "repoStars": 70,
-      "repoPushedAt": "2026-12-23T11:50:32Z",
+      "repoPushedAt": "2026-12-24T14:29:00Z",
       "contributors": [
         {
           "name": "BlackCCCat",
@@ -1020,9 +1020,9 @@
       "license": "MIT",
       "trust": "unverified",
       "addedAt": "2026-12-19T18:16:43Z",
-      "updatedAt": "2026-12-23T11:50:32Z",
+      "updatedAt": "2026-12-24T14:29:00Z",
       "repoStars": 70,
-      "repoPushedAt": "2026-12-23T11:50:32Z",
+      "repoPushedAt": "2026-12-24T14:29:00Z",
       "sourceUrl": "https://github.com/BlackCCCat/Scripting-Scripts/tree/main/Fonts-Installer"
     },
     {
@@ -1058,9 +1058,9 @@
       "license": "MIT",
       "trust": "unverified",
       "addedAt": "2026-12-19T18:16:43Z",
-      "updatedAt": "2026-12-23T11:50:32Z",
+      "updatedAt": "2026-12-24T14:29:00Z",
       "repoStars": 70,
-      "repoPushedAt": "2026-12-23T11:50:32Z",
+      "repoPushedAt": "2026-12-24T14:29:00Z",
       "sourceUrl": "https://github.com/BlackCCCat/Scripting-Scripts/tree/main/Gas-Info"
     },
     {
@@ -1083,11 +1083,11 @@
         "github": "ios151",
         "url": "https://github.com/ios151"
       },
-      "version": "2.5.10",
+      "version": "2.6.2",
       "path": "Loopback",
       "repo": "BlackCCCat/Scripting-Scripts",
       "ref": "main",
-      "sha256": "1e94fab13941d1cf64c3c47c4a952d89f8e78e1b5375d6f0fbfbb094977a0ee4",
+      "sha256": "59cfa87071f68d9923b079cab544553a97baf232b7c989fb32417cee883b0c72",
       "capabilities": [
         "live_activity",
         "home_screen"
@@ -1108,9 +1108,9 @@
       "license": "MIT",
       "trust": "unverified",
       "addedAt": "2026-12-19T18:16:43Z",
-      "updatedAt": "2026-12-23T11:50:32Z",
+      "updatedAt": "2026-12-24T14:29:00Z",
       "repoStars": 70,
-      "repoPushedAt": "2026-12-23T11:50:32Z",
+      "repoPushedAt": "2026-12-24T14:29:00Z",
       "contributors": [
         {
           "name": "BlackCCCat",
@@ -1155,9 +1155,9 @@
       "license": "MIT",
       "trust": "unverified",
       "addedAt": "2026-12-19T18:16:43Z",
-      "updatedAt": "2026-12-23T11:50:32Z",
+      "updatedAt": "2026-12-24T14:29:00Z",
       "repoStars": 70,
-      "repoPushedAt": "2026-12-23T11:50:32Z",
+      "repoPushedAt": "2026-12-24T14:29:00Z",
       "contributors": [
         {
           "name": "BlackCCCat",
@@ -1205,9 +1205,9 @@
       "license": "MIT",
       "trust": "unverified",
       "addedAt": "2026-12-19T18:16:43Z",
-      "updatedAt": "2026-12-23T11:50:32Z",
+      "updatedAt": "2026-12-24T14:29:00Z",
       "repoStars": 70,
-      "repoPushedAt": "2026-12-23T11:50:32Z",
+      "repoPushedAt": "2026-12-24T14:29:00Z",
       "sourceUrl": "https://github.com/BlackCCCat/Scripting-Scripts/tree/main/Memory-Days"
     },
     {
@@ -1245,9 +1245,9 @@
       "license": "MIT",
       "trust": "unverified",
       "addedAt": "2026-12-19T18:16:43Z",
-      "updatedAt": "2026-12-23T11:50:32Z",
+      "updatedAt": "2026-12-24T14:29:00Z",
       "repoStars": 70,
-      "repoPushedAt": "2026-12-23T11:50:32Z",
+      "repoPushedAt": "2026-12-24T14:29:00Z",
       "sourceUrl": "https://github.com/BlackCCCat/Scripting-Scripts/tree/main/Package-Helper"
     },
     {
@@ -1287,9 +1287,9 @@
       "license": "MIT",
       "trust": "unverified",
       "addedAt": "2026-12-19T18:16:43Z",
-      "updatedAt": "2026-12-23T11:50:32Z",
+      "updatedAt": "2026-12-24T14:29:00Z",
       "repoStars": 70,
-      "repoPushedAt": "2026-12-23T11:50:32Z",
+      "repoPushedAt": "2026-12-24T14:29:00Z",
       "sourceUrl": "https://github.com/BlackCCCat/Scripting-Scripts/tree/main/Password-Generator"
     },
     {
@@ -1323,9 +1323,9 @@
       "license": "MIT",
       "trust": "unverified",
       "addedAt": "2026-12-19T18:16:43Z",
-      "updatedAt": "2026-12-23T11:50:32Z",
+      "updatedAt": "2026-12-24T14:29:00Z",
       "repoStars": 70,
-      "repoPushedAt": "2026-12-23T11:50:32Z",
+      "repoPushedAt": "2026-12-24T14:29:00Z",
       "sourceUrl": "https://github.com/BlackCCCat/Scripting-Scripts/tree/main/PDFHelper"
     },
     {
@@ -1362,9 +1362,9 @@
       "license": "MIT",
       "trust": "unverified",
       "addedAt": "2026-12-19T18:16:43Z",
-      "updatedAt": "2026-12-23T11:50:32Z",
+      "updatedAt": "2026-12-24T14:29:00Z",
       "repoStars": 70,
-      "repoPushedAt": "2026-12-23T11:50:32Z",
+      "repoPushedAt": "2026-12-24T14:29:00Z",
       "sourceUrl": "https://github.com/BlackCCCat/Scripting-Scripts/tree/main/PhotoSlide"
     },
     {
@@ -1399,9 +1399,9 @@
       "license": "MIT",
       "trust": "unverified",
       "addedAt": "2026-12-19T18:16:43Z",
-      "updatedAt": "2026-12-23T11:50:32Z",
+      "updatedAt": "2026-12-24T14:29:00Z",
       "repoStars": 70,
-      "repoPushedAt": "2026-12-23T11:50:32Z",
+      "repoPushedAt": "2026-12-24T14:29:00Z",
       "sourceUrl": "https://github.com/BlackCCCat/Scripting-Scripts/tree/main/Regex-Tester"
     },
     {
@@ -1438,9 +1438,9 @@
       "license": "MIT",
       "trust": "unverified",
       "addedAt": "2026-12-19T18:16:43Z",
-      "updatedAt": "2026-12-23T11:50:32Z",
+      "updatedAt": "2026-12-24T14:29:00Z",
       "repoStars": 70,
-      "repoPushedAt": "2026-12-23T11:50:32Z",
+      "repoPushedAt": "2026-12-24T14:29:00Z",
       "sourceUrl": "https://github.com/BlackCCCat/Scripting-Scripts/tree/main/Rime-Wanxiang-Updater"
     },
     {
@@ -1477,9 +1477,9 @@
       "license": "MIT",
       "trust": "unverified",
       "addedAt": "2026-12-19T18:16:43Z",
-      "updatedAt": "2026-12-23T11:50:32Z",
+      "updatedAt": "2026-12-24T14:29:00Z",
       "repoStars": 70,
-      "repoPushedAt": "2026-12-23T11:50:32Z",
+      "repoPushedAt": "2026-12-24T14:29:00Z",
       "sourceUrl": "https://github.com/BlackCCCat/Scripting-Scripts/tree/main/Scripting-Rime-Keyboard"
     },
     {
@@ -1518,9 +1518,9 @@
       "license": "MIT",
       "trust": "unverified",
       "addedAt": "2026-12-19T18:16:43Z",
-      "updatedAt": "2026-12-23T11:50:32Z",
+      "updatedAt": "2026-12-24T14:29:00Z",
       "repoStars": 70,
-      "repoPushedAt": "2026-12-23T11:50:32Z",
+      "repoPushedAt": "2026-12-24T14:29:00Z",
       "sourceUrl": "https://github.com/BlackCCCat/Scripting-Scripts/tree/main/ScriptingPort"
     },
     {
@@ -1560,9 +1560,9 @@
       "license": "MIT",
       "trust": "unverified",
       "addedAt": "2026-12-19T18:16:43Z",
-      "updatedAt": "2026-12-23T11:50:32Z",
+      "updatedAt": "2026-12-24T14:29:00Z",
       "repoStars": 70,
-      "repoPushedAt": "2026-12-23T11:50:32Z",
+      "repoPushedAt": "2026-12-24T14:29:00Z",
       "sourceUrl": "https://github.com/BlackCCCat/Scripting-Scripts/tree/main/Sleep-Tracker"
     },
     {
@@ -1600,9 +1600,9 @@
       "license": "MIT",
       "trust": "unverified",
       "addedAt": "2026-12-19T18:16:43Z",
-      "updatedAt": "2026-12-23T11:50:32Z",
+      "updatedAt": "2026-12-24T14:29:00Z",
       "repoStars": 70,
-      "repoPushedAt": "2026-12-23T11:50:32Z",
+      "repoPushedAt": "2026-12-24T14:29:00Z",
       "sourceUrl": "https://github.com/BlackCCCat/Scripting-Scripts/tree/main/Surge-Module-Manager"
     },
     {
@@ -1638,9 +1638,9 @@
       "license": "MIT",
       "trust": "unverified",
       "addedAt": "2026-12-19T18:16:43Z",
-      "updatedAt": "2026-12-23T11:50:32Z",
+      "updatedAt": "2026-12-24T14:29:00Z",
       "repoStars": 70,
-      "repoPushedAt": "2026-12-23T11:50:32Z",
+      "repoPushedAt": "2026-12-24T14:29:00Z",
       "sourceUrl": "https://github.com/BlackCCCat/Scripting-Scripts/tree/main/SysInfo"
     },
     {
@@ -1680,9 +1680,9 @@
       "license": "MIT",
       "trust": "unverified",
       "addedAt": "2026-12-19T18:16:43Z",
-      "updatedAt": "2026-12-23T11:50:32Z",
+      "updatedAt": "2026-12-24T14:29:00Z",
       "repoStars": 70,
-      "repoPushedAt": "2026-12-23T11:50:32Z",
+      "repoPushedAt": "2026-12-24T14:29:00Z",
       "sourceUrl": "https://github.com/BlackCCCat/Scripting-Scripts/tree/main/TG-Stickers-Keyboard"
     },
     {
@@ -1722,9 +1722,9 @@
       "license": "MIT",
       "trust": "unverified",
       "addedAt": "2026-12-19T18:16:43Z",
-      "updatedAt": "2026-12-23T11:50:32Z",
+      "updatedAt": "2026-12-24T14:29:00Z",
       "repoStars": 70,
-      "repoPushedAt": "2026-12-23T11:50:32Z",
+      "repoPushedAt": "2026-12-24T14:29:00Z",
       "sourceUrl": "https://github.com/BlackCCCat/Scripting-Scripts/tree/main/Translator"
     },
     {
@@ -1771,9 +1771,9 @@
       "license": "MIT",
       "trust": "unverified",
       "addedAt": "2026-12-19T18:16:43Z",
-      "updatedAt": "2026-12-23T11:50:32Z",
+      "updatedAt": "2026-12-24T14:29:00Z",
       "repoStars": 70,
-      "repoPushedAt": "2026-12-23T11:50:32Z",
+      "repoPushedAt": "2026-12-24T14:29:00Z",
       "contributors": [
         {
           "name": "ios151",
@@ -1822,9 +1822,9 @@
       "license": "MIT",
       "trust": "unverified",
       "addedAt": "2026-12-19T18:16:43Z",
-      "updatedAt": "2026-12-23T11:50:32Z",
+      "updatedAt": "2026-12-24T14:29:00Z",
       "repoStars": 70,
-      "repoPushedAt": "2026-12-23T11:50:32Z",
+      "repoPushedAt": "2026-12-24T14:29:00Z",
       "sourceUrl": "https://github.com/BlackCCCat/Scripting-Scripts/tree/main/Workbuddy2API"
     },
     {
@@ -1862,9 +1862,9 @@
       "license": "MIT",
       "trust": "unverified",
       "addedAt": "2026-12-19T18:16:43Z",
-      "updatedAt": "2026-12-23T11:50:32Z",
+      "updatedAt": "2026-12-24T14:29:00Z",
       "repoStars": 70,
-      "repoPushedAt": "2026-12-23T11:50:32Z",
+      "repoPushedAt": "2026-12-24T14:29:00Z",
       "sourceUrl": "https://github.com/BlackCCCat/Scripting-Scripts/tree/main/ZDict"
     },
     {
@@ -4041,6 +4041,406 @@
       "sourceUrl": "https://github.com/ScriptingApp/Community-Scripts/tree/main/sources/Widget%20Animation%20Demo"
     },
     {
+      "slug": "china-carriers",
+      "name": "China Carriers",
+      "localizedNames": {
+        "en": "China Carriers",
+        "zh": "三网组件"
+      },
+      "summary": {
+        "en": "Shows China Mobile, Unicom and Telecom balance and data usage on your home screen.",
+        "zh": "在桌面显示中国移动、联通、电信的话费余额和流量剩余。"
+      },
+      "icon": {
+        "symbol": "antenna.radiowaves.left.and.right",
+        "color": "rgba(0, 133, 208, 1)"
+      },
+      "author": {
+        "name": "MaYIHEI",
+        "github": "MaYIHEI",
+        "url": "https://github.com/MaYIHEI"
+      },
+      "version": "3.0.0",
+      "path": "scripting/sanwang",
+      "repo": "MaYIHEI/patch",
+      "ref": "main",
+      "sha256": "ba0c03d42f675ea1df7098052259065d077a49107f9cb1ec29ed4e3023c6ce2e",
+      "capabilities": [
+        "widget",
+        "app_intents"
+      ],
+      "permissions": [],
+      "tags": [
+        "carrier",
+        "widget",
+        "utility"
+      ],
+      "license": "NOASSERTION",
+      "trust": "unverified",
+      "addedAt": "2026-12-24T15:04:29Z",
+      "updatedAt": "2026-12-24T14:17:50Z",
+      "repoStars": 9,
+      "repoPushedAt": "2026-12-24T14:17:50Z",
+      "sourceUrl": "https://github.com/MaYIHEI/patch/tree/main/scripting/sanwang"
+    },
+    {
+      "slug": "claude-quota",
+      "name": "Claude Quota",
+      "localizedNames": {
+        "en": "Claude Quota",
+        "zh": "Claude 配额"
+      },
+      "summary": {
+        "en": "Shows claude.ai 5h/7d quota on your home screen.",
+        "zh": "在桌面显示 claude.ai 的 5h/7d 配额使用情况。"
+      },
+      "icon": {
+        "symbol": "c.circle.fill",
+        "color": "rgba(212, 132, 90, 1)"
+      },
+      "author": {
+        "name": "MaYIHEI",
+        "github": "MaYIHEI",
+        "url": "https://github.com/MaYIHEI"
+      },
+      "version": "2.0.3",
+      "path": "scripting/claude-quota",
+      "repo": "MaYIHEI/patch",
+      "ref": "main",
+      "sha256": "91b44e160a5f6df81fa0cadbd5c2fef8734a3495d0be5b0645eba4e3d4ddbc64",
+      "capabilities": [
+        "widget"
+      ],
+      "permissions": [],
+      "tags": [
+        "ai",
+        "usage",
+        "widget"
+      ],
+      "license": "NOASSERTION",
+      "trust": "unverified",
+      "addedAt": "2026-12-24T15:04:29Z",
+      "updatedAt": "2026-12-24T14:17:50Z",
+      "repoStars": 9,
+      "repoPushedAt": "2026-12-24T14:17:50Z",
+      "sourceUrl": "https://github.com/MaYIHEI/patch/tree/main/scripting/claude-quota"
+    },
+    {
+      "slug": "express-parcels",
+      "name": "Parcels",
+      "localizedNames": {
+        "en": "Parcels",
+        "zh": "快递取件"
+      },
+      "summary": {
+        "en": "Parcels from Taobao, JD, Pinduoduo, SF Express, Fengchao, Xiaomi and Huawei stores in one place, with pickup codes and home screen widgets.",
+        "zh": "淘宝、京东、拼多多、顺丰、丰巢和小米、华为商城的包裹放在一起，有取件码、物流和桌面小组件。"
+      },
+      "icon": {
+        "symbol": "shippingbox.circle.fill",
+        "color": "rgba(102, 196, 235, 1)"
+      },
+      "author": {
+        "name": "MaYIHEI",
+        "github": "MaYIHEI",
+        "url": "https://github.com/MaYIHEI"
+      },
+      "version": "3.2.7",
+      "path": "scripting/express",
+      "repo": "MaYIHEI/patch",
+      "ref": "main",
+      "sha256": "cb0b4f816331d0b2b4fd72873c4af24db04d813d85daa2a8591ac951c737e661",
+      "capabilities": [
+        "widget",
+        "live_activity",
+        "intent",
+        "app_intents"
+      ],
+      "permissions": [],
+      "tags": [
+        "delivery",
+        "widget",
+        "utility"
+      ],
+      "license": "MIT",
+      "trust": "unverified",
+      "addedAt": "2026-12-24T15:04:29Z",
+      "updatedAt": "2026-12-24T14:17:50Z",
+      "repoStars": 9,
+      "repoPushedAt": "2026-12-24T14:17:50Z",
+      "sourceUrl": "https://github.com/MaYIHEI/patch/tree/main/scripting/express"
+    },
+    {
+      "slug": "loon-panel",
+      "name": "Loon Panel",
+      "localizedNames": {
+        "en": "Loon Panel",
+        "zh": "Loon 面板"
+      },
+      "summary": {
+        "en": "Airport usage trends and forecasts, node latency and exit checks, and mode / node switching for Loon.",
+        "zh": "机场用量趋势和预测、节点延迟与出口体检、Loon 模式和节点切换。"
+      },
+      "icon": {
+        "symbol": "gauge.with.dots.needle.67percent",
+        "color": "rgba(10, 132, 255, 1)"
+      },
+      "author": {
+        "name": "MaYIHEI",
+        "github": "MaYIHEI",
+        "url": "https://github.com/MaYIHEI"
+      },
+      "version": "1.0.9",
+      "path": "scripting/loon-panel",
+      "repo": "MaYIHEI/patch",
+      "ref": "main",
+      "sha256": "530ad5e2ceb358033d8e9166c1b57e47ae236575095bda8777dab331670d060c",
+      "capabilities": [
+        "widget",
+        "app_intents",
+        "control_widget"
+      ],
+      "permissions": [],
+      "tags": [
+        "network",
+        "widget",
+        "dashboard"
+      ],
+      "license": "NOASSERTION",
+      "trust": "unverified",
+      "addedAt": "2026-12-24T15:04:29Z",
+      "updatedAt": "2026-12-24T14:17:50Z",
+      "repoStars": 9,
+      "repoPushedAt": "2026-12-24T14:17:50Z",
+      "sourceUrl": "https://github.com/MaYIHEI/patch/tree/main/scripting/loon-panel"
+    },
+    {
+      "slug": "overall",
+      "name": "Overall",
+      "localizedNames": {
+        "en": "Overall",
+        "zh": "Overall"
+      },
+      "summary": {
+        "en": "Detect which configured AI channels and models are currently usable: sends real requests one by one, marks results with green/red dots, and reports failure reason, response time and stability score.",
+        "zh": "检测当前已配置的 AI 渠道与模型是否可用：逐个发送真实请求，以绿点/红点标记结果，并给出失败原因、响应时间与稳定性评分。"
+      },
+      "icon": {
+        "symbol": "brain.head.profile",
+        "color": "rgba(11, 91, 0, 1.00)"
+      },
+      "author": {
+        "name": "worldhellotravel1999-hue",
+        "github": "worldhellotravel1999-hue"
+      },
+      "version": "1.0.2",
+      "path": "测试",
+      "repo": "worldhellotravel1999-hue/Scripting",
+      "ref": "main",
+      "sha256": "e2dda00b81dbca7be58f3bf2d52afa056ea3a010e16e33697b0fc33aa22d441f",
+      "capabilities": [],
+      "permissions": [
+        "fileSystem"
+      ],
+      "tags": [
+        "ai",
+        "benchmark",
+        "diagnostics"
+      ],
+      "license": "NOASSERTION",
+      "trust": "unverified",
+      "addedAt": "2026-12-24T15:04:29Z",
+      "updatedAt": "2026-12-24T14:18:42Z",
+      "repoStars": 5,
+      "repoPushedAt": "2026-12-24T14:18:42Z",
+      "sourceUrl": "https://github.com/worldhellotravel1999-hue/Scripting/tree/main/%E6%B5%8B%E8%AF%95"
+    },
+    {
+      "slug": "report-ip",
+      "name": "Report ip",
+      "localizedNames": {},
+      "summary": {
+        "en": "推荐Fast & Lightweight — Simple, efficient, and easy to use."
+      },
+      "icon": {
+        "symbol": "antenna.radiowaves.left.and.right",
+        "color": "rgba(174, 109, 216, 1)"
+      },
+      "author": {
+        "name": "worldhellotravel1999-hue",
+        "github": "worldhellotravel1999-hue"
+      },
+      "version": "1.3.1",
+      "path": "检测",
+      "repo": "worldhellotravel1999-hue/Scripting",
+      "ref": "main",
+      "sha256": "6f84b700189fbd4add88a8a4b4b88a48ac11b7d39ddf789e722d1f64eaf5922e",
+      "capabilities": [
+        "widget",
+        "app_intents"
+      ],
+      "permissions": [],
+      "tags": [
+        "ip",
+        "network",
+        "diagnostics",
+        "widget"
+      ],
+      "license": "NOASSERTION",
+      "trust": "unverified",
+      "addedAt": "2026-12-24T15:04:29Z",
+      "updatedAt": "2026-12-24T14:18:42Z",
+      "repoStars": 5,
+      "repoPushedAt": "2026-12-24T14:18:42Z",
+      "sourceUrl": "https://github.com/worldhellotravel1999-hue/Scripting/tree/main/%E6%A3%80%E6%B5%8B"
+    },
+    {
+      "slug": "tg-client",
+      "name": "TG Client",
+      "localizedNames": {
+        "en": "TG Client",
+        "zh": "TG Client"
+      },
+      "summary": {
+        "zh": "基于 tg-hub（Telethon + SQLite）的 Telegram 管理面板：会话、同步、搜索、排行与统计。",
+        "en": "Telegram management dashboard powered by tg-hub (Telethon + SQLite): chats, sync, search, ranking and stats."
+      },
+      "icon": {
+        "symbol": "paperplane.fill",
+        "color": "rgba(102, 196, 235,1)"
+      },
+      "author": {
+        "name": "worldhellotravel1999-hue",
+        "github": "worldhellotravel1999-hue"
+      },
+      "version": "1.0.0",
+      "path": "消息",
+      "repo": "worldhellotravel1999-hue/Scripting",
+      "ref": "main",
+      "sha256": "9dcf225409afbad2757da63a5de8238dbb51155fbaba7d51bc5f6659c559cd20",
+      "capabilities": [],
+      "permissions": [
+        "pythonExecution",
+        "clipboard"
+      ],
+      "tags": [
+        "telegram",
+        "chat",
+        "sync"
+      ],
+      "license": "NOASSERTION",
+      "trust": "unverified",
+      "addedAt": "2026-12-24T15:04:29Z",
+      "updatedAt": "2026-12-24T14:18:42Z",
+      "repoStars": 5,
+      "repoPushedAt": "2026-12-24T14:18:42Z",
+      "sourceUrl": "https://github.com/worldhellotravel1999-hue/Scripting/tree/main/%E6%B6%88%E6%81%AF"
+    },
+    {
+      "slug": "translate",
+      "name": "Adult",
+      "localizedNames": {
+        "es": "Adult",
+        "ja": "Adult",
+        "en": "Adult",
+        "it": "Adult",
+        "zh": "Adult",
+        "ko": "Adult",
+        "ru": "Adult",
+        "pt": "Adult",
+        "de": "Adult",
+        "fr": "Adult"
+      },
+      "summary": {
+        "ja": "App Store の説明と GitHub の README／リリースを翻訳します。",
+        "zh": "翻译 App Store 说明，以及 GitHub 仓库 README 和 Release。",
+        "en": "Translate App Store descriptions and GitHub READMEs/releases from repository or README links.",
+        "pt": "Traduza descrições da App Store e READMEs/releases do GitHub.",
+        "it": "Traduci le descrizioni dell'App Store e i README/release di GitHub.",
+        "de": "App-Store-Beschreibungen und GitHub-READMEs/Releases übersetzen.",
+        "ru": "Перевод описаний App Store и README/релизов GitHub.",
+        "ko": "App Store 설명과 GitHub README/릴리스를 번역합니다.",
+        "fr": "Traduisez les descriptions App Store et les README/versions GitHub.",
+        "es": "Traduce descripciones de App Store y READMEs/versiones de GitHub."
+      },
+      "icon": {
+        "symbol": "network",
+        "color": "rgba(28, 140, 255, 1)"
+      },
+      "author": {
+        "name": "worldhellotravel1999-hue",
+        "github": "worldhellotravel1999-hue"
+      },
+      "version": "2.4.90",
+      "path": "翻译",
+      "repo": "worldhellotravel1999-hue/Scripting",
+      "ref": "main",
+      "sha256": "3d2d16a8a3aaece635b60396fd1ca5a473101aa8ce88a025046d2f23837c79ac",
+      "capabilities": [
+        "intent",
+        "translation_ui_provider"
+      ],
+      "permissions": [
+        "fileSystem",
+        "photos"
+      ],
+      "tags": [
+        "translation",
+        "appstore",
+        "github"
+      ],
+      "license": "NOASSERTION",
+      "trust": "unverified",
+      "addedAt": "2026-12-24T15:04:29Z",
+      "updatedAt": "2026-12-24T14:18:42Z",
+      "repoStars": 5,
+      "repoPushedAt": "2026-12-24T14:18:42Z",
+      "sourceUrl": "https://github.com/worldhellotravel1999-hue/Scripting/tree/main/%E7%BF%BB%E8%AF%91"
+    },
+    {
+      "slug": "workfree",
+      "name": "WorkFree",
+      "localizedNames": {
+        "zh": "WorkFree",
+        "en": "WorkFree"
+      },
+      "summary": {
+        "zh": "用量与余额、每日签到；提供 OpenAI 兼容 API（Chat Completions）、本机/局域网访问与 iCloud 凭据同步。",
+        "en": "Usage & balances · Daily check-ins · OpenAI-compatible API (Chat Completions) · Local/LAN access · iCloud credential sync"
+      },
+      "icon": {
+        "symbol": "terminal.fill",
+        "color": "rgba(102, 196, 235,1)"
+      },
+      "author": {
+        "name": "worldhellotravel1999-hue",
+        "github": "worldhellotravel1999-hue"
+      },
+      "version": "1.2.0",
+      "path": "记录",
+      "repo": "worldhellotravel1999-hue/Scripting",
+      "ref": "main",
+      "sha256": "4c4b83534fead32badd70922df6813e9cf52ad55f03eba4d8397fd266389ddaf",
+      "capabilities": [
+        "live_activity",
+        "app_intents"
+      ],
+      "permissions": [],
+      "tags": [
+        "usage",
+        "api",
+        "openai",
+        "dashboard"
+      ],
+      "license": "NOASSERTION",
+      "trust": "unverified",
+      "addedAt": "2026-12-24T15:04:29Z",
+      "updatedAt": "2026-12-24T14:18:42Z",
+      "repoStars": 5,
+      "repoPushedAt": "2026-12-24T14:18:42Z",
+      "sourceUrl": "https://github.com/worldhellotravel1999-hue/Scripting/tree/main/%E8%AE%B0%E5%BD%95"
+    },
+    {
       "slug": "pix-scripting",
       "name": "Pix-Scripting",
       "localizedNames": {
@@ -4116,6 +4516,96 @@
       "repoStars": 3,
       "repoPushedAt": "2026-12-22T07:06:55Z",
       "sourceUrl": "https://github.com/tourist723/VPlayer"
+    },
+    {
+      "slug": "shift-calendar",
+      "name": "Shift Calendar",
+      "localizedNames": {
+        "zh": "排班日历",
+        "en": "Shift Calendar"
+      },
+      "summary": {
+        "zh": "农历排班日历：农历/节气/节日，左上角月份抽屉（健力宝字标），选班自动跳下一天（月底停），附同款小组件，跟随系统深浅色。",
+        "en": "Lunar calendar with editable work-shift schedule, month drawer, auto-advance day selection, back-to-today button, JSON backup/restore, and a matching home screen widget."
+      },
+      "icon": {
+        "symbol": "calendar",
+        "color": "#3AA8A2"
+      },
+      "author": {
+        "name": "KyleNiu",
+        "github": "KyleNiu0x00",
+        "url": "https://github.com/KyleNiu0x00"
+      },
+      "version": "1.4.3",
+      "path": "排班日历",
+      "repo": "KyleNiu0x00/Scripting",
+      "ref": "main",
+      "sha256": "90f9a4f6a959c5c0b1b2ef8cf175c0a751e08684403eadc2b072b0ede00f547f",
+      "capabilities": [
+        "widget"
+      ],
+      "permissions": [
+        "fileSystem"
+      ],
+      "tags": [
+        "calendar",
+        "schedule",
+        "widget"
+      ],
+      "license": "GPL-3.0-only",
+      "trust": "unverified",
+      "addedAt": "2026-12-23T14:50:26Z",
+      "updatedAt": "2026-12-24T14:32:11Z",
+      "repoStars": 2,
+      "repoPushedAt": "2026-12-24T14:32:11Z",
+      "sourceUrl": "https://github.com/KyleNiu0x00/Scripting/tree/main/%E6%8E%92%E7%8F%AD%E6%97%A5%E5%8E%86"
+    },
+    {
+      "slug": "weather-calendar-data",
+      "name": "Weather & Calendar Widget Data",
+      "localizedNames": {
+        "zh": "天气日程小组件数据版",
+        "en": "Weather & Calendar Widget Data"
+      },
+      "summary": {
+        "zh": "四数据源可选（彩云/中国天气/和风/Open-Meteo）的天气日程桌面小组件：实时天气、体感温度、湿度、逐小时与五日预报、AQI 多源兜底、近期日程、农历日期与天气预警；白天纯白、夜间深蓝，跟随系统外观，Key 只存本地。",
+        "en": "Weather & calendar home-screen widget with four selectable data sources (Caiyun / China Weather / QWeather / Open-Meteo): current conditions, feels-like temperature, humidity, hourly and 5-day forecast, AQI with multi-source fallback, upcoming events, lunar date and weather alerts. Light/dark theme…"
+      },
+      "icon": {
+        "symbol": "cloud.sun.fill",
+        "color": "#3691BE"
+      },
+      "author": {
+        "name": "KyleNiu",
+        "github": "KyleNiu0x00",
+        "url": "https://github.com/KyleNiu0x00"
+      },
+      "version": "1.3.9",
+      "path": "天气日程小组件数据版",
+      "repo": "KyleNiu0x00/Scripting",
+      "ref": "main",
+      "sha256": "b55ab094f22a1b438165cbdf766b59916809b3d6334131c4ea877d957686bccd",
+      "capabilities": [
+        "widget"
+      ],
+      "permissions": [
+        "location",
+        "calendar",
+        "photos"
+      ],
+      "tags": [
+        "weather",
+        "calendar",
+        "widget"
+      ],
+      "license": "GPL-3.0-only",
+      "trust": "unverified",
+      "addedAt": "2026-12-23T14:50:26Z",
+      "updatedAt": "2026-12-24T14:32:11Z",
+      "repoStars": 2,
+      "repoPushedAt": "2026-12-24T14:32:11Z",
+      "sourceUrl": "https://github.com/KyleNiu0x00/Scripting/tree/main/%E5%A4%A9%E6%B0%94%E6%97%A5%E7%A8%8B%E5%B0%8F%E7%BB%84%E4%BB%B6%E6%95%B0%E6%8D%AE%E7%89%88"
     },
     {
       "slug": "battery-health",
@@ -4458,50 +4948,6 @@
       "sourceUrl": "https://github.com/fanbuz/oh-my-scripting/tree/main/scripts/Price%20Gap"
     },
     {
-      "slug": "shift-calendar",
-      "name": "Shift Calendar",
-      "localizedNames": {
-        "zh": "排班日历",
-        "en": "Shift Calendar"
-      },
-      "summary": {
-        "zh": "农历排班日历：农历/节气/节日，左上角月份抽屉（健力宝字标），选班自动跳下一天（月底停），附同款小组件，跟随系统深浅色。",
-        "en": "Lunar calendar with editable work-shift schedule, month drawer, auto-advance day selection, back-to-today button, JSON backup/restore, and a matching home screen widget."
-      },
-      "icon": {
-        "symbol": "calendar",
-        "color": "#3AA8A2"
-      },
-      "author": {
-        "name": "KyleNiu",
-        "github": "KyleNiu0x00",
-        "url": "https://github.com/KyleNiu0x00"
-      },
-      "version": "1.4.3",
-      "path": "排班日历",
-      "repo": "KyleNiu0x00/Scripting",
-      "ref": "main",
-      "sha256": "0a2bc4216610cca64405eae0d3c944b1bc3e9da485c0edccc83c7a03734aeb7f",
-      "capabilities": [
-        "widget"
-      ],
-      "permissions": [
-        "fileSystem"
-      ],
-      "tags": [
-        "calendar",
-        "schedule",
-        "widget"
-      ],
-      "license": "NOASSERTION",
-      "trust": "unverified",
-      "addedAt": "2026-12-23T14:50:26Z",
-      "updatedAt": "2026-12-23T12:51:54Z",
-      "repoStars": 1,
-      "repoPushedAt": "2026-12-23T12:51:54Z",
-      "sourceUrl": "https://github.com/KyleNiu0x00/Scripting/tree/main/%E6%8E%92%E7%8F%AD%E6%97%A5%E5%8E%86"
-    },
-    {
       "slug": "testflight-magic",
       "name": "TestFlight Magic - Remote Loopback",
       "localizedNames": {
@@ -4579,52 +5025,6 @@
       "repoStars": 1,
       "repoPushedAt": "2026-12-23T02:18:57Z",
       "sourceUrl": "https://github.com/Keywos/Scripting/tree/main/scripts/texture-photo"
-    },
-    {
-      "slug": "weather-calendar-data",
-      "name": "Weather & Calendar Widget Data",
-      "localizedNames": {
-        "zh": "天气日程小组件数据版",
-        "en": "Weather & Calendar Widget Data"
-      },
-      "summary": {
-        "zh": "四数据源可选（彩云/中国天气/和风/Open-Meteo）的天气日程桌面小组件：实时天气、体感温度、湿度、逐小时与五日预报、AQI 多源兜底、近期日程、农历日期与天气预警；白天纯白、夜间深蓝，跟随系统外观，Key 只存本地。",
-        "en": "Weather & calendar home-screen widget with four selectable data sources (Caiyun / China Weather / QWeather / Open-Meteo): current conditions, feels-like temperature, humidity, hourly and 5-day forecast, AQI with multi-source fallback, upcoming events, lunar date and weather alerts. Light/dark theme…"
-      },
-      "icon": {
-        "symbol": "cloud.sun.fill",
-        "color": "#3691BE"
-      },
-      "author": {
-        "name": "KyleNiu",
-        "github": "KyleNiu0x00",
-        "url": "https://github.com/KyleNiu0x00"
-      },
-      "version": "1.3.9",
-      "path": "天气日程小组件数据版",
-      "repo": "KyleNiu0x00/Scripting",
-      "ref": "main",
-      "sha256": "202174eba88f7ad6166ecfab918e88cce4c124de88d275347db778fec0f0df9f",
-      "capabilities": [
-        "widget"
-      ],
-      "permissions": [
-        "location",
-        "calendar",
-        "photos"
-      ],
-      "tags": [
-        "weather",
-        "calendar",
-        "widget"
-      ],
-      "license": "NOASSERTION",
-      "trust": "unverified",
-      "addedAt": "2026-12-23T14:50:26Z",
-      "updatedAt": "2026-12-23T12:51:54Z",
-      "repoStars": 1,
-      "repoPushedAt": "2026-12-23T12:51:54Z",
-      "sourceUrl": "https://github.com/KyleNiu0x00/Scripting/tree/main/%E5%A4%A9%E6%B0%94%E6%97%A5%E7%A8%8B%E5%B0%8F%E7%BB%84%E4%BB%B6%E6%95%B0%E6%8D%AE%E7%89%88"
     },
     {
       "slug": "a-share-index-dashboard",
@@ -4719,11 +5119,11 @@
       "author": {
         "name": "厦门硬骨头"
       },
-      "version": "0.6.13",
+      "version": "0.6.21",
       "path": ".",
       "repo": "zy5120/BMW-Companion-ScriptingAPP-",
       "ref": "main",
-      "sha256": "8a17fd6c9542b33df65205ae7c9051b6ddb67f871a49b73dd981716a12fba82d",
+      "sha256": "783924b284d9ee2d1fa2bd84a1a31c640ae8741d0b147535ab6fde2cc25eba72",
       "capabilities": [
         "widget",
         "intent",
@@ -4734,9 +5134,9 @@
       "license": "NOASSERTION",
       "trust": "unverified",
       "addedAt": "2026-12-24T07:19:42Z",
-      "updatedAt": "2026-12-24T06:37:15Z",
+      "updatedAt": "2026-12-24T14:36:19Z",
       "repoStars": 0,
-      "repoPushedAt": "2026-12-24T06:37:15Z",
+      "repoPushedAt": "2026-12-24T14:36:19Z",
       "contributors": [
         {
           "name": "没带伞"
@@ -4797,6 +5197,114 @@
         }
       ],
       "sourceUrl": "https://github.com/Yswag/Scripting/tree/main/cia-dropper"
+    },
+    {
+      "slug": "clear-sudoku-9",
+      "name": "数独之美",
+      "localizedNames": {
+        "en": "数独之美",
+        "zh": "数独之美"
+      },
+      "summary": {
+        "en": "Minimalist 9x9 Sudoku with daily challenges, notes, hints, statistics, achievements, and themes.",
+        "zh": "极简 9×9 数独，支持每日挑战、笔记、提示、统计、成就与多主题切换。"
+      },
+      "icon": {
+        "symbol": "squareshape.split.3x3",
+        "color": "#0A84FF"
+      },
+      "author": {
+        "name": "Maqiaogongmin",
+        "github": "Maqiaogongmin"
+      },
+      "version": "1.2.1",
+      "path": "scripts/Clear-Sudoku-9",
+      "repo": "Maqiaogongmin/Scripting",
+      "ref": "main",
+      "sha256": "c4aa830cbf7b09458c7abb5dbc0b9c36acb82443ebc28a12c4a6af36e143a302",
+      "capabilities": [],
+      "permissions": [],
+      "tags": [
+        "game",
+        "puzzle"
+      ],
+      "license": "NOASSERTION",
+      "trust": "unverified",
+      "addedAt": "2026-12-24T15:04:29Z",
+      "updatedAt": "2026-12-24T14:22:19Z",
+      "repoStars": 0,
+      "repoPushedAt": "2026-12-24T14:22:19Z",
+      "sourceUrl": "https://github.com/Maqiaogongmin/Scripting/tree/main/scripts/Clear-Sudoku-9"
+    },
+    {
+      "slug": "delta-gba",
+      "name": "Delta GBA",
+      "localizedNames": {},
+      "summary": {
+        "en": "离线 GBA 掌机模拟器（Delta 经典紫样式）：内置开源 44VBA/VBA-Next 单线程 WASM 内核，提供离线游戏架、即时存档与断点续玩、游戏内…"
+      },
+      "icon": {
+        "symbol": "gamecontroller.fill",
+        "color": "#7B2CBF"
+      },
+      "author": {
+        "name": "Maqiaogongmin",
+        "github": "Maqiaogongmin"
+      },
+      "version": "0.3.3",
+      "path": "scripts/Delta-GBA",
+      "repo": "Maqiaogongmin/Scripting",
+      "ref": "main",
+      "sha256": "3ec7df9d086e1d749fbf5e23c14a1edffee52fb7f49ef1b35aca97ce8a7349e8",
+      "capabilities": [],
+      "permissions": [],
+      "tags": [
+        "game",
+        "emulator"
+      ],
+      "license": "GPL-3.0-only",
+      "trust": "unverified",
+      "addedAt": "2026-12-24T15:04:29Z",
+      "updatedAt": "2026-12-24T14:22:19Z",
+      "repoStars": 0,
+      "repoPushedAt": "2026-12-24T14:22:19Z",
+      "sourceUrl": "https://github.com/Maqiaogongmin/Scripting/tree/main/scripts/Delta-GBA"
+    },
+    {
+      "slug": "douban-media",
+      "name": "豆瓣书影音",
+      "localizedNames": {},
+      "summary": {
+        "en": "查豆瓣影视、图书和音乐，浏览评论，把喜欢的海报或封面放上主屏幕。"
+      },
+      "icon": {
+        "symbol": "film",
+        "color": "#7A3938"
+      },
+      "author": {
+        "name": "Maqiaogongmin",
+        "github": "Maqiaogongmin"
+      },
+      "version": "0.3.5",
+      "path": "scripts/Douban-Media",
+      "repo": "Maqiaogongmin/Scripting",
+      "ref": "main",
+      "sha256": "a6a2068ead9415f14677190145093b2c92fe8bdfba7b24413e64c830111078b4",
+      "capabilities": [
+        "widget",
+        "app_intents"
+      ],
+      "permissions": [],
+      "tags": [
+        "media"
+      ],
+      "license": "NOASSERTION",
+      "trust": "unverified",
+      "addedAt": "2026-12-24T15:04:29Z",
+      "updatedAt": "2026-12-24T14:22:19Z",
+      "repoStars": 0,
+      "repoPushedAt": "2026-12-24T14:22:19Z",
+      "sourceUrl": "https://github.com/Maqiaogongmin/Scripting/tree/main/scripts/Douban-Media"
     },
     {
       "slug": "fairdecrypt",
@@ -4880,6 +5388,47 @@
       "sourceUrl": "https://github.com/zpiz/scripting/tree/main/scripts/family-device-dashboard"
     },
     {
+      "slug": "fitness-widget",
+      "name": "Fitness Widget",
+      "localizedNames": {
+        "zh": "健身小组件",
+        "en": "Fitness Widget"
+      },
+      "summary": {
+        "zh": "读取「健康」数据，展示今日步数、步行距离、已爬楼层与近一周步数趋势折线图；支持小号与中号两种尺寸。",
+        "en": "Reads Apple Health data and shows today's steps, walking distance, flights climbed, plus a 7-day step trend chart. Supports small and medium widget sizes."
+      },
+      "icon": {
+        "symbol": "figure.run",
+        "color": "rgba(255, 45, 85, 1)"
+      },
+      "author": {
+        "name": "xiaowen13d",
+        "github": "xiaowen13d"
+      },
+      "version": "1.2.0",
+      "path": "scripts/fitness-widget",
+      "repo": "xiaowen13d/scripting",
+      "ref": "main",
+      "sha256": "cdc73d53d133fe8c11785f5995ece6865932ab4805018a9d0883a65c8e6ae643",
+      "capabilities": [
+        "widget"
+      ],
+      "permissions": [],
+      "tags": [
+        "health",
+        "fitness",
+        "widget"
+      ],
+      "license": "NOASSERTION",
+      "trust": "unverified",
+      "addedAt": "2026-12-24T15:04:29Z",
+      "updatedAt": "2026-12-24T13:20:10Z",
+      "repoStars": 0,
+      "repoPushedAt": "2026-12-24T13:20:10Z",
+      "sourceUrl": "https://github.com/xiaowen13d/scripting/tree/main/scripts/fitness-widget"
+    },
+    {
       "slug": "guyso",
       "name": "guyso",
       "localizedNames": {
@@ -4935,7 +5484,7 @@
       "path": "scripts/vtuber-music",
       "repo": "hamletroyophelia/VTuber-Scripting",
       "ref": "main",
-      "sha256": "f0ffbe935c2d573be8928f059283f340212bfc10028ff53508f82664f543bf4c",
+      "sha256": "4f327e1fcab7ec0667b01560e505fa2197dd94a2b2ad4bae0751ac5e85ada8c5",
       "capabilities": [
         "widget"
       ],
@@ -4950,9 +5499,9 @@
       "license": "NOASSERTION",
       "trust": "unverified",
       "addedAt": "2026-12-21T17:09:02Z",
-      "updatedAt": "2026-12-24T06:06:17Z",
+      "updatedAt": "2026-12-24T11:19:18Z",
       "repoStars": 0,
-      "repoPushedAt": "2026-12-24T06:06:17Z",
+      "repoPushedAt": "2026-12-24T11:19:18Z",
       "sourceUrl": "https://github.com/hamletroyophelia/VTuber-Scripting/tree/main/scripts/vtuber-music"
     },
     {
@@ -4978,9 +5527,11 @@
       "path": "scripts/vtuber-now",
       "repo": "hamletroyophelia/VTuber-Scripting",
       "ref": "main",
-      "sha256": "f696cfaaf3a45f98a31176bc5225a85a871f98b7e5b1afe6653826dec68af049",
+      "sha256": "e8a9df77adfb7b03c2cbcfa60c9aa7b6bcf9fc22ebfccdecb6d90af06a6acc20",
       "capabilities": [
-        "widget"
+        "widget",
+        "notification",
+        "intent"
       ],
       "permissions": [],
       "tags": [
@@ -4993,9 +5544,9 @@
       "license": "NOASSERTION",
       "trust": "unverified",
       "addedAt": "2026-12-21T17:09:02Z",
-      "updatedAt": "2026-12-24T06:06:17Z",
+      "updatedAt": "2026-12-24T11:19:18Z",
       "repoStars": 0,
-      "repoPushedAt": "2026-12-24T06:06:17Z",
+      "repoPushedAt": "2026-12-24T11:19:18Z",
       "sourceUrl": "https://github.com/hamletroyophelia/VTuber-Scripting/tree/main/scripts/vtuber-now"
     },
     {
@@ -5031,6 +5582,83 @@
       "repoStars": 0,
       "repoPushedAt": "2026-12-21T11:33:23Z",
       "sourceUrl": "https://github.com/xqqhygmh8v-rgb/json-workbench"
+    },
+    {
+      "slug": "muse-panel-share",
+      "name": "Muse Usage Panel",
+      "localizedNames": {
+        "en": "Muse Usage Panel",
+        "zh": "Muse 用量面板",
+        "zh-Hant": "Muse 用量面板"
+      },
+      "summary": {
+        "en": "Home Screen and Lock Screen widgets showing your Muse weekly allowance, extra quota, today/total tokens, hourly and daily trends, and cloud storage. On first run, pick a hosting option (no-login hosting or GitHub secret Gist), copy the built-in prompt to your own Muse, and it will set up hourly dat…",
+        "zh": "桌面与锁屏小组件显示 Muse 每周额度、追加额度、今日/累计 token、逐时逐日趋势、云存储。首次运行选托管方式（免登录托管或 GitHub secret Gist），复制内置提示词发给自己的 Muse，它会实装每小时数据同步并回给你数据地址，粘贴保存即可。",
+        "zh-Hant": "桌面與鎖屏小組件顯示 Muse 每週額度、追加額度、今日/累計 token、逐時逐日趨勢、雲儲存。首次運行選託管方式（免登入託管或 GitHub secret Gist），複製內置提示詞發給自己的 Muse，它會實裝每小時數據同步並回給你數據地址，貼上儲存即可。"
+      },
+      "icon": {
+        "symbol": "chart.bar.fill",
+        "color": "#6D4BD8"
+      },
+      "author": {
+        "name": "月华凝霜",
+        "github": "sngxpro3",
+        "url": "https://github.com/sngxpro3/muse-panel-share"
+      },
+      "version": "1.3.0",
+      "path": ".",
+      "repo": "sngxpro3/muse-panel-share",
+      "ref": "main",
+      "sha256": "213d00b9ed534d91dbca44b1fe4f8ef0d24795e476f9099dea45eac7681e2b5c",
+      "capabilities": [
+        "widget",
+        "app_intents"
+      ],
+      "permissions": [],
+      "tags": [],
+      "license": "MIT",
+      "trust": "unverified",
+      "addedAt": "2026-12-24T15:04:29Z",
+      "updatedAt": "2026-12-24T08:39:56Z",
+      "repoStars": 0,
+      "repoPushedAt": "2026-12-24T08:39:56Z",
+      "homepage": "https://t.me/sngxpost",
+      "sourceUrl": "https://github.com/sngxpro3/muse-panel-share"
+    },
+    {
+      "slug": "nba-glass",
+      "name": "NBA赛程",
+      "localizedNames": {},
+      "summary": {
+        "en": "NBA 赛程、赛果、排行、球员资料、英文资讯与虎扑评分，支持桌面组件。"
+      },
+      "icon": {
+        "symbol": "basketball.fill",
+        "color": "#245AA6"
+      },
+      "author": {
+        "name": "Maqiaogongmin",
+        "github": "Maqiaogongmin"
+      },
+      "version": "0.7.1",
+      "path": "scripts/NBA-Glass",
+      "repo": "Maqiaogongmin/Scripting",
+      "ref": "main",
+      "sha256": "f70792a4733319a3654128767d443f0f4f0905ef6976cd75f53dcf8b599772ce",
+      "capabilities": [
+        "widget"
+      ],
+      "permissions": [],
+      "tags": [
+        "sports"
+      ],
+      "license": "NOASSERTION",
+      "trust": "unverified",
+      "addedAt": "2026-12-24T15:04:29Z",
+      "updatedAt": "2026-12-24T14:22:19Z",
+      "repoStars": 0,
+      "repoPushedAt": "2026-12-24T14:22:19Z",
+      "sourceUrl": "https://github.com/Maqiaogongmin/Scripting/tree/main/scripts/NBA-Glass"
     },
     {
       "slug": "rich4",
@@ -5141,6 +5769,39 @@
       "sourceUrl": "https://github.com/Yswag/Scripting/tree/main/sideinstaller"
     },
     {
+      "slug": "tank-defense-hd",
+      "name": "坦克塔防 HD",
+      "localizedNames": {},
+      "summary": {
+        "en": "高清手绘精灵重制版：竖屏滑轨主炮分阶进化 + 局外军械库与仓库维修 + 星级差额金币与重玩冲星 + 电子循环BGM与分层音效。"
+      },
+      "icon": {
+        "symbol": "shield.lefthalf.filled",
+        "color": "#1B5E20"
+      },
+      "author": {
+        "name": "Maqiaogongmin",
+        "github": "Maqiaogongmin"
+      },
+      "version": "0.4.1",
+      "path": "scripts/Tank-Defense-HD",
+      "repo": "Maqiaogongmin/Scripting",
+      "ref": "main",
+      "sha256": "80d948b1d296e6f77394c7e803757ef08627e9ac589857f4bcbec3a9bb3e8485",
+      "capabilities": [],
+      "permissions": [],
+      "tags": [
+        "game"
+      ],
+      "license": "NOASSERTION",
+      "trust": "unverified",
+      "addedAt": "2026-12-24T15:04:29Z",
+      "updatedAt": "2026-12-24T14:22:19Z",
+      "repoStars": 0,
+      "repoPushedAt": "2026-12-24T14:22:19Z",
+      "sourceUrl": "https://github.com/Maqiaogongmin/Scripting/tree/main/scripts/Tank-Defense-HD"
+    },
+    {
       "slug": "vesper",
       "name": "Vesper",
       "localizedNames": {
@@ -5184,6 +5845,50 @@
       "repoStars": 0,
       "repoPushedAt": "2026-12-23T17:01:17Z",
       "sourceUrl": "https://github.com/Yswag/Scripting/tree/main/vesper"
+    },
+    {
+      "slug": "weather-widget",
+      "name": "WeatherWidget",
+      "localizedNames": {
+        "zh": "天气位置小组件"
+      },
+      "summary": {
+        "zh": "上层显示天气与下雨提前提示（天气数据源可切换：彩云 / 中国天气 / Open-Meteo），下层显示以当前定位为中心的无地名矢量地图（彩色 / 浅色可选，基于 OpenStreetMap 数据自绘）；每 5 分钟刷新，跟随深色模式。",
+        "en": "Weather and rain alerts above, with a label-free vector map centred on your current location below. Switchable data sources (Caiyun / China Weather / Open-Meteo), color or light map style, 5-minute refresh and dark mode."
+      },
+      "icon": {
+        "symbol": "cloud.sun.fill",
+        "color": "systemBlue"
+      },
+      "author": {
+        "name": "xiaowen13d",
+        "github": "xiaowen13d"
+      },
+      "version": "1.6.0",
+      "path": "scripts/weather-widget",
+      "repo": "xiaowen13d/scripting",
+      "ref": "main",
+      "sha256": "eaa6d32abec98e9d2266f46ad69d248f30173cec6cfe15e870765ac772d75999",
+      "capabilities": [
+        "widget",
+        "app_intents"
+      ],
+      "permissions": [
+        "fileSystem",
+        "photos"
+      ],
+      "tags": [
+        "weather",
+        "widget",
+        "map"
+      ],
+      "license": "NOASSERTION",
+      "trust": "unverified",
+      "addedAt": "2026-12-24T15:04:29Z",
+      "updatedAt": "2026-12-24T13:20:10Z",
+      "repoStars": 0,
+      "repoPushedAt": "2026-12-24T13:20:10Z",
+      "sourceUrl": "https://github.com/xiaowen13d/scripting/tree/main/scripts/weather-widget"
     },
     {
       "slug": "yobi",
