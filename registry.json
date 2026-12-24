@@ -1,14 +1,14 @@
 {
   "schemaVersion": 1,
-  "version": 35,
-  "generatedAt": "2026-12-24T01:55:29Z",
+  "version": 36,
+  "generatedAt": "2026-12-24T07:19:42Z",
   "officialUpdatedAt": "2026-12-24T01:55:29Z",
   "name": "Scripting App Scripts",
   "homepage": "https://scripting.fun",
   "discover": {
     "topic": "scripting-script",
-    "generatedAt": "2026-12-24T00:46:30Z",
-    "count": 123
+    "generatedAt": "2026-12-24T07:19:42Z",
+    "count": 126
   },
   "scripts": [
     {
@@ -4202,6 +4202,48 @@
       "sourceUrl": "https://github.com/Keywos/Scripting/tree/main/scripts/calendar"
     },
     {
+      "slug": "day-off",
+      "name": "Day Off",
+      "localizedNames": {
+        "en": "Day Off",
+        "zh": "上班吗"
+      },
+      "summary": {
+        "en": "Do you work tomorrow? China mainland public holidays and make-up workdays, plus your own company holidays and holiday duty, with a calendar, a holiday countdown and widgets.",
+        "zh": "明天要上班吗？自动算好中国大陆节假日的放假和调休补班，可自定义公司假期与值班，带日历、假期倒计时和桌面小组件。"
+      },
+      "icon": {
+        "symbol": "briefcase.fill",
+        "color": "rgba(217, 104, 18, 1)"
+      },
+      "author": {
+        "name": "Fanbuz",
+        "github": "fanbuz"
+      },
+      "version": "1.0.1",
+      "path": "scripts/Day Off",
+      "repo": "fanbuz/oh-my-scripting",
+      "ref": "main",
+      "sha256": "e49a79a74eadaa3fc092db82d1a6bb1978b08a394ffe959163e4d955b03994a3",
+      "capabilities": [
+        "widget"
+      ],
+      "permissions": [],
+      "tags": [
+        "calendar",
+        "holiday",
+        "widget"
+      ],
+      "license": "MIT",
+      "trust": "unverified",
+      "addedAt": "2026-12-24T07:19:42Z",
+      "updatedAt": "2026-12-24T07:04:29Z",
+      "repoStars": 1,
+      "repoPushedAt": "2026-12-24T07:04:29Z",
+      "homepage": "https://www.scripting.fun/",
+      "sourceUrl": "https://github.com/fanbuz/oh-my-scripting/tree/main/scripts/Day%20Off"
+    },
+    {
       "slug": "file-store",
       "name": "FileStore",
       "localizedNames": {
@@ -4370,6 +4412,50 @@
       "repoStars": 1,
       "repoPushedAt": "2026-12-23T02:18:57Z",
       "sourceUrl": "https://github.com/Keywos/Scripting/tree/main/scripts/Power-X"
+    },
+    {
+      "slug": "price-gap",
+      "name": "Price Gap",
+      "localizedNames": {
+        "en": "Price Gap",
+        "zh": "价差"
+      },
+      "summary": {
+        "en": "Compare App Store prices of apps, in-app purchases and subscriptions across regions, converted to your currency and sorted from lowest to highest, with widgets.",
+        "zh": "App Store 比价：对比 App、内购和订阅在各地区的价格，按汇率换算成同一货币后从低到高排列，带桌面小组件。"
+      },
+      "icon": {
+        "symbol": "chart.bar.fill",
+        "color": "rgba(16, 132, 88, 1)"
+      },
+      "author": {
+        "name": "Fanbuz",
+        "github": "fanbuz"
+      },
+      "version": "1.1.1",
+      "path": "scripts/Price Gap",
+      "repo": "fanbuz/oh-my-scripting",
+      "ref": "main",
+      "sha256": "db99f55c5d46c93356e6cce14af657d8ea0ce9014bd33066a13a682f2709556a",
+      "capabilities": [
+        "widget",
+        "intent"
+      ],
+      "permissions": [],
+      "tags": [
+        "app-store",
+        "price",
+        "currency",
+        "widget"
+      ],
+      "license": "MIT",
+      "trust": "unverified",
+      "addedAt": "2026-12-24T07:19:42Z",
+      "updatedAt": "2026-12-24T07:04:29Z",
+      "repoStars": 1,
+      "repoPushedAt": "2026-12-24T07:04:29Z",
+      "homepage": "https://www.scripting.fun/",
+      "sourceUrl": "https://github.com/fanbuz/oh-my-scripting/tree/main/scripts/Price%20Gap"
     },
     {
       "slug": "shift-calendar",
@@ -4617,6 +4703,52 @@
       "sourceUrl": "https://github.com/Mayntya/asmr-one-scripting"
     },
     {
+      "slug": "bmw-companion-scriptingapp",
+      "name": "BMW MINI Linker",
+      "localizedNames": {
+        "zh-Hans": "BMW MINI 小助手"
+      },
+      "summary": {
+        "zh-Hans": "由厦门硬骨头制作的宝马系车辆小组件",
+        "en": "A BMW-series vehicle widget made by 厦门硬骨头."
+      },
+      "icon": {
+        "symbol": "car.side.fill",
+        "color": "#166DFF"
+      },
+      "author": {
+        "name": "厦门硬骨头"
+      },
+      "version": "0.6.13",
+      "path": ".",
+      "repo": "zy5120/BMW-Companion-ScriptingAPP-",
+      "ref": "main",
+      "sha256": "8a17fd6c9542b33df65205ae7c9051b6ddb67f871a49b73dd981716a12fba82d",
+      "capabilities": [
+        "widget",
+        "intent",
+        "app_intents"
+      ],
+      "permissions": [],
+      "tags": [],
+      "license": "NOASSERTION",
+      "trust": "unverified",
+      "addedAt": "2026-12-24T07:19:42Z",
+      "updatedAt": "2026-12-24T06:37:15Z",
+      "repoStars": 0,
+      "repoPushedAt": "2026-12-24T06:37:15Z",
+      "contributors": [
+        {
+          "name": "没带伞"
+        },
+        {
+          "name": "Scripting作者"
+        }
+      ],
+      "homepage": "https://github.com/ScriptingApp/scripts",
+      "sourceUrl": "https://github.com/zy5120/BMW-Companion-ScriptingAPP-"
+    },
+    {
       "slug": "cia-dropper",
       "name": "CIA Dropper",
       "localizedNames": {
@@ -4803,7 +4935,7 @@
       "path": "scripts/vtuber-music",
       "repo": "hamletroyophelia/VTuber-Scripting",
       "ref": "main",
-      "sha256": "5cdc48192dab0885ae4a0bc4d99a40c6a4cc1651b4e67ef33b4afafd0a6f8121",
+      "sha256": "f0ffbe935c2d573be8928f059283f340212bfc10028ff53508f82664f543bf4c",
       "capabilities": [
         "widget"
       ],
@@ -4818,9 +4950,9 @@
       "license": "NOASSERTION",
       "trust": "unverified",
       "addedAt": "2026-12-21T17:09:02Z",
-      "updatedAt": "2026-12-23T12:06:46Z",
+      "updatedAt": "2026-12-24T06:06:17Z",
       "repoStars": 0,
-      "repoPushedAt": "2026-12-23T12:06:46Z",
+      "repoPushedAt": "2026-12-24T06:06:17Z",
       "sourceUrl": "https://github.com/hamletroyophelia/VTuber-Scripting/tree/main/scripts/vtuber-music"
     },
     {
@@ -4861,9 +4993,9 @@
       "license": "NOASSERTION",
       "trust": "unverified",
       "addedAt": "2026-12-21T17:09:02Z",
-      "updatedAt": "2026-12-23T12:06:46Z",
+      "updatedAt": "2026-12-24T06:06:17Z",
       "repoStars": 0,
-      "repoPushedAt": "2026-12-23T12:06:46Z",
+      "repoPushedAt": "2026-12-24T06:06:17Z",
       "sourceUrl": "https://github.com/hamletroyophelia/VTuber-Scripting/tree/main/scripts/vtuber-now"
     },
     {
