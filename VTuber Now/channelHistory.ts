@@ -1,6 +1,8 @@
 import {fetch} from "scripting"
 type Counts={id:string,subscriber_count?:number,view_count?:number}
-type Row=[number,number|null,number|null]
+type Monthly=[total:number,delta:number]
+type Report={subs?:Monthly,views?:Monthly}
+type Row=[number,number|null,number|null,Report?]
 type Store=Record<string,Row[]>
 const key="now_channel_days_v1",day=86400000
 let memo:Store|undefined
@@ -51,8 +53,8 @@ export function record(channels:Counts[],at=Date.now()){
     if(prev&&prev[0]>d)continue
     if(prev&&prev[0]===d){
       if((a??prev[1])===prev[1]&&(b??prev[2])===prev[2])continue
-      rows.pop()
-      rows.push([d,a??prev[1],b??prev[2]])
+      prev[1]=a??prev[1]
+      prev[2]=b??prev[2]
     }else rows.push([d,a,b])
     changed=true
   }
@@ -63,8 +65,40 @@ export function points(id:string,k:1|2):[number,number][]{
 }
 
 const pending=new Map<string,Promise<boolean>>()
+export function monthly(id:string,k:1|2){
+  const values=new Map<number,Monthly>()
+  for(const row of history()[id]||[]){
+    const pair=row[3]?.[k===1?"subs":"views"]
+    if(Array.isArray(pair)&&count(pair[0])!==null&&Number.isSafeInteger(pair[1])&&pair[0]>=pair[1])values.set(row[0],pair)
+  }
+  return values
+}
+function channelPage(html:string,id:string){
+  return /^UC[\w-]{22}$/.test(id)&&["ja/",""].some(prefix=>
+    html.includes('rel="canonical" href="https://digitalcreators.jp/channel/'+prefix+id+'/'))
+}
+// The 30 daily observations span only 29 intervals. Keep the published
+// change paired with its own end total, separate from local observations.
+function readReport(html:string,last:Row){
+  const table=html.match(/<table\b[^>]*class="static-data-table"[^>]*>([\s\S]*?)<\/table>/)?.[1]
+  if(!table)return
+  const cells=Array.from(table.matchAll(/<tr\b[^>]*>([\s\S]*?)<\/tr>/g),r=>
+    Array.from(r[1].matchAll(/<td\b[^>]*>([\s\S]*?)<\/td>/g),c=>c[1].replace(/<[^>]*>/g,"").trim()))
+  function number(raw:string|undefined){
+    const v=raw?.replace(/−/g,"-")
+    return v&&/^[+-]?(?:\d+|\d{1,3}(?:,\d{3})+)$/.test(v)?Number(v.replace(/,/g,"")):NaN
+  }
+  const report:Report={}
+  for(const [label,key,index] of [["登録者数","subs",1],["再生数","views",2]] as const){
+    const i=cells.findIndex(c=>c[0]===label)
+    if(i<0||cells[i+1]?.[0]!=="30日増減")continue
+    const total=number(cells[i][1]),delta=number(cells[i+1][1])
+    if(total===last[index]&&Number.isSafeInteger(delta)&&delta<=total)report[key]=[total,delta]
+  }
+  if(report.subs||report.views)last[3]=report
+}
 export function parseHistory(html:string,id:string):Row[]{
-  if(!html.includes('rel="canonical" href="https://digitalcreators.jp/channel/ja/'+id+'/'))return []
+  if(!channelPage(html,id))return []
   const read=(name:string):unknown[]=>{
     const match=html.match(new RegExp("var "+name+"=(\\[[^\\]\\n]{1,5000}\\])"))
     return match?JSON.parse(match[1]):[]
@@ -79,6 +113,8 @@ export function parseHistory(html:string,id:string):Row[]{
     const a=count(subs[i]),b=count(views[i])
     if(a!==null||b!==null)rows.push([d,a,b])
   }
+  const last=rows.at(-1)
+  if(last&&dates.at(-1)===new Date(last[0]*day).toISOString().slice(0,10).replace(/-/g,"/"))readReport(html,last)
   return rows
 }
 // History and visible video rows share the same two network slots.
@@ -94,7 +130,7 @@ function release(){
   else available++
 }
 export function backfill(id:string){
-  const timestampKey="now_daily_v3_"+id
+  const timestampKey="now_daily_v4_"+id
   if(!/^UC[\w-]{22}$/.test(id))return Promise.resolve(false)
   if(Date.now()-(markers.get(timestampKey)??Storage.get<number>(timestampKey)??0)<day/2)return Promise.resolve(true)
   const prev=pending.get(id)
@@ -112,9 +148,13 @@ export function backfill(id:string){
     const rows=parseHistory(html,id)
     if(!rows.length)return false
     const all=history(),byDate=new Map(rows.map(r=>[r[0],r]))
-    for(const [d,a,b] of all[id]||[]){
+    for(const old of all[id]||[]){
+      const [d,a,b]=old
       const base=byDate.get(d)
-      byDate.set(d,[d,a??base?.[1]??null,b??base?.[2]??null])
+      if(!base){byDate.set(d,old);continue}
+      base[1]=a??base[1]
+      base[2]=b??base[2]
+      if(old[3])base[3]={...old[3],...base[3]}
     }
     all[id]=Array.from(byDate.values()).sort((a,b)=>a[0]-b[0])
     markers.set(timestampKey,Date.now())
@@ -128,12 +168,12 @@ export function backfill(id:string){
 // One channel response supplies both the daily series and the recent uploads.
 export type Upload={id:string,title:string,date:string,duration:string,views:number,likes?:number,comments?:number}
 export function parseUploads(html:string,channel:string):Upload[]{
-  if(!/^UC[\w-]{22}$/.test(channel)||!html.includes('rel="canonical" href="https://digitalcreators.jp/channel/ja/'+channel+'/'))return []
+  if(!channelPage(html,channel))return []
   const table=html.split('video-list-table"')[1]?.split('</table>')[0]||""
   const list=new Map<string,Upload>()
   for(const row of table.split(/<tr\b/).slice(1)){
     const cells=Array.from(row.matchAll(/<td\b[^>]*>([\s\S]*?)<\/td>/g))
-    const path=cells[1]?.[1].match(/href="\/channel\/ja\/(UC[\w-]{22})\/videos\/([\w-]{11})\/"/)
+    const path=cells[1]?.[1].match(/href="\/channel\/(?:ja\/)?(UC[\w-]{22})\/videos\/([\w-]{11})\/"/)
     const views=count(cells[4]?.[0].match(/data-value="(\d+)"/)?.[1])
     if(!path||path[1]!==channel||views===null)continue
     const title=cells[1][1].replace(/<[^>]*>/g,"").replace(/&quot;/g,'"').replace(/&#0?39;|&apos;/g,"'").replace(/&amp;/g,"&").trim()

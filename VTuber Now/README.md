@@ -36,6 +36,8 @@ VTuber Now 汇集直播、预告、回放、投稿视频与多语切片，支持
 
 YouTube 在站内无外框播放；有 HTTPS 视频直链 MP4、M4V、MOV 或 M3U8 时使用系统播放器。「更多」菜单支持添加直链、切回 YouTube 和重新加载；仅在用户选择时外跳 YouTube。
 
+在 iPhone 上，下拉视频区域收起播放窗。上滑或轻点收起后的标题可重新展开。
+
 ## 直播弹幕
 
 直播下方默认显示 YouTube 独立聊天室，可切换查看关联切片，并跟随系统外观。聊天室可用性取决于直播和网络。已在 Mac 实测，iPhone 待验证。
@@ -77,6 +79,8 @@ Small, medium and large widgets show up to 1, 2 and 5 local live streams, priori
 ## Playback
 
 YouTube plays in-app without an outer frame. HTTPS direct MP4, M4V, MOV and M3U8 links use the system player. The More menu can add a direct link, switch back to YouTube or reload; YouTube opens externally only when the user chooses it.
+
+On iPhone, drag down on the video area to reveal the list. Swipe up or tap the compact title to expand the player.
 
 ## Live chat
 

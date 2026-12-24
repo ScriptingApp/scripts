@@ -1,3 +1,4 @@
+import {Picture} from "./picture"
 import {ChannelArt} from "./channelArt"
 import {getOrg} from "./org"
 import {memberTheme} from "./oshi"
@@ -25,7 +26,7 @@ export function Portrait({p,size,live=false}:{p:IdolProfile,size:number,live?:bo
   return <ZStack padding={2} background={live?"#FF365E":"#FFFFFFAA"} clipShape="circle">
     <ZStack frame={{width:size,height:size}} background={p.color as any} clipShape="circle">
       <Text font={size*.38} fontWeight="bold" foregroundStyle="white">{p.name.slice(0,1)}</Text>
-      {!!p.illustration&&<Image imageUrl={p.illustration} resizable scaleToFill frame={{width:size,height:size}} clipShape="circle"/>}
+      {!!p.illustration&&<Picture imageUrl={p.illustration} resizable scaleToFill frame={{width:size,height:size}} clipShape="circle"/>}
     </ZStack>
   </ZStack>
 }
@@ -106,7 +107,7 @@ export function IdolPage({ name, channelId, avatar, onChanged }: { name: string;
         </VStack>
         {!!current&&<Button buttonStyle="plain" action={()=>{viewer.watch(current)}}>
           <HStack spacing={10} padding={10} background={palette.card} clipShape={{type:"rect",cornerRadius:16}}>
-            <Image imageUrl={current.thumbnail} resizable frame={{width:104,height:59}} clipShape={{type:"rect",cornerRadius:9}}/>
+            <Picture imageUrl={current.thumbnail} resizable frame={{width:104,height:59}} clipShape={{type:"rect",cornerRadius:9}}/>
             <VStack alignment="leading" spacing={5} frame={{maxWidth:"infinity",alignment:"leading"}}>
               <StatusPill stream={current}/><Text font={14} fontWeight="semibold" multilineTextAlignment="leading" lineLimit={2}>{current.title||name}</Text>
             </VStack>
@@ -123,7 +124,7 @@ function ClipperPage({name,channelId,avatar}:Credit){
   return <ScrollView toolbarVisibility={{visibility:"visible",bars:["navigationBar"]}} navigationTitle={name} navigationBarTitleDisplayMode="inline">
     <VStack spacing={14} padding={{vertical:14}}>
       <HStack spacing={10} padding={{horizontal:18}}>
-        {!!avatar&&<Image imageUrl={avatar} resizable scaleToFill frame={{width:52,height:52}} clipShape="circle"/>}
+        {!!avatar&&<Picture imageUrl={avatar} resizable scaleToFill frame={{width:52,height:52}} clipShape="circle"/>}
         <VStack alignment="leading" spacing={3}>
           <Text font={19} fontWeight="bold" lineLimit={2}>{name}</Text>
           <Text font={13} foregroundStyle="secondaryLabel">剪辑频道</Text>

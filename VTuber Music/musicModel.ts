@@ -3,7 +3,7 @@ import {getOrg,orgLabel} from "./org"
 export type Singer={id:string,name:string,alias:string,photo:string,count?:number}
 export type SongCut={
   id:string,video:string,title:string,channel:string,artist:string,original:string,art:string,
-  start:number,end?:number,date:string,mv:boolean,performer?:string,platforms?:[string,string][]
+  start:number,end?:number,date:string,mv:boolean,unknownMode?:boolean,performer?:string,platforms?:[string,string][]
 }
 export type Sequence={
   id:string,name:string,caption:string,art:string,kind:"live"|"mix"|"radio"|"community"|"songs",
@@ -29,9 +29,28 @@ export function artists(rows:unknown):Singer[]{
     count:typeof x.song_count==="number"?x.song_count:undefined
   }))
 }
+export const artistKinds=["原创曲","翻唱","歌回","全部"] as const
+export type ArtistKind=typeof artistKinds[number]
+const creditKey=(v:string)=>v.normalize("NFKC").toLowerCase().replace(/[\s·・.‐’'-]/g,"")
+const coverTitle=/\bcover(?:ed)?\b|歌ってみた|翻唱|カバー/i
+// A song performed during karaoke belongs to the stream category even
+// when the performer is the original artist. Never infer a cover from missing credits.
+export function artistKind(t:SongCut,singer:Singer):ArtistKind|undefined{
+  if(t.unknownMode)return
+  if(!t.mv)return "歌回"
+  if(coverTitle.test(t.title))return "翻唱"
+  const original=creditKey(t.original||"")
+  if(!original||/^(?:unknown|不明|原唱不明|n\/a|未登録)$/.test(original))return
+  const names=[singer.name,singer.alias,t.artist,t.performer].filter((s):s is string=>!!s)
+  const aliases=names.flatMap(name=>[name,...name.split(/\s+(?:Channel\b|Ch\b\.?)\s*|\s+\/\s+|【/i)])
+    .map(creditKey).filter(Boolean)
+  if(aliases.includes(original))return "原创曲"
+  if(!aliases.length||/[、,&＆×]|\bfeat\./i.test(t.original))return
+  return "翻唱"
+}
 export function originalMV(t:SongCut){
   if(!t.mv||/\b(?:cover(?:ed)?|karaoke)\b|歌ってみた|翻唱|カバー|歌枠/i.test(t.title))return false
-  const key=(v:string)=>v.normalize("NFKC").toLowerCase().replace(/[\s·・.‐’'-]/g,"")
+  const key=creditKey
   const original=key(t.original||"")
   if(!original)return false
   const aliases=[t.performer||"",t.artist||"",...(t.artist||"").split(/\s+(?:Channel|Ch\.?)\s*(?:[.／/|-]\s*)?/i)]
@@ -60,7 +79,7 @@ export function cuts(list:unknown,video?:any):SongCut[]{
     const artist=video?.id===id&&video.channel?.name?video.channel:v.channel||video?.channel
     tracks.push(performanceCut({
       id:str(v.id)||id+"@"+start,video:id,title:v.name,artist:str(artist?.name)||str(artist?.english_name),
-      performer:str(artist?.english_name)||undefined,channel:str(artist?.id||v.channel_id),original:str(v.original_artist),mv:v.is_mv===true,
+      performer:str(artist?.english_name)||undefined,channel:str(artist?.id||v.channel_id),original:str(v.original_artist),mv:v.is_mv===true,unknownMode:typeof v.is_mv!=="boolean"||undefined,
       start,end:Number.isFinite(end)&&end>start?end:undefined,
       date:str(v.available_at||video?.available_at).slice(0,10),art:goodArt(v.art)
     }))

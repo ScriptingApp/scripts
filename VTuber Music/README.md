@@ -32,6 +32,10 @@ Browse music entry points for groups and artists, recent updates and recommendat
 
 Browse talent rosters and artist pages by organization, and explore releases. The music rankings section shows monthly listeners or original-song play trends when data is available.
 
+连接 Musicdex 后，在艺人页按原创曲、翻唱、歌回或全部筛选，每页显示三首。分类依据演出类型、标题和原唱署名。资料不足时可切到「全部」查找。
+
+After connecting Musicdex, filter an artist’s songs by originals, covers, karaoke or all tracks. Use the arrows to browse three at a time. Classification uses performance type, title and artist credits. Check All for tracks with incomplete metadata.
+
 ### 资料库 / Library
 查看已保存的音乐条目并继续播放。资料库数据保存在本机 Scripting 存储中。
 

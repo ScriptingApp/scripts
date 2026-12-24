@@ -1,3 +1,4 @@
+import {Picture} from "./picture"
 import {GlassDock,usePillDrag} from "./glassDock"
 import {MemberRoute} from "./memberRoute"
 import { RelatedLink } from "./related"
@@ -25,7 +26,7 @@ export function VideoCover({id,url}:{id:string,url:string}){
   const [failed,mark]=useState("")
   const large=/^[\w-]{11}$/.test(id)&&url==="https://i.ytimg.com/vi/"+id+"/mqdefault.jpg"&&failed!==id
   const src=large?"https://i.ytimg.com/vi/"+id+"/maxresdefault.jpg":url
-  return <Image key={src} imageUrl={src} resizable aspectRatio={{value:16/9,contentMode:"fit"}} frame={{maxWidth:"infinity"}}
+  return <Picture key={src} imageUrl={src} resizable aspectRatio={{value:16/9,contentMode:"fit"}} frame={{maxWidth:"infinity"}}
     placeholder={<RoundedRectangle cornerRadius={0} fill="#162239" aspectRatio={{value:16/9,contentMode:"fit"}} frame={{maxWidth:"infinity"}}/>}
     onError={()=>{if(large)mark(id)}}/>
 }

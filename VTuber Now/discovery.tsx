@@ -1,3 +1,4 @@
+import {Picture} from "./picture"
 import type {Stream} from "./types"
 import {useColorScheme,SVG,Button,HStack,Image,LazyVStack,ScrollView,Spacer,Text,VStack,ZStack,RoundedRectangle,GeometryReader,useState,useEffect,useMemo} from "scripting"
 import {watchActivity,activity,aggregate,audience,dayMs,type History,type AudienceDay} from "./activity"
@@ -39,7 +40,7 @@ export function WorkCover({video,rank}:{video:Upload,rank?:number}){
   const width=rank?112:96
   const size={width,height:width*9/16}
   return <ZStack alignment="topLeading" frame={size} background="secondarySystemFill" clipShape={{type:"rect",cornerRadius:9}}>
-    <Image imageUrl={"https://i.ytimg.com/vi/"+video.id+"/mqdefault.jpg"} resizable scaleToFill frame={size}/>
+    <Picture imageUrl={"https://i.ytimg.com/vi/"+video.id+"/mqdefault.jpg"} resizable scaleToFill frame={size}/>
     <VStack spacing={0} frame={{width:width-8,height:size.height-8}} padding={4}>
       {!!rank&&<HStack spacing={0}>
         <Text monospacedDigit font={11} fontWeight="bold" padding={{horizontal:5,vertical:2}} foregroundStyle="white" background={rank<=3?blue:"rgba(0,0,0,0.7)"} clipShape={{type:"rect",cornerRadius:5}}>{String(rank).padStart(2,"0")}</Text>

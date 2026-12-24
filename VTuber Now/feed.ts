@@ -86,25 +86,55 @@ async function download(force:boolean,widget=false):Promise<Stream[]> {
 }
 type Meta={title?:string,channel?:string}
 const pendingMeta=new Map<string,Promise<Meta>>()
-const recentMeta=new Map<string,Meta>()
+type StoredMeta={at:number,info:Meta}
+const metaPolicy={key:"vt_now_video_info_v1",limit:160,fresh:86400000,stale:7*86400000}
+const channelLink=(url:unknown):url is string=>typeof url==="string"&&/^https:\/\/www\.youtube\.com\/(?:@|channel\/|user\/|c\/)[^/?#\s]+$/.test(url)
+let recentMeta:Map<string,StoredMeta>|undefined
+function metadata(){
+  if(!recentMeta){
+    recentMeta=new Map()
+    try{
+      const saved=Storage.get<[string,StoredMeta][]>(metaPolicy.key)
+      if(Array.isArray(saved))for(const pair of saved.slice(-metaPolicy.limit)){
+        if(!Array.isArray(pair))continue
+        const [id,e]=pair,age=Date.now()-e?.at
+        if(/^[\w-]{11}$/.test(id)&&age>=0&&age<metaPolicy.stale&&channelLink(e?.info?.channel)&&
+          typeof e.info.title==="string"&&e.info.title)recentMeta.set(id,e)
+      }
+    }catch{}
+  }
+  return recentMeta
+}
+let savingMeta=false
+function storeMeta(id:string,info:Meta){
+  const entries=metadata()
+  entries.delete(id);entries.set(id,{at:Date.now(),info})
+  if(entries.size>metaPolicy.limit)entries.delete(entries.keys().next().value!)
+  if(savingMeta)return
+  savingMeta=true
+  setTimeout(()=>{
+    savingMeta=false
+    try{Storage.set(metaPolicy.key,[...entries])}catch{}
+  },250)
+}
 export function videoInfo(id:string):Promise<Meta>{
-  const hit=recentMeta.get(id)
-  if(hit)return Promise.resolve(hit)
+  if(!/^[\w-]{11}$/.test(id))return Promise.resolve({})
+  const hit=metadata().get(id)
+  if(hit&&Date.now()-hit.at<metaPolicy.fresh)return Promise.resolve(hit.info)
+  const fallback=hit&&Date.now()-hit.at<metaPolicy.stale?hit.info:{}
   const pending=pendingMeta.get(id)
   if(pending)return pending
   const read=async()=>{
     const r=await fetch("https://www.youtube.com/oembed?format=json&url="+encodeURIComponent("https://www.youtube.com/watch?v="+id),{timeout:5})
-    if(!r.ok)return {}
+    if(!r.ok)return fallback
     const m=await r.json() as {title:string,author_url:string}
-    const channel=/^https:\/\/www\.youtube\.com\/(@|channel\/|user\/|c\/)/.test(m.author_url)?m.author_url:undefined
-    const info={title:m.title,channel}
-    if(channel&&m.title){
-      recentMeta.set(id,info)
-      if(recentMeta.size>80)recentMeta.delete(recentMeta.keys().next().value!)
-    }
+    const channel=channelLink(m.author_url)?m.author_url:undefined
+    if(typeof m.title!=="string"||!m.title)return fallback
+    const info={title:m.title.slice(0,350),channel}
+    if(channel)storeMeta(id,info)
     return info
   }
-  const request=read().catch(()=>({})).finally(()=>pendingMeta.delete(id))
+  const request=read().catch(()=>fallback).finally(()=>pendingMeta.delete(id))
   pendingMeta.set(id,request)
   return request
 }
@@ -177,8 +207,10 @@ async function refresh(force:boolean) {
   const byID=new Map(old.map(s=>[s.id,s]))
   for(const s of items) {
     const prev=byID.get(s.id)
-    s.title ||= prev?.title || ""
-    s.channel ||= prev?.channel
+    const cached=!s.title?metadata().get(s.id):undefined
+    const info=cached&&Date.now()-cached.at<metaPolicy.fresh?cached.info:undefined
+    s.title ||= info?.title||prev?.title||""
+    s.channel ||= info?.channel||prev?.channel
   }
   const changed=!old.length||JSON.stringify(old)!==JSON.stringify(items)
   const stamp=Date.now(),token=++generation

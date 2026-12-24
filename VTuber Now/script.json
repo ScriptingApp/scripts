@@ -4,7 +4,7 @@
   "color": "#2FBFE6",
   "icon": "play.tv.fill",
   "description": "Browse VTuber live streams, schedules, archives, videos and multilingual clips, with inline YouTube playback and native playback for direct links.",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "author": { "name": "Scripting User" },
   "contributors": [],
   "intentInputTypes": [],

@@ -1,8 +1,8 @@
-import {LazyVStack,ScrollView,GeometryReader,RoundedRectangle,Button,useColorScheme,HStack,VStack,Image,Text,DragGesture,Spacer,useEffect,useState,useMemo,type VirtualNode} from "scripting"
+import {ProgressView,LazyVStack,ScrollView,GeometryReader,RoundedRectangle,Button,useColorScheme,HStack,VStack,Image,Text,DragGesture,Spacer,useEffect,useState,useMemo,type VirtualNode} from "scripting"
 import {Trend,Switch,useReveal,revealDuration,compact,signed,iso,type Point} from "./trend"
 
 type Ink=`#${string}`
-export type Entry={id:string,name:string,color:Ink,portrait:(link?:boolean)=>VirtualNode,points:Point[],works?:(open:boolean,date:number)=>VirtualNode}
+export type Entry={id:string,name:string,color:Ink,portrait:(link?:boolean)=>VirtualNode,points:Point[],monthly?:Map<number,[number,number]>,works?:(open:boolean,date:number)=>VirtualNode}
 export function timeline(entries:Entry[]){
   const dates=new Set<number>()
   const series=entries.map(e=>{
@@ -12,12 +12,18 @@ export function timeline(entries:Entry[]){
   })
   return {dates:Array.from(dates).sort((a,b)=>a-b),series}
 }
+function resultAt({e,map}:ReturnType<typeof timeline>["series"][number],date:number,period:number){
+  const current=map.get(date)
+  if(current===undefined)return
+  const report=period===30?e.monthly?.get(date):undefined
+  const before=map.get(date-period)
+  return {value:report?.[0]??current,delta:report?.[1]??(before===undefined?undefined:current-before)}
+}
 export function standings(data:ReturnType<typeof timeline>,date:number,growth:boolean,period=30){
-  return data.series.flatMap(({e,map})=>{
-    const value=map.get(date),before=map.get(date-period)
-    if(value===undefined||growth&&before===undefined)return []
-    const delta=before===undefined?undefined:value-before
-    return [{e,value,delta,score:growth?delta!:value}]
+  return data.series.flatMap(item=>{
+    const result=resultAt(item,date,period)
+    if(!result||growth&&result.delta===undefined)return []
+    return [{e:item.e,...result,score:growth?result.delta!:result.value}]
   }).sort((a,b)=>b.score-a.score||a.e.id.localeCompare(b.e.id))
 }
 type Props={
@@ -30,14 +36,14 @@ export const frameDelay=850
 // during autoplay only. All snapshots remain available by swiping.
 export function racePlan(data:ReturnType<typeof timeline>,dates:number[],growth:boolean,period=30){
   const samples=dates.length<=frames+1?dates:Array.from({length:frames+1},(_,i)=>dates[Math.round(i*(dates.length-1)/frames)])
-  const counts=samples.map(d=>data.series.reduce((n,{map})=>n+Number(map.has(d)&&(!growth||map.has(d-period))),0))
-  const coverage=Math.min(8,Math.max(0,...counts))*.6
-  const selected=samples.filter((_,i)=>i===samples.length-1||counts[i]>=coverage)
-  const days=selected.length>1?selected:samples
+  const counts=samples.map(d=>data.series.reduce((n,item)=>n+Number(growth?resultAt(item,d,period)?.delta!==undefined:item.map.has(d)),0))
+  const coverage=Math.max(0,...counts)*.6
+  const selected=samples.filter((_,i)=>counts[i]>=coverage||(!growth&&i===samples.length-1))
+  const days=!growth&&selected.length<2?samples:selected
   let max=1
-  for(const d of days)for(const {map} of data.series){
-    const n=map.get(d),base=growth?map.get(d-period):0
-    if(n!==undefined&&base!==undefined)max=Math.max(max,Math.abs(n-base))
+  for(const d of days)for(const item of data.series){
+    const result=resultAt(item,d,period)
+    max=Math.max(max,Math.abs((growth?result?.delta:result?.value)??0))
   }
   return {days,max}
 }
@@ -59,8 +65,8 @@ export function Board({scope,title,labels,source,accent,entries,metric,select,we
   const data=useMemo(()=>timeline(entries),[entries,scope])
   const last=data.dates[data.dates.length-1]
   const rangeDates=useMemo(()=>data.dates.filter(d=>!month||d>last-30),[data,month,last])
-  const paired=useMemo(()=>rangeDates.filter(d=>data.series.some(({map})=>map.has(d)&&map.has(d-period))),[data,rangeDates,period])
-  const growth=requested&&(!weekly||paired.length>0)
+  const paired=useMemo(()=>rangeDates.filter(d=>data.series.some(item=>resultAt(item,d,period)?.delta!==undefined)),[data,rangeDates,period])
+  const growth=requested
   const dates=growth?paired:rangeDates
   useEffect(()=>{positions.set(scope,{metric,growth:requested,month,period,cursor,open})},[scope,metric,requested,month,period,cursor,open])
   const view=[scope,metric,month,growth,period].join(":")
@@ -96,10 +102,10 @@ export function Board({scope,title,labels,source,accent,entries,metric,select,we
   }
   function reset(){advance(0);seek(undefined);expand("")}
   useEffect(()=>{
-    if(!shown||!running||busy&&rows.length<Math.min(8,entries.length))return
+    if(!shown||!running)return
     const timer=setTimeout(()=>advance(frame+1>=steps?frames:frame+1),frameDelay)
     return ()=>clearTimeout(timer)
-  },[view,shown,running,frame,steps,busy,rows.length,entries.length])
+  },[view,shown,running,frame,steps])
   const context={open,dark,growth,shown,max,accent,metric,date,month,labels,source,requested:requested}
   const cards=rows.map((row,rank)=><RankCard key={row.e.id} row={row} rank={rank} context={context}
     rise={(slots.get(row.e.id)??rank)-rank} movement={moves[rank]}
@@ -112,6 +118,7 @@ export function Board({scope,title,labels,source,accent,entries,metric,select,we
         })}>
         {dates.length>1&&<Button buttonStyle="plain" action={()=>step(-1)} disabled={i===0} accessibilityLabel="上一期"><Image systemName="chevron.left" font={12} frame={{width:27,height:38}} contentShape="rect"/></Button>}
         <Text font={14} fontWeight="bold" lineLimit={1} minScaleFactor={.68} frame={{maxWidth:"infinity"}}>{dates.length?iso(date).replace(/-/g,"."):title}</Text>
+        {weekly&&busy&&<ProgressView controlSize="mini"/>}
         {dates.length>1&&<Button buttonStyle="plain" action={()=>step(1)} disabled={i===dates.length-1} accessibilityLabel="下一期"><Image systemName="chevron.right" font={12} frame={{width:27,height:38}} contentShape="rect"/></Button>}
       </HStack>
       <VStack frame={{width:134}}>{weekly&&requested?<Switch labels={["7 天","30 天"]} index={period===7?0:1} color={accent} on={j=>{reset();setPeriod(j?30:7)}}/>:<Switch labels={["近 30 天","全部"]} index={month?0:1} color={accent} on={j=>{if(month!==!j){reset();range(!j)}}}/> }</VStack>
@@ -125,7 +132,7 @@ export function Board({scope,title,labels,source,accent,entries,metric,select,we
         </VStack>
       </Button>)}
       </HStack>
-      <VStack frame={{width:105}}><Switch labels={["总量",weekly&&!paired.length?"增量 —":"增量"]} index={+growth} color={accent} on={j=>{if(requested!==!!j){reset();sort(!!j)}}}/></VStack>
+      <VStack frame={{width:105}}><Switch labels={["总量","增量"]} index={+growth} color={accent} on={j=>{if(requested!==!!j){reset();sort(!!j)}}}/></VStack>
     </HStack>
     {!weekly&&!!rows.length&&<HStack foregroundStyle="secondaryLabel" padding={{horizontal:4}}>
       <Text font={11}>{"入榜 "+rows.length+" / "+entries.length}</Text><Spacer/>
@@ -138,7 +145,7 @@ export function Board({scope,title,labels,source,accent,entries,metric,select,we
           {cards}
         </LazyVStack>
       </ScrollView>}
-    {!rows.length&&<Text font={13} foregroundStyle="secondaryLabel">{busy?"正在读取记录…":error|| (growth&&data.dates.length?"缺少相隔 "+period+" 天的记录，可查看总量":"暂无可用记录")}</Text>}
+    {!rows.length&&<Text font={13} foregroundStyle="secondaryLabel">{busy?"正在读取记录…":error|| (growth&&data.dates.length?"暂无 "+period+" 天增量，可查看总量":"暂无可用记录")}</Text>}
   </VStack>
 }
 
