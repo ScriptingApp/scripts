@@ -1,3 +1,4 @@
+import {Picture} from "./picture"
 import type {memberTheme} from "./oshi"
 import {CreditLink} from "./memberRoute"
 import {getOrg,isHolo} from "./org"
@@ -185,7 +186,7 @@ function RelatedPage({initial}:{initial:Item}){
     return <HStack key={r.id} spacing={4} padding={{leading:10,trailing:4,vertical:10}} background="secondarySystemGroupedBackground" clipShape={{type:"rect",cornerRadius:16}}>
       <Button buttonStyle="plain" accessibilityLabel={"播放 "+r.title} action={()=>play(r)}>
 
-          <Image imageUrl={thumb(r.id)} resizable scaleToFill frame={{width:96,height:54}} clipped clipShape={{type:"rect",cornerRadius:8}}/>
+          <Picture imageUrl={thumb(r.id)} resizable scaleToFill frame={{width:96,height:54}} clipped clipShape={{type:"rect",cornerRadius:8}}/>
       </Button>
           <VStack alignment="leading" spacing={1} frame={{maxWidth:"infinity",alignment:"leading"}}>
             <Button buttonStyle="plain" action={()=>play(r)}><Text frame={{maxWidth:"infinity",minHeight:30,alignment:"leading"}} contentShape="rect" font={14} fontWeight="semibold" lineLimit={2} multilineTextAlignment="leading">{r.title}</Text></Button>
@@ -201,7 +202,7 @@ function RelatedPage({initial}:{initial:Item}){
       <ZStack animation={{animation:Animation.snappy({duration:0.19}),value:current.id}}>
       <Button key={current.id} transition={Transition.opacity().combined(Transition.offset({x:10,y:0}))} buttonStyle="plain" action={()=>play(current)}>
         <HStack spacing={10} padding={12} background={{colors:["#134CA4","#147AAF"],startPoint:{x:0,y:0},endPoint:{x:1,y:1}}} clipShape={{type:"rect",cornerRadius:16}}>
-          <Image imageUrl={thumb(current.id)} resizable frame={{width:90,height:51}} clipShape={{type:"rect",cornerRadius:8}}/>
+          <Picture imageUrl={thumb(current.id)} resizable frame={{width:90,height:51}} clipShape={{type:"rect",cornerRadius:8}}/>
           <VStack alignment="leading" spacing={4} frame={{maxWidth:"infinity",alignment:"leading"}}>
             <Text font={11} foregroundStyle="#A3E8FF">{current.clip?"当前切片":"当前原片"}</Text>
             <Text font={15} fontWeight="semibold" foregroundStyle="white" lineLimit={2} minScaleFactor={.88} multilineTextAlignment="leading">{current.title}</Text>

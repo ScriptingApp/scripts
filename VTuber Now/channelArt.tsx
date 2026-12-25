@@ -1,3 +1,4 @@
+import {Picture} from "./picture"
 import {fetch,GeometryReader,Image,RoundedRectangle,useEffect,useState} from "scripting"
 
 const policy={key:"channel_art_v1",limit:64,fresh:86400000,retry:1800000,ratio:3.6}
@@ -81,7 +82,7 @@ export function ChannelArt({id=""}:{id?:string}){
   if(id!==art.id||!art.url||broken===art.url)return null
   return <RoundedRectangle cornerRadius={13} fill="clear" aspectRatio={{value:policy.ratio,contentMode:"fit"}} frame={{maxWidth:"infinity"}}
     accessibilityHidden overlay={<GeometryReader>
-      {g=><Image key={art.url} imageUrl={art.url} resizable scaleToFill frame={{width:g.size.width,height:g.size.height}}
+      {g=><Picture key={art.url} imageUrl={art.url} resizable scaleToFill frame={{width:g.size.width,height:g.size.height}}
         clipShape={{type:"rect",cornerRadius:13,style:"continuous"}} onError={()=>{
           fail(art.url)
           const entry=entries().get(id)

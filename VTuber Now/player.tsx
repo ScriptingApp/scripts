@@ -1,24 +1,63 @@
+import {VideoWindow} from "./videoWindow"
+import {Picture} from "./picture"
 import {YouTubeIcon} from "./channelInfo"
 import {LiveChat} from "./liveChat"
 import {MemberRoute,CreditLink,type Credit} from "./memberRoute"
 import {dex,dexKey,reason} from "./dexClient"
 import {holodexLinks,orderedLinks,type LinkedVideo,type VideoLinks} from "./relations"
-import {DragGesture,createContext,useContext,ZStack,NavigationStack,Menu,Button,Divider,GeometryReader,HStack,Image,ProgressView,ScrollView,Spacer,Text,VStack,useEffect,useRef,useState} from "scripting"
+import {createContext,useContext,ZStack,NavigationStack,Menu,Button,Divider,HStack,Image,ProgressView,ScrollView,Spacer,Text,VStack,useEffect,useRef,useState} from "scripting"
 import {MediaStage,mediaTarget,directVideo} from "./stage"
 
 import {recordWatch} from "./data"
 import type {Stream} from "./types"
 
 export type Video={url?:string,channel?:string,avatar?:string,uncertain?:boolean,id:string,title:string,talent?:string,author?:string,type?:string,clip?:boolean,kind?:string,isLive?:boolean,seconds?:number,end?:number}
-// Keep public metadata and positions only for this run. Never cache media or credentials.
+// Persist only bounded public video references. Playback positions remain session-only.
 const policy={fresh:300000,changing:45000,stale:1800000,entries:48,rows:1500,positions:100}
 const positions=new Map<string,number>()
-const relations=new Map<string,{at:number,rows:LinkedVideo[]}>()
+const relations=new Map<string,{at:number,rows:LinkedVideo[],live?:boolean}>()
 const pending=new Map<string,Promise<LinkedVideo[]>>()
 const relationKey=(v:LinkedVideo)=>(v.clip?"clip:":"source:")+v.id
+const savedLinks={key:"vt_now_links_v1",count:12,rows:240,age:86400000}
+let restoredLinks=false
+function restoreLinks(){
+  if(restoredLinks)return
+  restoredLinks=true
+  try{
+    const data=Storage.get<[string,{at:number,rows:LinkedVideo[]}][]>(savedLinks.key)
+    if(!Array.isArray(data))return
+    let remaining=savedLinks.rows
+    for(const pair of data.slice(-savedLinks.count)){
+      if(!Array.isArray(pair))continue
+      const [key,hit]=pair
+      if(!/^(clip|source):[\w-]{11}$/.test(key)||!Number.isFinite(hit?.at)||hit.at>Date.now()||
+        Date.now()-hit.at>=savedLinks.age||!Array.isArray(hit.rows)||!hit.rows.length||hit.rows.length>remaining)continue
+      if(hit.rows.some(r=>!r||!/^[-\w]{11}$/.test(r.id)||typeof r.title!=="string"||typeof r.author!=="string"||
+        r.isLive||r.kind==="stream"||r.clip!==key.startsWith("source:")||
+        (r.seconds!==undefined&&(!Number.isFinite(r.seconds)||r.seconds<0))))continue
+      remaining-=hit.rows.length
+      relations.set(key,hit)
+    }
+  }catch{}
+}
+function saveLinks(){
+  const data=[]
+  let remaining=savedLinks.rows
+  for(const [key,hit] of [...relations].reverse()){
+    if(hit.live||!hit.rows.length||hit.rows.length>remaining||Date.now()-hit.at>=savedLinks.age||
+      hit.rows.some(r=>r.isLive||r.kind==="stream"))continue
+    data.push([key,hit])
+    remaining-=hit.rows.length
+    if(data.length>=savedLinks.count||!remaining)break
+  }
+  try{Storage.set(savedLinks.key,data.reverse())}catch{}
+}
 export function cachedRelations(v:LinkedVideo){
+  restoreLinks()
   const hit=relations.get(relationKey(v))
-  if(!hit||Date.now()-hit.at>=policy.stale)return
+  if(!hit)return
+  const dynamic=hit.live||v.kind==="stream"||!hit.rows.length||hit.rows.some(r=>r.kind==="stream")
+  if(Date.now()-hit.at>=(dynamic?policy.stale:savedLinks.age))return
   return hit
 }
 export function readRelations(v:LinkedVideo,force=false){
@@ -31,7 +70,7 @@ export function readRelations(v:LinkedVideo,force=false){
     const rows=holodexLinks(v,detail)
     relations.delete(key)
     if(rows.length<=policy.rows){
-      relations.set(key,{at:Date.now(),rows})
+      relations.set(key,{at:Date.now(),rows,live:v.kind==="stream"})
       let total=0
       for(const entry of relations.values())total+=entry.rows.length
       for(const [id,entry] of relations){
@@ -40,6 +79,7 @@ export function readRelations(v:LinkedVideo,force=false){
         relations.delete(id)
       }
     }
+    if(v.kind!=="stream")saveLinks()
     return rows
   }).finally(()=>pending.delete(key))
   pending.set(key,request)
@@ -67,7 +107,7 @@ export function useVideoSheet(){
   function play(video:Video){
     if(viewer?.play){viewer.play(video);return}
     const request=++serial.current
-    // A tap behind the compact sheet belongs to this same navigation stack.
+    // A tap behind the compact player belongs to this same navigation stack.
     const key=active.current??request
     active.current=key
     set({video,key,request})
@@ -82,7 +122,9 @@ export function useVideoSheet(){
   function watch(s:Stream){
     play({...s,kind:"stream"})
   }
-  return {sheet,watch,play}
+  const overlay=(size:{width:number,height:number})=>entry?
+    <Viewer key={entry.key} viewport={size} request={entry.request} video={entry.video} close={close}/>:null
+  return {sheet,watch,play,overlay}
 }
 function liveEdge(v:Video){
   return !!v.isLive||v.type==="live"||v.type==="upcoming"||v.kind==="stream"
@@ -94,7 +136,7 @@ export function moveVideo(stack:Video[],target:Video,position:number){
   const seconds=liveEdge(current)?undefined:position??current.seconds
   return [...stack.slice(-12,-1),{...current,seconds},target]
 }
-function Viewer({video,close,request}:{video:Video,close:()=>void,request?:number}){
+function Viewer({video,close,request,viewport}:{video:Video,close:()=>void,request?:number,viewport?:{width:number,height:number}}){
   const [stack,setStack]=useState(()=>[resumeVideo(video)])
   const v=stack[stack.length-1],clip=v.clip??(v.type==="clip")
   const pos=useRef(v.seconds??0)
@@ -135,15 +177,8 @@ function Viewer({video,close,request}:{video:Video,close:()=>void,request?:numbe
   const [profile,showProfile]=useState<Credit>()
   const author=v.talent||v.author
   const previous=stack[stack.length-2]
-  // The host may select the shortest stop when its list changes.
-  // Offer one height at a time and only change it on explicit actions.
   const [compact,resize]=useState(false)
   const compactHeight=322
-  // Animate the explicit target only. Geometry changes during the slide must
-  // not restart the transition or move the player a second time.
-  const slide={animation:Animation.snappy({duration:0.32,extraBounce:0}),value:compact}
-  const fadePanel={animation:Animation.easeOut(0.22),value:compact}
-  const panelTravel=10
   const handled=useRef(request)
   useEffect(()=>{
     if(handled.current===request)return
@@ -152,17 +187,10 @@ function Viewer({video,close,request}:{video:Video,close:()=>void,request?:numbe
     go(video)
   },[request])
   const layout=(width:number,height:number)=>{
-    const progress=Math.min(1,Math.max(0,(height-compactHeight)/180))
     const videoHeight=Math.min(Math.max(202,width*9/16),height-94)
-    return <VStack spacing={0} frame={{width,height}} background="systemBackground" foregroundStyle="label"
-      simultaneousGesture={Device.isMac?undefined:DragGesture({minDistance:12,coordinateSpace:"local"})
-        .onEnded(({startLocation,translation})=>{
-          // Leave vertical scrolling in chat and related lists alone.
-          if(startLocation.y>videoHeight+50)return
-          const {width:dx,height:dy}=translation
-          if(Math.abs(dy)<42||Math.abs(dy)<Math.abs(dx)*1.4)return
-          if(compact?dy<0:dy>0)resize(!compact)
-        })}>
+    const stop=Math.min(height,Math.max(compactHeight,videoHeight+94))
+    return <VideoWindow width={width} height={height} compactHeight={stop} compact={compact}
+      request={request} resize={resize} close={close} title={v.title} header={<VStack spacing={0}>
     <MediaStage key={v.id+":"+stack.length+":"+v.seconds+":"+v.end+":"+revision}
       live={liveEdge(v)} id={v.id} source={source} start={pos.current} end={v.end} height={videoHeight}
       change={()=>void changeSource()}
@@ -170,15 +198,15 @@ function Viewer({video,close,request}:{video:Video,close:()=>void,request?:numbe
       onPosition={s=>{pos.current=s;rememberPosition(v,s)}}
       onEnd={()=>{pos.current=0;if(!liveEdge(v)&&v.end===undefined)positions.delete(v.id)}}/>
     <HStack spacing={2} padding={{horizontal:8}} frame={{height:50}}>
-      {(profile||previous)&&<Button buttonStyle="plain" accessibilityLabel={profile?"返回视频":profiles.current[profiles.current.length-1]?"返回成员主页":"返回上个视频"} action={previousVideo}><Image systemName="chevron.left" frame={{width:44,height:44}} contentShape="rect"/></Button>}
-      {author&&!v.uncertain&&!profile?<Button buttonStyle="plain" accessibilityLabel={author+" 的主页"} action={()=>showProfile({name:author,video:v.id,channelId:v.channel,avatar:v.avatar,clip})}>
+      {(profile||previous)&&<Button buttonStyle="plain" accessibilityLabel={profile?"返回视频":profiles.current[profiles.current.length-1]?"返回成员主页":"返回上个视频"} action={()=>{resize(false);previousVideo()}}><Image systemName="chevron.left" frame={{width:44,height:44}} contentShape="rect"/></Button>}
+      {author&&!v.uncertain&&!profile?<Button buttonStyle="plain" accessibilityLabel={author+" 的主页"} action={()=>{resize(false);showProfile({name:author,video:v.id,channelId:v.channel,avatar:v.avatar,clip})}}>
         <HStack frame={{height:44}} spacing={3} contentShape="rect"><Text font={15} fontWeight="semibold" lineLimit={1} minScaleFactor={.85}>{author}</Text><Image systemName="chevron.right" font={11}/></HStack>
       </Button>:<Text lineLimit={1} font={14}>{profile?.name||"VTuber Now"}</Text>}<Spacer/>
       <Button buttonStyle="plain" accessibilityLabel="在 YouTube 打开" action={external}>
         <VStack frame={{width:44,height:44}} contentShape="rect"><YouTubeIcon/></VStack>
       </Button>
       <Menu buttonStyle="plain" label={<Image systemName="ellipsis" frame={{width:44,height:44}} contentShape="rect" accessibilityLabel="视频选项"/>}>
-        {!Device.isMac&&<Button title={compact?"展开视频":"收起视频"} systemImage={compact?"chevron.up":"chevron.down"} action={()=>resize(!compact)}/>}
+        {!Device.isMac&&stop<height&&<Button title={compact?"展开视频":"收起视频"} systemImage={compact?"chevron.up":"chevron.down"} action={()=>resize(!compact)}/>}
         <Button title="重新加载视频" systemImage="arrow.clockwise" action={()=>bump(n=>n+1)}/>
         <Button title={source?"更换视频直链":"添加视频直链"} systemImage="link" action={()=>void changeSource()}/>
         {!!source&&<Button title="切回 YouTube 播放" systemImage="play.rectangle" action={()=>{sources.current.set(v.id,"");bump(n=>n+1)}}/>}
@@ -186,24 +214,16 @@ function Viewer({video,close,request}:{video:Video,close:()=>void,request?:numbe
       <Button buttonStyle="plain" accessibilityLabel="分享视频" action={()=>void ShareSheet.present(["https://holodex.net/watch/"+v.id])}><Image systemName="square.and.arrow.up" frame={{width:44,height:44}} contentShape="rect"/></Button>
       <Button buttonStyle="plain" accessibilityLabel="关闭" action={close}><Image systemName="xmark" fontWeight="semibold" frame={{width:44,height:44}} contentShape="rect"/></Button>
     </HStack>
-    <ZStack frame={{maxWidth:"infinity",maxHeight:"infinity"}} clipped>
-      <Text font={14} fontWeight="semibold" lineLimit={1} padding={{horizontal:14}}
-        opacity={compact?1:0} offset={{x:0,y:compact?0:-panelTravel}} animation={fadePanel}
-        accessibilityHidden={!compact} allowsHitTesting={false}>{v.title}</Text>
-    <VStack spacing={0} frame={{maxWidth:"infinity",maxHeight:"infinity"}} clipped
-      opacity={compact?0:1} offset={{x:0,y:compact?panelTravel:0}} animation={fadePanel}
-      accessibilityHidden={compact||progress<.5} allowsHitTesting={!compact&&progress>=.5}>
+    </VStack>} body={
     <PlaybackContext.Provider value={{play:go}}><NavigationStack key={v.id+(profile?":profile":":links")}>
       {profile?<MemberRoute {...profile}/>:(v.isLive===true||v.type==="live")&&videoTarget(v)?
-        <LivePanel key={v.id} v={v} expanded={!compact&&progress>=.5} go={go}/>:<Links key={v.id} v={v} clip={clip} go={go}/>}
+        <LivePanel key={v.id} v={v} expanded={!compact} go={go}/>:<Links key={v.id} v={v} clip={clip} go={go}/>}
     </NavigationStack></PlaybackContext.Provider>
-    </VStack>
-    </ZStack>
-  </VStack>
+    }/>
   }
-  return Device.isMac?layout(412,580):<GeometryReader presentationDetents={compact?[compactHeight]:["large"]}
-    interactiveDismissDisabled={!compact} presentationDragIndicator="hidden" presentationContentInteraction="scrolls" animation={slide}
-    presentationBackgroundInteraction={compact?{enabledUpThrough:compactHeight}:"disabled"}>{g=>layout(g.size.width,g.size.height)}</GeometryReader>
+  // The enclosing navigation stays visible above the compact player.
+  // Only the Mac popover uses the separate sheet.
+  return viewport?layout(viewport.width,viewport.height):layout(412,580)
 }
 
 // Let the sheet settle before starting chat. Keep short reversals local.
@@ -288,7 +308,7 @@ function Links({v,clip,go,embedded}:{embedded?:boolean,v:Video,clip:boolean,go:(
         {!loading&&!error&&!rows.length&&<Text font={14} foregroundStyle="secondaryLabel">{!dexKey()?"请在数据源设置中连接 Holodex":clip?"暂未收录原片":"暂未收录切片"}</Text>}
         {shown.slice(0,limit).map(r=><HStack key={r.id} spacing={10} frame={{maxWidth:"infinity",minHeight:68}}><Button buttonStyle="plain" accessibilityLabel={(clip?"播放原片 ":"播放烤肉 ")+r.title} action={()=>go(r)}>
 
-            <Image imageUrl={"https://i.ytimg.com/vi/"+r.id+"/mqdefault.jpg"} resizable scaleToFill frame={{width:108,height:61}} clipped clipShape={{type:"rect",cornerRadius:8}}/>
+            <Picture priority imageUrl={"https://i.ytimg.com/vi/"+r.id+"/mqdefault.jpg"} resizable scaleToFill frame={{width:108,height:61}} clipped clipShape={{type:"rect",cornerRadius:8}}/>
           </Button>
             <VStack spacing={2} alignment="leading" frame={{maxWidth:"infinity",alignment:"leading"}}>
               <Button buttonStyle="plain" action={()=>go(r)}><Text frame={{maxWidth:"infinity",minHeight:30,alignment:"leading"}} contentShape="rect" font={14} lineLimit={2} fontWeight="semibold" multilineTextAlignment="leading">{r.title}</Text></Button>

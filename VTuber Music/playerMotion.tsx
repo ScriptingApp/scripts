@@ -1,6 +1,7 @@
+import {Picture} from "./picture"
 import {AppEvents,DragGesture,HStack,ProgressView,Image,RoundedRectangle,Text,VStack,ZStack,useMemo,useRef,useState,useEffect,type VirtualNode} from "scripting"
 
-const motion={minStep:.5,threshold:10,projection:.17,commit:.37,snap:.26,handle:56,bar:54}
+const motion={minStep:.5,threshold:10,projection:.17,commit:.37,snap:.26,handle:56,bar:54,drawer:68}
 const clamp=(v:number)=>Math.max(0,Math.min(1,v))
 const mix=(from:number,to:number,p:number)=>from+(to-from)*p
 
@@ -14,7 +15,7 @@ export function landing(mini:boolean,dy:number,speed:number,travel:number){
 }
 
 type Props={
-  mini:boolean,width:number,height:number,barWidth:number,bottom:number,side:number,gap:number,
+  mini:boolean,showQueue?:(open:boolean)=>void,video?:boolean,width:number,height:number,barWidth:number,bottom:number,side:number,gap:number,
   title:string,artist:string,art:string,cover:(size:number)=>VirtualNode,revision:number,queue:boolean,
   fraction:number,playing:boolean,pending:boolean,accent:`#${string}`,
   expand:()=>void,collapse:()=>void,trigger:{current?:()=>void},children:VirtualNode
@@ -26,7 +27,7 @@ export function PlayerMotion(p:Props){
   const {width:w,height:h,mini,bottom,barWidth}=p
   const travel=Math.max(1,h-bottom-motion.bar)
   const [phase,set]=useState<{value:number,snap:boolean}>()
-  const drag=useRef<"idle"|"reject"|"tracking"|"snap">("idle")
+  const drag=useRef<"idle"|"drawer"|"reject"|"tracking"|"snap">("idle")
   const timer=useRef<number>()
   const generation=useRef(0)
   const lastY=useRef<number>()
@@ -71,7 +72,8 @@ export function PlayerMotion(p:Props){
     scene?.addListener(cancel)
     return ()=>{scene?.removeListener(cancel);generation.current++;clearTimeout(timer.current);p.trigger.current=undefined}
   },[])
-  useEffect(()=>{if(drag.current!=="idle")reset()},[mini,w,h,bottom,p.revision,p.queue])
+  useEffect(()=>{if(drag.current!=="idle")reset()},[mini,w,h,bottom,p.revision,p.queue,p.video])
+  const dragBottom=mini||p.video||p.queue?motion.handle:52+p.gap+p.side
   const gesture=useMemo(()=>DragGesture({minDistance:motion.threshold,coordinateSpace:"local"})
     .onChanged(({startLocation,translation:t})=>{
       if(drag.current==="snap")return
@@ -80,23 +82,37 @@ export function PlayerMotion(p:Props){
       if(drag.current==="reject")return
       if(drag.current==="idle"){
         origin.current=startLocation
-        if(p.queue||startLocation.y>motion.handle||startLocation.x<20||
+        if(!mini&&p.showQueue&&startLocation.x>=20&&startLocation.y<=dragBottom&&
+          Math.abs(t.height)>1.5*Math.abs(t.width)&&
+          (p.queue?t.height>0:!p.video&&startLocation.y>motion.handle&&t.height<0)){
+          drag.current="drawer";return
+        }
+        if(p.queue||startLocation.y>dragBottom||startLocation.x<20||
           Math.abs(t.height)<1.25*Math.abs(t.width)||(mini?t.height>=0:t.height<=0)){
           drag.current="reject";return
         }
         drag.current="tracking"
       }
+      if(drag.current==="drawer")return
       const y=clamp(base-t.height/travel)*travel
       if(lastY.current!==undefined&&Math.abs(lastY.current-y)<motion.minStep)return
       lastY.current=y
       set({value:y/travel,snap:false})
     })
     .onEnded(({translation,velocity,predictedEndTranslation})=>{
+      if(drag.current==="drawer"){
+        const sign=p.queue?1:-1
+        const dy=sign*translation.height
+        const projected=dy+Math.max(-60,Math.min(60,sign*(velocity?.height??0)*motion.projection))
+        reset()
+        if(dy>=20&&dy>1.5*Math.abs(translation.width)&&projected>=motion.drawer)latest.current.showQueue?.(!p.queue)
+        return
+      }
       if(drag.current==="tracking"){
         const speed=velocity?.height??((predictedEndTranslation?.height??translation.height)-translation.height)/.3
         settle(landing(mini,translation.height,speed,travel))
       }else if(drag.current==="reject")reset()
-    }),[mini,travel,p.queue,p.revision])
+    }),[mini,travel,p.queue,p.revision,dragBottom,p.video])
   const t=phase?.value??base
   const width=mix(barWidth,w,t),height=mix(motion.bar,h,t)
   const side=mix(36,p.side,t)
@@ -124,7 +140,7 @@ export function PlayerMotion(p:Props){
       <RoundedRectangle cornerRadius={0} fill="black" opacity={.22*t}/>
       <ZStack offset={{x:0,y:travel*(1-t)}}><ZStack alignment="topLeading" frame={{width,height,alignment:"topLeading"}} background={<ZStack frame={{width,height}} background="#FFFFFF" clipped>
         <RoundedRectangle cornerRadius={0} fill="#FFFFFF" frame={{width,height}}/>
-        {!!p.art&&<Image imageUrl={p.art} resizable scaleToFill frame={{width:w/3,height:h*1.55/3}} blur={40/3} scaleEffect={{x:3,y:3}} opacity={.21*t}/>}
+        {!!p.art&&<Picture imageUrl={p.art} resizable scaleToFill frame={{width:w/3,height:h*1.55/3}} blur={40/3} scaleEffect={{x:3,y:3}} opacity={.21*t}/>}
       </ZStack>}
         clipShape={{type:"rect",cornerRadius:radius,style:"continuous"}}>
         {/* Keep the artwork at one resolution throughout the gesture. */}

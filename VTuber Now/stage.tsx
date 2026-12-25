@@ -1,3 +1,4 @@
+import {Picture} from "./picture"
 import {AppEvents,Button,HStack,Image,ProgressView,Spacer,Text,VideoPlayer,WebView,VStack,ZStack,useEffect,useState} from "scripting"
 import {videoOK} from "./videoModel"
 
@@ -27,7 +28,7 @@ export function MediaStage(media:Media){
   if(!failed&&source)return <NativeVideo media={media} source={source} fail={()=>fail("视频源无法播放")}/>
   if(!failed&&videoOK(media.id))return <YouTubeVideo key={attempt} media={media} reload={()=>retry(i=>i+1)} attempt={attempt} fail={fail}/>
   return <ZStack frame={{height:media.height,maxWidth:"infinity"}} background="#151D29" clipped>
-    {videoOK(media.id)&&<Image imageUrl={"https://i.ytimg.com/vi/"+media.id+"/hqdefault.jpg"} resizable scaleToFill
+    {videoOK(media.id)&&<Picture imageUrl={"https://i.ytimg.com/vi/"+media.id+"/hqdefault.jpg"} resizable scaleToFill
       frame={{height:media.height,maxWidth:"infinity"}} clipped opacity={.48}/>}
     <VStack spacing={10}>
       <Text font={14} fontWeight="semibold" foregroundStyle="white">{failed||"暂无可播放的视频"}</Text>

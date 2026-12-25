@@ -1,3 +1,4 @@
+import {Picture} from "./picture"
 import { HStack,VStack,Image,Text,Button,Spacer,ZStack,Widget,useState,NavigationLink } from "scripting"
 import {MemberRoute} from "./memberRoute"
 import { channelURL } from "./feed"
@@ -10,7 +11,7 @@ const coral="#F04E72", sea="#138BC2"
 export function Avatar({s,size}:{s:Stream,size:number}){
   return <ZStack frame={{width:size,height:size}} background="#247DB4" clipShape="circle">
     <Text font={size*0.44} foregroundStyle="white" fontWeight="bold">{s.talent.slice(0,1)}</Text>
-    {!!s.avatar && <Image imageUrl={s.avatar} resizable scaleToFill frame={{width:size,height:size}} clipShape="circle"/>}
+    {!!s.avatar && <Picture imageUrl={s.avatar} resizable scaleToFill frame={{width:size,height:size}} clipShape="circle"/>}
   </ZStack>
 }
 function timing(s:Stream) {
@@ -29,7 +30,7 @@ export function StreamRow({watch,s,detail,changed,compact=false,heart}:{watch:(s
   return <HStack spacing={compact?9:14} padding={compact?10:13} background="secondarySystemGroupedBackground" clipShape={{type:"rect",cornerRadius:15}}>
     {!compact && <Button buttonStyle="plain" action={()=>watch(s)}>
       <ZStack alignment="bottomLeading" frame={{width:132,height:74}} clipShape={{type:"rect",cornerRadius:10}}>
-        <Image imageUrl={s.thumbnail} resizable scaleToFill frame={{width:132,height:74}}/>
+        <Picture imageUrl={s.thumbnail} resizable scaleToFill frame={{width:132,height:74}}/>
         <Image systemName="play.circle.fill" foregroundStyle="white" font={20} padding={6}/>
       </ZStack>
     </Button>}

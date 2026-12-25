@@ -1,3 +1,4 @@
+import {Picture} from "./picture"
 import {memberColor} from "./oshi"
 import {Button,HStack,Image,Text,useEffect,useMemo,useState} from "scripting"
 import {artistKey} from "./charts"
@@ -68,7 +69,7 @@ export function MusicRank({org,roster,visit,channel}:Props){
     const color=memberColor(org,a.id,a.name,a.alias)
     return {id:a.id,name,color,points:metric?plays[a.id]||[]:item&&stats?.series[item.id]||[],
       portrait:(link=false)=> <Button buttonStyle="plain" action={a.go} accessibilityLabel={name+" 的主页"}>
-        {link?<HStack spacing={4} padding={{horizontal:6}} frame={{height:40}} foregroundStyle={accent}><Text font={14} fontWeight="semibold">艺人主页</Text><Image systemName="chevron.right" font={11}/></HStack>:a.photo?<Image imageUrl={a.photo} resizable scaleToFill frame={{width:40,height:40}} clipShape="circle"/>:
+        {link?<HStack spacing={4} padding={{horizontal:6}} frame={{height:40}} foregroundStyle={accent}><Text font={14} fontWeight="semibold">艺人主页</Text><Image systemName="chevron.right" font={11}/></HStack>:a.photo?<Picture imageUrl={a.photo} resizable scaleToFill frame={{width:40,height:40}} clipShape="circle"/>:
           <Text frame={{width:40,height:40}} background="secondarySystemFill" clipShape="circle">{name.slice(0,1)}</Text>}
       </Button>}
   }),[org,artists,stats,plays,metric])

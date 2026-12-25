@@ -1,10 +1,11 @@
-import {useColorScheme} from "scripting"
+import {Picture} from "./picture"
+import {useColorScheme,type VirtualNode} from "scripting"
 import {memberTheme,memberColor} from "./oshi"
 import {WorkCover,WorksBoard,LiveBoard,byAudience} from "./discovery"
 import {Board,savedMetric,type Entry} from "./ranking"
 import {loadChannel} from "./channelInfo"
 import {today,compact,iso,Switch} from "./trend"
-import {flushHistory,backfill,points,record,recentUploads,type Upload} from "./channelHistory"
+import {flushHistory,backfill,points,monthly,record,recentUploads,type Upload} from "./channelHistory"
 import {orgKey,getOrg,isHolo} from "./org"
 import {installMemberPages,StatusPill,Portrait,MemberBanner,IdolPage} from "./member"
 import {useFollowChanges} from "./memberRoute"
@@ -105,14 +106,22 @@ function useDirectory(){
   return channels
 }
 async function fillHistory(ordered:ReturnType<typeof directory>,active:()=>boolean,update:()=>void,refreshViews:boolean){
-  let updated=0
-  for(let i=0;i<ordered.length&&active();i+=2){
-    await Promise.all(ordered.slice(i,i+2).map(async c=>{
+  let cursor=0,updated=0
+  const fallback:string[]=[]
+  async function worker(){
+    while(active()&&cursor<ordered.length){
+      const c=ordered[cursor++]
       await backfill(c.id)
-      if(active()&&refreshViews&&points(c.id,2).at(-1)?.[0]!==today())await loadChannel(c.id).catch(()=>{})
-    }))
-    if(active()&&(i+2>=ordered.length||Date.now()-updated>=900)){updated=Date.now();update()}
+      if(refreshViews&&points(c.id,2).at(-1)?.[0]!==today())fallback.push(c.id)
+      if(active()&&Date.now()-updated>=900){updated=Date.now();update()}
+    }
+    while(active()&&fallback.length){
+      await loadChannel(fallback.shift()!).catch(()=>{})
+      if(active()&&Date.now()-updated>=900){updated=Date.now();update()}
+    }
   }
+  await Promise.all([worker(),worker()])
+  if(active())update()
 }
 function HotWorks({play,query}:{play:ReturnType<typeof useVideoSheet>["play"],query:string}){
   const channels=useDirectory()
@@ -140,7 +149,7 @@ function ChannelRanking({channels,changed,play,section}:{section:number,play:Ret
     if(section===1)return
     const at=Storage.get<number>(orgKey("holodex_channels_v2")+"_at")
     if(at&&at<=Date.now()){
-      record(channels.filter(c=>!points(c.id,1).length),at)
+      record(channels,at)
       tick(v=>v+1)
     }
     wait(true)
@@ -150,6 +159,7 @@ function ChannelRanking({channels,changed,play,section}:{section:number,play:Ret
   const entries:Entry[]=useMemo(()=>ordered.map(c=>{
     const p=profileFor(c.name,c.photo||"",c)
     return {id:c.id,name:p.name,color:memberColor(org,c.id,p.name,c.english_name),points:section===1?[]:points(c.id,metric?2:1),
+      monthly:section===1?undefined:monthly(c.id,metric?2:1),
       works:(open:boolean,date:number)=><RankedWorks key={c.id} id={c.id} open={open} date={date}
         play={v=>play({id:v.id,title:v.title,channel:c.id,talent:p.name,avatar:c.photo,type:"video"})}/>,
       portrait:(link=false)=> <NavigationLink buttonStyle="plain" accessibilityLabel={p.name+" 的主页"} destination={<IdolPage name={p.name} channelId={c.id} avatar={p.illustration} onChanged={changed}/>}>
@@ -264,7 +274,7 @@ function StreamDetail({ stream, width, onFollowChanged }: { stream: Stream; widt
         <VStack spacing={12} padding={{ horizontal: 18 }}>
           <NavigationLink destination={<IdolPage name={stream.talent} channelId={stream.channel} avatar={stream.avatar} onChanged={onFollowChanged} />} buttonStyle="plain">
             <HStack spacing={14} padding={16} frame={{ maxWidth: "infinity" }} background="secondarySystemGroupedBackground" clipShape={{ type: "rect", cornerRadius: 18, style: "continuous" }}>
-              <Image imageUrl={stream.avatar} resizable={true} scaleToFill={true} frame={{ width: 56, height: 56 }} clipShape="circle" />
+              <Picture imageUrl={stream.avatar} resizable={true} scaleToFill={true} frame={{ width: 56, height: 56 }} clipShape="circle" />
               <VStack alignment="leading" spacing={4} frame={{ maxWidth: "infinity" }}>
                 <Text font={18} fontWeight="bold" foregroundStyle="label">{stream.talent}</Text>
                 <Text font={13} foregroundStyle="secondaryLabel">成员主页 · 关注 · 频道会员</Text>
@@ -297,9 +307,22 @@ const brandMark=`<svg xmlns="http://www.w3.org/2000/svg" width="108" height="72"
 </svg>`
 
 import {OrgMenu} from "./orgMenu"
+// Place the player above the whole navigation stack, including pushed pages.
+// A full-height sheet would still obscure and intercept the list after a drag.
+function MobilePlayback({content}:{content:VirtualNode}){
+  const player=useVideoSheet()
+  return <GeometryReader>{g=><ZStack alignment="top" frame={{width:g.size.width,height:g.size.height}} clipped
+    animation={{animation:Animation.easeOut(.22),value:player.sheet.isPresented}}>
+    <PlaybackContext.Provider value={{play:player.play}}>{content}</PlaybackContext.Provider>
+    {player.overlay(g.size)}
+  </ZStack>}</GeometryReader>
+}
+function playbackRoot(content:VirtualNode){
+  return <PlaybackContext.Provider value={{}}>{Device.isMac?content:<MobilePlayback content={content}/>}</PlaybackContext.Provider>
+}
 export default function Home(){
   const [org,setOrg]=useState(getOrg())
-  return <PlaybackContext.Provider value={{}}><GeometryReader>{proxy=><Main key={org} switchOrg={setOrg} width={proxy.size.width} compact={proxy.size.height<540} narrow={proxy.size.width<365}/>}</GeometryReader></PlaybackContext.Provider>
+  return playbackRoot(<GeometryReader>{proxy=><Main key={org} switchOrg={setOrg} width={proxy.size.width} compact={proxy.size.height<540} narrow={proxy.size.width<365}/>}</GeometryReader>)
 }
 function Main({compact,narrow,width=390,switchOrg}:{switchOrg?:(s:string)=>void,compact:boolean,narrow:boolean,width?:number}) {
   const viewer=useVideoSheet()
@@ -309,7 +332,7 @@ function Main({compact,narrow,width=390,switchOrg}:{switchOrg?:(s:string)=>void,
     return widgetStream&&org===getOrg()?items.find(s=>s.id===widgetStream):undefined
   })
   const detailSheet={isPresented:!!selectedStream,onChanged:(open:boolean)=>{if(!open)selectStream(undefined)},
-    content:selectedStream?<NavigationStack><StreamDetail stream={selectedStream} width={width} onFollowChanged={changed}/></NavigationStack>:<VStack/>}
+    content:selectedStream?playbackRoot(<NavigationStack><StreamDetail stream={selectedStream} width={width} onFollowChanged={changed}/></NavigationStack>):<VStack/>}
   const [filter, setFilter] = useState("全部")
   const [searching,setSearching]=useState(false)
   const [query, setQuery] = useState("")

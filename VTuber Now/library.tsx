@@ -1,3 +1,4 @@
+import {Picture} from "./picture"
 import {MemberRoute,CreditLink} from "./memberRoute"
 import {orgKey,getOrg,isHolo} from "./org"
 import {directory,refreshChannels} from "./people"
@@ -280,7 +281,7 @@ function MediaTile({v,watchVideo,showKind}:{showKind?:boolean,v:Content,watchVid
         <HStack spacing={9} frame={{maxWidth:"infinity",minHeight:44}} contentShape="rect">
         <ZStack frame={{width:36,height:36}} background="#2974F5" clipShape="circle">
           <Text foregroundStyle="white" fontWeight="bold">{v.talent.slice(0,1)}</Text>
-          {!!v.avatar && <Image imageUrl={v.avatar} resizable scaleToFill frame={{width:36,height:36}} clipShape="circle"/>}
+          {!!v.avatar && <Picture imageUrl={v.avatar} resizable scaleToFill frame={{width:36,height:36}} clipShape="circle"/>}
         </ZStack>
       <VStack alignment="leading" spacing={4} frame={{maxWidth:"infinity",alignment:"leading"}}>
         <Text font={14} fontWeight="semibold" lineLimit={1}>{v.talent}</Text>
@@ -326,7 +327,7 @@ function ChannelPicker({choices,source,choose,kind}:{choices:string[],source:str
         <ZStack frame={{maxWidth:"infinity",height:46}} contentShape="rect">
           <RoundedRectangle cornerRadius={12} fill={n===source?"#388BFF28":palette.surface} frame={{maxWidth:"infinity",height:46}}/>
           <HStack spacing={7} padding={{horizontal:8}}>
-            {images[n]?<Image imageUrl={images[n]} resizable scaleToFill frame={{width:30,height:30}} clipShape="circle"/>:<Image systemName="play.rectangle.fill" foregroundStyle={palette.blue} frame={{width:30,height:30}}/>}
+            {images[n]?<Picture imageUrl={images[n]} resizable scaleToFill frame={{width:30,height:30}} clipShape="circle"/>:<Image systemName="play.rectangle.fill" foregroundStyle={palette.blue} frame={{width:30,height:30}}/>}
             <Text font={13} fontWeight="semibold" lineLimit={1} frame={{maxWidth:"infinity",alignment:"leading"}}>{n}</Text>
             {n===source?<Image systemName="checkmark" font={12} foregroundStyle={palette.blue}/>:likes.has(n)&&<Image systemName="heart.fill" font={11} foregroundStyle="#F33457"/>}
           </HStack>
