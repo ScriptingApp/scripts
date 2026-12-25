@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
-  "version": 44,
-  "generatedAt": "2026-12-25T15:11:56Z",
-  "officialUpdatedAt": "2026-12-25T15:11:56Z",
+  "version": 45,
+  "generatedAt": "2026-12-25T15:41:33Z",
+  "officialUpdatedAt": "2026-12-25T15:41:33Z",
   "name": "Scripting App Scripts",
   "homepage": "https://scripting.fun",
   "discover": {
@@ -44,9 +44,9 @@
       "tags": [],
       "license": "GPL-3.0-only",
       "trust": "official",
-      "reviewedAt": "2026-12-25T15:11:56Z",
-      "addedAt": "2026-12-25T15:11:56Z",
-      "updatedAt": "2026-12-25T15:11:56Z",
+      "reviewedAt": "2026-12-25T15:41:33Z",
+      "addedAt": "2026-12-25T15:41:33Z",
+      "updatedAt": "2026-12-25T15:41:33Z",
       "sourceUrl": "https://github.com/ScriptingApp/scripts/tree/main/Apply%20Scripting%20TestFlight"
     },
     {
@@ -87,9 +87,9 @@
       "tags": [],
       "license": "GPL-3.0-only",
       "trust": "official",
-      "reviewedAt": "2026-12-25T15:11:56Z",
-      "addedAt": "2026-12-25T15:11:56Z",
-      "updatedAt": "2026-12-25T15:11:56Z",
+      "reviewedAt": "2026-12-25T15:41:33Z",
+      "addedAt": "2026-12-25T15:41:33Z",
+      "updatedAt": "2026-12-25T15:41:33Z",
       "sourceUrl": "https://github.com/ScriptingApp/scripts/tree/main/Baby%20Feed%20Tracker"
     },
     {
@@ -123,9 +123,9 @@
       "tags": [],
       "license": "GPL-3.0-only",
       "trust": "official",
-      "reviewedAt": "2026-12-25T15:11:56Z",
-      "addedAt": "2026-12-25T15:11:56Z",
-      "updatedAt": "2026-12-25T15:11:56Z",
+      "reviewedAt": "2026-12-25T15:41:33Z",
+      "addedAt": "2026-12-25T15:41:33Z",
+      "updatedAt": "2026-12-25T15:41:33Z",
       "sourceUrl": "https://github.com/ScriptingApp/scripts/tree/main/Border%20Beam"
     },
     {
@@ -178,9 +178,9 @@
       "tags": [],
       "license": "GPL-3.0-only",
       "trust": "official",
-      "reviewedAt": "2026-12-25T15:11:56Z",
-      "addedAt": "2026-12-25T15:11:56Z",
-      "updatedAt": "2026-12-25T15:11:56Z",
+      "reviewedAt": "2026-12-25T15:41:33Z",
+      "addedAt": "2026-12-25T15:41:33Z",
+      "updatedAt": "2026-12-25T15:41:33Z",
       "sourceUrl": "https://github.com/ScriptingApp/scripts/tree/main/Loopback"
     },
     {
@@ -202,22 +202,22 @@
         "name": "Scripting Agent"
       },
       "contributors": [],
-      "version": "2.5.1",
+      "version": "2.5.2",
       "path": "Microterm in Scripting",
-      "sha256": "f1021fa92906d92d5abcf792331db89613483e7c5ef573eb7f5c516621c81742",
+      "sha256": "f605b8ff22cf012e1bcfb34ffd57416179cfffd4f38bd2f9930e15d9e1342284",
       "package": {
         "url": "https://github.com/ScriptingApp/scripts/releases/latest/download/microterm-in-scripting.scripting",
-        "sha256": "fda12fb7e96d179e6cb657c94a321e27c3d1dcd66095584436d823bf6355678c",
-        "size": 37380
+        "sha256": "e47b1b1b8dc6c2796f4c94c7a0b69570964a5611ae90f3ddbb8037ea90682fac",
+        "size": 37659
       },
       "capabilities": [],
       "permissions": [],
       "tags": [],
       "license": "GPL-3.0-only",
       "trust": "official",
-      "reviewedAt": "2026-12-25T15:11:56Z",
-      "addedAt": "2026-12-25T15:11:56Z",
-      "updatedAt": "2026-12-25T15:11:56Z",
+      "reviewedAt": "2026-12-25T15:41:33Z",
+      "addedAt": "2026-12-25T15:41:33Z",
+      "updatedAt": "2026-12-25T15:41:33Z",
       "sourceUrl": "https://github.com/ScriptingApp/scripts/tree/main/Microterm%20in%20Scripting"
     },
     {
@@ -255,9 +255,9 @@
       "tags": [],
       "license": "MIT",
       "trust": "official",
-      "reviewedAt": "2026-12-25T15:11:56Z",
-      "addedAt": "2026-12-25T15:11:56Z",
-      "updatedAt": "2026-12-25T15:11:56Z",
+      "reviewedAt": "2026-12-25T15:41:33Z",
+      "addedAt": "2026-12-25T15:41:33Z",
+      "updatedAt": "2026-12-25T15:41:33Z",
       "sourceUrl": "https://github.com/ScriptingApp/scripts/tree/main/Redact"
     },
     {
@@ -294,9 +294,9 @@
       "tags": [],
       "license": "GPL-3.0-only",
       "trust": "official",
-      "reviewedAt": "2026-12-25T15:11:56Z",
-      "addedAt": "2026-12-25T15:11:56Z",
-      "updatedAt": "2026-12-25T15:11:56Z",
+      "reviewedAt": "2026-12-25T15:41:33Z",
+      "addedAt": "2026-12-25T15:41:33Z",
+      "updatedAt": "2026-12-25T15:41:33Z",
       "sourceUrl": "https://github.com/ScriptingApp/scripts/tree/main/Script%20Library"
     },
     {
@@ -335,9 +335,9 @@
       "tags": [],
       "license": "GPL-3.0-only",
       "trust": "official",
-      "reviewedAt": "2026-12-25T15:11:56Z",
-      "addedAt": "2026-12-25T15:11:56Z",
-      "updatedAt": "2026-12-25T15:11:56Z",
+      "reviewedAt": "2026-12-25T15:41:33Z",
+      "addedAt": "2026-12-25T15:41:33Z",
+      "updatedAt": "2026-12-25T15:41:33Z",
       "sourceUrl": "https://github.com/ScriptingApp/scripts/tree/main/Script%20Quick%20Search"
     },
     {
@@ -372,9 +372,9 @@
       "tags": [],
       "license": "GPL-3.0-only",
       "trust": "official",
-      "reviewedAt": "2026-12-25T15:11:56Z",
-      "addedAt": "2026-12-25T15:11:56Z",
-      "updatedAt": "2026-12-25T15:11:56Z",
+      "reviewedAt": "2026-12-25T15:41:33Z",
+      "addedAt": "2026-12-25T15:41:33Z",
+      "updatedAt": "2026-12-25T15:41:33Z",
       "sourceUrl": "https://github.com/ScriptingApp/scripts/tree/main/Video%20to%20Live%20Photo"
     },
     {
@@ -408,9 +408,9 @@
       "tags": [],
       "license": "GPL-3.0-only",
       "trust": "official",
-      "reviewedAt": "2026-12-25T15:11:56Z",
-      "addedAt": "2026-12-25T15:11:56Z",
-      "updatedAt": "2026-12-25T15:11:56Z",
+      "reviewedAt": "2026-12-25T15:41:33Z",
+      "addedAt": "2026-12-25T15:41:33Z",
+      "updatedAt": "2026-12-25T15:41:33Z",
       "sourceUrl": "https://github.com/ScriptingApp/scripts/tree/main/VTuber%20Music"
     },
     {
@@ -448,9 +448,9 @@
       "tags": [],
       "license": "GPL-3.0-only",
       "trust": "official",
-      "reviewedAt": "2026-12-25T15:11:56Z",
-      "addedAt": "2026-12-25T15:11:56Z",
-      "updatedAt": "2026-12-25T15:11:56Z",
+      "reviewedAt": "2026-12-25T15:41:33Z",
+      "addedAt": "2026-12-25T15:41:33Z",
+      "updatedAt": "2026-12-25T15:41:33Z",
       "sourceUrl": "https://github.com/ScriptingApp/scripts/tree/main/VTuber%20Now"
     },
     {
@@ -482,9 +482,9 @@
       "tags": [],
       "license": "GPL-3.0-only",
       "trust": "official",
-      "reviewedAt": "2026-12-25T15:11:56Z",
-      "addedAt": "2026-12-25T15:11:56Z",
-      "updatedAt": "2026-12-25T15:11:56Z",
+      "reviewedAt": "2026-12-25T15:41:33Z",
+      "addedAt": "2026-12-25T15:41:33Z",
+      "updatedAt": "2026-12-25T15:41:33Z",
       "sourceUrl": "https://github.com/ScriptingApp/scripts/tree/main/Xcode%20Localizable%20Translation"
     },
     {
