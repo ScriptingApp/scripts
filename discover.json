@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "version": 28,
-  "generatedAt": "2026-12-25T07:36:00Z",
+  "version": 29,
+  "generatedAt": "2026-12-25T15:10:11Z",
   "topic": "scripting-script",
   "source": "https://github.com/topics/scripting-script",
   "name": "Scripting App Unofficial Scripts",
@@ -225,9 +225,9 @@
       "license": "MIT",
       "trust": "unverified",
       "addedAt": "2026-12-25T07:36:00Z",
-      "updatedAt": "2026-12-25T04:09:10Z",
+      "updatedAt": "2026-12-25T14:43:22Z",
       "repoStars": 70,
-      "repoPushedAt": "2026-12-25T04:09:10Z",
+      "repoPushedAt": "2026-12-25T14:43:22Z",
       "sourceUrl": "https://github.com/BlackCCCat/Scripting-Scripts/tree/main/AI-Dashboard"
     },
     {
@@ -264,9 +264,9 @@
       "license": "MIT",
       "trust": "unverified",
       "addedAt": "2026-12-25T07:36:00Z",
-      "updatedAt": "2026-12-25T04:09:10Z",
+      "updatedAt": "2026-12-25T14:43:22Z",
       "repoStars": 70,
-      "repoPushedAt": "2026-12-25T04:09:10Z",
+      "repoPushedAt": "2026-12-25T14:43:22Z",
       "sourceUrl": "https://github.com/BlackCCCat/Scripting-Scripts/tree/main/AudioVolume"
     },
     {
@@ -304,9 +304,9 @@
       "license": "MIT",
       "trust": "unverified",
       "addedAt": "2026-12-25T07:36:00Z",
-      "updatedAt": "2026-12-25T04:09:10Z",
+      "updatedAt": "2026-12-25T14:43:22Z",
       "repoStars": 70,
-      "repoPushedAt": "2026-12-25T04:09:10Z",
+      "repoPushedAt": "2026-12-25T14:43:22Z",
       "sourceUrl": "https://github.com/BlackCCCat/Scripting-Scripts/tree/main/Awake"
     },
     {
@@ -347,9 +347,9 @@
       "license": "MIT",
       "trust": "unverified",
       "addedAt": "2026-12-25T07:36:00Z",
-      "updatedAt": "2026-12-25T04:09:10Z",
+      "updatedAt": "2026-12-25T14:43:22Z",
       "repoStars": 70,
-      "repoPushedAt": "2026-12-25T04:09:10Z",
+      "repoPushedAt": "2026-12-25T14:43:22Z",
       "sourceUrl": "https://github.com/BlackCCCat/Scripting-Scripts/tree/main/CAIS"
     },
     {
@@ -388,9 +388,9 @@
       "license": "MIT",
       "trust": "unverified",
       "addedAt": "2026-12-25T07:36:00Z",
-      "updatedAt": "2026-12-25T04:09:10Z",
+      "updatedAt": "2026-12-25T14:43:22Z",
       "repoStars": 70,
-      "repoPushedAt": "2026-12-25T04:09:10Z",
+      "repoPushedAt": "2026-12-25T14:43:22Z",
       "sourceUrl": "https://github.com/BlackCCCat/Scripting-Scripts/tree/main/Calendar-Pomodoro"
     },
     {
@@ -431,9 +431,9 @@
       "license": "MIT",
       "trust": "unverified",
       "addedAt": "2026-12-25T07:36:00Z",
-      "updatedAt": "2026-12-25T04:09:10Z",
+      "updatedAt": "2026-12-25T14:43:22Z",
       "repoStars": 70,
-      "repoPushedAt": "2026-12-25T04:09:10Z",
+      "repoPushedAt": "2026-12-25T14:43:22Z",
       "sourceUrl": "https://github.com/BlackCCCat/Scripting-Scripts/tree/main/Custom-Alarm"
     },
     {
@@ -478,9 +478,9 @@
       "license": "MIT",
       "trust": "unverified",
       "addedAt": "2026-12-25T07:36:00Z",
-      "updatedAt": "2026-12-25T04:09:10Z",
+      "updatedAt": "2026-12-25T14:43:22Z",
       "repoStars": 70,
-      "repoPushedAt": "2026-12-25T04:09:10Z",
+      "repoPushedAt": "2026-12-25T14:43:22Z",
       "contributors": [
         {
           "name": "ios151",
@@ -533,9 +533,9 @@
       "license": "MIT",
       "trust": "unverified",
       "addedAt": "2026-12-25T07:36:00Z",
-      "updatedAt": "2026-12-25T04:09:10Z",
+      "updatedAt": "2026-12-25T14:43:22Z",
       "repoStars": 70,
-      "repoPushedAt": "2026-12-25T04:09:10Z",
+      "repoPushedAt": "2026-12-25T14:43:22Z",
       "contributors": [
         {
           "name": "BlackCCCat",
@@ -578,9 +578,9 @@
       "license": "MIT",
       "trust": "unverified",
       "addedAt": "2026-12-25T07:36:00Z",
-      "updatedAt": "2026-12-25T04:09:10Z",
+      "updatedAt": "2026-12-25T14:43:22Z",
       "repoStars": 70,
-      "repoPushedAt": "2026-12-25T04:09:10Z",
+      "repoPushedAt": "2026-12-25T14:43:22Z",
       "sourceUrl": "https://github.com/BlackCCCat/Scripting-Scripts/tree/main/Fonts-Installer"
     },
     {
@@ -616,9 +616,9 @@
       "license": "MIT",
       "trust": "unverified",
       "addedAt": "2026-12-25T07:36:00Z",
-      "updatedAt": "2026-12-25T04:09:10Z",
+      "updatedAt": "2026-12-25T14:43:22Z",
       "repoStars": 70,
-      "repoPushedAt": "2026-12-25T04:09:10Z",
+      "repoPushedAt": "2026-12-25T14:43:22Z",
       "sourceUrl": "https://github.com/BlackCCCat/Scripting-Scripts/tree/main/Gas-Info"
     },
     {
@@ -641,11 +641,11 @@
         "github": "BlackCCCat",
         "url": "https://github.com/BlackCCCat/Scripting-Scripts"
       },
-      "version": "2.6.3",
+      "version": "2.6.8",
       "path": "Loopback",
       "repo": "BlackCCCat/Scripting-Scripts",
       "ref": "main",
-      "sha256": "d1f92d67e6f665f5b499063b70538adec409f3c36b6d1ab605e508859e4550d7",
+      "sha256": "78379fd9939682275abb25a4d8c0409a21636da12324165f16848c644c2339cd",
       "capabilities": [
         "live_activity",
         "home_screen"
@@ -666,9 +666,9 @@
       "license": "MIT",
       "trust": "unverified",
       "addedAt": "2026-12-25T07:36:00Z",
-      "updatedAt": "2026-12-25T04:09:10Z",
+      "updatedAt": "2026-12-25T14:43:22Z",
       "repoStars": 70,
-      "repoPushedAt": "2026-12-25T04:09:10Z",
+      "repoPushedAt": "2026-12-25T14:43:22Z",
       "contributors": [
         {
           "name": "ios151",
@@ -713,9 +713,9 @@
       "license": "MIT",
       "trust": "unverified",
       "addedAt": "2026-12-25T07:36:00Z",
-      "updatedAt": "2026-12-25T04:09:10Z",
+      "updatedAt": "2026-12-25T14:43:22Z",
       "repoStars": 70,
-      "repoPushedAt": "2026-12-25T04:09:10Z",
+      "repoPushedAt": "2026-12-25T14:43:22Z",
       "contributors": [
         {
           "name": "BlackCCCat",
@@ -763,9 +763,9 @@
       "license": "MIT",
       "trust": "unverified",
       "addedAt": "2026-12-25T07:36:00Z",
-      "updatedAt": "2026-12-25T04:09:10Z",
+      "updatedAt": "2026-12-25T14:43:22Z",
       "repoStars": 70,
-      "repoPushedAt": "2026-12-25T04:09:10Z",
+      "repoPushedAt": "2026-12-25T14:43:22Z",
       "sourceUrl": "https://github.com/BlackCCCat/Scripting-Scripts/tree/main/Memory-Days"
     },
     {
@@ -803,9 +803,9 @@
       "license": "MIT",
       "trust": "unverified",
       "addedAt": "2026-12-25T07:36:00Z",
-      "updatedAt": "2026-12-25T04:09:10Z",
+      "updatedAt": "2026-12-25T14:43:22Z",
       "repoStars": 70,
-      "repoPushedAt": "2026-12-25T04:09:10Z",
+      "repoPushedAt": "2026-12-25T14:43:22Z",
       "sourceUrl": "https://github.com/BlackCCCat/Scripting-Scripts/tree/main/Package-Helper"
     },
     {
@@ -845,9 +845,9 @@
       "license": "MIT",
       "trust": "unverified",
       "addedAt": "2026-12-25T07:36:00Z",
-      "updatedAt": "2026-12-25T04:09:10Z",
+      "updatedAt": "2026-12-25T14:43:22Z",
       "repoStars": 70,
-      "repoPushedAt": "2026-12-25T04:09:10Z",
+      "repoPushedAt": "2026-12-25T14:43:22Z",
       "sourceUrl": "https://github.com/BlackCCCat/Scripting-Scripts/tree/main/Password-Generator"
     },
     {
@@ -881,9 +881,9 @@
       "license": "MIT",
       "trust": "unverified",
       "addedAt": "2026-12-25T07:36:00Z",
-      "updatedAt": "2026-12-25T04:09:10Z",
+      "updatedAt": "2026-12-25T14:43:22Z",
       "repoStars": 70,
-      "repoPushedAt": "2026-12-25T04:09:10Z",
+      "repoPushedAt": "2026-12-25T14:43:22Z",
       "sourceUrl": "https://github.com/BlackCCCat/Scripting-Scripts/tree/main/PDFHelper"
     },
     {
@@ -920,9 +920,9 @@
       "license": "MIT",
       "trust": "unverified",
       "addedAt": "2026-12-25T07:36:00Z",
-      "updatedAt": "2026-12-25T04:09:10Z",
+      "updatedAt": "2026-12-25T14:43:22Z",
       "repoStars": 70,
-      "repoPushedAt": "2026-12-25T04:09:10Z",
+      "repoPushedAt": "2026-12-25T14:43:22Z",
       "sourceUrl": "https://github.com/BlackCCCat/Scripting-Scripts/tree/main/PhotoSlide"
     },
     {
@@ -957,9 +957,9 @@
       "license": "MIT",
       "trust": "unverified",
       "addedAt": "2026-12-25T07:36:00Z",
-      "updatedAt": "2026-12-25T04:09:10Z",
+      "updatedAt": "2026-12-25T14:43:22Z",
       "repoStars": 70,
-      "repoPushedAt": "2026-12-25T04:09:10Z",
+      "repoPushedAt": "2026-12-25T14:43:22Z",
       "sourceUrl": "https://github.com/BlackCCCat/Scripting-Scripts/tree/main/Regex-Tester"
     },
     {
@@ -996,9 +996,9 @@
       "license": "MIT",
       "trust": "unverified",
       "addedAt": "2026-12-25T07:36:00Z",
-      "updatedAt": "2026-12-25T04:09:10Z",
+      "updatedAt": "2026-12-25T14:43:22Z",
       "repoStars": 70,
-      "repoPushedAt": "2026-12-25T04:09:10Z",
+      "repoPushedAt": "2026-12-25T14:43:22Z",
       "sourceUrl": "https://github.com/BlackCCCat/Scripting-Scripts/tree/main/Rime-Wanxiang-Updater"
     },
     {
@@ -1035,9 +1035,9 @@
       "license": "MIT",
       "trust": "unverified",
       "addedAt": "2026-12-25T07:36:00Z",
-      "updatedAt": "2026-12-25T04:09:10Z",
+      "updatedAt": "2026-12-25T14:43:22Z",
       "repoStars": 70,
-      "repoPushedAt": "2026-12-25T04:09:10Z",
+      "repoPushedAt": "2026-12-25T14:43:22Z",
       "sourceUrl": "https://github.com/BlackCCCat/Scripting-Scripts/tree/main/Scripting-Rime-Keyboard"
     },
     {
@@ -1076,9 +1076,9 @@
       "license": "MIT",
       "trust": "unverified",
       "addedAt": "2026-12-25T07:36:00Z",
-      "updatedAt": "2026-12-25T04:09:10Z",
+      "updatedAt": "2026-12-25T14:43:22Z",
       "repoStars": 70,
-      "repoPushedAt": "2026-12-25T04:09:10Z",
+      "repoPushedAt": "2026-12-25T14:43:22Z",
       "sourceUrl": "https://github.com/BlackCCCat/Scripting-Scripts/tree/main/ScriptingPort"
     },
     {
@@ -1101,11 +1101,11 @@
         "github": "BlackCCCat",
         "url": "https://github.com/BlackCCCat"
       },
-      "version": "3.0.0",
+      "version": "3.1.0",
       "path": "Sleep-Tracker",
       "repo": "BlackCCCat/Scripting-Scripts",
       "ref": "main",
-      "sha256": "cd7484a5617f5bd338ba461645612e4866d4d5642cb93c222b3d6c8a5f6d5976",
+      "sha256": "e4469ba43018364bc9675e26bed942b101b87db354a1c0a0d3b2bc367d50ce9d",
       "capabilities": [
         "widget"
       ],
@@ -1118,9 +1118,9 @@
       "license": "MIT",
       "trust": "unverified",
       "addedAt": "2026-12-25T07:36:00Z",
-      "updatedAt": "2026-12-25T04:09:10Z",
+      "updatedAt": "2026-12-25T14:43:22Z",
       "repoStars": 70,
-      "repoPushedAt": "2026-12-25T04:09:10Z",
+      "repoPushedAt": "2026-12-25T14:43:22Z",
       "sourceUrl": "https://github.com/BlackCCCat/Scripting-Scripts/tree/main/Sleep-Tracker"
     },
     {
@@ -1158,9 +1158,9 @@
       "license": "MIT",
       "trust": "unverified",
       "addedAt": "2026-12-25T07:36:00Z",
-      "updatedAt": "2026-12-25T04:09:10Z",
+      "updatedAt": "2026-12-25T14:43:22Z",
       "repoStars": 70,
-      "repoPushedAt": "2026-12-25T04:09:10Z",
+      "repoPushedAt": "2026-12-25T14:43:22Z",
       "sourceUrl": "https://github.com/BlackCCCat/Scripting-Scripts/tree/main/Surge-Module-Manager"
     },
     {
@@ -1196,9 +1196,9 @@
       "license": "MIT",
       "trust": "unverified",
       "addedAt": "2026-12-25T07:36:00Z",
-      "updatedAt": "2026-12-25T04:09:10Z",
+      "updatedAt": "2026-12-25T14:43:22Z",
       "repoStars": 70,
-      "repoPushedAt": "2026-12-25T04:09:10Z",
+      "repoPushedAt": "2026-12-25T14:43:22Z",
       "sourceUrl": "https://github.com/BlackCCCat/Scripting-Scripts/tree/main/SysInfo"
     },
     {
@@ -1238,9 +1238,9 @@
       "license": "MIT",
       "trust": "unverified",
       "addedAt": "2026-12-25T07:36:00Z",
-      "updatedAt": "2026-12-25T04:09:10Z",
+      "updatedAt": "2026-12-25T14:43:22Z",
       "repoStars": 70,
-      "repoPushedAt": "2026-12-25T04:09:10Z",
+      "repoPushedAt": "2026-12-25T14:43:22Z",
       "sourceUrl": "https://github.com/BlackCCCat/Scripting-Scripts/tree/main/TG-Stickers-Keyboard"
     },
     {
@@ -1266,7 +1266,7 @@
       "path": "Translator",
       "repo": "BlackCCCat/Scripting-Scripts",
       "ref": "main",
-      "sha256": "0b57df26a93f798503ec40589447ffcfa11e32162dea7b042dd6432f854dcd7a",
+      "sha256": "a24e51767ef94d0c9e373fb6b747f387bb3d05d0471af4aa43b9e0f2778d1cca",
       "capabilities": [
         "intent",
         "translation_ui_provider"
@@ -1280,9 +1280,9 @@
       "license": "MIT",
       "trust": "unverified",
       "addedAt": "2026-12-25T07:36:00Z",
-      "updatedAt": "2026-12-25T04:09:10Z",
+      "updatedAt": "2026-12-25T14:43:22Z",
       "repoStars": 70,
-      "repoPushedAt": "2026-12-25T04:09:10Z",
+      "repoPushedAt": "2026-12-25T14:43:22Z",
       "sourceUrl": "https://github.com/BlackCCCat/Scripting-Scripts/tree/main/Translator"
     },
     {
@@ -1329,9 +1329,9 @@
       "license": "MIT",
       "trust": "unverified",
       "addedAt": "2026-12-25T07:36:00Z",
-      "updatedAt": "2026-12-25T04:09:10Z",
+      "updatedAt": "2026-12-25T14:43:22Z",
       "repoStars": 70,
-      "repoPushedAt": "2026-12-25T04:09:10Z",
+      "repoPushedAt": "2026-12-25T14:43:22Z",
       "contributors": [
         {
           "name": "ios151",
@@ -1380,9 +1380,9 @@
       "license": "MIT",
       "trust": "unverified",
       "addedAt": "2026-12-25T07:36:00Z",
-      "updatedAt": "2026-12-25T04:09:10Z",
+      "updatedAt": "2026-12-25T14:43:22Z",
       "repoStars": 70,
-      "repoPushedAt": "2026-12-25T04:09:10Z",
+      "repoPushedAt": "2026-12-25T14:43:22Z",
       "sourceUrl": "https://github.com/BlackCCCat/Scripting-Scripts/tree/main/Workbuddy2API"
     },
     {
@@ -1420,9 +1420,9 @@
       "license": "MIT",
       "trust": "unverified",
       "addedAt": "2026-12-25T07:36:00Z",
-      "updatedAt": "2026-12-25T04:09:10Z",
+      "updatedAt": "2026-12-25T14:43:22Z",
       "repoStars": 70,
-      "repoPushedAt": "2026-12-25T04:09:10Z",
+      "repoPushedAt": "2026-12-25T14:43:22Z",
       "sourceUrl": "https://github.com/BlackCCCat/Scripting-Scripts/tree/main/ZDict"
     },
     {
@@ -3599,6 +3599,91 @@
       "sourceUrl": "https://github.com/ScriptingApp/Community-Scripts/tree/main/sources/Widget%20Animation%20Demo"
     },
     {
+      "slug": "dashboard-kit",
+      "name": "DashBoard-Kit",
+      "localizedNames": {
+        "zh": "DashBoard-Kit",
+        "en": "DashBoard-Kit"
+      },
+      "summary": {
+        "zh": "多组件看板套件：同一后台配置管理，支持方案A桌面参数切换多种看板",
+        "en": "Multi-dashboard kit with unified settings and customizable widget parameters."
+      },
+      "icon": {
+        "symbol": "rectangle.3.group.fill",
+        "color": "#1A13ED"
+      },
+      "author": {
+        "name": "SylvanRoe",
+        "github": "SylvanRoe",
+        "url": "https://github.com/SylvanRoe/Scripting"
+      },
+      "version": "1.5.0",
+      "path": "DashBoard-Kit",
+      "repo": "SylvanRoe/Scripting",
+      "ref": "main",
+      "sha256": "417d4cc3a3859427817f93a80051fcaa195608fef1b6b980f6fc183c037e2230",
+      "capabilities": [
+        "widget",
+        "app_intents"
+      ],
+      "permissions": [],
+      "tags": [
+        "widget",
+        "dashboard",
+        "monitoring"
+      ],
+      "license": "NOASSERTION",
+      "trust": "unverified",
+      "addedAt": "2026-12-25T15:10:11Z",
+      "updatedAt": "2026-12-25T09:13:01Z",
+      "repoStars": 38,
+      "repoPushedAt": "2026-12-25T09:13:01Z",
+      "sourceUrl": "https://github.com/SylvanRoe/Scripting/tree/main/DashBoard-Kit"
+    },
+    {
+      "slug": "fuel-price",
+      "name": "Fuel Price",
+      "localizedNames": {
+        "zh": "今日油价",
+        "en": "Fuel Price"
+      },
+      "summary": {
+        "zh": "实时全国各省市汽柴油价格监控与调价预测桌面小组件，支持系统定位与自定义省份。",
+        "en": "Real-time national fuel price monitoring and price adjustment forecast widget."
+      },
+      "icon": {
+        "symbol": "fuelpump.fill",
+        "color": "rgba(239, 68, 68, 1)"
+      },
+      "author": {
+        "name": "SylvanRoe",
+        "github": "SylvanRoe",
+        "url": "https://github.com/SylvanRoe/Scripting"
+      },
+      "version": "1.5.0",
+      "path": "今日油价",
+      "repo": "SylvanRoe/Scripting",
+      "ref": "main",
+      "sha256": "613096196656863c5b75adf1389e3f4eb455cc65821c4a37fc3da2a5b1a476e0",
+      "capabilities": [
+        "widget"
+      ],
+      "permissions": [],
+      "tags": [
+        "widget",
+        "fuel",
+        "lifestyle"
+      ],
+      "license": "NOASSERTION",
+      "trust": "unverified",
+      "addedAt": "2026-12-25T15:10:11Z",
+      "updatedAt": "2026-12-25T09:13:01Z",
+      "repoStars": 38,
+      "repoPushedAt": "2026-12-25T09:13:01Z",
+      "sourceUrl": "https://github.com/SylvanRoe/Scripting/tree/main/%E4%BB%8A%E6%97%A5%E6%B2%B9%E4%BB%B7"
+    },
+    {
       "slug": "china-carriers",
       "name": "China Carriers",
       "localizedNames": {
@@ -3636,9 +3721,9 @@
       "license": "NOASSERTION",
       "trust": "unverified",
       "addedAt": "2026-12-25T07:36:00Z",
-      "updatedAt": "2026-12-25T02:53:21Z",
-      "repoStars": 9,
-      "repoPushedAt": "2026-12-25T02:53:21Z",
+      "updatedAt": "2026-12-25T11:57:31Z",
+      "repoStars": 10,
+      "repoPushedAt": "2026-12-25T11:57:31Z",
       "sourceUrl": "https://github.com/MaYIHEI/patch/tree/main/scripting/sanwang"
     },
     {
@@ -3678,9 +3763,9 @@
       "license": "NOASSERTION",
       "trust": "unverified",
       "addedAt": "2026-12-25T07:36:00Z",
-      "updatedAt": "2026-12-25T02:53:21Z",
-      "repoStars": 9,
-      "repoPushedAt": "2026-12-25T02:53:21Z",
+      "updatedAt": "2026-12-25T11:57:31Z",
+      "repoStars": 10,
+      "repoPushedAt": "2026-12-25T11:57:31Z",
       "sourceUrl": "https://github.com/MaYIHEI/patch/tree/main/scripting/claude-quota"
     },
     {
@@ -3703,11 +3788,11 @@
         "github": "MaYIHEI",
         "url": "https://github.com/MaYIHEI"
       },
-      "version": "3.4.3",
+      "version": "3.7.1",
       "path": "scripting/express",
       "repo": "MaYIHEI/patch",
       "ref": "main",
-      "sha256": "0579cfadeace1bae77be01d3c842e5e4f6ed86376a98274fbb1407e4dfab9811",
+      "sha256": "3b09bc6987fd9836d957c098351cf339e2f977deab00c2c7e41b27ab7516fb2d",
       "capabilities": [
         "widget",
         "live_activity",
@@ -3724,9 +3809,9 @@
       "license": "MIT",
       "trust": "unverified",
       "addedAt": "2026-12-25T07:36:00Z",
-      "updatedAt": "2026-12-25T02:53:21Z",
-      "repoStars": 9,
-      "repoPushedAt": "2026-12-25T02:53:21Z",
+      "updatedAt": "2026-12-25T11:57:31Z",
+      "repoStars": 10,
+      "repoPushedAt": "2026-12-25T11:57:31Z",
       "sourceUrl": "https://github.com/MaYIHEI/patch/tree/main/scripting/express"
     },
     {
@@ -3768,9 +3853,9 @@
       "license": "NOASSERTION",
       "trust": "unverified",
       "addedAt": "2026-12-25T07:36:00Z",
-      "updatedAt": "2026-12-25T02:53:21Z",
-      "repoStars": 9,
-      "repoPushedAt": "2026-12-25T02:53:21Z",
+      "updatedAt": "2026-12-25T11:57:31Z",
+      "repoStars": 10,
+      "repoPushedAt": "2026-12-25T11:57:31Z",
       "sourceUrl": "https://github.com/MaYIHEI/patch/tree/main/scripting/loon-panel"
     },
     {
@@ -4000,6 +4085,52 @@
       "sourceUrl": "https://github.com/worldhellotravel1999-hue/Scripting/tree/main/%E8%AE%B0%E5%BD%95"
     },
     {
+      "slug": "bmw-companion-scriptingapp",
+      "name": "BMW MINI Linker",
+      "localizedNames": {
+        "zh-Hans": "BMW MINI 小助手"
+      },
+      "summary": {
+        "zh-Hans": "由厦门硬骨头制作的宝马系车辆小组件",
+        "en": "A BMW-series vehicle widget made by 厦门硬骨头."
+      },
+      "icon": {
+        "symbol": "car.side.fill",
+        "color": "#166DFF"
+      },
+      "author": {
+        "name": "厦门硬骨头"
+      },
+      "version": "0.6.28",
+      "path": ".",
+      "repo": "zy5120/BMW-Companion-ScriptingAPP-",
+      "ref": "main",
+      "sha256": "4da5649782d5cc1d9588f2734038fa1ec1329b95b9a1ef44642ef5283114762e",
+      "capabilities": [
+        "widget",
+        "intent",
+        "app_intents"
+      ],
+      "permissions": [],
+      "tags": [],
+      "license": "NOASSERTION",
+      "trust": "unverified",
+      "addedAt": "2026-12-25T07:36:00Z",
+      "updatedAt": "2026-12-25T12:05:50Z",
+      "repoStars": 3,
+      "repoPushedAt": "2026-12-25T12:05:50Z",
+      "contributors": [
+        {
+          "name": "没带伞"
+        },
+        {
+          "name": "Scripting作者"
+        }
+      ],
+      "homepage": "https://github.com/ScriptingApp/scripts",
+      "sourceUrl": "https://github.com/zy5120/BMW-Companion-ScriptingAPP-"
+    },
+    {
       "slug": "pix-scripting",
       "name": "Pix-Scripting",
       "localizedNames": {
@@ -4018,11 +4149,11 @@
         "github": "chaoscard",
         "url": "https://github.com/chaoscard/Scripting"
       },
-      "version": "1.9.0",
+      "version": "1.9.1",
       "path": "Pix-Scripting",
       "repo": "chaoscard/Scripting",
       "ref": "main",
-      "sha256": "034c0a58c7363b9a40d460cd27e8a0e8bcbb122a2806b440f4a0019181dbb461",
+      "sha256": "7d2ecb0bbce714a1e5845e696805c88d8a23527b3b551c7096fbb3cb623b8088",
       "capabilities": [
         "widget",
         "live_activity",
@@ -4039,10 +4170,54 @@
       "license": "MIT",
       "trust": "unverified",
       "addedAt": "2026-12-25T07:36:00Z",
-      "updatedAt": "2026-12-22T16:38:16Z",
+      "updatedAt": "2026-12-25T14:59:03Z",
       "repoStars": 3,
-      "repoPushedAt": "2026-12-22T16:38:16Z",
+      "repoPushedAt": "2026-12-25T14:59:03Z",
       "sourceUrl": "https://github.com/chaoscard/Scripting/tree/main/Pix-Scripting"
+    },
+    {
+      "slug": "shift-calendar",
+      "name": "Shift Calendar",
+      "localizedNames": {
+        "zh": "排班日历",
+        "en": "Shift Calendar"
+      },
+      "summary": {
+        "zh": "农历排班日历：农历/节气/节日，左上角月份抽屉（健力宝字标），选班自动跳下一天（月底停），附同款小组件，跟随系统深浅色。",
+        "en": "Lunar calendar with editable work-shift schedule, month drawer, auto-advance day selection, back-to-today button, JSON backup/restore, and a matching home screen widget."
+      },
+      "icon": {
+        "symbol": "calendar",
+        "color": "#3AA8A2"
+      },
+      "author": {
+        "name": "KyleNiu",
+        "github": "KyleNiu0x00",
+        "url": "https://github.com/KyleNiu0x00"
+      },
+      "version": "1.4.3",
+      "path": "排班日历",
+      "repo": "KyleNiu0x00/Scripting",
+      "ref": "main",
+      "sha256": "90f9a4f6a959c5c0b1b2ef8cf175c0a751e08684403eadc2b072b0ede00f547f",
+      "capabilities": [
+        "widget"
+      ],
+      "permissions": [
+        "fileSystem"
+      ],
+      "tags": [
+        "calendar",
+        "schedule",
+        "widget"
+      ],
+      "license": "GPL-3.0-only",
+      "trust": "unverified",
+      "addedAt": "2026-12-25T07:36:00Z",
+      "updatedAt": "2026-12-25T08:52:09Z",
+      "repoStars": 3,
+      "repoPushedAt": "2026-12-25T08:52:09Z",
+      "sourceUrl": "https://github.com/KyleNiu0x00/Scripting/tree/main/%E6%8E%92%E7%8F%AD%E6%97%A5%E5%8E%86"
     },
     {
       "slug": "vplayer",
@@ -4075,6 +4250,52 @@
       "repoStars": 3,
       "repoPushedAt": "2026-12-22T07:06:55Z",
       "sourceUrl": "https://github.com/tourist723/VPlayer"
+    },
+    {
+      "slug": "weather-calendar-data",
+      "name": "Weather & Calendar Widget Data",
+      "localizedNames": {
+        "zh": "天气日程小组件数据版",
+        "en": "Weather & Calendar Widget Data"
+      },
+      "summary": {
+        "zh": "四数据源可选（彩云/中国天气/和风/Open-Meteo）的天气日程桌面小组件：实时天气、体感温度、湿度、逐小时与五日预报、AQI 多源兜底、近期日程、农历日期与天气预警；白天纯白、夜间深蓝，跟随系统外观，Key 只存本地。",
+        "en": "Weather & calendar home-screen widget with four selectable data sources (Caiyun / China Weather / QWeather / Open-Meteo): current conditions, feels-like temperature, humidity, hourly and 5-day forecast, AQI with multi-source fallback, upcoming events, lunar date and weather alerts. Light/dark theme…"
+      },
+      "icon": {
+        "symbol": "cloud.sun.fill",
+        "color": "#3691BE"
+      },
+      "author": {
+        "name": "KyleNiu",
+        "github": "KyleNiu0x00",
+        "url": "https://github.com/KyleNiu0x00"
+      },
+      "version": "1.4.0",
+      "path": "天气日程小组件数据版",
+      "repo": "KyleNiu0x00/Scripting",
+      "ref": "main",
+      "sha256": "852846f836dac56a2ed088abdafe35ff59781aba2d65902e344ca1a8054c17e0",
+      "capabilities": [
+        "widget"
+      ],
+      "permissions": [
+        "location",
+        "calendar",
+        "photos"
+      ],
+      "tags": [
+        "weather",
+        "calendar",
+        "widget"
+      ],
+      "license": "GPL-3.0-only",
+      "trust": "unverified",
+      "addedAt": "2026-12-25T07:36:00Z",
+      "updatedAt": "2026-12-25T08:52:09Z",
+      "repoStars": 3,
+      "repoPushedAt": "2026-12-25T08:52:09Z",
+      "sourceUrl": "https://github.com/KyleNiu0x00/Scripting/tree/main/%E5%A4%A9%E6%B0%94%E6%97%A5%E7%A8%8B%E5%B0%8F%E7%BB%84%E4%BB%B6%E6%95%B0%E6%8D%AE%E7%89%88"
     },
     {
       "slug": "cloudflare",
@@ -4343,76 +4564,112 @@
       "sourceUrl": "https://github.com/dookcss/scripting/tree/main/scripts/qqmusic"
     },
     {
-      "slug": "shift-calendar",
-      "name": "Shift Calendar",
+      "slug": "sgcc-mod",
+      "name": "SGCC_Mod",
       "localizedNames": {
-        "zh": "排班日历",
-        "en": "Shift Calendar"
+        "zh": "网上电网"
       },
       "summary": {
-        "zh": "农历排班日历：农历/节气/节日，左上角月份抽屉（健力宝字标），选班自动跳下一天（月底停），附同款小组件，跟随系统深浅色。",
-        "en": "Lunar calendar with editable work-shift schedule, month drawer, auto-advance day selection, back-to-today button, JSON backup/restore, and a matching home screen widget."
+        "en": "网上国网电费中号小组件，全面复刻三栏显示内容自由定制功能，可展示年度/月度电费电量与近日用电/账户余额。移植自 Scriptable 脚本（@脑瓜 v2.3.…"
       },
       "icon": {
-        "symbol": "calendar",
-        "color": "#3AA8A2"
+        "symbol": "bolt.circle",
+        "image": "https://raw.githubusercontent.com/Honye/scriptable-scripts/master/static/sgcc.png",
+        "color": "rgba(0, 112, 107, 1)"
       },
       "author": {
-        "name": "KyleNiu",
-        "github": "KyleNiu0x00",
-        "url": "https://github.com/KyleNiu0x00"
+        "name": "@jpcnmm",
+        "github": "jpcnmm2",
+        "url": "https://github.com/jpcnmm2/Scripting"
       },
-      "version": "1.4.3",
-      "path": "排班日历",
-      "repo": "KyleNiu0x00/Scripting",
-      "ref": "main",
-      "sha256": "90f9a4f6a959c5c0b1b2ef8cf175c0a751e08684403eadc2b072b0ede00f547f",
+      "version": "1.3.4",
+      "path": "SGCC_Mod",
+      "repo": "jpcnmm2/Scripting",
+      "ref": "master",
+      "sha256": "7c95ff2f19ed3f30c00061d8a54759654fa814b6bf81a044e1c82a129165a850",
       "capabilities": [
         "widget"
       ],
-      "permissions": [
-        "fileSystem"
-      ],
+      "permissions": [],
       "tags": [
-        "calendar",
-        "schedule",
+        "energy",
         "widget"
       ],
-      "license": "GPL-3.0-only",
+      "license": "NOASSERTION",
       "trust": "unverified",
-      "addedAt": "2026-12-25T07:36:00Z",
-      "updatedAt": "2026-12-24T15:04:53Z",
+      "addedAt": "2026-12-25T15:10:11Z",
+      "updatedAt": "2026-12-25T11:49:48Z",
       "repoStars": 2,
-      "repoPushedAt": "2026-12-24T15:04:53Z",
-      "sourceUrl": "https://github.com/KyleNiu0x00/Scripting/tree/main/%E6%8E%92%E7%8F%AD%E6%97%A5%E5%8E%86"
+      "repoPushedAt": "2026-12-25T11:49:48Z",
+      "contributors": [
+        {
+          "name": "SylvanRoe",
+          "github": "SylvanRoe",
+          "url": "https://github.com/SylvanRoe/Scripting"
+        }
+      ],
+      "sourceUrl": "https://github.com/jpcnmm2/Scripting/tree/master/SGCC_Mod"
     },
     {
-      "slug": "weather-calendar-data",
-      "name": "Weather & Calendar Widget Data",
+      "slug": "sngxnes",
+      "name": "SngxNES",
       "localizedNames": {
-        "zh": "天气日程小组件数据版",
-        "en": "Weather & Calendar Widget Data"
+        "zh": "红白机"
       },
       "summary": {
-        "zh": "四数据源可选（彩云/中国天气/和风/Open-Meteo）的天气日程桌面小组件：实时天气、体感温度、湿度、逐小时与五日预报、AQI 多源兜底、近期日程、农历日期与天气预警；白天纯白、夜间深蓝，跟随系统外观，Key 只存本地。",
-        "en": "Weather & calendar home-screen widget with four selectable data sources (Caiyun / China Weather / QWeather / Open-Meteo): current conditions, feels-like temperature, humidity, hourly and 5-day forecast, AQI with multi-source fallback, upcoming events, lunar date and weather alerts. Light/dark theme…"
+        "en": "Scripting 内的红白机模拟器：JSNES 核心（80 种卡带类型），内置 Light From Within Demo，可载入自己的 .nes/.zi…"
+      },
+      "icon": {
+        "symbol": "gamecontroller.fill",
+        "color": "#E94560"
+      },
+      "author": {
+        "name": "少年歌行"
+      },
+      "version": "0.5.12",
+      "path": ".",
+      "repo": "sngxpro3/sngxnes",
+      "ref": "main",
+      "sha256": "2d550dbd2e26d80571d7b94f74465929f498da29037623b3eed33a2d82529d73",
+      "capabilities": [],
+      "permissions": [],
+      "tags": [],
+      "license": "MIT",
+      "trust": "unverified",
+      "addedAt": "2026-12-25T15:10:11Z",
+      "updatedAt": "2026-12-25T11:49:48Z",
+      "repoStars": 2,
+      "repoPushedAt": "2026-12-25T11:49:48Z",
+      "sourceUrl": "https://github.com/sngxpro3/sngxnes"
+    },
+    {
+      "slug": "weather-holidays-widget",
+      "name": "Weather & Holidays Widget",
+      "localizedNames": {
+        "zh": "天气节假日组件",
+        "en": "Weather & Holidays Widget"
+      },
+      "summary": {
+        "zh": "由 Scriptable 迁移而来：实时天气、逐小时与未来三天预报、分钟级降水提醒、彩云风格气象预警、农历与节假日倒计时、日历日程 / 一言，支持多种背景与图标样式。",
+        "en": "Migrated from Scriptable: real-time weather, hourly and 3-day forecast, minutely precipitation reminder, Caiyun-style weather alerts, lunar calendar and holiday countdowns, calendar events or Hitokoto quote, with multiple background and icon styles."
       },
       "icon": {
         "symbol": "cloud.sun.fill",
         "color": "#3691BE"
       },
       "author": {
-        "name": "KyleNiu",
-        "github": "KyleNiu0x00",
-        "url": "https://github.com/KyleNiu0x00"
+        "name": "@jpcnmm",
+        "github": "jpcnmm2",
+        "url": "https://github.com/jpcnmm2/Scripting"
       },
-      "version": "1.3.9",
-      "path": "天气日程小组件数据版",
-      "repo": "KyleNiu0x00/Scripting",
-      "ref": "main",
-      "sha256": "b55ab094f22a1b438165cbdf766b59916809b3d6334131c4ea877d957686bccd",
+      "version": "1.0.0",
+      "path": "天气节假日组件",
+      "repo": "jpcnmm2/Scripting",
+      "ref": "master",
+      "sha256": "a4c186467dd21856a9af7f648e60f40ddd31873cf624e3a9052ed12c53f9b1c8",
       "capabilities": [
-        "widget"
+        "widget",
+        "app_intents"
       ],
       "permissions": [
         "location",
@@ -4421,16 +4678,17 @@
       ],
       "tags": [
         "weather",
+        "widget",
         "calendar",
-        "widget"
+        "holidays"
       ],
-      "license": "GPL-3.0-only",
+      "license": "NOASSERTION",
       "trust": "unverified",
-      "addedAt": "2026-12-25T07:36:00Z",
-      "updatedAt": "2026-12-24T15:04:53Z",
+      "addedAt": "2026-12-25T15:10:11Z",
+      "updatedAt": "2026-12-25T11:49:48Z",
       "repoStars": 2,
-      "repoPushedAt": "2026-12-24T15:04:53Z",
-      "sourceUrl": "https://github.com/KyleNiu0x00/Scripting/tree/main/%E5%A4%A9%E6%B0%94%E6%97%A5%E7%A8%8B%E5%B0%8F%E7%BB%84%E4%BB%B6%E6%95%B0%E6%8D%AE%E7%89%88"
+      "repoPushedAt": "2026-12-25T11:49:48Z",
+      "sourceUrl": "https://github.com/jpcnmm2/Scripting/tree/master/%E5%A4%A9%E6%B0%94%E8%8A%82%E5%81%87%E6%97%A5%E7%BB%84%E4%BB%B6"
     },
     {
       "slug": "battery-health",
@@ -4468,56 +4726,10 @@
       "license": "MIT",
       "trust": "unverified",
       "addedAt": "2026-12-25T07:36:00Z",
-      "updatedAt": "2026-12-23T02:18:57Z",
+      "updatedAt": "2026-12-25T11:37:55Z",
       "repoStars": 1,
-      "repoPushedAt": "2026-12-23T02:18:57Z",
+      "repoPushedAt": "2026-12-25T11:37:55Z",
       "sourceUrl": "https://github.com/Keywos/Scripting/tree/main/scripts/battery-health"
-    },
-    {
-      "slug": "bmw-companion-scriptingapp",
-      "name": "BMW MINI Linker",
-      "localizedNames": {
-        "zh-Hans": "BMW MINI 小助手"
-      },
-      "summary": {
-        "zh-Hans": "由厦门硬骨头制作的宝马系车辆小组件",
-        "en": "A BMW-series vehicle widget made by 厦门硬骨头."
-      },
-      "icon": {
-        "symbol": "car.side.fill",
-        "color": "#166DFF"
-      },
-      "author": {
-        "name": "厦门硬骨头"
-      },
-      "version": "0.6.24",
-      "path": ".",
-      "repo": "zy5120/BMW-Companion-ScriptingAPP-",
-      "ref": "main",
-      "sha256": "40fa302ca12e0fde0aaf8fe1f29f000470790c704d901a9fd9c1885ec5c57d2f",
-      "capabilities": [
-        "widget",
-        "intent",
-        "app_intents"
-      ],
-      "permissions": [],
-      "tags": [],
-      "license": "NOASSERTION",
-      "trust": "unverified",
-      "addedAt": "2026-12-25T07:36:00Z",
-      "updatedAt": "2026-12-25T05:29:47Z",
-      "repoStars": 1,
-      "repoPushedAt": "2026-12-25T05:29:47Z",
-      "contributors": [
-        {
-          "name": "没带伞"
-        },
-        {
-          "name": "Scripting作者"
-        }
-      ],
-      "homepage": "https://github.com/ScriptingApp/scripts",
-      "sourceUrl": "https://github.com/zy5120/BMW-Companion-ScriptingAPP-"
     },
     {
       "slug": "calendar",
@@ -4557,9 +4769,9 @@
       "license": "MIT",
       "trust": "unverified",
       "addedAt": "2026-12-25T07:36:00Z",
-      "updatedAt": "2026-12-23T02:18:57Z",
+      "updatedAt": "2026-12-25T11:37:55Z",
       "repoStars": 1,
-      "repoPushedAt": "2026-12-23T02:18:57Z",
+      "repoPushedAt": "2026-12-25T11:37:55Z",
       "sourceUrl": "https://github.com/Keywos/Scripting/tree/main/scripts/calendar"
     },
     {
@@ -4641,9 +4853,9 @@
       "license": "MIT",
       "trust": "unverified",
       "addedAt": "2026-12-25T07:36:00Z",
-      "updatedAt": "2026-12-23T02:18:57Z",
+      "updatedAt": "2026-12-25T11:37:55Z",
       "repoStars": 1,
-      "repoPushedAt": "2026-12-23T02:18:57Z",
+      "repoPushedAt": "2026-12-25T11:37:55Z",
       "sourceUrl": "https://github.com/Keywos/Scripting/tree/main/scripts/FileStore"
     },
     {
@@ -4683,9 +4895,9 @@
       "license": "MIT",
       "trust": "unverified",
       "addedAt": "2026-12-25T07:36:00Z",
-      "updatedAt": "2026-12-23T02:18:57Z",
+      "updatedAt": "2026-12-25T11:37:55Z",
       "repoStars": 1,
-      "repoPushedAt": "2026-12-23T02:18:57Z",
+      "repoPushedAt": "2026-12-25T11:37:55Z",
       "sourceUrl": "https://github.com/Keywos/Scripting/tree/main/scripts/health"
     },
     {
@@ -4724,9 +4936,9 @@
       "license": "MIT",
       "trust": "unverified",
       "addedAt": "2026-12-25T07:36:00Z",
-      "updatedAt": "2026-12-23T02:18:57Z",
+      "updatedAt": "2026-12-25T11:37:55Z",
       "repoStars": 1,
-      "repoPushedAt": "2026-12-23T02:18:57Z",
+      "repoPushedAt": "2026-12-25T11:37:55Z",
       "sourceUrl": "https://github.com/Keywos/Scripting/tree/main/scripts/lan-file-transfer"
     },
     {
@@ -4748,11 +4960,11 @@
         "name": "Keywos",
         "github": "Keywos"
       },
-      "version": "1.1.0",
+      "version": "1.2.0",
       "path": "scripts/Power-X",
       "repo": "Keywos/Scripting",
       "ref": "main",
-      "sha256": "0512b4cc2e82cb83cead82c6a42e880169d3bb2d166a2e83d59d5f19cd1a9581",
+      "sha256": "e17f20dfa547ee54f60ad88a95bc07f2d0afd6004c266ae68228d6516ca1c302",
       "capabilities": [],
       "permissions": [
         "cRuntime",
@@ -4769,9 +4981,9 @@
       "license": "MIT",
       "trust": "unverified",
       "addedAt": "2026-12-25T07:36:00Z",
-      "updatedAt": "2026-12-23T02:18:57Z",
+      "updatedAt": "2026-12-25T11:37:55Z",
       "repoStars": 1,
-      "repoPushedAt": "2026-12-23T02:18:57Z",
+      "repoPushedAt": "2026-12-25T11:37:55Z",
       "sourceUrl": "https://github.com/Keywos/Scripting/tree/main/scripts/Power-X"
     },
     {
@@ -4892,9 +5104,9 @@
       "license": "MIT",
       "trust": "unverified",
       "addedAt": "2026-12-25T07:36:00Z",
-      "updatedAt": "2026-12-23T02:18:57Z",
+      "updatedAt": "2026-12-25T11:37:55Z",
       "repoStars": 1,
-      "repoPushedAt": "2026-12-23T02:18:57Z",
+      "repoPushedAt": "2026-12-25T11:37:55Z",
       "sourceUrl": "https://github.com/Keywos/Scripting/tree/main/scripts/texture-photo"
     },
     {
@@ -4905,8 +5117,8 @@
         "en": "A-Share Indices Dashboard"
       },
       "summary": {
-        "zh": "液态玻璃风格 A 股指数看板：六大指数、近 5/10/20/30/60 日走势、涨跌幅、成交额与智能刷新；支持小组件内刷新、切换周期、切换主指数。",
-        "en": "A liquid-glass dashboard for six major A-share indices with 5/10/20/30/60-day trends, change, turnover, and smart refresh from interactive widgets."
+        "zh": "A 股指数看板：六大指数、近 5/10/20/30/60 日走势、涨跌幅、成交额与智能刷新；支持小组件内刷新、切换周期、切换主指数；内置 GitHub 更新检查。",
+        "en": "A dashboard for six major A-share indices with 5/10/20/30/60-day trends, change, turnover, smart refresh from interactive widgets, and built-in GitHub update checks."
       },
       "icon": {
         "symbol": "chart.xyaxis.line",
@@ -4915,11 +5127,11 @@
       "author": {
         "name": "zpiz"
       },
-      "version": "2.4.0",
+      "version": "2.9.5",
       "path": "scripts/a-share-index-dashboard",
       "repo": "zpiz/scripting",
       "ref": "main",
-      "sha256": "081c478edf7ca54acc5460d24ec3b8790aaf18e3b0f6fdc5577f9838d2c2b409",
+      "sha256": "a4f603027dd77aec4262dc6e71d1c4dc5fa0978a8ad3e00e132aa180a96070c6",
       "capabilities": [
         "widget",
         "app_intents"
@@ -4934,9 +5146,9 @@
       "license": "MIT",
       "trust": "unverified",
       "addedAt": "2026-12-25T07:36:00Z",
-      "updatedAt": "2026-12-25T03:46:03Z",
+      "updatedAt": "2026-12-25T10:00:56Z",
       "repoStars": 0,
-      "repoPushedAt": "2026-12-25T03:46:03Z",
+      "repoPushedAt": "2026-12-25T10:00:56Z",
       "sourceUrl": "https://github.com/zpiz/scripting/tree/main/scripts/a-share-index-dashboard"
     },
     {
@@ -5056,9 +5268,9 @@
       "license": "NOASSERTION",
       "trust": "unverified",
       "addedAt": "2026-12-25T07:36:00Z",
-      "updatedAt": "2026-12-25T07:35:33Z",
+      "updatedAt": "2026-12-25T11:36:29Z",
       "repoStars": 0,
-      "repoPushedAt": "2026-12-25T07:35:33Z",
+      "repoPushedAt": "2026-12-25T11:36:29Z",
       "sourceUrl": "https://github.com/Maqiaogongmin/Scripting/tree/main/scripts/Clear-Sudoku-9"
     },
     {
@@ -5090,9 +5302,9 @@
       "license": "GPL-3.0-only",
       "trust": "unverified",
       "addedAt": "2026-12-25T07:36:00Z",
-      "updatedAt": "2026-12-25T07:35:33Z",
+      "updatedAt": "2026-12-25T11:36:29Z",
       "repoStars": 0,
-      "repoPushedAt": "2026-12-25T07:35:33Z",
+      "repoPushedAt": "2026-12-25T11:36:29Z",
       "sourceUrl": "https://github.com/Maqiaogongmin/Scripting/tree/main/scripts/Delta-GBA"
     },
     {
@@ -5126,9 +5338,9 @@
       "license": "NOASSERTION",
       "trust": "unverified",
       "addedAt": "2026-12-25T07:36:00Z",
-      "updatedAt": "2026-12-25T07:35:33Z",
+      "updatedAt": "2026-12-25T11:36:29Z",
       "repoStars": 0,
-      "repoPushedAt": "2026-12-25T07:35:33Z",
+      "repoPushedAt": "2026-12-25T11:36:29Z",
       "sourceUrl": "https://github.com/Maqiaogongmin/Scripting/tree/main/scripts/Douban-Media"
     },
     {
@@ -5172,27 +5384,27 @@
     },
     {
       "slug": "family-device-dashboard",
-      "name": "HomeLab Dashboard",
+      "name": "HomeLab Dashboard 2.5",
       "localizedNames": {
-        "zh": "家庭设备看板",
-        "en": "HomeLab Dashboard"
+        "zh": "家庭设备看板 2.5",
+        "en": "HomeLab Dashboard 2.5"
       },
       "summary": {
-        "zh": "纯净渐变 + 液态玻璃风格局域网设备看板，支持常规 NAS 多端口探活、自定义设备管理、渐变主题切换与防遮挡紧凑布局。",
-        "en": "A liquid-glass LAN device dashboard with multi-port NAS probing, custom device management, gradient themes, and compact widgets."
+        "en": "纯净渐变 + 液态玻璃风格局域网设备看板，支持常规 NAS 多端口探活、自定义设备管理、渐变主题切换与防遮挡紧凑布局。"
       },
       "icon": {
         "symbol": "network",
         "color": "rgba(108, 124, 255, 1)"
       },
       "author": {
-        "name": "zpiz"
+        "name": "zpiz",
+        "github": "zpiz"
       },
-      "version": "2.4.0",
+      "version": "2.5.2",
       "path": "scripts/family-device-dashboard",
       "repo": "zpiz/scripting",
       "ref": "main",
-      "sha256": "72852d4cc00e7a22ae5634fce785f2e8fc0cb64c9cb42a14a746a08133333330",
+      "sha256": "bd255de7165d4b191bfe2544c95b733d88d50b2b7089229d9b912b752b95c2a8",
       "capabilities": [
         "widget",
         "app_intents"
@@ -5207,9 +5419,9 @@
       "license": "MIT",
       "trust": "unverified",
       "addedAt": "2026-12-25T07:36:00Z",
-      "updatedAt": "2026-12-25T03:46:03Z",
+      "updatedAt": "2026-12-25T10:00:56Z",
       "repoStars": 0,
-      "repoPushedAt": "2026-12-25T03:46:03Z",
+      "repoPushedAt": "2026-12-25T10:00:56Z",
       "sourceUrl": "https://github.com/zpiz/scripting/tree/main/scripts/family-device-dashboard"
     },
     {
@@ -5248,9 +5460,9 @@
       "license": "NOASSERTION",
       "trust": "unverified",
       "addedAt": "2026-12-25T07:36:00Z",
-      "updatedAt": "2026-12-25T03:56:15Z",
+      "updatedAt": "2026-12-25T08:45:53Z",
       "repoStars": 0,
-      "repoPushedAt": "2026-12-25T03:56:15Z",
+      "repoPushedAt": "2026-12-25T08:45:53Z",
       "sourceUrl": "https://github.com/xiaowen13d/scripting/tree/main/scripts/fitness-widget"
     },
     {
@@ -5409,6 +5621,42 @@
       "sourceUrl": "https://github.com/xqqhygmh8v-rgb/json-workbench"
     },
     {
+      "slug": "link-purifier",
+      "name": "Link Purifier",
+      "localizedNames": {
+        "zh": "链接净化",
+        "en": "Link Purifier"
+      },
+      "summary": {
+        "zh": "粘贴一段分享文案或链接，自动提取其中所有 http/https 链接并净化：去掉 utm_*、spm、share_*、from、ref、fbclid、gclid 等跟踪参数，保留 id、token 等必要参数，同时去掉尾部多余标点。逐条展示净化前后对比与去掉的参数个数，支持一键复制；多个链接可逐个复制或全部复制。内置淘宝分享、小红书分享、带 UTM 的链接、多链接混排等示例。纯本地运行，不联网、不收集数据，只使用剪贴板权限。",
+        "en": "Paste share text or links to extract every http/https link and clean it: remove common tracking parameters (utm_*, spm, share_*, from, ref, fbclid, gclid, etc.), keep needed id/token parameters, and trim trailing punctuation. Shows before/after comparison and removed parameter count, with one-tap c…"
+      },
+      "icon": {
+        "symbol": "wand.and.stars",
+        "color": "rgba(0, 122, 255, 1)"
+      },
+      "author": {
+        "name": "xqqhygmh8v-rgb"
+      },
+      "version": "1.0.0",
+      "path": ".",
+      "repo": "xqqhygmh8v-rgb/link-purifier",
+      "ref": "main",
+      "sha256": "5d6735867b274e41673492d4cffa490bc725839fc0fc3bcf10ef02c9831a0048",
+      "capabilities": [],
+      "permissions": [
+        "clipboard"
+      ],
+      "tags": [],
+      "license": "MIT",
+      "trust": "unverified",
+      "addedAt": "2026-12-25T15:10:11Z",
+      "updatedAt": "2026-12-25T12:47:15Z",
+      "repoStars": 0,
+      "repoPushedAt": "2026-12-25T12:47:15Z",
+      "sourceUrl": "https://github.com/xqqhygmh8v-rgb/link-purifier"
+    },
+    {
       "slug": "muse-panel-share",
       "name": "Muse Usage Panel",
       "localizedNames": {
@@ -5480,9 +5728,9 @@
       "license": "NOASSERTION",
       "trust": "unverified",
       "addedAt": "2026-12-25T07:36:00Z",
-      "updatedAt": "2026-12-25T07:35:33Z",
+      "updatedAt": "2026-12-25T11:36:29Z",
       "repoStars": 0,
-      "repoPushedAt": "2026-12-25T07:35:33Z",
+      "repoPushedAt": "2026-12-25T11:36:29Z",
       "sourceUrl": "https://github.com/Maqiaogongmin/Scripting/tree/main/scripts/NBA-Glass"
     },
     {
@@ -5490,7 +5738,7 @@
       "name": "青灯考途",
       "localizedNames": {},
       "summary": {
-        "en": "聊斋志异题材竖屏肉鸽卡牌构筑游戏（第一章：暮雨兰若 · 符囊破招、隐藏双Boss与志异画册版）"
+        "en": "聊斋志异题材竖屏肉鸽卡牌构筑游戏（v0.6.1 视听优化版：进入即播循环配乐、首页音量开关、全角色普通话配音与路线A数值）"
       },
       "icon": {
         "symbol": "flame.fill",
@@ -5500,11 +5748,11 @@
         "name": "Maqiaogongmin",
         "github": "Maqiaogongmin"
       },
-      "version": "0.4.0",
+      "version": "0.6.2",
       "path": "scripts/Qingdeng-Kaotu",
       "repo": "Maqiaogongmin/Scripting",
       "ref": "main",
-      "sha256": "9270045404b68d5dda8c69910bc2ee232dccc612392f26aff8dc1421df8d798c",
+      "sha256": "5f190ed7c75ac45680fcd33df8aea40e021bebb4a05097014d83c6ad1a934043",
       "capabilities": [],
       "permissions": [],
       "tags": [
@@ -5515,9 +5763,9 @@
       "license": "NOASSERTION",
       "trust": "unverified",
       "addedAt": "2026-12-25T07:36:00Z",
-      "updatedAt": "2026-12-25T07:35:33Z",
+      "updatedAt": "2026-12-25T11:36:29Z",
       "repoStars": 0,
-      "repoPushedAt": "2026-12-25T07:35:33Z",
+      "repoPushedAt": "2026-12-25T11:36:29Z",
       "sourceUrl": "https://github.com/Maqiaogongmin/Scripting/tree/main/scripts/Qingdeng-Kaotu"
     },
     {
@@ -5667,6 +5915,38 @@
       "sourceUrl": "https://github.com/Yswag/Scripting/tree/main/sideinstaller"
     },
     {
+      "slug": "sngxgba",
+      "name": "SngxGBA",
+      "localizedNames": {
+        "zh": "GBA 模拟器"
+      },
+      "summary": {
+        "en": "Scripting 内的 GBA 模拟器：gbajs2 纯 JS 核心，内置开源自制游戏 Minicraft，可载入自己的 .gba/.zip 游戏，虚拟手柄…"
+      },
+      "icon": {
+        "symbol": "gamecontroller.fill",
+        "color": "#5B8CFF"
+      },
+      "author": {
+        "name": "少年歌行"
+      },
+      "version": "0.3.5",
+      "path": ".",
+      "repo": "sngxpro3/sngxgba",
+      "ref": "main",
+      "sha256": "70765a901697235b6337c5677e9abd6b6cb4187d4eb771b6211a35ef330fc517",
+      "capabilities": [],
+      "permissions": [],
+      "tags": [],
+      "license": "MIT",
+      "trust": "unverified",
+      "addedAt": "2026-12-25T15:10:11Z",
+      "updatedAt": "2026-12-25T12:08:19Z",
+      "repoStars": 0,
+      "repoPushedAt": "2026-12-25T12:08:19Z",
+      "sourceUrl": "https://github.com/sngxpro3/sngxgba"
+    },
+    {
       "slug": "tank-defense-hd",
       "name": "坦克塔防 HD",
       "localizedNames": {},
@@ -5694,9 +5974,9 @@
       "license": "NOASSERTION",
       "trust": "unverified",
       "addedAt": "2026-12-25T07:36:00Z",
-      "updatedAt": "2026-12-25T07:35:33Z",
+      "updatedAt": "2026-12-25T11:36:29Z",
       "repoStars": 0,
-      "repoPushedAt": "2026-12-25T07:35:33Z",
+      "repoPushedAt": "2026-12-25T11:36:29Z",
       "sourceUrl": "https://github.com/Maqiaogongmin/Scripting/tree/main/scripts/Tank-Defense-HD"
     },
     {
@@ -5762,11 +6042,11 @@
         "name": "xiaowen13d",
         "github": "xiaowen13d"
       },
-      "version": "1.6.0",
+      "version": "1.7.0",
       "path": "scripts/weather-widget",
       "repo": "xiaowen13d/scripting",
       "ref": "main",
-      "sha256": "eaa6d32abec98e9d2266f46ad69d248f30173cec6cfe15e870765ac772d75999",
+      "sha256": "0070ac54a3f02dee5b41f8d682aa10b333ab1b9ee82c7d86606a77fbf4b0bdfd",
       "capabilities": [
         "widget",
         "app_intents"
@@ -5783,9 +6063,9 @@
       "license": "NOASSERTION",
       "trust": "unverified",
       "addedAt": "2026-12-25T07:36:00Z",
-      "updatedAt": "2026-12-25T03:56:15Z",
+      "updatedAt": "2026-12-25T08:45:53Z",
       "repoStars": 0,
-      "repoPushedAt": "2026-12-25T03:56:15Z",
+      "repoPushedAt": "2026-12-25T08:45:53Z",
       "sourceUrl": "https://github.com/xiaowen13d/scripting/tree/main/scripts/weather-widget"
     },
     {
@@ -5827,9 +6107,9 @@
       "license": "NOASSERTION",
       "trust": "unverified",
       "addedAt": "2026-12-25T07:36:00Z",
-      "updatedAt": "2026-12-25T03:56:15Z",
+      "updatedAt": "2026-12-25T08:45:53Z",
       "repoStars": 0,
-      "repoPushedAt": "2026-12-25T03:56:15Z",
+      "repoPushedAt": "2026-12-25T08:45:53Z",
       "sourceUrl": "https://github.com/xiaowen13d/scripting/tree/main/scripts/xuipulse"
     },
     {
