@@ -1,0 +1,328 @@
+// Bridge between Scripting and the Microterm sandbox.
+// All helpers require a WebViewController on the sandbox origin (http://127.0.0.1:<port>).
+// The guest's /workspace is backed by the OPFS directory `microterm-workspace`.
+
+export const SANDBOX_DIR = ".microterm-sbx"
+
+const BRIDGE_JS = `
+const root = await navigator.storage.getDirectory();
+const WS = 'microterm-workspace';
+function b64ToBytes(b64) {
+  const bin = atob(b64);
+  const out = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+  return out;
+}
+function bytesToB64(buf) {
+  let bin = '';
+  const CH = 0x8000;
+  for (let i = 0; i < buf.length; i += CH) {
+    bin += String.fromCharCode.apply(null, buf.subarray(i, i + CH));
+  }
+  return btoa(bin);
+}
+function segs(rel) {
+  return String(rel || '').split('/').filter(Boolean);
+}
+async function wsRoot(create) {
+  return await root.getDirectoryHandle(WS, {create: !!create});
+}
+async function wsParent(rel, create) {
+  const parts = segs(rel);
+  let cur = await wsRoot(create);
+  for (let i = 0; i < parts.length - 1; i++) {
+    cur = await cur.getDirectoryHandle(parts[i], {create: !!create});
+  }
+  return {dir: cur, name: parts[parts.length - 1]};
+}
+async function rmEntry(parent, name) {
+  try { await parent.removeEntry(name, {recursive: true}); return true } catch (e) { return false }
+}
+if (op === 'list') {
+  let dir = null;
+  try { dir = await wsRoot(false) } catch (e) {}
+  if (!dir) return JSON.stringify({missing: true, entries: []});
+  const entries = [];
+  async function walk(d, prefix, depth) {
+    const names = [];
+    for await (const n of d.keys()) names.push(n);
+    names.sort();
+    for (const n of names) {
+      let sub = null;
+      try { sub = await d.getDirectoryHandle(n) } catch (e) {}
+      if (sub) {
+        entries.push({path: prefix + n, dir: true});
+        if (depth > 0) { try { await walk(sub, prefix + n + '/', depth - 1) } catch (e) {} }
+      } else {
+        const e = {path: prefix + n, dir: false};
+        try {
+          const fh = await d.getFileHandle(n);
+          const f = await fh.getFile();
+          e.size = f.size;
+          e.mtime = f.lastModified;
+        } catch (_) {}
+        entries.push(e);
+      }
+    }
+  }
+  await walk(dir, '', depthLimit);
+  return JSON.stringify({missing: false, entries});
+}
+if (op === 'stat') {
+  try {
+    const {dir, name} = await wsParent(relPath, false);
+    try { await dir.getFileHandle(name); return 'file' } catch (e) {}
+    try { await dir.getDirectoryHandle(name); return 'dir' } catch (e) {}
+  } catch (e) {}
+  return 'missing';
+}
+if (op === 'read') {
+  const {dir, name} = await wsParent(relPath, false);
+  const fh = await dir.getFileHandle(name);
+  const f = await fh.getFile();
+  const buf = new Uint8Array(await f.arrayBuffer());
+  return bytesToB64(buf);
+}
+if (op === 'write') {
+  let __stage = 'start';
+  let __w = null;
+  try {
+    __stage = 'wsParent';
+    const {dir, name} = await wsParent(relPath, true);
+    __stage = 'getFileHandle';
+    const fh = await dir.getFileHandle(name, {create: true});
+    __stage = 'createWritable';
+    __w = await fh.createWritable();
+    __stage = 'write';
+    await __w.write(b64ToBytes(b64));
+    __stage = 'close';
+    await __w.close();
+    __w = null;
+    return 'ok';
+  } catch (e) {
+    if (__w) {
+      try { await __w.abort() } catch (_) {}
+      try { await __w.close() } catch (_) {}
+    }
+    throw new Error('write[' + __stage + '] ' + ((e && e.name) || 'err') + ': ' + ((e && e.message) || String(e)));
+  }
+}
+if (op === 'writeMany') {
+  if (Array.isArray(files)) {
+    for (const item of files) {
+      const {dir, name} = await wsParent(item.path, true);
+      const fh = await dir.getFileHandle(name, {create: true});
+      const w = await fh.createWritable();
+      await w.write(b64ToBytes(item.b64));
+      await w.close();
+    }
+  }
+  return 'ok';
+}
+if (op === 'rm') {
+  try {
+    const {dir, name} = await wsParent(relPath, false);
+    await dir.removeEntry(name, {recursive: true});
+    return 'ok';
+  } catch (e) {
+    return 'missing';
+  }
+}
+if (op === 'deleteSnapshots') {
+  let snaps = null;
+  try { snaps = await root.getDirectoryHandle('microterm-snapshots') } catch (e) {}
+  if (!snaps) return 'none';
+  const names = [];
+  for await (const n of snaps.keys()) names.push(n);
+  let removed = 0;
+  for (const n of names) { if (await rmEntry(snaps, n)) removed++ }
+  return 'removed:' + removed;
+}
+if (op === 'hasSnapshots') {
+  let snaps = null;
+  try { snaps = await root.getDirectoryHandle('microterm-snapshots') } catch (e) {}
+  if (!snaps) return '0';
+  let count = 0;
+  for await (const packName of snaps.keys()) {
+    let pd = null;
+    try { pd = await snaps.getDirectoryHandle(packName) } catch (e) {}
+    if (!pd) continue;
+    for await (const f of pd.keys()) {
+      if (f === 'snapshot.bin' || f === 'snapshot.json') count += 1;
+    }
+  }
+  return String(count);
+}
+if (op === 'reset') {
+  const targets = ['microterm-snapshots', 'microterm-disks', 'microterm-workspace', '.workspace-meta'];
+  const removed = [];
+  for (const t of targets) { if (await rmEntry(root, t)) removed.push(t) }
+  return JSON.stringify(removed);
+}
+if (op === 'clearPackCache') {
+  return (await rmEntry(root, 'microterm-pack-cache')) ? 'ok' : 'none';
+}
+if (op === 'storage') {
+  let est = null;
+  try {
+    const e = await navigator.storage.estimate();
+    est = {usageMiB: Math.round((e.usage || 0) / 1048576), quotaMiB: Math.round((e.quota || 0) / 1048576)};
+  } catch (e) {}
+  let dirs = [];
+  try {
+    for await (const n of root.keys()) dirs.push(n);
+  } catch (e) {}
+  return JSON.stringify({est, dirs});
+}
+if (op === 'metaWrite') {
+  const d = await root.getDirectoryHandle('microterm-debug', {create: true});
+  const fh = await d.getFileHandle(String(relPath || 'meta.txt'), {create: true});
+  const w = await fh.createWritable();
+  await w.write(b64ToBytes(b64));
+  await w.close();
+  return 'ok';
+}
+if (op === 'metaRead') {
+  try {
+    const d = await root.getDirectoryHandle('microterm-debug');
+    const fh = await d.getFileHandle(String(relPath || 'meta.txt'));
+    const f = await fh.getFile();
+    return bytesToB64(new Uint8Array(await f.arrayBuffer()));
+  } catch (e) { return ''; }
+}
+return 'unknown-op';
+`
+
+export interface BridgeFile {
+  path: string
+  b64: string
+}
+
+export interface SandboxCallArgs {
+  relPath?: string
+  b64?: string
+  files?: BridgeFile[]
+  depthLimit?: number
+}
+
+export async function sandboxCall(wv: WebViewController, op: string, args: SandboxCallArgs = {}): Promise<string> {
+  return String(await wv.callAsyncJavaScript(BRIDGE_JS, {
+    op,
+    relPath: args.relPath || "",
+    b64: args.b64 || "",
+    files: (args.files || null) as any,
+    depthLimit: typeof args.depthLimit === "number" ? args.depthLimit : 2,
+  }))
+}
+
+export async function wsList(wv: WebViewController, depthLimit = 2): Promise<{ path: string; dir: boolean; size?: number; mtime?: number }[]> {
+  const json = await sandboxCall(wv, "list", { depthLimit })
+  const parsed = JSON.parse(json)
+  return parsed.entries || []
+}
+
+export async function wsStat(wv: WebViewController, relPath: string): Promise<"file" | "dir" | "missing"> {
+  return (await sandboxCall(wv, "stat", { relPath })) as any
+}
+
+export async function wsReadB64(wv: WebViewController, relPath: string): Promise<string> {
+  return await sandboxCall(wv, "read", { relPath })
+}
+
+export function textToB64(text: string): string {
+  const TE = (globalThis as any).TextEncoder
+  const bytes: Uint8Array = new TE().encode(text)
+  let bin = ""
+  const CH = 0x8000
+  for (let i = 0; i < bytes.length; i += CH) {
+    bin += String.fromCharCode.apply(null as any, Array.from(bytes.subarray(i, i + CH) as any) as any)
+  }
+  return (globalThis as any).btoa(bin)
+}
+
+export function b64ToText(b64: string): string {
+  const bin = (globalThis as any).atob(b64)
+  const bytes = new Uint8Array(bin.length)
+  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i)
+  const TD = (globalThis as any).TextDecoder
+  return new TD().decode(bytes)
+}
+
+export function b64ToBytes(b64: string): Uint8Array {
+  const bin = (globalThis as any).atob(b64)
+  const out = new Uint8Array(bin.length)
+  for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i)
+  return out
+}
+
+export function bytesToB64(bytes: Uint8Array): string {
+  let bin = ""
+  const CH = 0x8000
+  for (let i = 0; i < bytes.length; i += CH) {
+    bin += String.fromCharCode.apply(null as any, Array.from(bytes.subarray(i, i + CH) as any) as any)
+  }
+  return (globalThis as any).btoa(bin)
+}
+
+export async function wsReadText(wv: WebViewController, relPath: string): Promise<string> {
+  return b64ToText(await wsReadB64(wv, relPath))
+}
+
+export async function wsWriteText(wv: WebViewController, relPath: string, text: string): Promise<void> {
+  await sandboxCall(wv, "write", { relPath, b64: textToB64(text) })
+}
+
+export async function wsWriteMany(wv: WebViewController, files: Record<string, string>): Promise<void> {
+  const list: BridgeFile[] = Object.keys(files).map((p) => ({ path: p, b64: textToB64(String(files[p])) }))
+  await sandboxCall(wv, "writeMany", { files: list })
+}
+
+export async function wsDelete(wv: WebViewController, relPath: string): Promise<string> {
+  return await sandboxCall(wv, "rm", { relPath })
+}
+
+export async function metaWriteText(wv: WebViewController, name: string, text: string): Promise<void> {
+  await sandboxCall(wv, "metaWrite", { relPath: name, b64: textToB64(text) })
+}
+
+export async function metaReadText(wv: WebViewController, name: string): Promise<string> {
+  const b64 = await sandboxCall(wv, "metaRead", { relPath: name })
+  return b64 ? b64ToText(b64) : ""
+}
+
+export async function deleteSnapshots(wv: WebViewController): Promise<string> {
+  return await sandboxCall(wv, "deleteSnapshots")
+}
+
+export async function hasSnapshots(wv: WebViewController): Promise<number> {
+  const n = Number(await sandboxCall(wv, "hasSnapshots"))
+  return Number.isFinite(n) ? n : 0
+}
+
+export async function resetSandbox(wv: WebViewController): Promise<string> {
+  return await sandboxCall(wv, "reset")
+}
+
+export async function clearPackCache(wv: WebViewController): Promise<string> {
+  return await sandboxCall(wv, "clearPackCache")
+}
+
+/**
+ * Wrap a user shell script so the launcher can detect completion and read the exit code.
+ * The wrapper writes `<runId>.rc` and `<runId>.done` into /workspace/.microterm-sbx.
+ */
+export function buildBootScript(userScript: string, runId: string): string {
+  const body = String(userScript || "").replace(/^#![^\n]*\r?\n?/, "")
+  return [
+    "#!/bin/sh",
+    "set +e",
+    "(",
+    body,
+    ")",
+    "__sbx_rc=$?",
+    "mkdir -p /workspace/" + SANDBOX_DIR + " 2>/dev/null || true",
+    "printf '%s\\n' \"$__sbx_rc\" > /workspace/" + SANDBOX_DIR + "/" + runId + ".rc 2>/dev/null || true",
+    "printf 'done\\n' > /workspace/" + SANDBOX_DIR + "/" + runId + ".done 2>/dev/null || true",
+    "",
+  ].join("\n")
+}

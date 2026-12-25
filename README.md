@@ -17,65 +17,7 @@ A curated collection of scripts for the **[Scripting app](https://scripting.fun/
 | [Redact](./Redact) | Redact sensitive info in screenshots before sharing — Vision OCR plus local rules (phone, ID, bank card, email, URL, plate…) and optional on-device Apple Intelligence, covered with mosaic / solid / blur. Fully on-device; supports Share Sheet input and Chinese / English UI. | [Import](https://scripting.fun/import_scripts?urls=%5B%22https%3A%2F%2Fgithub.com%2FScriptingApp%2Fscripts%2Freleases%2Flatest%2Fdownload%2Fredact.scripting%22%5D) |
 | [Script Library](./Script%20Library) | Browse the unified Scripting registry for official and automatically discovered third-party scripts, search by metadata, inspect trust and permissions, and install entries through Scripting's URL Scheme. The UI supports Chinese, Traditional Chinese, and English on iPhone, iPad, and Mac, with cached results for offline launches. | [Import](https://scripting.fun/import_scripts?urls=%5B%22https%3A%2F%2Fgithub.com%2FBlackCCCat%2Fscripts%2Ftree%2Fmain%2FScript%20Library%22%5D) |
 | [Script Quick Search](./Script%20Quick%20Search) | A global-shortcut floating launcher for Scripting for Mac. Search installed scripts by name with fuzzy and multi-word matching, then run one with the keyboard or a click; each row shows the script’s own color and SF Symbol icon. An empty query shows up to three recently used scripts (with a Clear button) above the full list. The Liquid Glass search field doubles as the drag handle, and the panel remembers where you moved it. The UI supports Chinese and English (other languages fall back to English). | [Import](https://scripting.fun/import_scripts?urls=%5B%22https%3A%2F%2Fgithub.com%2FScriptingApp%2Fscripts%2Freleases%2Flatest%2Fdownload%2Fscript-quick-search.scripting%22%5D) |
-
-## Loopback quick start
-
-Run Loopback once to pair the device. After pairing, the page can be closed; the script remains available as a `ScriptSession` service. Other scripts do not need the pairing record or private keys:
-
-```ts
-const state = await ScriptSession.call({
-  name: "Loopback",
-  message: { command: "ensureTunnel" },
-  timeout: 180000,
-});
-
-if (state.status !== "tunnel_open") {
-  throw new Error(state.message ?? `Loopback is not ready: ${state.status}`);
-}
-
-const tunnel = await VPN.localDevVPN.attachRSDTunnel();
-try {
-  const services = await tunnel.listServices({ refresh: true });
-  // Open RSD services from this script's own tunnel handle.
-} finally {
-  await tunnel.close();
-}
-```
-
-See [Loopback/README.md](./Loopback/README.md) for the full protocol, bilingual documentation, service ownership rules, and a `DeviceServices` example.
-
-## Border Beam quick start
-
-`BorderBeam` wraps any content and draws the beam over its border:
-
-```tsx
-import { BorderBeam } from "./BorderBeam"
-import { BeamPalette } from "./beam"
-
-<BorderBeam colors={BeamPalette.spectrum} shape={{ kind: "rounded", radius: 26 }}>
-  <Text padding={18}>Ask anything</Text>
-</BorderBeam>
-```
-
-Styles are `large` (comet), `small` (tight ring) and `line` (sweep along the bottom edge);
-shapes are `{ kind: "rounded", radius }`, `{ kind: "capsule" }` and `{ kind: "circle" }`.
-The beam is one GPU pass: `shaders/BorderBeam.iphoneos.metallib` runs through SwiftUI's
-`colorEffect`, so it needs iOS 18+ and `ShaderLibrary.getCapabilities().projectLibraries === true`.
-After editing `shaders/BorderBeam.metal`, rebuild the library with
-[metal-shader-build](https://github.com/thomfang/metal-shader-build); see
-[Border Beam/README.md](./Border%20Beam/README.md) for the full prop list.
-
-## Script Quick Search quick start
-
-Script Quick Search is a Mac launcher. After importing, right-click its script card and choose **Set Global Shortcut** to record a shortcut. Keep Scripting running, then press the shortcut from any app to open the search field. Type to filter installed scripts; `↑` / `↓` select, `Return` runs, and `Esc` or clicking outside closes. Drag the search field to move the panel; its position is remembered. With an empty query, the three most recently used scripts appear above the full list and can be cleared. On first use, allow **Files** access for script icons and **Objective-C Runtime** access for dragging.
-
-## Script Library quick start
-
-Script Library reads the public unified registry from [ScriptingApp/scripts](https://github.com/ScriptingApp/scripts), which combines official entries with third-party scripts discovered from the `scripting-script` GitHub topic. Use the tabs or search field to filter the catalog, open an entry to review its trust marker, source, capabilities, and permissions, then choose **Install** to hand the resource to Scripting through `scripting://import_scripts`.
-
-Official entries use their published `.scripting` package. Third-party entries open their repository source and require an explicit confirmation before installation. The registry is cached in the script's private `Storage`, so the last successful catalog remains available while a refresh is unavailable. Use the gear button to choose **Follow System**, **简体中文**, **繁體中文**, or **English**.
-
-Import the current source directly with [Scripting Import Scripts](https://scripting.fun/import_scripts?urls=%5B%22https%3A%2F%2Fgithub.com%2FBlackCCCat%2Fscripts%2Ftree%2Fmain%2FScript%20Library%22%5D), or open [Script Library](./Script%20Library) to inspect the implementation.
+| [Microterm in Scripting](./Microterm%20in%20Scripting) | Run a local AArch64 Debian Linux VM (Microterm) inside Scripting: a full-screen terminal, a persistent `/workspace` shared with the host, and a headless `ScriptSession` service (`exec`, `readFile`, `writeFile`, `list`, `delete`, `status`, `start`, `show`, `hide`, `stop`) for scripting agents. Snapshot resume starts in seconds; the VM keeps running while the terminal is hidden. The UI supports Chinese and English. | [Import](https://scripting.fun/import_scripts?urls=%5B%22https%3A%2F%2Fgithub.com%2FScriptingApp%2Fscripts%2Freleases%2Flatest%2Fdownload%2Fmicroterm-in-scripting.scripting%22%5D) |
 
 ## Importing Scripts
 

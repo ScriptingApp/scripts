@@ -1,0 +1,1021 @@
+import {
+  Script,
+  Navigation,
+  WebView,
+  NavigationStack,
+  ZStack,
+  List,
+  Section,
+  Button,
+  Text,
+  HStack,
+  Spacer,
+  useState,
+  DirectoryBrowserView,
+} from "scripting"
+// UIKit 懒加载测试：暂时不顶层 import UIKit
+import {
+  SANDBOX_DIR,
+  buildBootScript,
+  wsDelete,
+  wsList,
+  wsReadText,
+  wsStat,
+} from "./sandbox"
+import {
+  MicrotermSession,
+  DEFAULT_PORT,
+  DEFAULT_PACK,
+  sleep,
+} from "./session"
+import { SKILL_NAME, SKILL_DESCRIPTION, buildSkillInstructions } from "./skill"
+import { t } from "./i18n"
+import {
+  WORKSPACE_MIRROR_DIR,
+  pullWorkspaceToMirror,
+  pushMirrorToWorkspace,
+} from "./workspace"
+
+// ---------------------------------------------------------------------------
+// Full-screen, immersive terminal page (no navigation bar / rounded sheet).
+// ---------------------------------------------------------------------------
+
+let dismissUI: (() => void) | null = null
+let uiPresented = false
+let uiPromise: Promise<void> | null = null
+
+// Module-level handles used by the "park the WebView offscreen" logic below.
+let activeSessionRef: MicrotermSession | null = null
+let allowPark = false
+let parkDisabled = false
+
+// Stealth keep-alive: while a service `exec` runs in a headless instance the VM page
+// must be "visible" or WebKit throttles it. Two mechanisms, in order:
+//  1. Offscreen UIWindow hosting the WebView (userInteractionEnabled = false, touches
+//     pass through). Needs the native "UIKit" module, which is only available when the
+//     script instance was launched from the app foreground (in a ScriptSession-cold-
+//     started instance the dynamic import fails with `Module "UIKit" not found`).
+//  2. Fallback: a transparent full-screen page holding a 1x1 off-screen WebView. Works
+//     in every instance but swallows touches while shown (exec duration only).
+let stealthWindow: any = null
+let stealthHost: any = null
+let stealthOverlayDismiss: (() => void) | null = null
+let stealthOverlayPresenting = false
+let stealthPresented = false
+let stealthParked = false
+let objcRuntimeState: boolean | null = null
+
+// UIKit objects warmed in the initial foreground run (the only context where the
+// platform module + JSX host are available); reused later to park the WebView.
+let stealthPre: { win: any; host: any; used: boolean } | null = null
+
+async function ensureObjcRuntime(): Promise<boolean> {
+  if (objcRuntimeState !== null) return objcRuntimeState
+  try {
+    const granted = await Script.requestAccess(["objcRuntime"])
+    objcRuntimeState = granted.includes("objcRuntime")
+  } catch (_) {
+    objcRuntimeState = false
+  }
+  return objcRuntimeState
+}
+
+function MicrotermPage(props: { controller: WebViewController; registerDismiss?: (fn: () => void) => void }) {
+  const dismiss = Navigation.useDismiss()
+  props.registerDismiss?.(dismiss)
+  return (
+    <WebView
+      controller={props.controller}
+      ignoresSafeArea
+      statusBarHidden
+      preferredColorScheme="dark"
+    />
+  )
+}
+
+/** Present the terminal UI. Resolves when the user closes it; service stays alive. */
+function openFullscreenUI(controller: WebViewController): Promise<void> {
+  if (uiPresented && uiPromise) return uiPromise
+  uiPresented = true
+  const p = Navigation.present({
+    element: <MicrotermPage controller={controller} registerDismiss={(fn: () => void) => { dismissUI = fn }} />,
+    modalPresentationStyle: "fullScreen",
+    modalTransitionStyle: "coverVertical",
+    swipeBackBehavior: "dismiss",
+  }).then(
+    () => { uiPresented = false; dismissUI = null; uiPromise = null; void maybeParkWebView() },
+    () => { uiPresented = false; dismissUI = null; uiPromise = null; void maybeParkWebView() }
+  )
+  uiPromise = p
+  return p
+}
+
+/**
+ * After the terminal UI is hidden (in-page hide button / swipe), keep the VM WebView
+ * "visible" to WebKit by parking it in an offscreen, touch-transparent UIWindow, so the
+ * VM keeps running at full speed while the user is elsewhere in the app.
+ */
+async function maybeParkWebView(): Promise<void> {
+  if (!allowPark || parkDisabled) return
+  const s = activeSessionRef
+  if (!s || !s.wv) return
+  if (uiPresented || stealthPresented) return
+  await sleep(350)
+  if (uiPresented || stealthPresented) return
+  if (!s.wv) return
+  const ok = await tryUIKitStealth(s.wv)
+  if (ok) stealthParked = true
+  dbg("park webview: " + (ok ? "ok" : "failed"))
+}
+
+async function warmStealthHost(): Promise<void> {
+  if (stealthPre) return
+  let step = "import"
+  try {
+    const UI: any = await import("UIKit")
+    dbg("warm: uikit imported")
+    step = "objc"
+    if (!(await ensureObjcRuntime())) { dbg("warm: no objcRuntime"); return }
+    step = "app"
+    const app: any = UI.getClass("UIApplication").send("sharedApplication")
+    step = "scenes"
+    const scenesSet = app.send("connectedScenes")
+    const scenes = scenesSet && typeof scenesSet.send === "function" ? scenesSet.send("allObjects") : scenesSet
+    const scene = Array.isArray(scenes) && scenes.length > 0 ? scenes[0] : null
+    if (!scene) { dbg("warm: no scene"); return }
+    step = "win"
+    const win: any = UI.getClass("UIWindow").alloc().initWithWindowScene(scene)
+    try { win.backgroundColor = UI.UIColor.clearColor } catch (_) {}
+    try { win.userInteractionEnabled = false } catch (_) {}
+    step = "host"
+    const host: any = new UI.UIHostingController(<Text> </Text>)
+    step = "view"
+    const hv: any = host.view
+    if (hv) {
+      try { hv.frame = { x: -2000, y: -2000, width: 1, height: 1 } } catch (_) {}
+      step = "addSubview"
+      try { win.addSubview(hv) } catch (_) {}
+    }
+    step = "hidden"
+    win.hidden = true
+    stealthPre = { win, host, used: false }
+    dbg("warm: uikit host ready")
+  } catch (e) {
+    dbg("warm: uikit host failed at [" + step + "]: " + String(e))
+  }
+}
+
+async function tryUIKitStealth(controller: WebViewController): Promise<boolean> {
+  const pre = stealthPre
+  if (pre) {
+    try {
+      pre.host.rootView = <WebView controller={controller} />
+      pre.used = true
+      try { pre.win.hidden = false } catch (_) {}
+      stealthWindow = pre.win
+      stealthHost = pre.host
+      stealthPresented = true
+      return true
+    } catch (e) {
+      dbg("park rootView err: " + String(e))
+      return false
+    }
+  }
+  if (!(await ensureObjcRuntime())) return false
+  try {
+    const UI: any = await import("UIKit")
+    const app: any = UI.getClass("UIApplication").send("sharedApplication")
+    const scenesSet = app.send("connectedScenes")
+    const scenes = scenesSet && typeof scenesSet.send === "function" ? scenesSet.send("allObjects") : scenesSet
+    const scene = Array.isArray(scenes) && scenes.length > 0 ? scenes[0] : null
+    if (!scene) return false
+    const win: any = UI.getClass("UIWindow").alloc().initWithWindowScene(scene)
+    try { win.backgroundColor = UI.UIColor.clearColor } catch (_) {}
+    const el = <WebView controller={controller} />
+    const host = new UI.UIHostingController(el)
+    const hv: any = (host as any).view
+    if (hv) {
+      try { hv.frame = { x: -2000, y: -2000, width: 1, height: 1 } } catch (_) {}
+    }
+    if (hv) win.addSubview(hv)
+    try { win.userInteractionEnabled = false } catch (_) {}
+    win.hidden = false
+    stealthWindow = win
+    stealthHost = host
+    stealthPresented = true
+    return true
+  } catch (e) {
+    dbg("uikit stealth unavailable: " + String(e))
+    return false
+  }
+}
+
+function StealthPage(props: { controller: WebViewController; registerDismiss: (fn: () => void) => void }) {
+  const dismiss = Navigation.useDismiss()
+  props.registerDismiss(dismiss)
+  return (
+    <ZStack allowsHitTesting={false} presentationBackground="rgba(0,0,0,0)">
+      <WebView controller={props.controller} frame={{ width: 1, height: 1 }} offset={{ x: -2000, y: -2000 }} />
+    </ZStack>
+  )
+}
+
+async function presentStealthOverlay(controller: WebViewController): Promise<void> {
+  if (stealthOverlayPresenting || stealthPresented) return
+  stealthOverlayPresenting = true
+  try {
+    const p = Navigation.present({
+      element: <StealthPage controller={controller} registerDismiss={(fn: () => void) => { stealthOverlayDismiss = fn }} />,
+      modalPresentationStyle: "overFullScreen",
+      modalTransitionStyle: "crossDissolve",
+    })
+    void p.then(
+      () => { stealthPresented = false; stealthOverlayDismiss = null },
+      () => { stealthPresented = false; stealthOverlayDismiss = null }
+    )
+    stealthPresented = true
+    await sleep(150)
+  } catch (e) {
+    dbg("stealth overlay err: " + String(e))
+  }
+  stealthOverlayPresenting = false
+}
+
+async function holdStealthVisible(controller: WebViewController | null): Promise<void> {
+  if (!controller || uiPresented || stealthPresented) return
+  if (await tryUIKitStealth(controller)) {
+    await sleep(120)
+    return
+  }
+  await presentStealthOverlay(controller)
+}
+
+function releaseStealth(): void {
+  if (!stealthPresented) return
+  stealthPresented = false
+  stealthParked = false
+  try { if (stealthWindow) stealthWindow.hidden = true } catch (_) {}
+  try { if (stealthWindow && stealthWindow.removeFromSuperview) stealthWindow.removeFromSuperview() } catch (_) {}
+  stealthWindow = null
+  stealthHost = null
+  const pre = stealthPre
+  if (pre && pre.used) {
+    pre.used = false
+    try { pre.host.rootView = <Text> </Text> } catch (e) { dbg("park reset err: " + String(e)) }
+  }
+  try { stealthOverlayDismiss?.() } catch (_) {}
+  stealthOverlayDismiss = null
+}
+
+// ---------------------------------------------------------------------------
+// Configuration UI (opened when the user taps the script in the library).
+// Adds/updates the Scripting Agent skill through ScriptingAgent and can open
+// the full-screen terminal. One script install, no separate skill package.
+// ---------------------------------------------------------------------------
+
+interface ConfigUi {
+  setVm: (s: string) => void
+  setSkill: (s: string) => void
+  setBusy: (s: string) => void
+  setMsg: (s: string) => void
+}
+
+let configUi: ConfigUi | null = null
+let dismissConfigUI: (() => void) | null = null
+let configActions: {
+  refresh: () => Promise<void>
+  installSkill: () => Promise<void>
+  removeSkill: () => Promise<void>
+  openTerminal: () => Promise<void>
+  browseWorkspace: () => Promise<void>
+  stopSandbox: () => Promise<void>
+} | null = null
+
+// Set while the DirectoryBrowserView page is open; fires an async mirror -> OPFS push.
+let workspaceBrowserPush: (() => void) | null = null
+
+function WorkspaceBrowserPage() {
+  const dismiss = Navigation.useDismiss()
+  return (
+    <NavigationStack>
+      <DirectoryBrowserView
+        title="/workspace"
+        directoryPath={WORKSPACE_MIRROR_DIR}
+        onFilesChanged={() => { workspaceBrowserPush?.() }}
+        toolbar={{
+          confirmationAction: <Button title={t("done")} action={() => dismiss()} />,
+        }}
+      />
+    </NavigationStack>
+  )
+}
+
+function ConfigPage() {
+  const dismiss = Navigation.useDismiss()
+  const [vm, setVm] = useState<string>(t("vmStopped"))
+  const [skill, setSkill] = useState<string>(t("skillChecking"))
+  const [busy, setBusy] = useState<string>("")
+  const [msg, setMsg] = useState<string>("")
+
+  configUi = { setVm, setSkill, setBusy, setMsg }
+  dismissConfigUI = dismiss
+
+  const run = (label: string, fn: () => Promise<void>) => {
+    if (busy) return
+    setMsg("")
+    setBusy(label)
+    fn().catch((e) => setMsg(String(e))).finally(() => setBusy(""))
+  }
+
+  return (
+    <NavigationStack>
+      <List
+        navigationTitle="Microterm in Scripting"
+        navigationBarTitleDisplayMode="inline"
+        toolbar={{
+          confirmationAction: <Button title={t("done")} action={() => dismiss()} />,
+        }}
+        onAppear={() => { dbg("config appear"); void configActions?.refresh() }}
+      >
+        <Section
+          header={<Text>{t("sectionSandbox")}</Text>}
+          footer={<Text>{t("sandboxFooter")}</Text>}
+        >
+          <HStack>
+            <Text>{t("vmLabel")}</Text>
+            <Spacer />
+            <Text>{vm}</Text>
+          </HStack>
+          <Button
+            title={t("openTerminal")}
+            systemImage="terminal"
+            disabled={Boolean(busy)}
+            action={() => run(t("busyOpenTerminal"), () => configActions!.openTerminal())}
+          />
+          <Button
+            title={t("browseWorkspace")}
+            systemImage="folder"
+            disabled={Boolean(busy)}
+            action={() => run(t("busySyncFiles"), () => configActions!.browseWorkspace())}
+          />
+          <Button
+            title={t("stopSandbox")}
+            role="destructive"
+            disabled={Boolean(busy)}
+            action={() => run(t("busyStopSandbox"), () => configActions!.stopSandbox())}
+          />
+        </Section>
+        <Section
+          header={<Text>{t("sectionSkill")}</Text>}
+          footer={<Text>{t("skillFooter")}</Text>}
+        >
+          <HStack>
+            <Text>{t("skillLabel")}</Text>
+            <Spacer />
+            <Text>{skill}</Text>
+          </HStack>
+          <Button
+            title={t("addSkill")}
+            systemImage="square.and.arrow.down"
+            disabled={Boolean(busy)}
+            action={() => run(t("busyAddSkill"), () => configActions!.installSkill())}
+          />
+          <Button
+            title={t("removeSkill")}
+            role="destructive"
+            disabled={Boolean(busy)}
+            action={() => run(t("busyRemoveSkill"), () => configActions!.removeSkill())}
+          />
+        </Section>
+        {busy || msg
+          ? (
+            <Section>
+              {busy ? <Text>{busy}…</Text> : null}
+              {msg ? <Text>{msg}</Text> : null}
+            </Section>
+          )
+          : null}
+      </List>
+    </NavigationStack>
+  )
+}
+
+function normalizeFiles(raw: any): Record<string, string> | null {
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) return null
+  const keys = Object.keys(raw)
+  if (keys.length === 0) return null
+  const out: Record<string, string> = {}
+  for (const k of keys) out[k] = String(raw[k])
+  return out
+}
+
+function normalizeReadList(raw: any): string[] {
+  if (!raw) return []
+  if (Array.isArray(raw)) return raw.map((x) => String(x))
+  return [String(raw)]
+}
+
+function isFalsy(v: any): boolean {
+  return v === false || v === 0 || v === "0" || v === "false" || v === "off"
+}
+
+// ---------------------------------------------------------------------------
+// Entry: registers the public ScriptSession service first, then either runs
+// headless in the background (cold-started by another script's call), shows the
+// configuration UI (user tapping the script), or runs a one-shot automation mode.
+// ---------------------------------------------------------------------------
+
+function dbg(line: string): void {
+  try {
+    FileManager.appendTextSync(FileManager.appGroupDocumentsDirectory + "/microterm-local/svc.log", new Date().toISOString() + " " + line + "\n")
+  } catch (_) {}
+}
+
+/** Skill names used by earlier versions of this script (renamed in place on update). */
+const LEGACY_SKILL_NAMES = ["Microterm Sandbox"]
+
+function findAgentSkill(list: any[]): any {
+  const names = [SKILL_NAME].concat(LEGACY_SKILL_NAMES)
+  for (const n of names) {
+    const found = list.find((x: any) => x.name === n)
+    if (found) return found
+  }
+  return null
+}
+
+/** Create or update the Scripting Agent skill that documents this sandbox. */
+async function syncAgentSkill(cliPath: string): Promise<string> {
+  if (typeof ScriptingAgent === "undefined") throw new Error(t("errNoScriptingAgent"))
+  const acc = await Script.requestAccess(["scriptingAgent", "scriptingAgentSkills"])
+  if (!acc.includes("scriptingAgent")) throw new Error(t("errAgentPermission"))
+  const instructions = buildSkillInstructions(cliPath)
+  const list = await ScriptingAgent.listSkills({ includeDisabled: true })
+  const found = findAgentSkill(list)
+  if (found && found.isUserManaged) {
+    const cur = await ScriptingAgent.getSkill(found.id)
+    const rename = cur.name !== SKILL_NAME
+    if (!rename && cur.instructions === instructions && cur.description === SKILL_DESCRIPTION) return t("skillUpToDate")
+    const changes: Record<string, any> = { description: SKILL_DESCRIPTION, instructions }
+    if (rename) changes.name = SKILL_NAME
+    try {
+      await ScriptingAgent.updateSkill(found.id, { revision: cur.revision, changes })
+    } catch (e) {
+      if (!rename) throw e
+      // Name changes are not supported everywhere: keep the old name, refresh the content.
+      delete changes.name
+      await ScriptingAgent.updateSkill(found.id, { revision: cur.revision, changes })
+    }
+    return rename ? t("skillUpdatedRenamed", { name: SKILL_NAME }) : t("skillUpdated", { name: SKILL_NAME })
+  }
+  try {
+    await ScriptingAgent.createSkill({ name: SKILL_NAME, description: SKILL_DESCRIPTION, instructions })
+    dbg("skill created")
+    return t("skillAdded", { name: SKILL_NAME })
+  } catch (e) {
+    if (found && !found.isUserManaged) {
+      throw new Error(t("errSkillNameTaken", { name: found.name, error: String(e) }))
+    }
+    throw e
+  }
+}
+
+async function main() {
+  const params = (Script.queryParameters || {}) as Record<string, any>
+  if (params.__ping) { Script.exit("pong") }
+  if (params.skillSync) {
+    try {
+      const cliPath = String(Script.directory || (FileManager.scriptsDirectory + "/Microterm in Scripting")).replace(/\/+$/, "") + "/mt_call.tsx"
+      Script.exit(JSON.stringify({ ok: true, message: await syncAgentSkill(cliPath) }))
+    } catch (e: any) {
+      Script.exit(JSON.stringify({ ok: false, error: String((e && e.message) || e) }))
+    }
+  }
+  dbg("main start source=" + String((Script.invocation as any)?.source) + " headlessParam=" + String(params.headless))
+  const source = String((Script.invocation as any)?.source || "other")
+  const port = Number(params.port || DEFAULT_PORT)
+  const ephemeral = Boolean(params.ephemeral)
+  const packId = String(params.pack || DEFAULT_PACK)
+  const headless = Boolean(params.headless) || source === "scriptSessionCall"
+
+  let session: MicrotermSession | null = null
+  let stopping = false
+  let lastError = ""
+
+  const shutdownAll = async () => {
+    if (stopping) return
+    stopping = true
+    parkDisabled = true
+    allowPark = false
+    try { releaseStealth() } catch (_) {}
+    try { dismissUI?.() } catch (_) {}
+    try { await session?.shutdown() } catch (_) {}
+    Script.exit(JSON.stringify({ ok: true, closed: true }))
+  }
+
+  const handler = async (message: any, _request: any) => {
+    dbg("handler " + JSON.stringify(message || {}).slice(0, 160))
+    const cmd = message && typeof message === "object" ? String(message.command || "") : ""
+    if (!session) throw new Error("Microterm session not initialized")
+    switch (cmd) {
+      case "status": {
+        const st: Record<string, any> = { ...session.status(), presented: uiPresented }
+        if (lastError) st.error = lastError
+        return st
+      }
+      case "start": {
+        await session.start({ installDaemon: true })
+        const booted = await session.waitBooted(180000)
+        return { ...session.status(), booted, presented: uiPresented }
+      }
+      case "exec": {
+        await session.start({ installDaemon: true })
+        if (message.stealth !== false) await holdStealthVisible(session.wv)
+        try {
+          const r = await session.exec(String(message.cmd || ""), {
+            timeoutMs: message.timeoutMs ? Number(message.timeoutMs) : undefined,
+            cwd: message.cwd ? String(message.cwd) : undefined,
+            maxOutputChars: message.maxOutputChars ? Number(message.maxOutputChars) : undefined,
+          })
+          return { exitCode: r.exitCode, output: r.output, truncated: Boolean(r.truncated), timedOut: Boolean(r.timedOut), ms: r.ms }
+        } finally {
+          if (!stealthParked) releaseStealth()
+        }
+      }
+      case "writeFile":
+        await session.writeFile(
+          String(message.path || ""),
+          String(message.data || ""),
+          message.encoding === "base64" ? "base64" : "text"
+        )
+        return { ok: true }
+      case "readFile": {
+        const r = await session.readFile(String(message.path || ""), {
+          encoding: message.encoding === "base64" ? "base64" : "text",
+          maxChars: message.maxChars ? Number(message.maxChars) : undefined,
+        })
+        return { data: r.data, truncated: r.truncated }
+      }
+      case "list": {
+        const entries = await session.list(
+          message.path ? String(message.path) : "",
+          message.depth === undefined ? 2 : Number(message.depth)
+        )
+        return { entries }
+      }
+      case "delete":
+        return { result: await session.remove(String(message.path || "")) }
+      case "evaljs": {
+        const wv = (session as any).wv
+        if (!wv) throw new Error("no wv")
+        const code = String(message.code || "return 1")
+        try {
+          return { result: await wv.evaluateJavaScript(code) }
+        } catch (e) {
+          return { error: String(e) }
+        }
+      }
+      case "show": {
+        releaseStealth()
+        await session.start({ installDaemon: true })
+        if (!uiPresented && session.wv) void openFullscreenUI(session.wv)
+        return { presented: true }
+      }
+      case "hide": {
+        try { releaseStealth() } catch (_) {}
+        try { dismissUI?.() } catch (_) {}
+        return { presented: false }
+      }
+      case "stop": {
+        setTimeout(() => { void shutdownAll() }, 120)
+        return { stopping: true }
+      }
+      default:
+        throw new Error("Unknown command: " + (cmd || "(empty)"))
+    }
+  }
+
+  try {
+    ScriptSession.serve(handler)
+    dbg("serve ok")
+  } catch (e) {
+    lastError = "ScriptSession.serve failed: " + String(e)
+    dbg("serve fail: " + String(e))
+  }
+
+  session = new MicrotermSession({
+    port,
+    ephemeral,
+    packId,
+    onProgress: (t: string) => {
+      if (uiPresented && session?.wv) void session.updatePageProgress(t)
+    },
+    onPageHide: () => {
+      try { dismissUI?.() } catch (_) {}
+    },
+  })
+  activeSessionRef = session
+
+  // ---- Headless service: boot in the background, stay alive to serve calls ----
+  if (headless) {
+    const s = session
+    dbg("headless branch")
+
+    // A service started by ScriptSession.call() has no UI. When the user taps the
+    // running-script indicator in Scripting, Script.onResume fires: bring the
+    // terminal UI up (starting the VM first if it is not running yet).
+    const presentUiFromResume = async (): Promise<void> => {
+      try {
+        if (uiPresented) return
+        dbg("resume: presenting terminal ui")
+        const granted = await Script.requestAccess(["fileSystem"])
+        if (!granted.includes("fileSystem")) {
+          throw new Error(t("errFilePermission"))
+        }
+        allowPark = true
+        if (s.wv) {
+          releaseStealth()
+          await openFullscreenUI(s.wv)
+          return
+        }
+        await s.start({
+          installDaemon: true,
+          progressPage: true,
+          onWebView: (wv) => {
+            if (!uiPresented) void openFullscreenUI(wv)
+          },
+        })
+      } catch (e) {
+        lastError = "resume ui: " + String(e)
+        dbg("resume ui err: " + String(e))
+      }
+    }
+    try {
+      Script.onResume(() => { void presentUiFromResume() })
+      dbg("resume hook installed")
+    } catch (e) {
+      dbg("resume hook failed: " + String(e))
+    }
+
+    void (async () => {
+      try {
+        const granted = await Script.requestAccess(["fileSystem"])
+        dbg("headless granted=" + granted.join(","))
+        if (!granted.includes("fileSystem")) {
+          throw new Error(t("errFilePermission"))
+        }
+        // Snapshot resume is the fast path (the site patch injects the device clock after
+        // restore); ?,allowResume=false forces a cold boot.
+        const allowResume = params.allowResume !== undefined ? Boolean(params.allowResume) : true
+        await s.start({ installDaemon: true, progressPage: false, allowResume })
+        dbg("headless started")
+        await s.waitBooted(180000)
+        dbg("headless booted=" + s.booted)
+        // Daemon liveness is verified lazily by exec()/file helpers.
+      } catch (e) {
+        lastError = String(e)
+        dbg("headless err: " + String(e))
+      }
+    })()
+    return
+  }
+
+  // ---- Interactive / one-shot mode ----
+  const runScript = typeof params.run === "string" ? params.run : ""
+  const wantRun = runScript.length > 0
+  const runId = String(Date.now())
+  const filesMap = normalizeFiles(params.files)
+  const readList = normalizeReadList(params.read)
+  const doReset = Boolean(params.reset)
+  const doFresh = wantRun ? params.fresh !== false : Boolean(params.fresh)
+  const clearPack = Boolean(params.clearPackCache)
+  const doReinit = Boolean(params.reinit)
+  const doPresent = params.present !== false
+  const waitSecs = Number(params.wait || (wantRun ? 180 : 120))
+  const smokeSecs = Number(params.smoke || 0)
+  const autoCloseSecs = Number(params.autoClose || 0)
+  const settleMs = Number(params.settle || (wantRun ? 2500 : 0))
+
+  const result: Record<string, any> = {
+    ok: false,
+    os: Device.systemVersion,
+    workaround: session.workaround,
+    port,
+    ephemeral,
+    runId: wantRun ? runId : undefined,
+  }
+  // Plain interactive launch (opened from the app, no one-shot params): show the
+  // configuration UI. Closing it keeps a running sandbox alive in the background.
+  const interactiveConfig = doPresent && !wantRun && smokeSecs <= 0 && autoCloseSecs <= 0 && !params.service && !filesMap && readList.length === 0
+  // One-shot params still force the old headless-ish flow.
+  const serviceOnClose = Boolean(params.service) || (!wantRun && smokeSecs <= 0 && autoCloseSecs <= 0 && doPresent)
+  let keepAlive = false
+
+  try {
+    const granted = await Script.requestAccess(["fileSystem"])
+    if (!granted.includes("fileSystem")) {
+      throw new Error(t("errFilePermission"))
+    }
+
+    let netOpt: boolean | undefined = undefined
+    if (params.net !== undefined) {
+      netOpt = !isFalsy(params.net)
+      result.net = netOpt ? "on" : "off"
+    }
+
+    // ---- Non-UI automation: mirror sync smoke test ----
+    const wsAction = typeof params.wsSync === "string" ? params.wsSync : ""
+    if (wsAction) {
+      await session.start({ installDaemon: true })
+      const out: Record<string, any> = {}
+      if (wsAction === "pull" || wsAction === "both") out.pull = await pullWorkspaceToMirror(session)
+      if (wsAction === "push" || wsAction === "both") out.push = await pushMirrorToWorkspace(session)
+      result.ok = true
+      result.wsSync = out
+      return
+    }
+
+    // Warm up the UIKit offscreen host while we are still in the initial run context
+    // (it can only be created here; later callbacks cannot control a JSX host).
+    if (interactiveConfig) await warmStealthHost()
+
+    // ---- Configuration UI flow (default when the user opens the script) ----
+    if (interactiveConfig) {
+      const s = session
+      allowPark = true
+      const cliPath = String(Script.directory || (FileManager.scriptsDirectory + "/Microterm in Scripting")).replace(/\/+$/, "") + "/mt_call.tsx"
+      let configPresenting = false
+
+      const describeVm = (): string => {
+        if (s.booted) return t("vmReady")
+        if (s.wv) return t("vmStarting")
+        if (s.serverJob) return t("vmServiceStarted")
+        return t("vmStopped")
+      }
+
+      const refreshSkill = async (): Promise<void> => {
+        try {
+          if (typeof ScriptingAgent === "undefined") {
+            configUi?.setSkill(t("skillStateUnavailable"))
+            return
+          }
+          const list = await ScriptingAgent.listSkills({ includeDisabled: true })
+          const found = findAgentSkill(list)
+          if (!found) configUi?.setSkill(t("skillStateNone"))
+          else if (found.isUserManaged) configUi?.setSkill(found.name === SKILL_NAME ? t("skillStateInstalled") : t("skillStateInstalledRename", { name: SKILL_NAME }))
+          else configUi?.setSkill(t("skillStatePackage"))
+        } catch (e) {
+          configUi?.setSkill(t("skillStateUnauthorized"))
+        }
+      }
+
+      const installSkill = async (): Promise<void> => {
+        const msg = await syncAgentSkill(cliPath)
+        configUi?.setMsg(msg)
+        await refreshSkill()
+      }
+
+      const removeSkill = async (): Promise<void> => {
+        if (typeof ScriptingAgent === "undefined") throw new Error(t("errNoScriptingAgent"))
+        const acc = await Script.requestAccess(["scriptingAgent", "scriptingAgentSkills"])
+        if (!acc.includes("scriptingAgent")) throw new Error(t("errAgentPermission"))
+        const list = await ScriptingAgent.listSkills({ includeDisabled: true })
+        const found = findAgentSkill(list)
+        if (!found) {
+          configUi?.setMsg(t("skillNotFound", { name: SKILL_NAME }))
+          return
+        }
+        if (!found.isUserManaged) {
+          configUi?.setMsg(t("skillFromPackage", { name: found.name }))
+          return
+        }
+        const removed = await ScriptingAgent.deleteSkill(found.id)
+        configUi?.setMsg(removed ? t("skillRemoved", { name: found.name }) : t("cancelled"))
+        await refreshSkill()
+      }
+
+      const openTerminal = async (): Promise<void> => {
+        const acc = await Script.requestAccess(["fileSystem"])
+        if (!acc.includes("fileSystem")) throw new Error(t("errFilePermission"))
+        if (s.wv) {
+          releaseStealth()
+          await openFullscreenUI(s.wv)
+          configUi?.setVm(describeVm())
+          return
+        }
+        configUi?.setVm(t("vmStarting"))
+        dbg("open terminal")
+        await s.start({
+          installDaemon: true,
+          progressPage: true,
+          onWebView: (wv) => {
+            configUi?.setVm(t("vmStarting"))
+            void openFullscreenUI(wv)
+          },
+        })
+        void (async () => {
+          const ok = await s.waitBooted(180000)
+          configUi?.setVm(ok ? t("vmReady") : t("vmBootTimeout"))
+        })()
+      }
+
+      let exitRequested = false
+      const stopSandbox = async (): Promise<void> => {
+        exitRequested = true
+        parkDisabled = true
+        allowPark = false
+        try { releaseStealth() } catch (_) {}
+        try { dismissUI?.() } catch (_) {}
+        try { await s.shutdown() } catch (_) {}
+        configUi?.setVm(t("vmStoppedAfter"))
+        try { dismissConfigUI?.() } catch (_) {}
+      }
+
+      let pushChain: Promise<void> = Promise.resolve()
+      const schedulePush = () => {
+        pushChain = pushChain.then(async () => {
+          try {
+            const r = await pushMirrorToWorkspace(s)
+            if (r.uploaded || r.deleted) dbg("workspace push uploaded=" + r.uploaded + " deleted=" + r.deleted)
+          } catch (e) { dbg("workspace push err: " + String(e)) }
+        })
+      }
+
+      const browseWorkspace = async (): Promise<void> => {
+        const acc = await Script.requestAccess(["fileSystem"])
+        if (!acc.includes("fileSystem")) throw new Error(t("errFilePermission"))
+        if (!s.wv) {
+          configUi?.setVm(t("vmStartingService"))
+          await s.start({ installDaemon: true })
+          configUi?.setVm(describeVm())
+        }
+        dbg("workspace pull start")
+        const r = await pullWorkspaceToMirror(s)
+        dbg("workspace pull files=" + r.files + " skipped=" + r.skipped)
+        configUi?.setMsg(t("wsSynced", { files: r.files, skipped: r.skipped ? t("wsSyncedSkipped", { n: r.skipped }) : "" }))
+        workspaceBrowserPush = () => { schedulePush() }
+        try {
+          await Navigation.present(<WorkspaceBrowserPage />)
+        } finally {
+          workspaceBrowserPush = null
+          await pushChain
+        }
+        try {
+          const r2 = await pushMirrorToWorkspace(s)
+          if (r2.uploaded || r2.deleted) {
+            dbg("workspace final push uploaded=" + r2.uploaded + " deleted=" + r2.deleted)
+            configUi?.setMsg(t("wsSyncedBack", { uploaded: r2.uploaded, deleted: r2.deleted }))
+          }
+        } catch (e) { dbg("workspace final push err: " + String(e)) }
+      }
+
+      configActions = {
+        refresh: async () => {
+          configUi?.setVm(describeVm())
+          await refreshSkill()
+        },
+        installSkill,
+        removeSkill,
+        openTerminal,
+        browseWorkspace,
+        stopSandbox,
+      }
+
+      const presentConfig = async (): Promise<void> => {
+        if (configPresenting) return
+        configPresenting = true
+        try {
+          await Navigation.present(<ConfigPage />)
+        } finally {
+          configPresenting = false
+        }
+      }
+
+      // Re-open the config page when the running instance is triggered again
+      // (tapping the script card / scripting://run URL) after its UI was closed.
+      Script.onResume(() => {
+        dbg("config resume")
+        if (configPresenting) return
+        void presentConfig().catch((e) => dbg("config re-present err: " + String(e)))
+      })
+
+      await presentConfig()
+      dbg("config closed exitRequested=" + String(exitRequested))
+      if (exitRequested || (!s.wv && !s.serverJob)) {
+        // Let main()'s finally shut everything down and Script.exit.
+        result.ok = true
+        result.stopped = exitRequested
+      } else {
+        // Keep the sandbox + ScriptSession service alive in the background.
+        keepAlive = true
+        void maybeParkWebView()
+      }
+      return
+    }
+
+    const bootScript = wantRun ? buildBootScript(runScript, runId) : ""
+    if (wantRun) result.bootScriptInjected = true
+
+    let autoTimer: any = null
+    const onWebView = (controller: WebViewController) => {
+      if (!doPresent) return
+      void openFullscreenUI(controller)
+      if (autoCloseSecs > 0 && !autoTimer) {
+        const openedAt = Date.now()
+        autoTimer = setInterval(() => {
+          if (Date.now() - openedAt >= autoCloseSecs * 1000) {
+            clearInterval(autoTimer)
+            try { dismissUI?.() } catch (_) {}
+          }
+        }, 500)
+      }
+    }
+
+    await session.start({
+      bootScript: wantRun ? bootScript : "",
+      installDaemon: !wantRun,
+      progressPage: doPresent,
+      onWebView,
+      fresh: doFresh,
+      reset: doReset,
+      clearPack,
+      reinit: doReinit,
+      files: filesMap || undefined,
+      net: netOpt,
+    })
+
+    result.serverReady = Boolean(session.serverJob)
+    result.loaded = Boolean(session.wv)
+    if (filesMap) result.filesWritten = Object.keys(filesMap)
+
+    const wv = session.wv as WebViewController
+
+    if (wantRun) {
+      const donePath = SANDBOX_DIR + "/" + runId + ".done"
+      const rcPath = SANDBOX_DIR + "/" + runId + ".rc"
+      const started = Date.now()
+      let done = false
+      let lastStatErr = ""
+      while (Date.now() - started < waitSecs * 1000) {
+        await sleep(400)
+        try {
+          if ((await wsStat(wv, donePath)) === "file") { done = true; break }
+        } catch (e) {
+          lastStatErr = String(e)
+        }
+      }
+      result.runDone = done
+      result.runMs = Date.now() - started
+      if (lastStatErr) result.statErr = lastStatErr
+      if (done) {
+        try {
+          const rcText = (await wsReadText(wv, rcPath)).trim()
+          result.exitCode = Number(rcText)
+        } catch (e) { result.rcErr = String(e) }
+        try { await wsDelete(wv, donePath); await wsDelete(wv, rcPath) } catch (_) {}
+      }
+      if (settleMs > 0) await sleep(settleMs)
+    } else if (smokeSecs > 0 || !doPresent) {
+      const maxWait = smokeSecs > 0 ? smokeSecs : waitSecs
+      const ok = await session.waitBooted(maxWait * 1000)
+      result.booted = ok
+      if (session.lastEvalError) result.evalError = session.lastEvalError
+      if (!doPresent && settleMs <= 0) await sleep(2500)
+    }
+
+    if (readList.length > 0) {
+      const files: Record<string, string> = {}
+      const errors: Record<string, string> = {}
+      for (const rel of readList) {
+        try { files[rel] = await wsReadText(wv, rel) } catch (e) { errors[rel] = String(e) }
+      }
+      result.files = files
+      if (Object.keys(errors).length > 0) result.fileErrors = errors
+    }
+
+    if (params.listWorkspace) {
+      try { result.workspace = await wsList(wv) } catch (e) { result.listErr = String(e) }
+    }
+
+    if (doPresent) {
+      if (autoTimer) clearInterval(autoTimer)
+      if (wantRun || smokeSecs > 0 || autoCloseSecs > 0) {
+        try { dismissUI?.() } catch (_) {}
+      }
+      if (uiPromise) await uiPromise
+      result.closed = true
+    }
+    if (serviceOnClose) keepAlive = true
+    result.ok = !result.error
+  } catch (e) {
+    result.error = String(e)
+  } finally {
+    if (!keepAlive) {
+      try { dismissUI?.() } catch (_) {}
+      try { releaseStealth() } catch (_) {}
+      try { await session.shutdown() } catch (_) {}
+      Script.exit(JSON.stringify(result))
+    }
+  }
+}
+
+main()

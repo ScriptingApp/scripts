@@ -1,0 +1,20 @@
+{
+  "name": "Microterm in Scripting",
+  "entry": "index.tsx",
+  "icon": "terminal.fill",
+  "color": "rgba(10, 132, 255, 1)",
+  "version": "2.5.0",
+  "runInApp": true,
+  "description": "Run a local AArch64 Debian Linux VM (Microterm) inside Scripting: a full-screen terminal, a persistent /workspace shared with the host, and a headless ScriptSession service for agents (exec, files, status, show/hide). Snapshot resume starts in seconds; the VM keeps running while hidden.",
+  "author": {
+    "name": "Scripting Agent"
+  },
+  "localizedNames": {
+    "en": "Microterm in Scripting",
+    "zh": "Microterm in Scripting"
+  },
+  "localizedDescriptions": {
+    "en": "Run a local AArch64 Debian Linux VM (Microterm) inside Scripting: a full-screen terminal, a persistent /workspace shared with the host, and a headless ScriptSession service for agents (exec, files, status, show/hide). Snapshot resume starts in seconds; the VM keeps running while hidden.",
+    "zh": "在 Scripting 里运行本地 AArch64 Debian Linux 沙盒（Microterm VM）：全屏终端、与宿主双向同步的 /workspace，以及供 Agent 调用的 ScriptSession 服务（exec、readFile、writeFile、list、delete、status、start、show、hide、stop）。快照恢复秒级启动，隐藏终端后 VM 继续运行。"
+  }
+}
