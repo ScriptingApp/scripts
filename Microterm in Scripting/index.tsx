@@ -3,7 +3,6 @@ import {
   Navigation,
   WebView,
   NavigationStack,
-  ZStack,
   List,
   Section,
   Button,
@@ -49,24 +48,19 @@ let activeSessionRef: MicrotermSession | null = null
 let allowPark = false
 let parkDisabled = false
 
-// Stealth keep-alive: while a service `exec` runs in a headless instance the VM page
-// must be "visible" or WebKit throttles it. Two mechanisms, in order:
-//  1. Offscreen UIWindow hosting the WebView (userInteractionEnabled = false, touches
-//     pass through). Needs the native "UIKit" module, which is only available when the
-//     script instance was launched from the app foreground (in a ScriptSession-cold-
-//     started instance the dynamic import fails with `Module "UIKit" not found`).
-//  2. Fallback: a transparent full-screen page holding a 1x1 off-screen WebView. Works
-//     in every instance but swallows touches while shown (exec duration only).
+// Stealth keep-alive: while a service `exec` runs (or after the terminal UI is hidden)
+// the VM page must be "visible" or WebKit throttles it. The WebView is parked in an
+// offscreen, touch-transparent UIWindow (`userInteractionEnabled = false`, 1x1 frame
+// far offscreen) whose JSX host was created early in the instance's initial run
+// (`warmStealthHost`). Scripting 9.0.0+ allows UIKit + JSX hosts in ScriptSession-
+// cold-started instances too, so this is the only mechanism.
 let stealthWindow: any = null
 let stealthHost: any = null
-let stealthOverlayDismiss: (() => void) | null = null
-let stealthOverlayPresenting = false
 let stealthPresented = false
 let stealthParked = false
 let objcRuntimeState: boolean | null = null
 
-// UIKit objects warmed in the initial foreground run (the only context where the
-// platform module + JSX host are available); reused later to park the WebView.
+// UIKit objects warmed in the instance's initial run; reused later to park the WebView.
 let stealthPre: { win: any; host: any; used: boolean } | null = null
 
 async function ensureObjcRuntime(): Promise<boolean> {
@@ -210,44 +204,13 @@ async function tryUIKitStealth(controller: WebViewController): Promise<boolean> 
   }
 }
 
-function StealthPage(props: { controller: WebViewController; registerDismiss: (fn: () => void) => void }) {
-  const dismiss = Navigation.useDismiss()
-  props.registerDismiss(dismiss)
-  return (
-    <ZStack allowsHitTesting={false} presentationBackground="rgba(0,0,0,0)">
-      <WebView controller={props.controller} frame={{ width: 1, height: 1 }} offset={{ x: -2000, y: -2000 }} />
-    </ZStack>
-  )
-}
-
-async function presentStealthOverlay(controller: WebViewController): Promise<void> {
-  if (stealthOverlayPresenting || stealthPresented) return
-  stealthOverlayPresenting = true
-  try {
-    const p = Navigation.present({
-      element: <StealthPage controller={controller} registerDismiss={(fn: () => void) => { stealthOverlayDismiss = fn }} />,
-      modalPresentationStyle: "overFullScreen",
-      modalTransitionStyle: "crossDissolve",
-    })
-    void p.then(
-      () => { stealthPresented = false; stealthOverlayDismiss = null },
-      () => { stealthPresented = false; stealthOverlayDismiss = null }
-    )
-    stealthPresented = true
-    await sleep(150)
-  } catch (e) {
-    dbg("stealth overlay err: " + String(e))
-  }
-  stealthOverlayPresenting = false
-}
-
 async function holdStealthVisible(controller: WebViewController | null): Promise<void> {
   if (!controller || uiPresented || stealthPresented) return
   if (await tryUIKitStealth(controller)) {
     await sleep(120)
     return
   }
-  await presentStealthOverlay(controller)
+  dbg("stealth unavailable; running without")
 }
 
 function releaseStealth(): void {
@@ -263,8 +226,6 @@ function releaseStealth(): void {
     pre.used = false
     try { pre.host.rootView = <Text> </Text> } catch (e) { dbg("park reset err: " + String(e)) }
   }
-  try { stealthOverlayDismiss?.() } catch (_) {}
-  stealthOverlayDismiss = null
 }
 
 // ---------------------------------------------------------------------------
@@ -658,6 +619,10 @@ async function main() {
 
     void (async () => {
       try {
+        // Warm the offscreen UIKit window/host while we are still in the instance's
+        // initial run context (no service request yet): Scripting only allows creating
+        // the JSX host there. Later requests only swap `rootView`.
+        try { await warmStealthHost() } catch (e) { dbg("warm err: " + String(e)) }
         const granted = await Script.requestAccess(["fileSystem"])
         dbg("headless granted=" + granted.join(","))
         if (!granted.includes("fileSystem")) {

@@ -3,7 +3,7 @@
   "entry": "index.tsx",
   "icon": "terminal.fill",
   "color": "rgba(10, 132, 255, 1)",
-  "version": "2.5.0",
+  "version": "2.5.1",
   "runInApp": true,
   "description": "Run a local AArch64 Debian Linux VM (Microterm) inside Scripting: a full-screen terminal, a persistent /workspace shared with the host, and a headless ScriptSession service for agents (exec, files, status, show/hide). Snapshot resume starts in seconds; the VM keeps running while hidden.",
   "author": {
