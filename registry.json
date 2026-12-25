@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
-  "version": 40,
-  "generatedAt": "2026-12-25T05:19:42Z",
-  "officialUpdatedAt": "2026-12-25T05:19:42Z",
+  "version": 41,
+  "generatedAt": "2026-12-25T05:29:43Z",
+  "officialUpdatedAt": "2026-12-25T05:29:43Z",
   "name": "Scripting App Scripts",
   "homepage": "https://scripting.fun",
   "discover": {
@@ -44,9 +44,9 @@
       "tags": [],
       "license": "GPL-3.0-only",
       "trust": "official",
-      "reviewedAt": "2026-12-25T05:19:42Z",
-      "addedAt": "2026-12-25T05:19:42Z",
-      "updatedAt": "2026-12-25T05:19:42Z",
+      "reviewedAt": "2026-12-25T05:29:43Z",
+      "addedAt": "2026-12-25T05:29:43Z",
+      "updatedAt": "2026-12-25T05:29:43Z",
       "sourceUrl": "https://github.com/ScriptingApp/scripts/tree/main/Apply%20Scripting%20TestFlight"
     },
     {
@@ -87,9 +87,9 @@
       "tags": [],
       "license": "GPL-3.0-only",
       "trust": "official",
-      "reviewedAt": "2026-12-25T05:19:42Z",
-      "addedAt": "2026-12-25T05:19:42Z",
-      "updatedAt": "2026-12-25T05:19:42Z",
+      "reviewedAt": "2026-12-25T05:29:43Z",
+      "addedAt": "2026-12-25T05:29:43Z",
+      "updatedAt": "2026-12-25T05:29:43Z",
       "sourceUrl": "https://github.com/ScriptingApp/scripts/tree/main/Baby%20Feed%20Tracker"
     },
     {
@@ -123,9 +123,9 @@
       "tags": [],
       "license": "GPL-3.0-only",
       "trust": "official",
-      "reviewedAt": "2026-12-25T05:19:42Z",
-      "addedAt": "2026-12-25T05:19:42Z",
-      "updatedAt": "2026-12-25T05:19:42Z",
+      "reviewedAt": "2026-12-25T05:29:43Z",
+      "addedAt": "2026-12-25T05:29:43Z",
+      "updatedAt": "2026-12-25T05:29:43Z",
       "sourceUrl": "https://github.com/ScriptingApp/scripts/tree/main/Border%20Beam"
     },
     {
@@ -178,10 +178,47 @@
       "tags": [],
       "license": "GPL-3.0-only",
       "trust": "official",
-      "reviewedAt": "2026-12-25T05:19:42Z",
-      "addedAt": "2026-12-25T05:19:42Z",
-      "updatedAt": "2026-12-25T05:19:42Z",
+      "reviewedAt": "2026-12-25T05:29:43Z",
+      "addedAt": "2026-12-25T05:29:43Z",
+      "updatedAt": "2026-12-25T05:29:43Z",
       "sourceUrl": "https://github.com/ScriptingApp/scripts/tree/main/Loopback"
+    },
+    {
+      "slug": "microterm-in-scripting",
+      "name": "Microterm in Scripting",
+      "localizedNames": {
+        "en": "Microterm in Scripting",
+        "zh": "Microterm in Scripting"
+      },
+      "summary": {
+        "en": "Run a local AArch64 Debian Linux VM (Microterm) inside Scripting: a full-screen terminal, a persistent /workspace shared with the host, and a headless ScriptSession service for agents (exec, files, status, show/hide). Snapshot resume starts in seconds; the VM keeps running while hidden.",
+        "zh": "在 Scripting 里运行本地 AArch64 Debian Linux 沙盒（Microterm VM）：全屏终端、与宿主双向同步的 /workspace，以及供 Agent 调用的 ScriptSession 服务（exec、readFile、writeFile、list、delete、status、start、show、hide、stop）。快照恢复秒级启动，隐藏终端后 VM 继续运行。"
+      },
+      "icon": {
+        "symbol": "terminal.fill",
+        "color": "rgba(10, 132, 255, 1)"
+      },
+      "author": {
+        "name": "Scripting Agent"
+      },
+      "contributors": [],
+      "version": "2.5.0",
+      "path": "Microterm in Scripting",
+      "sha256": "8ccbafba9f22ff17fad8b4c9705ce69f6b690b8780dc9eb3c984ff173f38905c",
+      "package": {
+        "url": "https://github.com/ScriptingApp/scripts/releases/latest/download/microterm-in-scripting.scripting",
+        "sha256": "95a9f6f602fb4a208375631f3f54a9c850172396afe8456a75ccb748645d41bb",
+        "size": 37647
+      },
+      "capabilities": [],
+      "permissions": [],
+      "tags": [],
+      "license": "GPL-3.0-only",
+      "trust": "official",
+      "reviewedAt": "2026-12-25T05:29:43Z",
+      "addedAt": "2026-12-25T05:29:43Z",
+      "updatedAt": "2026-12-25T05:29:43Z",
+      "sourceUrl": "https://github.com/ScriptingApp/scripts/tree/main/Microterm%20in%20Scripting"
     },
     {
       "slug": "redact",
@@ -218,9 +255,9 @@
       "tags": [],
       "license": "MIT",
       "trust": "official",
-      "reviewedAt": "2026-12-25T05:19:42Z",
-      "addedAt": "2026-12-25T05:19:42Z",
-      "updatedAt": "2026-12-25T05:19:42Z",
+      "reviewedAt": "2026-12-25T05:29:43Z",
+      "addedAt": "2026-12-25T05:29:43Z",
+      "updatedAt": "2026-12-25T05:29:43Z",
       "sourceUrl": "https://github.com/ScriptingApp/scripts/tree/main/Redact"
     },
     {
@@ -257,9 +294,9 @@
       "tags": [],
       "license": "GPL-3.0-only",
       "trust": "official",
-      "reviewedAt": "2026-12-25T05:19:42Z",
-      "addedAt": "2026-12-25T05:19:42Z",
-      "updatedAt": "2026-12-25T05:19:42Z",
+      "reviewedAt": "2026-12-25T05:29:43Z",
+      "addedAt": "2026-12-25T05:29:43Z",
+      "updatedAt": "2026-12-25T05:29:43Z",
       "sourceUrl": "https://github.com/ScriptingApp/scripts/tree/main/Script%20Library"
     },
     {
@@ -298,9 +335,9 @@
       "tags": [],
       "license": "GPL-3.0-only",
       "trust": "official",
-      "reviewedAt": "2026-12-25T05:19:42Z",
-      "addedAt": "2026-12-25T05:19:42Z",
-      "updatedAt": "2026-12-25T05:19:42Z",
+      "reviewedAt": "2026-12-25T05:29:43Z",
+      "addedAt": "2026-12-25T05:29:43Z",
+      "updatedAt": "2026-12-25T05:29:43Z",
       "sourceUrl": "https://github.com/ScriptingApp/scripts/tree/main/Script%20Quick%20Search"
     },
     {
@@ -335,9 +372,9 @@
       "tags": [],
       "license": "GPL-3.0-only",
       "trust": "official",
-      "reviewedAt": "2026-12-25T05:19:42Z",
-      "addedAt": "2026-12-25T05:19:42Z",
-      "updatedAt": "2026-12-25T05:19:42Z",
+      "reviewedAt": "2026-12-25T05:29:43Z",
+      "addedAt": "2026-12-25T05:29:43Z",
+      "updatedAt": "2026-12-25T05:29:43Z",
       "sourceUrl": "https://github.com/ScriptingApp/scripts/tree/main/Video%20to%20Live%20Photo"
     },
     {
@@ -371,9 +408,9 @@
       "tags": [],
       "license": "GPL-3.0-only",
       "trust": "official",
-      "reviewedAt": "2026-12-25T05:19:42Z",
-      "addedAt": "2026-12-25T05:19:42Z",
-      "updatedAt": "2026-12-25T05:19:42Z",
+      "reviewedAt": "2026-12-25T05:29:43Z",
+      "addedAt": "2026-12-25T05:29:43Z",
+      "updatedAt": "2026-12-25T05:29:43Z",
       "sourceUrl": "https://github.com/ScriptingApp/scripts/tree/main/VTuber%20Music"
     },
     {
@@ -411,9 +448,9 @@
       "tags": [],
       "license": "GPL-3.0-only",
       "trust": "official",
-      "reviewedAt": "2026-12-25T05:19:42Z",
-      "addedAt": "2026-12-25T05:19:42Z",
-      "updatedAt": "2026-12-25T05:19:42Z",
+      "reviewedAt": "2026-12-25T05:29:43Z",
+      "addedAt": "2026-12-25T05:29:43Z",
+      "updatedAt": "2026-12-25T05:29:43Z",
       "sourceUrl": "https://github.com/ScriptingApp/scripts/tree/main/VTuber%20Now"
     },
     {
@@ -445,9 +482,9 @@
       "tags": [],
       "license": "GPL-3.0-only",
       "trust": "official",
-      "reviewedAt": "2026-12-25T05:19:42Z",
-      "addedAt": "2026-12-25T05:19:42Z",
-      "updatedAt": "2026-12-25T05:19:42Z",
+      "reviewedAt": "2026-12-25T05:29:43Z",
+      "addedAt": "2026-12-25T05:29:43Z",
+      "updatedAt": "2026-12-25T05:29:43Z",
       "sourceUrl": "https://github.com/ScriptingApp/scripts/tree/main/Xcode%20Localizable%20Translation"
     },
     {
