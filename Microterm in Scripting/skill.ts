@@ -4,7 +4,7 @@
 
 export const SKILL_NAME = "Microterm in Scripting"
 export const SKILL_DESCRIPTION =
-  "Run shell commands and exchange files in a local AArch64 Debian Linux sandbox (Microterm in Scripting) inside Scripting."
+  "Run commands and exchange files in a persistent ARM64 Debian VM in Scripting, with automatic snapshots and device-backed public IPv4 TCP access."
 
 export function buildSkillInstructions(cliPath: string): string {
   return `# Microterm in Scripting
@@ -57,7 +57,9 @@ Optional query parameters for \`cmd\`:
 ## Limits and notes
 
 - Replies travel as JSON strings and ScriptSession payloads are capped at 64 KiB: keep each reply small.
-- The first call cold-starts the service and boots the VM (tens of seconds; the very first run on a device also downloads the site mirror). Later calls reuse the running service; snapshot resume takes a few seconds.
+- First install downloads the site and a pinned TinyArm pair. Start interactively to grant permissions (including C runtime for DNS). Older mirrors require an explicit reinstall after stopping and backing up. Never reset or reinstall on the user's behalf without approval.
+- Later calls reuse the service. A compatible automatic snapshot can resume in seconds. Changes to the data disk trigger saves after a quiet interval; a snapshot is not a backup. Reconnect TCP sessions after restore. Do not automatically replay a command that timed out.
+- By default guest TCP uses the device network, with DNS A lookup and public IPv4 destinations only. No LAN, inbound forwarding, general UDP, IPv6, or relay fallback. The launch parameter network=off disables guest networking.
 - Everything the VM writes outside \`/workspace\` lives in the VM disk image; \`/workspace\` is the shared bridge for files you read and write from here.
 - The first use may show permission prompts (script session call, file access). Allow once.
 - If a call returns \`{"ok":false,"code":"SCRIPT_SESSION_START_FAILED",...}\`, open the Microterm in Scripting script once in the app, then retry.

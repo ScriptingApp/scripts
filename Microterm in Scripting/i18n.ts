@@ -98,6 +98,7 @@ const STRINGS: Record<string, Entry> = {
     en: "A skill package named \"{name}\" already exists: remove it in Scripting's skill manager, then add it again. ({error})",
   },
   errLocalServer: { zh: "本地服务启动失败", en: "Local server failed to start" },
+  errMirrorVersion: { zh: "本地站点版本不匹配或文件损坏。停止沙盒、备份后，用 reinit=true 显式重装站点。", en: "Local site version mismatch or damaged files. Stop and back up the sandbox, then explicitly reinstall the site with reinit=true." },
   errBootstrapMarker: { zh: "初始化失败：未写入初始化标记", en: "Bootstrap failed: the setup marker was not written" },
   errPageLoad: { zh: "页面加载失败", en: "The page failed to load" },
   errVmBootTimeout: { zh: "VM 启动超时", en: "The VM did not boot in time" },

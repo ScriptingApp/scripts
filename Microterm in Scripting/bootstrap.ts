@@ -1,18 +1,31 @@
-// First-run bootstrap for the Microterm Scripting sandbox.
-// Runs in the Scripting JS runtime (uses global fetch + FileManager), downloads the
-// official site assets into the local mirror, and applies compatibility patches.
-// Pack images are NOT downloaded here: the patched app streams them from
-// cdn.microterm.dev on first boot and caches them inside OPFS.
-
+// First install / explicit re-download only. Microterm supplies the UI, workers
+// and WASI shim. Both engine files come from one pinned TinyArm release.
+import { patchRamWorker } from './ramProfile'
+import { t } from './i18n'
+const RAM_PATCH = 'ram-profile-v1'
+// Packs still stream from the CDN into OPFS unless a local mirror is present.
+import { LOCAL_NETWORK_PATCH, patchNetworkMain, patchNetworkWorker } from './networkPatch'
+import { guardedWorkerExpression, patchRecoveryWorker, RECOVERY_PATCH } from './snapshotRecovery'
 declare function fetch(input: string, init?: any): Promise<any>
 
 const SITE_BASE = "https://microterm.dev"
+
+// Upgrade as a unit. Hashes cover the exact bytes served locally, including JS.
+const TINYARM_LOCK = {
+  repo: "thomfang/tinyarm",
+  tag: "tracked-af94129bddb6b7de061b1c6a04652c6a920c4620",
+  sha256: {
+    "tinyarm.wasm": "7aefe200fd096e95d081fa3103ea74332fb61fb5dcb5e604aea6dc27d6dfbc19",
+    "tinyarm-jit.js": "2b16d15405cbbf9035e1830e53e7517d331b58be02c4f0e4c216ea2b752fd3b2",
+  },
+} as const
 
 export interface BootstrapResult {
   files: number
   patches: string[]
   packBase: string
   ms: number
+  backup?: string
 }
 
 export interface BootstrapOptions {
@@ -22,10 +35,6 @@ export interface BootstrapOptions {
   onProgress?: (text: string) => void
 }
 
-function isTextPath(p: string): boolean {
-  return /\.(html|js|mjs|css|json|txt|svg)$/i.test(p)
-}
-
 function isAllowedPath(p: string): boolean {
   if (p === "/" || p === "/index.html") return true
   if (p.startsWith("/assets/") || p.startsWith("/tinyarm/")) return true
@@ -33,9 +42,13 @@ function isAllowedPath(p: string): boolean {
 }
 
 function normalizePath(p: string): string {
-  const clean = String(p || "").split("?")[0].split("#")[0]
-  if (!clean) return ""
-  return clean.startsWith("/") ? clean : "/" + clean
+  const parts: string[] = []
+  for (const part of p.split(/[?#]/)[0].split("/")) {
+    if (!part || part === ".") continue
+    if (part === "..") parts.pop()
+    else parts.push(part)
+  }
+  return "/" + parts.join("/")
 }
 
 function dirName(p: string): string {
@@ -44,241 +57,221 @@ function dirName(p: string): string {
 }
 
 function collectRefs(text: string, filePath: string): string[] {
-  const out: Record<string, boolean> = {}
+  const out = new Set<string>()
   const dir = dirName(filePath)
   const absRe = /[(\\[{`"'](\/(?:assets|tinyarm)\/[A-Za-z0-9_@%+=,./~-]+)/g
-  let m: any
-  while ((m = absRe.exec(text))) {
-    out[normalizePath(m[1])] = true
-  }
+  let m: RegExpExecArray | null
+  while ((m = absRe.exec(text))) out.add(normalizePath(m[1]))
   const relRe = /[(\\[{`"'](\.{1,2}\/[A-Za-z0-9_@%+=,./~-]+\.(?:js|mjs|wasm|json|gz|css|png|ttf|otf|woff2|svg))/g
-  while ((m = relRe.exec(text))) {
-    const joined = filePath === "/index.html"
-      ? "/" + m[1].replace(/^\.\//, "")
-      : (dir === "/" ? "/" + m[1] : dir + "/" + m[1])
-    out[normalizePath(joined)] = true
-  }
+  while ((m = relRe.exec(text))) out.add(normalizePath(dir + "/" + m[1]))
   if (/\.html$/i.test(filePath)) {
     const attrRe = /(?:src|href)=["'](\/[^"'#?]+)["']/g
-    while ((m = attrRe.exec(text))) {
-      const p = normalizePath(m[1])
-      if (isAllowedPath(p)) out[p] = true
-    }
+    while ((m = attrRe.exec(text))) out.add(normalizePath(m[1]))
   }
-  const list: string[] = []
-  for (const k of Object.keys(out)) {
-    if (k && isAllowedPath(k)) list.push(k)
-  }
-  return list
-}
-
-function writeTextFile(file: string, text: string): void {
-  FileManager.createDirectorySync(dirName(file), true)
-  FileManager.writeAsStringSync(file, text)
+  return Array.from(out).filter(isAllowedPath)
 }
 
 async function downloadToFile(url: string, dest: string): Promise<number> {
-  const res = await fetch(url, { headers: { "Accept-Encoding": "gzip" } })
+  const res = await fetch(url, { headers: { "Accept-Encoding": "gzip", "User-Agent": "Mozilla/5.0" } })
   if (!res.ok) throw new Error("HTTP " + res.status + " for " + url)
   const buf = new Uint8Array(await res.arrayBuffer())
+  if (!buf.length) throw new Error("Empty download: " + url)
   FileManager.createDirectorySync(dirName(dest), true)
   FileManager.writeAsBytesSync(dest, buf)
   return buf.length
 }
 
-function patchFile(file: string, fn: (s: string) => string): boolean {
-  if (!FileManager.existsSync(file)) return false
-  const before = FileManager.readAsStringSync(file)
-  const after = fn(before)
-  if (after !== before) {
-    FileManager.writeAsStringSync(file, after)
-    return true
-  }
-  return false
+function requirePatch(ok: boolean, label: string): void {
+  if (!ok) throw new Error("Unsupported Microterm/TinyARM layout: " + label)
 }
 
-function applyPatches(siteRoot: string, localPack: boolean): string[] {
+// WebKit 325447 / 330158: gate only CAP_TAIL_CALL on affected iOS versions.
+// Mask the worker-side JIT interface, not the signed-off Release JS itself.
+const MASK_TAIL_CALL = `
+if (/[?&]mt_td=1(?:&|$)/.test(self.location.search)) {
+  const CAP_TAIL_CALL = 1 << 2;
+  const caps = TinyArmJitHost.prototype.caps;
+  TinyArmJitHost.prototype.caps = function () { return caps.call(this) & ~CAP_TAIL_CALL; };
+}`
+
+function applyPatches(root: string, localPack: boolean, progress: (s: string) => void): string[] {
   const applied: string[] = []
-  const assetsDir = siteRoot + "/assets"
-  let assetNames: string[] = []
-  try { assetNames = FileManager.readDirectorySync(assetsDir) } catch (_) { assetNames = [] }
-  for (const full of assetNames) {
-    const name = full.split("/").pop() || full
-    if (!/^main-.*\.js$/.test(name)) continue
-    const file = assetsDir + "/" + name
-    const changed = patchFile(file, (s) => {
-      if (localPack && s.indexOf("`https://cdn.microterm.dev/packs`") >= 0) {
-        s = s.replace("`https://cdn.microterm.dev/packs`", "`/packs`")
-        applied.push("pack-base:" + name)
-      }
-      const anchor = "new Worker(`/tinyarm/microterm-worker.js`)"
-      if (s.indexOf(anchor) >= 0) {
-        s = s.replace(anchor, "new Worker(`/tinyarm/microterm-worker.js${/([?&])mt_td=1(&|$)/.test(location.search)?'?mt_td=1':''}`)")
-        applied.push("worker-search:" + name)
-      }
-      return s
+  const entry = entryName(root)
+  progress('Patching ' + entry)
+  const assets = root + "/assets/"
+  {
+    const name = entry
+    const before = FileManager.readAsStringSync(assets + name)
+    let main = before.replace(/new Worker\(`(\/tinyarm\/microterm-worker\.js(?:\?[-\w=&.]+)?)`\)/g, (_, url: string) => {
+      const sep = url.includes("?") ? "&" : "?"
+      applied.push("worker-search:" + name)
+      const expr = "new Worker(`" + url + "${/[?&]mt_td=1(?:&|$)/.test(location.search)?'" + sep + "mt_td=1':''}`)"
+      return guardedWorkerExpression(expr)
     })
-    if (!changed) continue
+    if (localPack && main.includes("`https://cdn.microterm.dev/packs`")) {
+      main = main.replace("`https://cdn.microterm.dev/packs`", "`/packs`")
+      applied.push("pack-base:" + name)
+    }
+    main = patchNetworkMain(main)
+    progress('Writing ' + name)
+    if (main !== before) FileManager.writeAsStringSync(assets + name, main)
   }
+  requirePatch(applied.some(p => p.startsWith("worker-search:")), "main worker URL")
+  requirePatch(!localPack || applied.some(p => p.startsWith("pack-base:")), "local pack base")
 
-  patchFile(siteRoot + "/tinyarm/microterm-worker.js", (s) => {
-    const importAnchor = "importScripts('./tinyarm-jit.js');"
-    if (s.indexOf("__MT_SEARCH") < 0 && s.indexOf(importAnchor) >= 0) {
-      s = s.replace(importAnchor, importAnchor +
-        "\n\n// Scripting/WKWebView: forward page query (?mt_td=1) to CPU workers.\nconst __MT_SEARCH = (typeof self !== 'undefined' && self.location && self.location.search) || '';")
-      applied.push("worker-search-flag")
-    }
-    const cpuAnchor = "new Worker('./microterm-cpu-worker.js')"
-    if (s.indexOf(cpuAnchor) >= 0) {
-      s = s.replace(cpuAnchor, "new Worker('./microterm-cpu-worker.js' + __MT_SEARCH)")
+  const arm = root + "/tinyarm/"
+  progress('Checking JIT')
+  const jit = FileManager.readAsStringSync(arm + "tinyarm-jit.js")
+  requirePatch(jit.includes("const CAP_TAIL_CALL = 1 << 2;") && jit.includes("tinyarm_jit_caps: () => this.caps()"), "JIT caps")
+  for (const name of ["microterm-worker.js", "microterm-cpu-worker.js"]) {
+    progress('Patching ' + name)
+    const path = arm + name
+    let s = FileManager.readAsStringSync(path)
+    const jitImport = /importScripts\('\.\/tinyarm-jit\.js'(?: \+ (?:VERSION|self\.location\.search))?\);/
+    requirePatch(jitImport.test(s), name + " JIT import")
+    s = s.replace(jitImport, line => line + MASK_TAIL_CALL)
+    if (name === "microterm-worker.js") {
+      // Current Microterm already forwards ?v=... to CPU workers. Older builds did not.
+      const cpu = /new Worker\('\.\/microterm-cpu-worker\.js'(?: \+ (?:VERSION|self\.location\.search))?\)/
+      requirePatch(cpu.test(s), "CPU worker URL")
+      s = s.replace(cpu, "new Worker('./microterm-cpu-worker.js' + self.location.search)")
       applied.push("cpu-worker-search")
-    }
-    return s
-  })
 
-  patchFile(siteRoot + "/tinyarm/tinyarm-jit.js", (s) => {
-    const capAnchor = "const CAP_SPIDERMONKEY = 1 << 8;"
-    if (s.indexOf("__MT_TAIL_CALL_DISABLED") < 0 && s.indexOf(capAnchor) >= 0) {
-      s = s.replace(capAnchor, capAnchor +
-        "\n\n  // Scripting/WKWebView: ?mt_td=1 drops CAP_TAIL_CALL (WebKit bug 325447/330158, iOS 27.2.x).\n  const __MT_TAIL_CALL_DISABLED = /[?&]mt_td=1/.test((typeof location !== 'undefined' && location.search) || '');")
-      applied.push("jit-tail-call-flag")
+      // Keep the existing pack, disk, RAM, SMP and network checks. The loopback
+      // server has no ETag: byte length alone must never authorize old snapshots.
+      const tag = [TINYARM_LOCK.repo, TINYARM_LOCK.tag, ...Object.values(TINYARM_LOCK.sha256)].join(":")
+      const meta = /(snapshotMetaTemplate = \{[^}]*?\n\s*)wasmTag,/
+      requirePatch(meta.test(s) && s.includes("snapMeta.wasmTag === snapshotMetaTemplate.wasmTag &&"), "snapshot identity")
+      s = s.replace(meta, (_, prefix: string) => prefix + "wasmTag: " + JSON.stringify(tag + ":") + " + wasmTag,")
+      applied.push("snapshot-engine-tag")
+      // Do not let a page-provided URL bypass the verified local binary.
+      const wasm = "compileWasmWithTag(message.wasmUrl || '/tinyarm/tinyarm.wasm', cacheMode)"
+      requirePatch(s.includes(wasm), "WASM URL")
+      s = s.replace(wasm, "compileWasmWithTag('/tinyarm/tinyarm.wasm', cacheMode)")
+      applied.push("local-wasm")
+      s = patchNetworkWorker(patchRecoveryWorker(patchRamWorker(s)))
+      applied.push(RAM_PATCH)
+      applied.push(LOCAL_NETWORK_PATCH)
+      applied.push(RECOVERY_PATCH)
     }
-    const bitsAnchor = "cachedFeatureBits = bits;\n    return bits;"
-    if (s.indexOf(bitsAnchor) >= 0) {
-      s = s.replace(bitsAnchor, "cachedFeatureBits = __MT_TAIL_CALL_DISABLED ? (bits & ~CAP_TAIL_CALL) : bits;\n    return cachedFeatureBits;")
-      applied.push("jit-mask-tail-call")
-    }
-    return s
-  })
-
-  // Scripting sandbox: snapshot clock injection. tinyarm restores a snapshot with a
-  // continuous guest clock (rebaseTimer), so the guest wall clock stays at the snapshot
-  // time. Once the snapshot is restored we push the host MONOTONIC clock (which drives
-  // the guest arch timer counter) forward by (device now - snapshot wall).
-  patchFile(siteRoot + "/tinyarm/browser_wasi_shim/index.js", (s) => {
-    const anchor = "              let t;\n              try {\n                t = BigInt(Math.round(1e6 * performance.now()));\n              } catch (e) {\n                t = 0n;\n              }\n              n.setBigUint64(r, t, !0);"
-    if (s.indexOf("__MTCLK_ADD") < 0 && s.indexOf(anchor) >= 0) {
-      s = s.replace(anchor, "              let t;\n              try {\n                t = BigInt(Math.round(1e6 * performance.now()));\n              } catch (e) {\n                t = 0n;\n              }\n              try { if (typeof self.__MTCLK_ADD === 'function' && t) t = self.__MTCLK_ADD(t); } catch (_) {}\n              n.setBigUint64(r, t, !0);")
-      applied.push("clock-shim")
-    }
-    return s
-  })
-
-  const clockWorkerHunks: [string, string][] = [
-    [
-      "// Scripting/WKWebView: forward page query (?mt_td=1) to CPU workers.\nconst __MT_SEARCH = (typeof self !== 'undefined' && self.location && self.location.search) || '';\n\n// Fix WASI preview1 Filestat layout in browser_wasi_shim",
-      "// Scripting/WKWebView: forward page query (?mt_td=1) to CPU workers.\nconst __MT_SEARCH = (typeof self !== 'undefined' && self.location && self.location.search) || '';\n\n// Scripting sandbox: snapshot clock injection (see bootstrap applyPatches).\nconst __MTCLK = {\n  bias: 0n,\n  wallMs: 0,\n  lagMs: 0,\n  applied: false,\n  sab: null,\n  pendingWall(ms, lagMs) {\n    this.wallMs = Number(ms) || 0;\n    this.lagMs = Number(lagMs) || 0;\n    this.applied = false;\n    this.bias = 0n;\n    if (this.sab) { try { Atomics.store(this.sab, 0, 0n); } catch (_) {} }\n  },\n  clk(t) { return this.bias === 0n ? t : t + this.bias; },\n  apply() {\n    if (this.applied || !this.wallMs) return;\n    this.applied = true;\n    const b = BigInt(Date.now()) * 1000000n - BigInt(Math.round(this.wallMs - this.lagMs)) * 1000000n;\n    this.bias = b;\n    if (this.sab) { try { Atomics.store(this.sab, 0, b); } catch (_) {} }\n    try { postDebug('info', 'clock-bias', {biasMs: Number(b / 1000000n), wallMs: this.wallMs, lagMs: this.lagMs}); } catch (_) {}\n  },\n};\nself.__MTCLK = __MTCLK;\nself.__MTCLK_ADD = function (t) { return __MTCLK.clk(t); };\n\n// Fix WASI preview1 Filestat layout in browser_wasi_shim",
-    ],
-    [
-      "  return BigInt(Math.round(performance.now() * 1000000));\n}",
-      "  return __MTCLK.clk(BigInt(Math.round(performance.now() * 1000000)));\n}",
-    ],
-    [
-      "      this.handle.truncate(0);\n    }",
-      "      this.handle.truncate(0);\n      try { self.__MT_SNAP_TRUNC_MS = Date.now(); } catch (_) {}\n    }",
-    ],
-    [
-      "    Atomics.store(this.ctrl, 0, read);\n    return {ret: wasi.ERRNO_SUCCESS, data: out};\n  }\n\n  fd_read_ready() {",
-      "    Atomics.store(this.ctrl, 0, read);\n    try {\n      let str = '';\n      for (let i = 0; i < out.length; i += 1) str += String.fromCharCode(out[i]);\n      this.__mtTail = ((this.__mtTail || '') + str).slice(-96);\n      if (this.__mtTail.indexOf('MTMUX1|S|') >= 0) {\n        self.__MT_SNAP_REQ_MS = Date.now();\n        this.__mtTail = '';\n      }\n    } catch (_) {}\n    return {ret: wasi.ERRNO_SUCCESS, data: out};\n  }\n\n  fd_read_ready() {",
-    ],
-    [
-      "      snapshotBytes,\n      savedAt: Date.now(),\n    };",
-      "      snapshotBytes,\n      savedAt: Date.now(),\n      savedWallMs: Number(self.__MT_SNAP_REQ_MS) || Number(self.__MT_SNAP_TRUNC_MS) || 0,\n    };\n    try { self.__MT_SNAP_REQ_MS = 0; } catch (_) {}",
-    ],
-    [
-      "  const mailbox = new Int32Array(mailboxSab);\n  if (smpCount <= 1) {",
-      "  const mailbox = new Int32Array(mailboxSab);\n  if (!__MTCLK.sab) __MTCLK.sab = new BigInt64Array(new SharedArrayBuffer(8));\n  if (smpCount <= 1) {",
-    ],
-    [
-      "          bootTimeOriginMs: performance.timeOrigin,\n        });",
-      "          bootTimeOriginMs: performance.timeOrigin,\n          clockSab: __MTCLK.sab ? __MTCLK.sab.buffer : null,\n        });",
-    ],
-    [
-      "    const args = useSnapshot ? [...baseArgs, '-snapshot', '/snap/snapshot.bin'] : [...baseArgs];",
-      "    let __mtLagMs = 0;\n    try {\n      const __mtRoot = await self.navigator.storage.getDirectory();\n      const __mtDir = await __mtRoot.getDirectoryHandle('microterm-debug');\n      const __mtFh = await __mtDir.getFileHandle('clock-lag.txt');\n      __mtLagMs = Number((await (await __mtFh.getFile()).text()).trim()) || 0;\n    } catch (_) {}\n    try { __MTCLK.pendingWall(useSnapshot && snapMeta ? (snapMeta.savedWallMs || snapMeta.savedAt || 0) : 0, __mtLagMs); } catch (_) {}\n    const args = useSnapshot ? [...baseArgs, '-snapshot', '/snap/snapshot.bin'] : [...baseArgs];",
-    ],
-    [
-      "        tinyarm_wasm_spawn_cpu(cpuIndex, arg, stackTop) {\n          if (!mailbox || cpuIndex < 1 || cpuIndex >= smpCount) return -1;",
-      "        tinyarm_wasm_spawn_cpu(cpuIndex, arg, stackTop) {\n          try { __MTCLK.apply(); } catch (_) {}\n          if (!mailbox || cpuIndex < 1 || cpuIndex >= smpCount) return -1;",
-    ],
-  ]
-  patchFile(siteRoot + "/tinyarm/microterm-worker.js", (s) => {
-    if (s.indexOf("const __MTCLK = {") >= 0) return s
-    let out = s
-    for (const [oldStr, newStr] of clockWorkerHunks) {
-      if (out.indexOf(oldStr) < 0) return s
-      out = out.replace(oldStr, newStr)
-    }
-    applied.push("clock-worker")
-    return out
-  })
-
-  const clockCpuHunks: [string, string][] = [
-    ["function makeMinimalWasi(memory, cpuIndex, postLog, bootTimeOriginMs) {", "let __mtClockBias = null;\n\nfunction makeMinimalWasi(memory, cpuIndex, postLog, bootTimeOriginMs) {"],
-    [
-      "    const alignedMs = Math.max(0, monoOffsetMs + performance.now());\n    return BigInt(Math.round(alignedMs * 1000000));",
-      "    const alignedMs = Math.max(0, monoOffsetMs + performance.now());\n    const __ns = BigInt(Math.round(alignedMs * 1000000));\n    const __b = __mtClockBias ? __mtClockBias[0] : 0n;\n    return __b ? __ns + __b : __ns;",
-    ],
-    [
-      "  const { module: wasmModule, memory, cpuIndex, mailboxSab, jitEnabled, jitStats, bootTimeOriginMs } = msg;",
-      "  const { module: wasmModule, memory, cpuIndex, mailboxSab, jitEnabled, jitStats, bootTimeOriginMs } = msg;\n  __mtClockBias = msg.clockSab ? new BigInt64Array(msg.clockSab) : null;",
-    ],
-  ]
-  patchFile(siteRoot + "/tinyarm/microterm-cpu-worker.js", (s) => {
-    if (s.indexOf("__mtClockBias") >= 0) return s
-    let out = s
-    for (const [oldStr, newStr] of clockCpuHunks) {
-      if (out.indexOf(oldStr) < 0) return s
-      out = out.replace(oldStr, newStr)
-    }
-    applied.push("clock-cpu-worker")
-    return out
-  })
-
+    // The fork handles clock rebasing. Leave WASI and both monotonic clocks alone.
+    FileManager.writeAsStringSync(path, s)
+    applied.push("jit-mask-tail-call:" + name)
+  }
   return applied
 }
 
-export async function runBootstrap(opts: BootstrapOptions): Promise<BootstrapResult> {
+async function buildSite(opts: BootstrapOptions, root: string): Promise<BootstrapResult> {
   const startedAt = Date.now()
-  const siteRoot = opts.siteRoot
   const progress = (t: string) => { try { opts.onProgress?.(t) } catch (_) {} }
+  const seen = new Set<string>()
+  FileManager.createDirectorySync(root + '/tinyarm', true)
+  for (const [name, expected] of Object.entries(TINYARM_LOCK.sha256)) {
+    const logical = "/tinyarm/" + name
+    progress('Downloading and verifying ' + TINYARM_LOCK.repo + '\n' + name)
+    await downloadToFile(`https://github.com/${TINYARM_LOCK.repo}/releases/download/${TINYARM_LOCK.tag}/${name}`, root + logical)
+    const actual = Crypto.sha256(FileManager.readAsDataSync(root + logical)).toHexString().toLowerCase()
+    if (actual !== expected) throw new Error(`SHA-256 mismatch for ${name}: expected ${expected}, received ${actual}`)
+    seen.add(logical)
+  }
 
-  const seen: Record<string, boolean> = {}
-  const queue: string[] = ["/"]
-  let count = 0
-  while (queue.length > 0) {
+  const queue = ["/", "/tinyarm/microterm-worker.js", "/tinyarm/microterm-cpu-worker.js", "/tinyarm/browser_wasi_shim/index.js"]
+  while (queue.length) {
     const p = queue.shift() as string
-    if (seen[p]) continue
-    seen[p] = true
     const logical = p === "/" ? "/index.html" : p
-    const dest = siteRoot + logical
-    progress("Downloading site files (" + (count + 1) + ")\n" + logical)
+    if (seen.has(logical)) continue
+    // Refuse aliases as well (case-insensitive filesystem). Never fetch either
+    // Release asset through the Microterm crawler, even with a version query.
+    if (/\/(?:tinyarm\.wasm|tinyarm-jit\.js)$/i.test(logical)) throw new Error("Unexpected engine path: " + logical)
+    seen.add(logical)
+    progress("Downloading site files (" + seen.size + ")\n" + logical)
+    const dest = root + logical
     const size = await downloadToFile(SITE_BASE + p, dest)
-    count += 1
-    if (isTextPath(logical) && size < 4 * 1024 * 1024) {
-      try {
-        const text = FileManager.readAsStringSync(dest)
-        for (const ref of collectRefs(text, logical)) {
-          if (!seen[ref]) queue.push(ref)
-        }
-      } catch (_) {}
+    if (/\.(html|js|mjs|css|json|txt|svg)$/i.test(logical) && size < 4 * 1024 * 1024) {
+      const text = FileManager.readAsStringSync(dest)
+      for (const ref of collectRefs(text, logical)) if (!seen.has(ref)) queue.push(ref)
     }
   }
 
   progress("Patching site files...")
-  const patches = applyPatches(siteRoot, opts.localPack)
-
+  const patches = applyPatches(root, opts.localPack, progress)
+  progress('Checking entry and workers...')
   const packBase = opts.localPack ? "/packs" : "https://cdn.microterm.dev/packs"
-  const marker = {
-    schema: 1,
-    site: SITE_BASE,
-    packId: opts.packId,
-    packBase,
-    files: count,
-    patches,
-    ms: Date.now() - startedAt,
-    completedAt: Date.now(),
+  const result = { files: seen.size, patches, packBase, ms: Date.now() - startedAt }
+  const marker = { schema: 3, core: coreHashes(root), site: SITE_BASE, tinyarm: TINYARM_LOCK, packId: opts.packId, ...result, completedAt: Date.now() }
+  FileManager.writeAsStringSync(root + "/bootstrap.json", JSON.stringify(marker, null, 2))
+  validateMirror(root)
+  return result
+}
+
+function entryName(root: string) {
+  const html = FileManager.readAsStringSync(root + '/index.html')
+  const entries = Array.from(html.matchAll(/<script\b[^>]*\bsrc=["']\/assets\/(main-[\w-]+\.js)["']/gi))
+  if (entries.length !== 1) throw Error('Unexpected Microterm entry')
+  return entries[0][1]
+}
+function digest(path: string) {
+  return Crypto.sha256(FileManager.readAsDataSync(path)).toHexString().toLowerCase()
+}
+function coreHashes(root: string) {
+  const paths = ['/index.html','/assets/' + entryName(root),'/tinyarm/microterm-worker.js','/tinyarm/microterm-cpu-worker.js','/tinyarm/opfs-disk-worker.js']
+  return paths.map(p => digest(root + p))
+}
+export function validateMirror(root: string) {
+  try {
+    const m = JSON.parse(FileManager.readAsStringSync(root + '/bootstrap.json'))
+    if (m.schema !== 3 || m.tinyarm?.repo !== TINYARM_LOCK.repo || m.tinyarm.tag !== TINYARM_LOCK.tag ||
+        ![RECOVERY_PATCH, LOCAL_NETWORK_PATCH, RAM_PATCH, 'worker-search:' + entryName(root)].every(k => m.patches?.includes(k))) throw Error('version')
+    for (const [name, sha] of Object.entries(TINYARM_LOCK.sha256)) {
+      if (m.tinyarm.sha256?.[name] !== sha || digest(root + '/tinyarm/' + name) !== sha) throw Error(name)
+    }
+    if (JSON.stringify(m.core) !== JSON.stringify(coreHashes(root))) throw Error('core')
+  } catch (e) { throw Error(t('errMirrorVersion') + ' (' + String(e) + ')') }
+}
+
+// Recover an interruption between the two same-volume renames, before the
+// session creates sandbox.html. A version change alone never triggers a rebuild.
+export function recoverBootstrap(root: string): void {
+  const previous = root + ".bootstrap-previous"
+  if (!FileManager.existsSync(root) && FileManager.existsSync(previous)) FileManager.renameSync(previous, root)
+}
+
+export async function runBootstrap(opts: BootstrapOptions): Promise<BootstrapResult> {
+  const root = opts.siteRoot.replace(/\/+$/, "")
+  if (!root) throw new Error("Missing site root")
+  recoverBootstrap(root)
+  const previous = root + ".bootstrap-previous"
+  const stage = root + ".bootstrap-" + Date.now() + "-" + Math.random().toString(36).slice(2)
+  FileManager.createDirectorySync(stage, true)
+  try {
+    const result = await buildSite(opts, stage)
+    opts.onProgress?.('Preserving local files...')
+    // Preserve the bridge, offline packs and any other non-mirror entries.
+    // Do not mix stale assets or workers into the newly verified mirror.
+    const replacing = FileManager.existsSync(root)
+    if (replacing) {
+      for (const entry of FileManager.readDirectorySync(root)) {
+        const name = entry.split("/").pop() || entry
+        if (name === "assets" || name === "tinyarm" || isAllowedPath("/" + name) || name === "bootstrap.json") continue
+        opts.onProgress?.('Preserving ' + name)
+        FileManager.copyFileSync(root + "/" + name, stage + "/" + name)
+      }
+      if (FileManager.existsSync(previous)) throw Error('Unresolved bootstrap backup: ' + previous)
+      FileManager.renameSync(root, previous)
+    }
+    try {
+      FileManager.renameSync(stage, root)
+    } catch (e) {
+      if (replacing) FileManager.renameSync(previous, root)
+      throw e
+    }
+    if (replacing) {
+      const backup = stage + '-backup'
+      try { FileManager.renameSync(previous, backup); result.backup = backup }
+      catch (_) { result.backup = previous }
+    }
+    return result
+  } finally {
+    if (FileManager.existsSync(stage)) FileManager.removeSync(stage)
   }
-  writeTextFile(siteRoot + "/bootstrap.json", JSON.stringify(marker, null, 2))
-  return { files: count, patches, packBase, ms: marker.ms }
 }

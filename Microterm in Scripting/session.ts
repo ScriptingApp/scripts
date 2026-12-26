@@ -7,8 +7,6 @@ import {
   clearPackCache,
   deleteSnapshots,
   hasSnapshots,
-  metaReadText,
-  metaWriteText,
   resetSandbox,
   sandboxCall,
   textToB64,
@@ -20,7 +18,9 @@ import {
   wsWriteMany,
   wsWriteText,
 } from "./sandbox"
-import { runBootstrap } from "./bootstrap"
+import { attachLocalNetwork } from './localNetwork'
+import { recoverBootstrap, runBootstrap, validateMirror } from "./bootstrap"
+import { RECOVERY_PATCH, recoveryBridge, recoverOnce, waitForRestore } from './snapshotRecovery'
 import { t } from "./i18n"
 import { WEBUI_SCRIPT, WEBUI_AUDIO_SCRIPT } from "./webui"
 
@@ -195,7 +195,12 @@ export interface SessionOptions {
   port?: number
   ephemeral?: boolean
   packId?: string
+  /** Explicit re-download on first start, regardless of which entry opens the session. */
+  reinit?: boolean
   onProgress?: (text: string) => void
+  localNetwork?: boolean
+  ramMiB?: number
+  guardedResume?: boolean
   /** Called from the injected page button to hide the presented UI. */
   onPageHide?: () => void
 }
@@ -212,7 +217,7 @@ export interface StartOptions {
   reset?: boolean
   clearPack?: boolean
   reinit?: boolean
-  /** Force a cold boot instead of resuming the VM snapshot (avoids the stale snapshot clock). */
+  /** Let the worker resume a compatible snapshot instead of forcing a cold boot. */
   allowResume?: boolean
   files?: Record<string, string>
   /** undefined = leave cookies alone */
@@ -239,6 +244,13 @@ export class MicrotermSession {
   readonly ephemeral: boolean
   readonly packId: string
   readonly workaround: boolean
+  private readonly reinit: boolean
+  readonly localNetwork: boolean
+  private readonly ramMiB?: number
+  private skipSnapshots = false
+  private localBridge: Awaited<ReturnType<typeof attachLocalNetwork>> | null = null
+  readonly guardedResume: boolean
+  private pendingView: WebViewController | null = null
   wv: WebViewController | null = null
   serverJob: NodeJob | null = null
   onProgress?: (text: string) => void
@@ -259,15 +271,18 @@ export class MicrotermSession {
     this.ephemeral = Boolean(opts.ephemeral)
     this.packId = String(opts.packId || DEFAULT_PACK)
     this.workaround = osNeedsTailCallWorkaround()
+    this.reinit = opts.reinit === true
+    this.localNetwork = opts.localNetwork !== false
+    this.ramMiB = opts.ramMiB
+    this.guardedResume = opts.guardedResume === true
     this.onProgress = opts.onProgress
     this.onPageHide = opts.onPageHide
   }
 
   private ensureSandboxPage(): void {
-    try {
-      FileManager.createDirectorySync(SITE_ROOT, true)
-      FileManager.writeAsStringSync(SITE_ROOT + "/sandbox.html", SANDBOX_HTML)
-    } catch (_) {}
+    if (FileManager.existsSync(SITE_ROOT + "/sandbox.html")) return
+    FileManager.createDirectorySync(SITE_ROOT, true)
+    FileManager.writeAsStringSync(SITE_ROOT + "/sandbox.html", SANDBOX_HTML)
   }
 
   private async ensureServer(): Promise<void> {
@@ -300,69 +315,108 @@ export class MicrotermSession {
     } catch (_) {}
   }
 
+  private largeRam = false
+  private vmQuery(): string {
+    const params = [this.workaround ? 'mt_td=1' : '', this.localNetwork ? 'mt_nat=1' : '', this.largeRam ? 'mt_ram=2560' : '', this.skipSnapshots ? 'mt_nosnap=1' : ''].filter(Boolean)
+    return params.length ? '?' + params.join('&') : ''
+  }
+
   private buildVmUrl(bootScript?: string): string {
-    const q = this.workaround ? "?mt_td=1" : ""
+    const q = this.vmQuery()
     const script = bootScript && bootScript.length > 0 ? bootScript : buildDaemonLoader()
     return this.httpBase + "/" + q + "#run=base64;" + textToB64(script)
   }
 
   start(opts: StartOptions = {}): Promise<void> {
     if (this.startPromise) return this.startPromise
-    const p = this.doStart(opts)
+    if (this.stopped) return Promise.reject(Error('Session stopped'))
+    const p = this.doStart(this.guardedResume ? { ...opts, installDaemon: true, progressPage: false, allowResume: true } : opts)
     this.startPromise = p.catch((e) => {
-      this.startPromise = null
+      if (!this.guardedResume) this.startPromise = null
+      else this.releasePending()
       throw e
     })
     return this.startPromise
   }
 
+  private releasePending(): void {
+    const wv = this.pendingView
+    this.pendingView = null
+    if (wv) { this.localBridge?.shutdown(); this.localBridge = null }
+    try { wv?.dispose() } catch (_) {}
+  }
+
+  private async configureView(wv: WebViewController) {
+    if (this.localNetwork) {
+      const bridge = await attachLocalNetwork(wv, this.httpBase)
+      if (this.stopped) { bridge.shutdown(); throw Error('Session stopped') }
+      this.localBridge?.shutdown()
+      this.localBridge = bridge
+    }
+    try {
+      await wv.addScriptMessageHandler('mtHide', () => {
+        if (this.wv === wv) { try { this.onPageHide?.() } catch (_) {} }
+        return 'ok'
+      })
+    } catch (_) {}
+    for (const source of [WEBUI_SCRIPT, WEBUI_AUDIO_SCRIPT]) {
+      try { await wv.addUserScript({source, injectionTime: 'documentEnd', forMainFrameOnly: true}) } catch (_) {}
+    }
+    try { await wv.setSettings({inactiveSchedulingPolicy: 'none'}) } catch (_) {}
+  }
+
+  private bootMode: 'cold' | 'restored' | null = null
+  private async guardedLoad(url: string) {
+    const marker = JSON.parse(FileManager.readAsStringSync(BOOTSTRAP_MARKER))
+    if (!marker.patches?.includes(RECOVERY_PATCH)) throw Error('Snapshot guard is not installed on this mirror')
+    const target = url.replace(/^(.*?)(#|$)/, (_, base: string, hash: string) => base + (base.includes('?') ? '&' : '?') + 'mt_rg=1' + hash)
+    const stopped = () => this.stopped
+    const result = await recoverOnce(async expected => {
+      if (!this.pendingView) {
+        this.pendingView = this.createWebView()
+        await this.configureView(this.pendingView)
+      }
+      const view = this.pendingView
+      if (!view || this.stopped) throw Error('Session stopped')
+      await view.addUserScript({source: recoveryBridge(expected), injectionTime:'documentStart', forMainFrameOnly:true})
+      if (this.stopped || !await view.loadURL(target)) throw Error(t('errPageLoad'))
+      return await waitForRestore(view, stopped)
+    }, async () => { this.releasePending() }, stopped)
+    if (this.stopped || !this.pendingView) throw Error('Session stopped')
+    this.bootMode = result === 'output' ? 'restored' : 'cold'
+    this.wv = this.pendingView
+    this.pendingView = null
+    this.lastUrl = target
+  }
+
   private async doStart(opts: StartOptions): Promise<void> {
     let step = "init"
+    if (this.guardedResume && (this.ephemeral || opts.reset || opts.fresh || opts.clearPack || opts.files || opts.bootScript)) throw Error('Incompatible snapshot guard options')
     try {
+    recoverBootstrap(SITE_ROOT)
+    const reinit = this.reinit || opts.reinit === true
+    const needBootstrap = reinit || !FileManager.existsSync(BOOTSTRAP_MARKER)
+    // Never auto-migrate an installed mirror, including a manual one with no marker.
+    if (needBootstrap && !reinit && ["/index.html", "/tinyarm", "/assets"].some(p => FileManager.existsSync(SITE_ROOT + p))) {
+      throw new Error("Existing Microterm mirror has no bootstrap.json; use reinit=true to replace it")
+    }
+    if (!needBootstrap) validateMirror(SITE_ROOT)
+    const profile = DATA_ROOT + '/device.json'
+    this.largeRam = this.ramMiB === 2560 || (this.ramMiB === undefined && FileManager.existsSync(profile) && JSON.parse(FileManager.readAsStringSync(profile)).ramMiB === 2560)
+    this.skipSnapshots = !!opts.bootScript || this.ephemeral
     this.ensureSandboxPage()
     step = "ensureServer"
     await this.ensureServer()
 
-    const needBootstrap = Boolean(opts.reinit) || !FileManager.existsSync(BOOTSTRAP_MARKER)
     const useProgressPage = Boolean(needBootstrap && opts.progressPage)
     step = "createWebView"
     const wv = this.createWebView()
-    this.wv = wv
+    if (this.guardedResume) this.pendingView = wv
+    else this.wv = wv
     step = "webui"
-    try {
-      await wv.addScriptMessageHandler("mtHide", () => {
-        try { this.onPageHide?.() } catch (_) {}
-        return "ok"
-      })
-    } catch (_) {}
-    try {
-      await wv.addUserScript({ source: WEBUI_SCRIPT, injectionTime: "documentEnd", forMainFrameOnly: true })
-    } catch (_) {}
-    // Silent audio loop: makes WebKit treat the page as audible so it holds a foreground
-    // process assertion for the WebContent process while Scripting is in the background.
-    try {
-      await wv.addUserScript({ source: WEBUI_AUDIO_SCRIPT, injectionTime: "documentEnd", forMainFrameOnly: true })
-    } catch (_) {}
-    step = "setSettings"
-    try { await wv.setSettings({ inactiveSchedulingPolicy: "none" }) } catch (_) {}
+    await this.configureView(wv)
 
-    if (opts.net !== undefined && opts.net !== null) {
-      step = "cookie"
-      if (!opts.net) {
-        await wv.setCookie({
-          name: "mt_net_disabled",
-          value: "1",
-          domain: "127.0.0.1",
-          path: "/",
-          isSecure: false,
-          isHTTPOnly: false,
-          isSessionOnly: false,
-          expiresDate: new Date(Date.now() + 365 * 86400 * 1000),
-        })
-      } else {
-        await wv.deleteCookie({ name: "mt_net_disabled", domain: "127.0.0.1" })
-      }
-    }
+    // Network selection is per page. Never alter the shared 127.0.0.1 cookies.
 
     if (useProgressPage && opts.onWebView) {
       step = "progressPage"
@@ -386,16 +440,15 @@ export class MicrotermSession {
       this.onProgress?.("Site files: " + boot.files + " (" + boot.packBase + ")")
     }
 
-    // Default: cold boot so the guest clock matches the device (the snapshot restores an
-    // old clock, and the resume clock sync can't work without CAP_SYS_TIME). The guest
-    // masks systemd-logind on first boot which cuts cold boot from ~60 s to ~15 s.
-    const freshBoot = opts.allowResume !== true
+    if (needBootstrap) validateMirror(SITE_ROOT)
+    // Keep caller boot policy. The patched worker independently checks snapshot identity.
+    const freshBoot = !this.skipSnapshots && opts.allowResume !== true
     const prepNeeded = Boolean(opts.reset || opts.fresh || freshBoot || opts.clearPack || (opts.files && Object.keys(opts.files).length > 0))
     if (prepNeeded) {
       step = "prep"
       if (!useProgressPage) await wv.loadURL(this.httpBase + "/sandbox.html")
       if (opts.reset) await resetSandbox(wv)
-      else if (opts.fresh || freshBoot) await deleteSnapshots(wv)
+      else if (!this.skipSnapshots && (opts.fresh || freshBoot)) await deleteSnapshots(wv)
       if (opts.clearPack) await clearPackCache(wv)
       if (opts.files) await wsWriteMany(wv, opts.files)
     }
@@ -418,9 +471,15 @@ export class MicrotermSession {
       try { await wsWriteText(wv, SANDBOX_DIR + "/hosttime", buildHostTimeText()) } catch (_) {}
     }
     const url = bootScript.length > 0
-      ? this.httpBase + "/" + (this.workaround ? "?mt_td=1" : "") + "#run=base64;" + textToB64(bootScript)
-      : this.httpBase + "/" + (this.workaround ? "?mt_td=1" : "")
+      ? this.httpBase + "/" + this.vmQuery() + "#run=base64;" + textToB64(bootScript)
+      : this.httpBase + "/" + this.vmQuery()
     step = "loadURL"
+    if (this.guardedResume) {
+      await this.guardedLoad(url)
+      if (this.wv) opts.onWebView?.(this.wv)
+      this.startClockTimer()
+      return
+    }
     const okLoad = await wv.loadURL(url)
     this.lastUrl = url
     if (!okLoad) throw new Error(t("errPageLoad"))
@@ -517,6 +576,7 @@ export class MicrotermSession {
       if (await this.pingDaemon(3000)) return
       if (!this.booted) break
     }
+    if (this.guardedResume) throw new Error(t('errDaemonNoResponse'))
     // Daemon is not running (snapshot from a boot without the loader, or it died).
     // Unload the VM page first so the old VM releases its OPFS sync handles, then
     // delete the snapshot so the next load is a cold boot that runs the #run loader.
@@ -554,7 +614,6 @@ export class MicrotermSession {
         if (!ok) throw new Error(t("errVmBootTimeout"))
       }
       await this.ensureDaemon()
-      // await this.probeClockLag() // disabled while validating the request-time anchor
     })()
     this.readyPromise = p.catch((e) => {
       this.readyPromise = null
@@ -569,45 +628,6 @@ export class MicrotermSession {
     else await this.startPromise
     if (!this.wv) throw new Error(t("errNoWebView"))
     return this.wv
-  }
-
-  /**
-   * Measure guest-vs-host clock skew once per session (the site patch restores
-   * the guest clock to the device time on snapshot resume). The snapshot state
-   * is frozen a bit before its file is written (pause + serialize), so the
-   * guest lands that much behind; accumulate the residual into
-   * microterm-debug/clock-lag.txt for the next resume to compensate.
-   */
-  private clockLagProbed = false
-  private async probeClockLag(): Promise<void> {
-    if (this.clockLagProbed) return
-    this.clockLagProbed = true
-    try {
-      const wv = this.wv
-      if (!wv) return
-      const id = "lag" + (++this.seq) + "_" + Date.now()
-      await this.writeHostTime()
-      await wsWriteText(wv, SANDBOX_DIR + "/inbox/" + id + ".cmd", "head -1 " + shellQuote(SANDBOX_DIR + "/hosttime") + "\ndate +%s\n")
-      const deadline = Date.now() + 8000
-      let done = false
-      while (Date.now() < deadline) {
-        await sleep(150)
-        try { if ((await wsStat(wv, SANDBOX_DIR + "/out/" + id + ".rc")) === "file") { done = true; break } } catch (_) {}
-      }
-      if (!done) return
-      let out = ""
-      try { out = await wsReadText(wv, SANDBOX_DIR + "/out/" + id + ".out") } catch (_) {}
-      try { await wsDelete(wv, SANDBOX_DIR + "/out/" + id + ".rc") } catch (_) {}
-      try { await wsDelete(wv, SANDBOX_DIR + "/out/" + id + ".out") } catch (_) {}
-      try { await wsDelete(wv, SANDBOX_DIR + "/work/" + id + ".sh") } catch (_) {}
-      const nums = String(out).trim().split(/\s+/).map((x) => Number(x))
-      if (nums.length < 2 || !Number.isFinite(nums[0]) || !Number.isFinite(nums[1])) return
-      const skewSec = nums[0] - nums[1]
-      if (Math.abs(skewSec) < 3) return
-      const prev = Number(String(await metaReadText(wv, "clock-lag.txt")).trim()) || 0
-      const nextMs = Math.max(0, Math.min(180000, prev + skewSec * 1000))
-      await metaWriteText(wv, "clock-lag.txt", String(Math.round(nextMs)))
-    } catch (_) {}
   }
 
   async exec(cmd: string, opts: ExecOptions = {}): Promise<ExecResult> {
@@ -688,6 +708,11 @@ export class MicrotermSession {
       started: Boolean(this.startPromise),
       daemon: this.startedWithDaemon,
       workaround: this.workaround,
+      localNetwork: this.localNetwork,
+      requestedRamMiB: this.largeRam ? 2560 : null,
+      guardedResume: this.guardedResume,
+      bootMode: this.bootMode,
+      networkStats: this.localBridge ? {...this.localBridge.stats} : null,
       os: Device.systemVersion,
     }
   }
@@ -695,8 +720,16 @@ export class MicrotermSession {
   async shutdown(): Promise<void> {
     if (this.stopped) return
     this.stopped = true
+    this.releasePending()
     this.stopClockTimer()
-    try { await Promise.race([fetch(this.httpBase + "/__stop"), sleep(800)]) } catch (_) {}
+    // dispose() alone may leave a live page writing snapshots after shutdown.
+    // Navigate away while the local server still exists so pagehide stops workers.
+    this.localBridge?.shutdown()
+    this.localBridge = null
+    if (this.wv && this.serverJob) {
+      try { await Promise.race([this.wv.loadURL(this.httpBase + '/sandbox.html'), sleep(2000)]) } catch (_) {}
+    }
+    if (this.serverJob) try { await Promise.race([fetch(this.httpBase + "/__stop"), sleep(800)]) } catch (_) {}
     try { await Promise.race([this.serverJob?.stop() ?? Promise.resolve(), sleep(1500)]) } catch (_) {}
     await sleep(100)
     try { this.wv?.dispose() } catch (_) {}
