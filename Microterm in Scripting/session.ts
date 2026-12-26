@@ -22,7 +22,7 @@ import {
 } from "./sandbox"
 import { runBootstrap } from "./bootstrap"
 import { t } from "./i18n"
-import { WEBUI_SCRIPT } from "./webui"
+import { WEBUI_SCRIPT, WEBUI_AUDIO_SCRIPT } from "./webui"
 
 declare function fetch(input: string, init?: any): Promise<any>
 
@@ -282,7 +282,12 @@ export class MicrotermSession {
   }
 
   private createWebView(): WebViewController {
-    const wv = new WebViewController({ ephemeral: this.ephemeral })
+    // "none" lets the silent keep-alive audio element start without a user gesture
+    // (the page usually lives in an offscreen window where no tap can happen).
+    const wv = new WebViewController({
+      ephemeral: this.ephemeral,
+      mediaTypesRequiringUserActionForPlayback: "none",
+    })
     return wv
   }
 
@@ -332,6 +337,11 @@ export class MicrotermSession {
     } catch (_) {}
     try {
       await wv.addUserScript({ source: WEBUI_SCRIPT, injectionTime: "documentEnd", forMainFrameOnly: true })
+    } catch (_) {}
+    // Silent audio loop: makes WebKit treat the page as audible so it holds a foreground
+    // process assertion for the WebContent process while Scripting is in the background.
+    try {
+      await wv.addUserScript({ source: WEBUI_AUDIO_SCRIPT, injectionTime: "documentEnd", forMainFrameOnly: true })
     } catch (_) {}
     step = "setSettings"
     try { await wv.setSettings({ inactiveSchedulingPolicy: "none" }) } catch (_) {}
