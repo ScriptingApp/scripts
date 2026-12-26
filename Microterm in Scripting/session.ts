@@ -19,7 +19,8 @@ import {
   wsWriteText,
 } from "./sandbox"
 import { attachLocalNetwork } from './localNetwork'
-import { recoverBootstrap, runBootstrap, validateMirror } from "./bootstrap"
+import { freeMiB } from './diskSpace'
+import { recoverBootstrap, runBootstrap, validateMirror, upgradeDiskMirror } from "./bootstrap"
 import { RECOVERY_PATCH, recoveryBridge, recoverOnce, waitForRestore } from './snapshotRecovery'
 import { t } from "./i18n"
 import { WEBUI_SCRIPT, WEBUI_AUDIO_SCRIPT } from "./webui"
@@ -316,8 +317,10 @@ export class MicrotermSession {
   }
 
   private largeRam = false
+  private deviceMiB=-1
+  private diskInfo:any=null
   private vmQuery(): string {
-    const params = [this.workaround ? 'mt_td=1' : '', this.localNetwork ? 'mt_nat=1' : '', this.largeRam ? 'mt_ram=2560' : '', this.skipSnapshots ? 'mt_nosnap=1' : ''].filter(Boolean)
+    const params = ['mt_free='+this.deviceMiB,this.workaround ? 'mt_td=1' : '', this.localNetwork ? 'mt_nat=1' : '', this.largeRam ? 'mt_ram=2560' : '', this.skipSnapshots ? 'mt_nosnap=1' : ''].filter(Boolean)
     return params.length ? '?' + params.join('&') : ''
   }
 
@@ -393,7 +396,10 @@ export class MicrotermSession {
     let step = "init"
     if (this.guardedResume && (this.ephemeral || opts.reset || opts.fresh || opts.clearPack || opts.files || opts.bootScript)) throw Error('Incompatible snapshot guard options')
     try {
+    this.deviceMiB=await freeMiB()
+    if(this.deviceMiB>=0&&this.deviceMiB<512)throw Error('Insufficient device storage / 设备可用空间不足')
     recoverBootstrap(SITE_ROOT)
+    if(!this.reinit&&!opts.reinit)upgradeDiskMirror(SITE_ROOT)
     const reinit = this.reinit || opts.reinit === true
     const needBootstrap = reinit || !FileManager.existsSync(BOOTSTRAP_MARKER)
     // Never auto-migrate an installed mirror, including a manual one with no marker.
@@ -527,10 +533,15 @@ export class MicrotermSession {
         // The VM page is only really up once its document finished loading, it is not the
         // bridge/progress page, and the terminal loading overlay is gone.
         if (st && st.ready === "complete" && !st.hasOverlay && typeof st.title === "string" && st.title.length > 0 && st.title !== "Microterm Sandbox Bridge") {
+          const disk=JSON.parse(String(await this.wv.callAsyncJavaScript('return JSON.stringify({info:window.__mtDiskState?.()||null,error:window.__mtDiskError||null})')))
+          this.diskInfo=disk.info
+          if(disk.error)throw Error('Disk error: '+disk.error)
+          if(!disk.info?.verified){if(Date.now()-started>45000)throw Error('Disk error: ext4 size not verified / 数据盘扩容未确认');await sleep(400);continue}
           this.booted = true
           return true
         }
       } catch (e) {
+        if(String(e).includes('Disk error:'))throw e
         this.lastEvalError = String(e)
       }
       await sleep(900)
@@ -712,6 +723,7 @@ export class MicrotermSession {
       requestedRamMiB: this.largeRam ? 2560 : null,
       guardedResume: this.guardedResume,
       bootMode: this.bootMode,
+      disk: this.diskInfo,
       networkStats: this.localBridge ? {...this.localBridge.stats} : null,
       os: Device.systemVersion,
     }

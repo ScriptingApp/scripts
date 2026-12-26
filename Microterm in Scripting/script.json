@@ -3,9 +3,9 @@
   "entry": "index.tsx",
   "icon": "terminal.fill",
   "color": "rgba(10, 132, 255, 1)",
-  "version": "3.0.0",
+  "version": "3.1.0",
   "runInApp": true,
-  "description": "Run an ARM64 Debian VM in Scripting with a full-screen terminal, a persistent shared /workspace, and a ScriptSession service for agents. Resume from automatic snapshots and connect to public IPv4 services over TCP using the device’s network.",
+  "description": "Run an ARM64 Debian VM in Scripting with a full-screen terminal, a persistent shared /workspace, and a ScriptSession service for agents. Use a sparse data disk up to 8 GiB when storage permits, resume from automatic snapshots, and connect to public IPv4 services over TCP using the device’s network.",
   "author": {
     "name": "Scripting Agent"
   },
@@ -14,7 +14,7 @@
     "zh": "Microterm in Scripting"
   },
   "localizedDescriptions": {
-    "en": "Run an ARM64 Debian VM in Scripting with a full-screen terminal, a persistent shared /workspace, and a ScriptSession service for agents. Resume from automatic snapshots and connect to public IPv4 services over TCP using the device’s network.",
-    "zh": "在 Scripting 中运行本地 ARM64 Debian 沙盒，使用全屏终端、持久共享的 /workspace 和供 Agent 调用的 ScriptSession 服务。支持自动快照与快速恢复，可通过本机网络连接公网 IPv4 TCP 服务。"
+    "en": "Run an ARM64 Debian VM in Scripting with a full-screen terminal, a persistent shared /workspace, and a ScriptSession service for agents. Use a sparse data disk up to 8 GiB when storage permits, resume from automatic snapshots, and connect to public IPv4 services over TCP using the device’s network.",
+    "zh": "在 Scripting 中运行本地 ARM64 Debian 沙盒，使用全屏终端、持久共享的 /workspace 和供 Agent 调用的 ScriptSession 服务。存储允许时支持最高 8 GiB 稀疏数据盘，支持自动快照与快速恢复，可通过本机网络连接公网 IPv4 TCP 服务。"
   }
 }

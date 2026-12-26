@@ -1,4 +1,4 @@
-// First install / explicit re-download only. Microterm supplies the UI, workers
+// Fresh install, explicit re-download and offline mirror upgrade. Microterm supplies the UI, workers
 // and WASI shim. Both engine files come from one pinned TinyArm release.
 import { patchRamWorker } from './ramProfile'
 import { t } from './i18n'
@@ -6,6 +6,7 @@ const RAM_PATCH = 'ram-profile-v1'
 // Packs still stream from the CDN into OPFS unless a local mirror is present.
 import { LOCAL_NETWORK_PATCH, patchNetworkMain, patchNetworkWorker } from './networkPatch'
 import { guardedWorkerExpression, patchRecoveryWorker, RECOVERY_PATCH } from './snapshotRecovery'
+import { patchDiskMain, patchDiskWorker, patchDiskVm, DISK_PATCH } from './diskSafety'
 declare function fetch(input: string, init?: any): Promise<any>
 
 const SITE_BASE = "https://microterm.dev"
@@ -161,6 +162,21 @@ function applyPatches(root: string, localPack: boolean, progress: (s: string) =>
   return applied
 }
 
+// Both paths start here with the complete 3.0 patch set already on disk.
+function applyDiskPatches(root: string, patches: string[]): void {
+  function patch(path: string, transform: (source: string) => string) {
+    const before = FileManager.readAsStringSync(root + path)
+    const after = transform(before)
+    requirePatch(typeof after === 'string' && after.length > 0 && after !== before, path)
+    FileManager.writeAsStringSync(root + path, after)
+    if (FileManager.readAsStringSync(root + path) !== after) throw Error('Patch write mismatch: ' + path)
+  }
+  patch('/assets/' + entryName(root), patchDiskMain)
+  patch('/tinyarm/opfs-disk-worker.js', patchDiskWorker)
+  patch('/tinyarm/microterm-worker.js', patchDiskVm)
+  patches.push(DISK_PATCH)
+}
+
 async function buildSite(opts: BootstrapOptions, root: string): Promise<BootstrapResult> {
   const startedAt = Date.now()
   const progress = (t: string) => { try { opts.onProgress?.(t) } catch (_) {} }
@@ -195,12 +211,11 @@ async function buildSite(opts: BootstrapOptions, root: string): Promise<Bootstra
 
   progress("Patching site files...")
   const patches = applyPatches(root, opts.localPack, progress)
+  applyDiskPatches(root, patches)
   progress('Checking entry and workers...')
   const packBase = opts.localPack ? "/packs" : "https://cdn.microterm.dev/packs"
   const result = { files: seen.size, patches, packBase, ms: Date.now() - startedAt }
-  const marker = { schema: 3, core: coreHashes(root), site: SITE_BASE, tinyarm: TINYARM_LOCK, packId: opts.packId, ...result, completedAt: Date.now() }
-  FileManager.writeAsStringSync(root + "/bootstrap.json", JSON.stringify(marker, null, 2))
-  validateMirror(root)
+  finishMirror(root, { site: SITE_BASE, tinyarm: TINYARM_LOCK, packId: opts.packId, ...result })
   return result
 }
 
@@ -217,16 +232,32 @@ function coreHashes(root: string) {
   const paths = ['/index.html','/assets/' + entryName(root),'/tinyarm/microterm-worker.js','/tinyarm/microterm-cpu-worker.js','/tinyarm/opfs-disk-worker.js']
   return paths.map(p => digest(root + p))
 }
-export function validateMirror(root: string) {
+function finishMirror(root: string, metadata: BootstrapResult & { site: string; tinyarm: typeof TINYARM_LOCK; packId: string }): void {
+  const marker = { ...metadata, schema: 4, core: coreHashes(root), completedAt: Date.now() }
+  FileManager.writeAsStringSync(root + '/bootstrap.json', JSON.stringify(marker, null, 2))
+  validateMirror(root)
+}
+
+function readMarker(root: string) {
   try {
-    const m = JSON.parse(FileManager.readAsStringSync(root + '/bootstrap.json'))
-    if (m.schema !== 3 || m.tinyarm?.repo !== TINYARM_LOCK.repo || m.tinyarm.tag !== TINYARM_LOCK.tag ||
-        ![RECOVERY_PATCH, LOCAL_NETWORK_PATCH, RAM_PATCH, 'worker-search:' + entryName(root)].every(k => m.patches?.includes(k))) throw Error('version')
+    return JSON.parse(FileManager.readAsStringSync(root + '/bootstrap.json'))
+  } catch (e) { throw Error(t('errMirrorVersion') + ' (' + String(e) + ')') }
+}
+
+function checkMirror(root: string, schema: 3 | 4, m = readMarker(root)): void {
+  try {
+    if (m?.schema !== schema || m.tinyarm?.repo !== TINYARM_LOCK.repo || m.tinyarm.tag !== TINYARM_LOCK.tag ||
+        !Array.isArray(m.patches) || m.patches.includes(DISK_PATCH) !== (schema === 4) ||
+        ![RECOVERY_PATCH, LOCAL_NETWORK_PATCH, RAM_PATCH, 'worker-search:' + entryName(root)].every(k => m.patches.includes(k))) throw Error('version')
     for (const [name, sha] of Object.entries(TINYARM_LOCK.sha256)) {
       if (m.tinyarm.sha256?.[name] !== sha || digest(root + '/tinyarm/' + name) !== sha) throw Error(name)
     }
     if (JSON.stringify(m.core) !== JSON.stringify(coreHashes(root))) throw Error('core')
   } catch (e) { throw Error(t('errMirrorVersion') + ' (' + String(e) + ')') }
+}
+
+export function validateMirror(root: string): void {
+  checkMirror(root, 4)
 }
 
 // Recover an interruption between the two same-volume renames, before the
@@ -236,12 +267,57 @@ export function recoverBootstrap(root: string): void {
   if (!FileManager.existsSync(root) && FileManager.existsSync(previous)) FileManager.renameSync(previous, root)
 }
 
+function stagePath(root: string): string {
+  const stage = root + '.bootstrap-' + Date.now() + '-' + Math.random().toString(36).slice(2)
+  if (FileManager.existsSync(stage)) throw Error('Bootstrap stage already exists: ' + stage)
+  return stage
+}
+
+function activateMirror(root: string, stage: string, replacing: boolean): string | undefined {
+  const previous = root + '.bootstrap-previous'
+  if (FileManager.existsSync(previous)) throw Error('Unresolved bootstrap backup: ' + previous)
+  if (replacing) FileManager.renameSync(root, previous)
+  try {
+    FileManager.renameSync(stage, root)
+  } catch (e) {
+    if (replacing) FileManager.renameSync(previous, root)
+    throw e
+  }
+  if (!replacing) return undefined
+  const backup = stage + '-backup'
+  try { FileManager.renameSync(previous, backup); return backup }
+  catch (_) { return previous }
+}
+
+// Call after recoverBootstrap, before starting any site writers. Never fetch or
+// reapply 3.0 patches. An existing root without a readable marker is unknown.
+export function upgradeDiskMirror(root: string): void {
+  root = root.replace(/\/+$/, '')
+  if (!root) throw Error('Missing site root')
+  if (!FileManager.existsSync(root)) return
+  const marker = readMarker(root)
+  if (marker?.schema === 4) return
+  checkMirror(root, 3, marker)
+
+  const stage = stagePath(root)
+  try {
+    // Copy the directory as a unit, including packs and non-mirror entries.
+    FileManager.copyFileSync(root, stage)
+    // Check the copied bytes against the original hashes before replacing them.
+    checkMirror(stage, 3, marker)
+    applyDiskPatches(stage, marker.patches)
+    finishMirror(stage, marker)
+    activateMirror(root, stage, true)
+  } finally {
+    if (FileManager.existsSync(stage)) FileManager.removeSync(stage)
+  }
+}
+
 export async function runBootstrap(opts: BootstrapOptions): Promise<BootstrapResult> {
   const root = opts.siteRoot.replace(/\/+$/, "")
   if (!root) throw new Error("Missing site root")
   recoverBootstrap(root)
-  const previous = root + ".bootstrap-previous"
-  const stage = root + ".bootstrap-" + Date.now() + "-" + Math.random().toString(36).slice(2)
+  const stage = stagePath(root)
   FileManager.createDirectorySync(stage, true)
   try {
     const result = await buildSite(opts, stage)
@@ -256,20 +332,9 @@ export async function runBootstrap(opts: BootstrapOptions): Promise<BootstrapRes
         opts.onProgress?.('Preserving ' + name)
         FileManager.copyFileSync(root + "/" + name, stage + "/" + name)
       }
-      if (FileManager.existsSync(previous)) throw Error('Unresolved bootstrap backup: ' + previous)
-      FileManager.renameSync(root, previous)
     }
-    try {
-      FileManager.renameSync(stage, root)
-    } catch (e) {
-      if (replacing) FileManager.renameSync(previous, root)
-      throw e
-    }
-    if (replacing) {
-      const backup = stage + '-backup'
-      try { FileManager.renameSync(previous, backup); result.backup = backup }
-      catch (_) { result.backup = previous }
-    }
+    const backup = activateMirror(root, stage, replacing)
+    if (backup) result.backup = backup
     return result
   } finally {
     if (FileManager.existsSync(stage)) FileManager.removeSync(stage)
