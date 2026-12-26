@@ -18,6 +18,7 @@ import {
   wsWriteMany,
   wsWriteText,
 } from "./sandbox"
+import { fakeIPEnabled } from './fakeIP'
 import { attachLocalNetwork } from './localNetwork'
 import { freeMiB } from './diskSpace'
 import { recoverBootstrap, runBootstrap, validateMirror, upgradeDiskMirror } from "./bootstrap"
@@ -246,6 +247,7 @@ export class MicrotermSession {
   readonly packId: string
   readonly workaround: boolean
   private readonly reinit: boolean
+  fakeIP = false
   readonly localNetwork: boolean
   private readonly ramMiB?: number
   private skipSnapshots = false
@@ -351,7 +353,7 @@ export class MicrotermSession {
 
   private async configureView(wv: WebViewController) {
     if (this.localNetwork) {
-      const bridge = await attachLocalNetwork(wv, this.httpBase)
+      const bridge = await attachLocalNetwork(wv, this.httpBase, this.fakeIP)
       if (this.stopped) { bridge.shutdown(); throw Error('Session stopped') }
       this.localBridge?.shutdown()
       this.localBridge = bridge
@@ -408,6 +410,7 @@ export class MicrotermSession {
     }
     if (!needBootstrap) validateMirror(SITE_ROOT)
     const profile = DATA_ROOT + '/device.json'
+    this.fakeIP = this.localNetwork && fakeIPEnabled()
     this.largeRam = this.ramMiB === 2560 || (this.ramMiB === undefined && FileManager.existsSync(profile) && JSON.parse(FileManager.readAsStringSync(profile)).ramMiB === 2560)
     this.skipSnapshots = !!opts.bootScript || this.ephemeral
     this.ensureSandboxPage()
@@ -720,6 +723,7 @@ export class MicrotermSession {
       daemon: this.startedWithDaemon,
       workaround: this.workaround,
       localNetwork: this.localNetwork,
+      fakeIP: this.localNetwork && this.fakeIP,
       requestedRamMiB: this.largeRam ? 2560 : null,
       guardedResume: this.guardedResume,
       bootMode: this.bootMode,

@@ -4,7 +4,7 @@
 
 export const SKILL_NAME = "Microterm in Scripting"
 export const SKILL_DESCRIPTION =
-  "Run commands and exchange files in a persistent ARM64 Debian VM in Scripting, with automatic snapshots and device-backed public IPv4 TCP access."
+  "Run commands and exchange files in a persistent ARM64 Debian VM in Scripting, with automatic snapshots and device-backed IPv4 TCP access with Fake-IP compatibility for trusted VPNs."
 
 export function buildSkillInstructions(cliPath: string): string {
   return `# Microterm in Scripting
@@ -59,7 +59,7 @@ Optional query parameters for \`cmd\`:
 - Replies travel as JSON strings and ScriptSession payloads are capped at 64 KiB: keep each reply small.
 - First install downloads the site and a pinned TinyArm pair. Start interactively to grant permissions (including C runtime for DNS). Older mirrors require an explicit reinstall after stopping and backing up. Never reset or reinstall on the user's behalf without approval.
 - Later calls reuse the service. A compatible automatic snapshot can resume in seconds. Changes to the data disk trigger saves after a quiet interval; a snapshot is not a backup. Reconnect TCP sessions after restore. Do not automatically replay a command that timed out.
-- By default guest TCP uses the device network, with DNS A lookup and public IPv4 destinations only. No LAN, inbound forwarding, general UDP, IPv6, or relay fallback. The launch parameter network=off disables guest networking.
+- By default guest TCP uses the device network, with public IPv4 and short-lived DNS mappings for 198.18.0.0/15 on a matching tunnel. Fake-IP compatibility is on by default. Use only with a trusted VPN; turn it off under Network and restart the sandbox for public IPv4 only. No direct LAN, inbound forwarding, general UDP, IPv6, or relay fallback. The launch parameter network=off disables guest networking.
 - Everything the VM writes outside \`/workspace\` lives in the VM disk image; \`/workspace\` is the shared bridge for files you read and write from here.
 - The first use may show permission prompts (script session call, file access). Allow once.
 - If a call returns \`{"ok":false,"code":"SCRIPT_SESSION_START_FAILED",...}\`, open the Microterm in Scripting script once in the app, then retry.

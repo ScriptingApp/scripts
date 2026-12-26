@@ -48,6 +48,13 @@ const STRINGS: Record<string, Entry> = {
   busyRemoveSkill: { zh: "移除技能", en: "Removing skill" },
 
   // VM state
+  sectionNetwork: { zh: "网络", en: "Network" },
+  fakeIPLabel: { zh: "Fake-IP 兼容", en: "Fake-IP compatibility" },
+  fakeIPFooter: {
+    zh: "默认开启。允许沙盒使用 VPN 分配的临时地址。请仅在信任该 VPN 时使用。更改在下次启动沙盒时生效。",
+    en: "On by default. Allows temporary addresses assigned by your VPN. Use only with a trusted VPN. Changes take effect the next time you start the sandbox.",
+  },
+  fakeIPError: { zh: "无法保存网络设置", en: "Could not save network settings" },
   vmStopped: { zh: "未启动", en: "Not started" },
   vmStarting: { zh: "启动中…", en: "Starting…" },
   vmReady: { zh: "已就绪", en: "Ready" },

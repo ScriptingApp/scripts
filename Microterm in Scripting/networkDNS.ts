@@ -20,7 +20,11 @@ export function internetName(s:unknown): s is string {
 
 // Darwin CFHost is synchronous when unscheduled. Bind on the main thread, run only
 // the bounded set of pending resolutions on a worker. No direct pointer arithmetic.
-export async function makeResolver(){
+export function fakeRange(s:unknown):boolean {
+  return typeof s==='string' && /^198\.(18|19)\.(0|[1-9]\d{0,2})\.(0|[1-9]\d{0,2})$/.test(s) && s.split('.').every(v=>Number(v)<256)
+}
+
+export async function makeResolver(allowCandidate=false){
   if (!(await Script.requestAccess(['cRuntime'])).includes('cRuntime')) throw Error('Local DNS requires C runtime permission')
   const framework='CFNetwork'
   const type=cfType(defineFunction('CFHostGetTypeID',{framework,returns:'size_t',parameters:[]})())
@@ -42,6 +46,7 @@ export async function makeResolver(){
           const list=read(host,flag)
           if(!list) return ''
           try {
+            let candidate='',mixed=list.length>48
             for(let i=0;i<Math.min(48,list.length);i++){
               const data=cfArrayElement(list,i,'CFDataRef'); if(!data)continue
               try {
@@ -51,9 +56,12 @@ export async function makeResolver(){
                   if(p.read(0)!==16 || p.read(1)!==2)continue
                   const ip=[p.read(4),p.read(5),p.read(6),p.read(7)].join('.')
                   if(publicIPv4(ip))return ip
+                  if(!fakeRange(ip)||candidate&&candidate!==ip)mixed=true
+                  else candidate=ip
                 } finally {p.dispose()}
               } finally {data.dispose()}
             }
+            if(allowCandidate&&!mixed)return candidate
           } finally {list.dispose()}
         } finally {flag.dispose();errorSlot.dispose()}
       } finally {host.dispose()}

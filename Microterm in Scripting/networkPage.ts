@@ -235,7 +235,7 @@ function makeLAN(reply, stats, config) {
     a.set(wire); // Retain the ID, original spelling, QDCOUNT and optional ARCOUNT.
     put16(a, 2, 0x8080 | (u16(wire, 2) & 0x0110) | rcode); // QR, RA, echo RD/CD
     put16(a, 6, address ? 1 : 0);
-    if (address) a.set([0xc0, 12, 0, 1, 0, 1, 0, 0, 0, 30, 0, 4, ...address], end);
+    if (address) a.set([0xc0, 12, 0, 1, 0, 1, 0, 0, 0, address[0]===198 && (address[1]===18 || address[1]===19) ? 5 : 30, 0, 4, ...address], end);
     if (opt) a.set([0, 0, 41, 2, 0, 0, 0, 0, 0, 0, 0], a.length - 11);
     return udpFrame(client, dns, guest, 53, port, a);
   }
@@ -250,7 +250,10 @@ function makeLAN(reply, stats, config) {
       if (result === '') {
         rcode = 3;
       } else {
-        address = publicIPv4(result);
+        if (typeof result==='string' && result.startsWith('~')) {
+          const ip=ipv4(result.slice(1));
+          if(ip[0]===198 && (ip[1]===18 || ip[1]===19)) address=ip;
+        } else address = publicIPv4(result);
         if (address) rcode = 0;
       }
     } catch (_) {

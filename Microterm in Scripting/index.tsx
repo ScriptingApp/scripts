@@ -6,6 +6,7 @@ import {
   List,
   Section,
   Button,
+  Toggle,
   Text,
   HStack,
   Spacer,
@@ -21,6 +22,7 @@ import {
   wsReadText,
   wsStat,
 } from "./sandbox"
+import {fakeIPEnabled, setFakeIPEnabled} from './fakeIP'
 import {
   MicrotermSession,
   DEFAULT_PORT,
@@ -358,6 +360,7 @@ function WorkspaceBrowserPage() {
 
 function ConfigPage() {
   const dismiss = Navigation.useDismiss()
+  const [fakeIP, setFakeIP] = useState(fakeIPEnabled())
   const [vm, setVm] = useState<string>(t("vmStopped"))
   const [skill, setSkill] = useState<string>(t("skillChecking"))
   const [busy, setBusy] = useState<string>("")
@@ -410,6 +413,14 @@ function ConfigPage() {
             disabled={Boolean(busy)}
             action={() => run(t("busyStopSandbox"), () => configActions!.stopSandbox())}
           />
+        </Section>
+        <Section header={<Text>{t("sectionNetwork")}</Text>} footer={<Text>{t("fakeIPFooter")}</Text>}>
+          <Toggle title={t("fakeIPLabel")} value={fakeIP} disabled={Boolean(busy)}
+            onChanged={value => {
+              if (!setFakeIPEnabled(value)) { setMsg(t("fakeIPError")); return }
+              setFakeIP(value)
+              setMsg("")
+            }} />
         </Section>
         <Section
           header={<Text>{t("sectionSkill")}</Text>}
