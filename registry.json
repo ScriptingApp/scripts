@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
-  "version": 51,
-  "generatedAt": "2026-12-26T07:12:07Z",
-  "officialUpdatedAt": "2026-12-26T04:18:40Z",
+  "version": 52,
+  "generatedAt": "2026-12-26T09:41:41Z",
+  "officialUpdatedAt": "2026-12-26T09:41:41Z",
   "name": "Scripting App Scripts",
   "homepage": "https://scripting.fun",
   "discover": {
@@ -44,7 +44,7 @@
       "tags": [],
       "license": "GPL-3.0-only",
       "trust": "official",
-      "reviewedAt": "2026-12-26T04:18:40Z",
+      "reviewedAt": "2026-12-26T09:41:41Z",
       "addedAt": "2026-12-19T09:47:07Z",
       "updatedAt": "2026-11-11T07:42:19Z",
       "sourceUrl": "https://github.com/ScriptingApp/scripts/tree/main/Apply%20Scripting%20TestFlight",
@@ -60,7 +60,7 @@
       "hasReadme": false,
       "hasChangelog": false,
       "installMethod": "release",
-      "commitSha": "5dbf03b54571670e6cfeee2b72705d44f9838de4",
+      "commitSha": "55272a315d3e40f6fa3b5b87ec37012514b2eaaf",
       "metadataUpdatedAt": "2026-12-19T09:47:07Z",
       "changeType": "new",
       "changeDetectedAt": "2026-12-19T09:47:07Z",
@@ -108,7 +108,7 @@
       "tags": [],
       "license": "GPL-3.0-only",
       "trust": "official",
-      "reviewedAt": "2026-12-26T04:18:40Z",
+      "reviewedAt": "2026-12-26T09:41:41Z",
       "addedAt": "2026-12-19T09:47:07Z",
       "updatedAt": "2026-12-03T03:45:59Z",
       "sourceUrl": "https://github.com/ScriptingApp/scripts/tree/main/Baby%20Feed%20Tracker",
@@ -125,7 +125,7 @@
       "readmeUrl": "https://github.com/ScriptingApp/scripts/blob/main/Baby%20Feed%20Tracker/README.md",
       "hasChangelog": false,
       "installMethod": "release",
-      "commitSha": "5dbf03b54571670e6cfeee2b72705d44f9838de4",
+      "commitSha": "55272a315d3e40f6fa3b5b87ec37012514b2eaaf",
       "metadataUpdatedAt": "2026-12-19T09:47:07Z",
       "changeType": "new",
       "changeDetectedAt": "2026-12-19T09:47:07Z",
@@ -166,7 +166,7 @@
       "tags": [],
       "license": "GPL-3.0-only",
       "trust": "official",
-      "reviewedAt": "2026-12-26T04:18:40Z",
+      "reviewedAt": "2026-12-26T09:41:41Z",
       "addedAt": "2026-12-19T09:47:07Z",
       "updatedAt": "2026-11-13T10:05:52Z",
       "sourceUrl": "https://github.com/ScriptingApp/scripts/tree/main/Border%20Beam",
@@ -182,7 +182,7 @@
       "readmeUrl": "https://github.com/ScriptingApp/scripts/blob/main/Border%20Beam/README.md",
       "hasChangelog": false,
       "installMethod": "release",
-      "commitSha": "5dbf03b54571670e6cfeee2b72705d44f9838de4",
+      "commitSha": "55272a315d3e40f6fa3b5b87ec37012514b2eaaf",
       "metadataUpdatedAt": "2026-12-19T09:47:07Z",
       "changeType": "new",
       "changeDetectedAt": "2026-12-19T09:47:07Z",
@@ -191,6 +191,131 @@
       "lastCommitMessage": "Sync BorderBeam.metal with the source the metallib was built from",
       "lastCommitUrl": "https://github.com/ScriptingApp/scripts/commit/345095b2855967bd404ed262d58434937444361a",
       "updatedAtSource": "commit"
+    },
+    {
+      "slug": "dashboard-kit",
+      "name": "DashBoard-Kit",
+      "localizedNames": {
+        "en": "DashBoard-Kit",
+        "zh": "DashBoard-Kit"
+      },
+      "summary": {
+        "en": "Multi-dashboard kit with unified settings and customizable widget parameters.",
+        "zh": "多组件看板套件：同一后台配置管理，支持方案A桌面参数切换多种看板"
+      },
+      "icon": {
+        "symbol": "rectangle.3.group.fill",
+        "color": "#1A13ED"
+      },
+      "author": {
+        "name": "SylvanRoe",
+        "github": "SylvanRoe"
+      },
+      "contributors": [],
+      "version": "1.5.0",
+      "path": "DashBoard-Kit",
+      "sha256": "ffb945b48dbe7cbe9f86ce7d7ae7703d937260c1d1b6c7c3e245507813df3cf9",
+      "package": {
+        "url": "https://github.com/ScriptingApp/scripts/releases/latest/download/dashboard-kit.scripting",
+        "sha256": "e4db2b3634078d897831b0b0798ae508c4ff93ce61574017a8d1f908a51c4280",
+        "size": 496636
+      },
+      "capabilities": [
+        "widget",
+        "app_intents"
+      ],
+      "permissions": [],
+      "tags": [],
+      "license": "GPL-3.0-only",
+      "trust": "official",
+      "reviewedAt": "2026-12-26T09:41:41Z",
+      "addedAt": "2026-12-26T09:41:41Z",
+      "updatedAt": "2026-12-25T11:04:43Z",
+      "sourceUrl": "https://github.com/ScriptingApp/scripts/tree/main/DashBoard-Kit",
+      "id": "official:dashboard-kit",
+      "sourceSize": 857852,
+      "fileCount": 36,
+      "versionSource": "declared",
+      "codeSha256": "f98bbd5f9a5004f1b73033e29568b2fcc45f6c0c203f05a11584eb16755c9bbe",
+      "languages": [
+        "en",
+        "zh"
+      ],
+      "hasReadme": true,
+      "readmeUrl": "https://github.com/ScriptingApp/scripts/blob/main/DashBoard-Kit/README.md",
+      "hasChangelog": false,
+      "installMethod": "release",
+      "commitSha": "55272a315d3e40f6fa3b5b87ec37012514b2eaaf",
+      "changeType": "new",
+      "changeDetectedAt": "2026-12-26T09:41:41Z",
+      "changes": {},
+      "updatedAtSource": "commit",
+      "lastCommitSha": "0fbb0c54fcf881667eaf63b757daba904ac936f4",
+      "lastCommitMessage": "Add dashboard-kit and fuel-price scripts",
+      "lastCommitUrl": "https://github.com/ScriptingApp/scripts/commit/0fbb0c54fcf881667eaf63b757daba904ac936f4",
+      "metadataUpdatedAt": "2026-12-26T09:41:41Z"
+    },
+    {
+      "slug": "fuel-price",
+      "name": "Fuel Price",
+      "localizedNames": {
+        "en": "Fuel Price",
+        "zh": "今日油价"
+      },
+      "summary": {
+        "en": "Real-time national fuel price monitoring and price adjustment forecast widget.",
+        "zh": "实时全国各省市汽柴油价格监控与调价预测桌面小组件，支持系统定位与自定义省份。"
+      },
+      "icon": {
+        "symbol": "fuelpump.fill",
+        "color": "rgba(239, 68, 68, 1)"
+      },
+      "author": {
+        "name": "SylvanRoe",
+        "github": "SylvanRoe"
+      },
+      "contributors": [],
+      "version": "1.5.0",
+      "path": "Fuel Price",
+      "sha256": "547ac08a9389aa2fd5cef96618dcd3c36fb18ac8b9e6736ce33e9b1a15135755",
+      "package": {
+        "url": "https://github.com/ScriptingApp/scripts/releases/latest/download/fuel-price.scripting",
+        "sha256": "99e6e5310bd94c0c2e5c38f576af4cd0aa2679c530eca4f72e50f6ca103ef794",
+        "size": 56725
+      },
+      "capabilities": [
+        "widget"
+      ],
+      "permissions": [],
+      "tags": [],
+      "license": "GPL-3.0-only",
+      "trust": "official",
+      "reviewedAt": "2026-12-26T09:41:41Z",
+      "addedAt": "2026-12-26T09:41:41Z",
+      "updatedAt": "2026-12-25T11:04:43Z",
+      "sourceUrl": "https://github.com/ScriptingApp/scripts/tree/main/Fuel%20Price",
+      "id": "official:fuel-price",
+      "sourceSize": 127042,
+      "fileCount": 8,
+      "versionSource": "declared",
+      "codeSha256": "a3f3fc398dc1d701cc3ab3a51f252d33de285932620ae18373aea0e06cced4dc",
+      "languages": [
+        "en",
+        "zh"
+      ],
+      "hasReadme": true,
+      "readmeUrl": "https://github.com/ScriptingApp/scripts/blob/main/Fuel%20Price/README.md",
+      "hasChangelog": false,
+      "installMethod": "release",
+      "commitSha": "55272a315d3e40f6fa3b5b87ec37012514b2eaaf",
+      "changeType": "new",
+      "changeDetectedAt": "2026-12-26T09:41:41Z",
+      "changes": {},
+      "updatedAtSource": "commit",
+      "lastCommitSha": "0fbb0c54fcf881667eaf63b757daba904ac936f4",
+      "lastCommitMessage": "Add dashboard-kit and fuel-price scripts",
+      "lastCommitUrl": "https://github.com/ScriptingApp/scripts/commit/0fbb0c54fcf881667eaf63b757daba904ac936f4",
+      "metadataUpdatedAt": "2026-12-26T09:41:41Z"
     },
     {
       "slug": "loopback",
@@ -242,7 +367,7 @@
       "tags": [],
       "license": "GPL-3.0-only",
       "trust": "official",
-      "reviewedAt": "2026-12-26T04:18:40Z",
+      "reviewedAt": "2026-12-26T09:41:41Z",
       "addedAt": "2026-12-19T09:47:07Z",
       "updatedAt": "2026-12-15T05:32:38Z",
       "sourceUrl": "https://github.com/ScriptingApp/scripts/tree/main/Loopback",
@@ -262,7 +387,7 @@
       "readmeUrl": "https://github.com/ScriptingApp/scripts/blob/main/Loopback/README.md",
       "hasChangelog": false,
       "installMethod": "release",
-      "commitSha": "5dbf03b54571670e6cfeee2b72705d44f9838de4",
+      "commitSha": "55272a315d3e40f6fa3b5b87ec37012514b2eaaf",
       "metadataUpdatedAt": "2026-12-19T09:47:07Z",
       "changeType": "new",
       "changeDetectedAt": "2026-12-19T09:47:07Z",
@@ -304,7 +429,7 @@
       "tags": [],
       "license": "GPL-3.0-only",
       "trust": "official",
-      "reviewedAt": "2026-12-26T04:18:40Z",
+      "reviewedAt": "2026-12-26T09:41:41Z",
       "addedAt": "2026-12-25T05:29:43Z",
       "updatedAt": "2026-12-26T02:28:06Z",
       "sourceUrl": "https://github.com/ScriptingApp/scripts/tree/main/Microterm%20in%20Scripting",
@@ -320,7 +445,7 @@
       "hasReadme": false,
       "hasChangelog": false,
       "installMethod": "release",
-      "commitSha": "5dbf03b54571670e6cfeee2b72705d44f9838de4",
+      "commitSha": "55272a315d3e40f6fa3b5b87ec37012514b2eaaf",
       "versionUpdatedAt": "2026-12-26T02:28:29Z",
       "previousVersion": "2.5.2",
       "metadataUpdatedAt": "2026-12-25T05:29:43Z",
@@ -367,7 +492,7 @@
       "tags": [],
       "license": "MIT",
       "trust": "official",
-      "reviewedAt": "2026-12-26T04:18:40Z",
+      "reviewedAt": "2026-12-26T09:41:41Z",
       "addedAt": "2026-12-19T09:47:07Z",
       "updatedAt": "2026-12-04T18:41:33Z",
       "sourceUrl": "https://github.com/ScriptingApp/scripts/tree/main/Redact",
@@ -384,7 +509,7 @@
       "readmeUrl": "https://github.com/ScriptingApp/scripts/blob/main/Redact/README.md",
       "hasChangelog": false,
       "installMethod": "release",
-      "commitSha": "5dbf03b54571670e6cfeee2b72705d44f9838de4",
+      "commitSha": "55272a315d3e40f6fa3b5b87ec37012514b2eaaf",
       "metadataUpdatedAt": "2026-12-19T09:47:07Z",
       "changeType": "new",
       "changeDetectedAt": "2026-12-19T09:47:07Z",
@@ -428,7 +553,7 @@
       "tags": [],
       "license": "GPL-3.0-only",
       "trust": "official",
-      "reviewedAt": "2026-12-26T04:18:40Z",
+      "reviewedAt": "2026-12-26T09:41:41Z",
       "addedAt": "2026-12-20T07:25:33Z",
       "updatedAt": "2026-12-26T04:17:19Z",
       "sourceUrl": "https://github.com/ScriptingApp/scripts/tree/main/Script%20Library",
@@ -444,17 +569,17 @@
       "hasReadme": false,
       "hasChangelog": false,
       "installMethod": "release",
-      "commitSha": "5dbf03b54571670e6cfeee2b72705d44f9838de4",
+      "commitSha": "55272a315d3e40f6fa3b5b87ec37012514b2eaaf",
       "versionUpdatedAt": "2026-12-26T02:18:47Z",
       "previousVersion": "1.2.1",
       "metadataUpdatedAt": "2026-12-20T07:25:33Z",
       "changeType": "content",
       "changeDetectedAt": "2026-12-26T04:18:40Z",
       "changes": {},
-      "updatedAtSource": "commit",
       "lastCommitSha": "48e6e3918100a9632c6e365a4bd26c5bf11f6b0e",
       "lastCommitMessage": "fix:搜索页面卡顿",
-      "lastCommitUrl": "https://github.com/ScriptingApp/scripts/commit/48e6e3918100a9632c6e365a4bd26c5bf11f6b0e"
+      "lastCommitUrl": "https://github.com/ScriptingApp/scripts/commit/48e6e3918100a9632c6e365a4bd26c5bf11f6b0e",
+      "updatedAtSource": "commit"
     },
     {
       "slug": "script-quick-search",
@@ -492,7 +617,7 @@
       "tags": [],
       "license": "GPL-3.0-only",
       "trust": "official",
-      "reviewedAt": "2026-12-26T04:18:40Z",
+      "reviewedAt": "2026-12-26T09:41:41Z",
       "addedAt": "2026-12-19T09:47:07Z",
       "updatedAt": "2026-12-18T07:28:41Z",
       "sourceUrl": "https://github.com/ScriptingApp/scripts/tree/main/Script%20Quick%20Search",
@@ -509,7 +634,7 @@
       "readmeUrl": "https://github.com/ScriptingApp/scripts/blob/main/Script%20Quick%20Search/README.md",
       "hasChangelog": false,
       "installMethod": "release",
-      "commitSha": "5dbf03b54571670e6cfeee2b72705d44f9838de4",
+      "commitSha": "55272a315d3e40f6fa3b5b87ec37012514b2eaaf",
       "metadataUpdatedAt": "2026-12-19T09:47:07Z",
       "changeType": "new",
       "changeDetectedAt": "2026-12-19T09:47:07Z",
@@ -551,7 +676,7 @@
       "tags": [],
       "license": "GPL-3.0-only",
       "trust": "official",
-      "reviewedAt": "2026-12-26T04:18:40Z",
+      "reviewedAt": "2026-12-26T09:41:41Z",
       "addedAt": "2026-12-19T09:47:07Z",
       "updatedAt": "2026-07-28T05:48:38Z",
       "sourceUrl": "https://github.com/ScriptingApp/scripts/tree/main/Video%20to%20Live%20Photo",
@@ -566,7 +691,7 @@
       "hasReadme": false,
       "hasChangelog": false,
       "installMethod": "release",
-      "commitSha": "5dbf03b54571670e6cfeee2b72705d44f9838de4",
+      "commitSha": "55272a315d3e40f6fa3b5b87ec37012514b2eaaf",
       "metadataUpdatedAt": "2026-12-19T09:47:07Z",
       "changeType": "new",
       "changeDetectedAt": "2026-12-19T09:47:07Z",
@@ -607,7 +732,7 @@
       "tags": [],
       "license": "GPL-3.0-only",
       "trust": "official",
-      "reviewedAt": "2026-12-26T04:18:40Z",
+      "reviewedAt": "2026-12-26T09:41:41Z",
       "addedAt": "2026-12-24T01:55:29Z",
       "updatedAt": "2026-12-24T02:09:36Z",
       "sourceUrl": "https://github.com/ScriptingApp/scripts/tree/main/VTuber%20Music",
@@ -624,7 +749,7 @@
       "readmeUrl": "https://github.com/ScriptingApp/scripts/blob/main/VTuber%20Music/README.md",
       "hasChangelog": false,
       "installMethod": "release",
-      "commitSha": "5dbf03b54571670e6cfeee2b72705d44f9838de4",
+      "commitSha": "55272a315d3e40f6fa3b5b87ec37012514b2eaaf",
       "versionUpdatedAt": "2026-12-25T05:19:42Z",
       "previousVersion": "3.0.0",
       "metadataUpdatedAt": "2026-12-25T05:19:42Z",
@@ -671,7 +796,7 @@
       "tags": [],
       "license": "GPL-3.0-only",
       "trust": "official",
-      "reviewedAt": "2026-12-26T04:18:40Z",
+      "reviewedAt": "2026-12-26T09:41:41Z",
       "addedAt": "2026-12-24T01:55:29Z",
       "updatedAt": "2026-12-24T02:09:36Z",
       "sourceUrl": "https://github.com/ScriptingApp/scripts/tree/main/VTuber%20Now",
@@ -689,7 +814,7 @@
       "readmeUrl": "https://github.com/ScriptingApp/scripts/blob/main/VTuber%20Now/README.md",
       "hasChangelog": false,
       "installMethod": "release",
-      "commitSha": "5dbf03b54571670e6cfeee2b72705d44f9838de4",
+      "commitSha": "55272a315d3e40f6fa3b5b87ec37012514b2eaaf",
       "versionUpdatedAt": "2026-12-25T05:19:42Z",
       "previousVersion": "2.0.0",
       "metadataUpdatedAt": "2026-12-24T01:55:29Z",
@@ -730,7 +855,7 @@
       "tags": [],
       "license": "GPL-3.0-only",
       "trust": "official",
-      "reviewedAt": "2026-12-26T04:18:40Z",
+      "reviewedAt": "2026-12-26T09:41:41Z",
       "addedAt": "2026-12-19T09:47:07Z",
       "updatedAt": "2026-11-20T01:47:13Z",
       "sourceUrl": "https://github.com/ScriptingApp/scripts/tree/main/Xcode%20Localizable%20Translation",
@@ -743,7 +868,7 @@
       "readmeUrl": "https://github.com/ScriptingApp/scripts/blob/main/Xcode%20Localizable%20Translation/README.md",
       "hasChangelog": false,
       "installMethod": "release",
-      "commitSha": "5dbf03b54571670e6cfeee2b72705d44f9838de4",
+      "commitSha": "55272a315d3e40f6fa3b5b87ec37012514b2eaaf",
       "metadataUpdatedAt": "2026-12-19T09:47:07Z",
       "changeType": "new",
       "changeDetectedAt": "2026-12-19T09:47:07Z",
@@ -7395,7 +7520,7 @@
       "installMethod": "directory"
     },
     {
-      "slug": "dashboard-kit",
+      "slug": "dashboard-kit-f570866eec95",
       "name": "DashBoard-Kit",
       "localizedNames": {
         "zh": "DashBoard-Kit",
@@ -7473,10 +7598,11 @@
       "lastCommitSha": "73e2a3d42bdf534d45c4ef8f26727f522462662c",
       "lastCommitMessage": "chore: 移除旧命名的重复安装包，仅保留稳定 slug 包",
       "lastCommitUrl": "https://github.com/SylvanRoe/Scripting/commit/73e2a3d42bdf534d45c4ef8f26727f522462662c",
-      "installMethod": "directory"
+      "installMethod": "directory",
+      "originalSlug": "dashboard-kit"
     },
     {
-      "slug": "fuel-price",
+      "slug": "fuel-price-4e1bcc8616e0",
       "name": "Fuel Price",
       "localizedNames": {
         "zh": "今日油价",
@@ -7553,7 +7679,8 @@
       "lastCommitSha": "73e2a3d42bdf534d45c4ef8f26727f522462662c",
       "lastCommitMessage": "chore: 移除旧命名的重复安装包，仅保留稳定 slug 包",
       "lastCommitUrl": "https://github.com/SylvanRoe/Scripting/commit/73e2a3d42bdf534d45c4ef8f26727f522462662c",
-      "installMethod": "directory"
+      "installMethod": "directory",
+      "originalSlug": "fuel-price"
     },
     {
       "slug": "china-carriers",
@@ -11131,45 +11258,6 @@
       },
       "version": "3.0.0",
       "path": "scripts/vtuber-music",
-      "repo": "hamletroyophelia/VTuber-Scripting",
-      "ref": "main",
-      "sha256": "4f327e1fcab7ec0667b01560e505fa2197dd94a2b2ad4bae0751ac5e85ada8c5",
-      "capabilities": [
-        "widget"
-      ],
-      "permissions": [],
-      "tags": [
-        "vtuber",
-        "music",
-        "widget",
-        "musicdex",
-        "youtube"
-      ],
-      "license": "NOASSERTION",
-      "trust": "unverified",
-      "addedAt": "2026-12-21T17:09:02Z",
-      "updatedAt": "2026-12-24T11:19:18Z",
-      "repoStars": 0,
-      "repoPushedAt": "2026-12-24T11:19:18Z",
-      "sourceUrl": "https://github.com/hamletroyophelia/VTuber-Scripting/tree/main/scripts/vtuber-music",
-      "status": "unavailable"
-    },
-    {
-      "slug": "hamletroyophelia-vtuber-music-e6e035ecc91c",
-      "name": "VTuber Music",
-      "localizedNames": {},
-      "summary": {
-        "en": "中：浏览 VTuber 音乐动态，播放歌回、MV、歌单与电台；查看艺人发行、资料库、音乐排行和趋势。 EN: Explore VTuber music, ka…"
-      },
-      "icon": {
-        "symbol": "music.note",
-        "color": "#D90825"
-      },
-      "author": {
-        "name": "Scripting User"
-      },
-      "version": "3.0.0",
-      "path": "scripts/vtuber-music",
       "repo": "hamletroyophelia/VTuber-Now-Music",
       "ref": "main",
       "sha256": "f2414b377ab0692c193bca4caea0c030e1f2d30abab6cd306ae5a8b158e83aae",
@@ -11234,44 +11322,36 @@
       "lastCommitMessage": "Improve preview image loading",
       "lastCommitUrl": "https://github.com/hamletroyophelia/VTuber-Now-Music/commit/55639d5304c4951d22a5671053cf967a1d2ec156",
       "metadataUpdatedAt": "2026-12-26T07:12:07Z",
-      "installMethod": "directory",
-      "originalSlug": "hamletroyophelia-vtuber-music"
+      "installMethod": "directory"
     },
     {
-      "slug": "hamletroyophelia-vtuber-now",
-      "name": "VTuber Now",
-      "localizedNames": {
-        "zh": "VTuber Now",
-        "ja": "VTuber Now"
-      },
+      "slug": "hamletroyophelia-vtuber-music-583e06c9193c",
+      "name": "VTuber Music",
+      "localizedNames": {},
       "summary": {
-        "en": "Browse VTuber live streams, schedules, archives, videos and multilingual clips, with inline YouTube playback and native playback for direct links.",
-        "zh": "查看 VTuber 直播、预告、回放、视频与多语切片，支持内嵌 YouTube 和系统播放器直链播放。",
-        "ja": "配信、予定、アーカイブ、動画、切り抜きを閲覧。YouTube の埋め込み再生と直リンクの標準再生に対応。"
+        "en": "中：浏览 VTuber 音乐动态，播放歌回、MV、歌单与电台；查看艺人发行、资料库、音乐排行和趋势。 EN: Explore VTuber music, ka…"
       },
       "icon": {
-        "symbol": "play.tv.fill",
-        "color": "#2FBFE6"
+        "symbol": "music.note",
+        "color": "#D90825"
       },
       "author": {
         "name": "Scripting User"
       },
-      "version": "2.0.0",
-      "path": "scripts/vtuber-now",
+      "version": "3.0.0",
+      "path": "scripts/vtuber-music",
       "repo": "hamletroyophelia/VTuber-Scripting",
       "ref": "main",
-      "sha256": "e8a9df77adfb7b03c2cbcfa60c9aa7b6bcf9fc22ebfccdecb6d90af06a6acc20",
+      "sha256": "4f327e1fcab7ec0667b01560e505fa2197dd94a2b2ad4bae0751ac5e85ada8c5",
       "capabilities": [
-        "widget",
-        "notification",
-        "intent"
+        "widget"
       ],
       "permissions": [],
       "tags": [
         "vtuber",
-        "live",
+        "music",
         "widget",
-        "holodex",
+        "musicdex",
         "youtube"
       ],
       "license": "NOASSERTION",
@@ -11280,11 +11360,12 @@
       "updatedAt": "2026-12-24T11:19:18Z",
       "repoStars": 0,
       "repoPushedAt": "2026-12-24T11:19:18Z",
-      "sourceUrl": "https://github.com/hamletroyophelia/VTuber-Scripting/tree/main/scripts/vtuber-now",
-      "status": "unavailable"
+      "sourceUrl": "https://github.com/hamletroyophelia/VTuber-Scripting/tree/main/scripts/vtuber-music",
+      "status": "unavailable",
+      "originalSlug": "hamletroyophelia-vtuber-music"
     },
     {
-      "slug": "hamletroyophelia-vtuber-now-78624d3e9331",
+      "slug": "hamletroyophelia-vtuber-now",
       "name": "VTuber Now",
       "localizedNames": {
         "zh": "VTuber Now",
@@ -11375,7 +11456,53 @@
       "lastCommitMessage": "Improve preview image loading",
       "lastCommitUrl": "https://github.com/hamletroyophelia/VTuber-Now-Music/commit/55639d5304c4951d22a5671053cf967a1d2ec156",
       "metadataUpdatedAt": "2026-12-26T07:12:07Z",
-      "installMethod": "directory",
+      "installMethod": "directory"
+    },
+    {
+      "slug": "hamletroyophelia-vtuber-now-17e8e2397511",
+      "name": "VTuber Now",
+      "localizedNames": {
+        "zh": "VTuber Now",
+        "ja": "VTuber Now"
+      },
+      "summary": {
+        "en": "Browse VTuber live streams, schedules, archives, videos and multilingual clips, with inline YouTube playback and native playback for direct links.",
+        "zh": "查看 VTuber 直播、预告、回放、视频与多语切片，支持内嵌 YouTube 和系统播放器直链播放。",
+        "ja": "配信、予定、アーカイブ、動画、切り抜きを閲覧。YouTube の埋め込み再生と直リンクの標準再生に対応。"
+      },
+      "icon": {
+        "symbol": "play.tv.fill",
+        "color": "#2FBFE6"
+      },
+      "author": {
+        "name": "Scripting User"
+      },
+      "version": "2.0.0",
+      "path": "scripts/vtuber-now",
+      "repo": "hamletroyophelia/VTuber-Scripting",
+      "ref": "main",
+      "sha256": "e8a9df77adfb7b03c2cbcfa60c9aa7b6bcf9fc22ebfccdecb6d90af06a6acc20",
+      "capabilities": [
+        "widget",
+        "notification",
+        "intent"
+      ],
+      "permissions": [],
+      "tags": [
+        "vtuber",
+        "live",
+        "widget",
+        "holodex",
+        "youtube"
+      ],
+      "license": "NOASSERTION",
+      "trust": "unverified",
+      "addedAt": "2026-12-21T17:09:02Z",
+      "updatedAt": "2026-12-24T11:19:18Z",
+      "repoStars": 0,
+      "repoPushedAt": "2026-12-24T11:19:18Z",
+      "sourceUrl": "https://github.com/hamletroyophelia/VTuber-Scripting/tree/main/scripts/vtuber-now",
+      "status": "unavailable",
       "originalSlug": "hamletroyophelia-vtuber-now"
     },
     {
