@@ -1,43 +1,29 @@
-import { useEffect, useMemo, useState } from "scripting";
+import { useEffect, useObservable, useState } from "scripting";
 
 const SEARCH_DEBOUNCE_MS = 180;
 
-type SearchTimer = {
-  id: ReturnType<typeof setTimeout> | null;
-};
-
-export function useDebouncedQuery(
-  value: string,
-  onChange: (value: string) => void,
-): { value: string; onChanged: (value: string) => void } {
-  const [draft, setDraft] = useState(value);
-  const timer = useMemo<SearchTimer>(() => ({ id: null }), []);
+// Let the native field handle keystrokes. Only a settled query reaches the list.
+export function useDebouncedQuery() {
+  const field = useObservable("");
+  const [query, setQuery] = useState("");
 
   useEffect(() => {
-    if (timer.id !== null) {
-      clearTimeout(timer.id);
-      timer.id = null;
-    }
-    setDraft(value);
-  }, [value, timer]);
-
-  useEffect(() => {
-    return () => {
-      if (timer.id !== null) {
-        clearTimeout(timer.id);
-        timer.id = null;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    function changed(value: string) {
+      clearTimeout(timer);
+      const next = value.trim();
+      if (!next) {
+        setQuery("");
+        return;
       }
+      timer = setTimeout(() => setQuery(next), SEARCH_DEBOUNCE_MS);
+    }
+    field.subscribe(changed);
+    return () => {
+      field.unsubscribe(changed);
+      clearTimeout(timer);
     };
-  }, [timer]);
+  }, [field]);
 
-  function onChanged(next: string) {
-    setDraft(next);
-    if (timer.id !== null) clearTimeout(timer.id);
-    timer.id = setTimeout(() => {
-      timer.id = null;
-      onChange(next);
-    }, SEARCH_DEBOUNCE_MS);
-  }
-
-  return { value: draft, onChanged };
+  return { field, query };
 }

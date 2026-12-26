@@ -7,7 +7,6 @@ import { loadSettings, saveSettings, type LanguagePreference } from "./settings"
 export function useLibrary() {
   const [settings, setSettings] = useState(loadSettings)
   const [showSettings, setShowSettings] = useState(false)
-  const [query, setQuery] = useState("")
   const [selectedEntry, setSelectedEntry] = useState<RegistryEntry | null>(null)
   const [registry, setRegistry] = useState<Registry | null>(null)
   const [busy, setBusy] = useState(true)
@@ -44,7 +43,6 @@ export function useLibrary() {
   return {
     registry, busy, loading: !registry && busy, error, onRefresh,
     lang: currentLanguage(), settings, showSettings, onSettingsChanged: setShowSettings, onLanguageChange,
-    query, onQueryChange: setQuery,
     selectedEntry, onOpen: setSelectedEntry, onCloseDetail: () => setSelectedEntry(null),
   }
 }

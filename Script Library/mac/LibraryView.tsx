@@ -33,8 +33,6 @@ import { useDebouncedQuery } from "../search";
 type MacLibraryViewProps = {
   registry: Registry | null;
   lang: Lang;
-  query: string;
-  onQueryChange: (query: string) => void;
   loading: boolean;
   error: string | null;
   busy: boolean;
@@ -98,8 +96,7 @@ function MacSectionHeading(props: { title: string; count?: number }) {
 
 function MacPage(props: {
   title: string;
-  query: string;
-  onQueryChange: (query: string) => void;
+  searchField: Observable<string>;
   selectedEntry: RegistryEntry | null;
   detailPath: DetailPath;
   lang: Lang;
@@ -115,7 +112,6 @@ function MacPage(props: {
   // Scripting JSX permits conditional children in this page body.
   children: any;
 }) {
-  const searchField = useDebouncedQuery(props.query, props.onQueryChange);
   return (
     <ZStack frame={{ maxWidth: "infinity", maxHeight: "infinity" }}>
       <Rectangle
@@ -140,8 +136,7 @@ function MacPage(props: {
           bars: ["navigationBar"],
         }}
         searchable={{
-          value: searchField.value,
-          onChanged: searchField.onChanged,
+          value: props.searchField,
           placement: "toolbar",
           prompt: t("searchPrompt"),
         }}
@@ -219,7 +214,8 @@ export function MacLibraryView(props: MacLibraryViewProps) {
     () => props.registry?.scripts || [],
     [props.registry],
   );
-  const catalog = useCatalog(scripts, props.query, props.lang);
+  const { field, query } = useDebouncedQuery();
+  const catalog = useCatalog(scripts, props.lang, query);
   const { filteredAll, filteredOfficial, filteredCommunity, officialCount, featured, highlights } = catalog;
 
   function openEntry(entry: RegistryEntry) {
@@ -231,8 +227,7 @@ export function MacLibraryView(props: MacLibraryViewProps) {
   return (
     <MacPage
       title={t("title")}
-      query={props.query}
-      onQueryChange={props.onQueryChange}
+      searchField={field}
       selectedEntry={props.selectedEntry}
       detailPath={libraryDetailPath}
       lang={props.lang}
@@ -284,7 +279,7 @@ export function MacLibraryView(props: MacLibraryViewProps) {
             <MacFeaturedScroller entries={featured} lang={props.lang} onOpen={openEntry} />
           </Section>
 
-          {!props.query.trim() && !catalog.options.filters.length ? highlights.map(group => group.entries.length ? (
+          {!query && !catalog.options.filters.length ? highlights.map(group => group.entries.length ? (
             <Section key={group.title} header={<MacSectionHeading title={t(group.title)} />}
               listRowSeparator="hidden" listRowBackground={<EmptyView />}>
               <MacRows entries={group.entries} order={group.order} lang={props.lang} onOpen={openEntry} />
