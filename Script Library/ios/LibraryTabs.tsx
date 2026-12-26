@@ -1,5 +1,5 @@
 import type { Order } from "../catalog";
-import { ActivityLine, CatalogControls, useCatalog, useRowWindow } from "../CatalogView";
+import { ActivityLine, CatalogControls, useCatalog, useRowWindow, useSearchResults } from "../CatalogView";
 import {
   Button,
   Device,
@@ -7,7 +7,6 @@ import {
   HStack,
   Image,
   LazyVStack,
-  List,
   NavigationStack,
   ProgressView,
   Rectangle,
@@ -18,9 +17,11 @@ import {
   Text,
   VStack,
   ZStack,
+  useEffect,
   useObservable,
   useState,
   type Color,
+  type VStackProps,
 } from "scripting";
 
 import {
@@ -47,8 +48,6 @@ import { useDebouncedQuery } from "../search";
 type IOSLibraryTabsProps = {
   registry: Registry;
   lang: Lang;
-  query: string;
-  onQueryChange: (query: string) => void;
   onOpen: (entry: RegistryEntry) => void;
   selectedEntry: RegistryEntry | null;
   onCloseDetail: () => void;
@@ -345,12 +344,13 @@ function ScriptRow(props: {
 }
 
 function ScriptRows(props: {
+  batch?: number;
   entries: RegistryEntry[];
   order: Order;
   lang: Lang;
   onOpen: (entry: RegistryEntry) => void;
 }) {
-  const { rows, more } = useRowWindow(props.entries);
+  const { rows, more } = useRowWindow(props.entries, props.batch);
   return (
     <LazyVStack spacing={10}>
       {rows.map(entry => (
@@ -367,10 +367,8 @@ type DetailPath = {
   setValue: (value: boolean) => void;
 };
 
-function Page(props: {
+type PageProps = {
   title: string;
-  query: string;
-  onQueryChange: (query: string) => void;
   selectedEntry: RegistryEntry | null;
   detailPath: DetailPath;
   lang: Lang;
@@ -380,11 +378,9 @@ function Page(props: {
   error: string | null;
   onRefresh: () => Promise<void>;
   onSettingsChanged: (value: boolean) => void;
-  showSearch?: boolean;
-  // Scripting JSX permits conditional children in this page body.
-  children: any;
-}) {
-  const searchField = useDebouncedQuery(props.query, props.onQueryChange);
+};
+
+function Page(props: PageProps & { searchField?: Observable<string>; children: VStackProps["children"] }) {
   return (
     <ZStack frame={{ maxWidth: "infinity", maxHeight: "infinity" }}>
       <Rectangle
@@ -395,89 +391,113 @@ function Page(props: {
         accessibilityHidden
       />
       <NavigationStack>
-      <List
-        listStyle="plain"
-        scrollContentBackground="hidden"
-        searchable={props.showSearch ? {
-          value: searchField.value,
-          onChanged: searchField.onChanged,
-          placement: "navigationBarDrawer",
-          prompt: t("searchPrompt"),
-        } : undefined}
-        navigationTitle={props.title}
-        navigationBarTitleDisplayMode="inline"
-        toolbarBackgroundVisibility={{
-          visibility: "hidden",
-          bars: ["navigationBar"],
-        }}
-        toolbar={props.detailPath.value ? undefined : {
-          topBarLeading: (
-            <Button
-              title=""
-              systemImage="xmark"
-              accessibilityLabel={t("close")}
-              action={props.onDismiss}
-            />
-          ),
-          topBarTrailing: (
-            <HStack spacing={8}>
+        <ScrollView
+          searchable={props.searchField ? {
+            value: props.searchField,
+            placement: supportsLiquidGlass ? "automatic" : "navigationBarDrawer",
+            prompt: t("searchPrompt"),
+          } : undefined}
+          navigationTitle={props.title}
+          navigationBarTitleDisplayMode="inline"
+          toolbarBackgroundVisibility={{
+            visibility: "hidden",
+            bars: ["navigationBar"],
+          }}
+          toolbar={props.detailPath.value ? undefined : {
+            topBarLeading: (
               <Button
                 title=""
-                systemImage="gearshape"
-                accessibilityLabel={t("settingsTitle")}
-                action={() => props.onSettingsChanged(true)}
+                systemImage="xmark"
+                accessibilityLabel={t("close")}
+                action={props.onDismiss}
               />
-              {props.busy ? (
-                <ProgressView />
-              ) : (
+            ),
+            topBarTrailing: (
+              <HStack spacing={8}>
                 <Button
                   title=""
-                  systemImage="arrow.clockwise"
-                  accessibilityLabel={t("refresh")}
-                  action={() => {
-                    void props.onRefresh();
-                  }}
+                  systemImage="gearshape"
+                  accessibilityLabel={t("settingsTitle")}
+                  action={() => props.onSettingsChanged(true)}
                 />
-              )}
-            </HStack>
-          ),
-        }}
-        navigationDestination={{
-          content: props.selectedEntry ? (
-            <ScriptDetail
-              entry={props.selectedEntry}
-              lang={props.lang}
-              onClose={props.onCloseDetail}
-            />
-          ) : (
-            <EmptyView />
-          ),
-          isPresented: props.detailPath.value,
-          onChanged: (value: boolean) => {
-            props.detailPath.setValue(value);
-            if (!value) props.onCloseDetail();
-          },
-        }}
-      >
-        <LazyVStack
-          alignment="leading"
-          spacing={16}
-          padding={{ horizontal: 20, top: 16, bottom: 26 }}
-          frame={{ maxWidth: "infinity", alignment: "leading" }}
-          listRowInsets={{ top: 0, bottom: 0, leading: 0, trailing: 0 }}
-          listRowSeparator="hidden"
-          listRowBackground={<Rectangle fill="clear" />}
+                {props.busy ? (
+                  <ProgressView />
+                ) : (
+                  <Button
+                    title=""
+                    systemImage="arrow.clockwise"
+                    accessibilityLabel={t("refresh")}
+                    action={() => {
+                      void props.onRefresh();
+                    }}
+                  />
+                )}
+              </HStack>
+            ),
+          }}
+          navigationDestination={{
+            content: props.selectedEntry ? (
+              <ScriptDetail
+                entry={props.selectedEntry}
+                lang={props.lang}
+                onClose={props.onCloseDetail}
+              />
+            ) : (
+              <EmptyView />
+            ),
+            isPresented: props.detailPath.value,
+            onChanged: (value: boolean) => {
+              props.detailPath.setValue(value);
+              if (!value) props.onCloseDetail();
+            },
+          }}
         >
-          {props.error ? (
-            <Text font="footnote" foregroundStyle="systemOrange">
-              {t("loadFailedTitle") + " · " + t("loadFailedHint")}
-            </Text>
-          ) : null}
-          {props.children}
-        </LazyVStack>
-      </List>
+          <VStack
+            alignment="leading"
+            spacing={16}
+            padding={{ horizontal: 20, top: 16, bottom: 26 }}
+            frame={{ maxWidth: "infinity", alignment: "leading" }}
+          >
+            {props.error ? (
+              <Text font="footnote" foregroundStyle="systemOrange">
+                {t("loadFailedTitle") + " · " + t("loadFailedHint")}
+              </Text>
+            ) : null}
+            <>{props.children}</>
+          </VStack>
+        </ScrollView>
       </NavigationStack>
     </ZStack>
+  );
+}
+
+// Keep typing and clearing local to this tab. Other tabs retain their rows and scroll positions.
+function SearchPage({ catalog, onOpen, ...page }: PageProps & {
+  catalog: ReturnType<typeof useCatalog>;
+  onOpen: (entry: RegistryEntry) => void;
+}) {
+  const { field, query } = useDebouncedQuery();
+  const results = useSearchResults(catalog.filteredAll, page.lang, query);
+  const [browse, setBrowse] = useState(false);
+  // Clearing a later search must not restore a fully expanded browse list.
+  useEffect(() => {
+    if (query && browse) setBrowse(false);
+  }, [query, browse]);
+  const showResults = !!query || browse || catalog.options.filters.length > 0;
+  return (
+    <Page {...page} searchField={field}>
+      <Text font="title2" fontWeight="bold">{t("searchPrompt")}</Text>
+      <Text foregroundStyle="secondaryLabel">{t("searchScopeHint")}</Text>
+      <CatalogControls catalog={catalog} count={results.length} />
+      {!showResults ? (
+        <Button title={t("browseAll")} action={() => setBrowse(true)} />
+      ) : results.length ? (
+        <ScriptRows entries={results} order={catalog.options.order} lang={page.lang}
+          batch={10} onOpen={onOpen} />
+      ) : (
+        <Text foregroundStyle="secondaryLabel">{t("noResults")}</Text>
+      )}
+    </Page>
   );
 }
 
@@ -489,8 +509,8 @@ export function IOSLibraryTabs(props: IOSLibraryTabsProps) {
   const searchDetailPath = useObservable<boolean>(false);
   const [detailTab, setDetailTab] = useState<number | null>(null);
   const scripts = props.registry.scripts;
-  const catalog = useCatalog(scripts, props.query, props.lang);
-  const { filteredAll, filteredOfficial, filteredCommunity, officialCount, featured, highlights } = catalog;
+  const catalog = useCatalog(scripts, props.lang);
+  const { filteredOfficial, filteredCommunity, officialCount, featured, highlights } = catalog;
 
   function closeOtherDetailPaths(tabIndex: number) {
     if (tabIndex !== 0) todayDetailPath.setValue(false);
@@ -525,13 +545,13 @@ export function IOSLibraryTabs(props: IOSLibraryTabsProps) {
       sheet={{
         isPresented: props.showSettings,
         onChanged: props.onSettingsChanged,
-        content: (
+        content: props.showSettings ? (
           <SettingsSheet
             settings={props.settings}
             onLanguageChange={props.onLanguageChange}
             onClose={() => props.onSettingsChanged(false)}
           />
-        ),
+        ) : <EmptyView />,
       }}
     >
       <TabView
@@ -544,8 +564,6 @@ export function IOSLibraryTabs(props: IOSLibraryTabsProps) {
       <Tab title={t("todayTab")} systemImage="sparkles" value={0}>
         <Page
           title={t("title")}
-          query={props.query}
-          onQueryChange={props.onQueryChange}
           selectedEntry={detailTab === 0 ? props.selectedEntry : null}
           detailPath={todayDetailPath}
           lang={props.lang}
@@ -555,7 +573,6 @@ export function IOSLibraryTabs(props: IOSLibraryTabsProps) {
           error={props.error}
           onRefresh={props.onRefresh}
           onSettingsChanged={props.onSettingsChanged}
-          showSearch={false}
         >
           <Text font="largeTitle" fontWeight="bold" lineLimit={2}>
             {t("heroHeadline")}
@@ -607,9 +624,6 @@ export function IOSLibraryTabs(props: IOSLibraryTabsProps) {
             axes="horizontal"
             scrollIndicator="hidden"
             scrollTargetBehavior="viewAligned"
-            listRowInsets={{ top: 0, bottom: 0, leading: 0, trailing: 0 }}
-            listRowSeparator="hidden"
-            listRowBackground={<EmptyView />}
             frame={{ maxWidth: "infinity", alignment: "leading" }}
             contentMargins={{
               edges: "horizontal",
@@ -642,8 +656,6 @@ export function IOSLibraryTabs(props: IOSLibraryTabsProps) {
       <Tab title={t("officialTab")} systemImage="checkmark.seal.fill" value={1}>
         <Page
           title={t("sectionOfficial")}
-          query={props.query}
-          onQueryChange={props.onQueryChange}
           selectedEntry={detailTab === 1 ? props.selectedEntry : null}
           detailPath={officialDetailPath}
           lang={props.lang}
@@ -653,7 +665,6 @@ export function IOSLibraryTabs(props: IOSLibraryTabsProps) {
           error={props.error}
           onRefresh={props.onRefresh}
           onSettingsChanged={props.onSettingsChanged}
-          showSearch={false}
         >
           <SummaryCard
             title={t("sectionOfficial")}
@@ -674,8 +685,6 @@ export function IOSLibraryTabs(props: IOSLibraryTabsProps) {
       <Tab title={t("communityTab")} systemImage="person.2.fill" value={2}>
         <Page
           title={t("sectionUnverified")}
-          query={props.query}
-          onQueryChange={props.onQueryChange}
           selectedEntry={detailTab === 2 ? props.selectedEntry : null}
           detailPath={communityDetailPath}
           lang={props.lang}
@@ -685,7 +694,6 @@ export function IOSLibraryTabs(props: IOSLibraryTabsProps) {
           error={props.error}
           onRefresh={props.onRefresh}
           onSettingsChanged={props.onSettingsChanged}
-          showSearch={false}
         >
           <SummaryCard
             title={t("sectionUnverified")}
@@ -704,10 +712,8 @@ export function IOSLibraryTabs(props: IOSLibraryTabsProps) {
         </Page>
       </Tab>
       <Tab title="" systemImage="magnifyingglass" value={3} role="search">
-        <Page
+        <SearchPage
           title={t("title")}
-          query={props.query}
-          onQueryChange={props.onQueryChange}
           selectedEntry={detailTab === 3 ? props.selectedEntry : null}
           detailPath={searchDetailPath}
           lang={props.lang}
@@ -717,20 +723,9 @@ export function IOSLibraryTabs(props: IOSLibraryTabsProps) {
           error={props.error}
           onRefresh={props.onRefresh}
           onSettingsChanged={props.onSettingsChanged}
-          showSearch
-        >
-          <Text font="title2" fontWeight="bold">
-            {t("searchPrompt")}
-          </Text>
-          <Text foregroundStyle="secondaryLabel">{t("searchScopeHint")}</Text>
-          <CatalogControls catalog={catalog} count={filteredAll.length} />
-          {filteredAll.length > 0 ? (
-            <ScriptRows entries={filteredAll} order={catalog.options.order} lang={props.lang}
-              onOpen={entry => openEntry(entry, 3)} />
-          ) : (
-            <Text foregroundStyle="secondaryLabel">{t("noResults")}</Text>
-          )}
-        </Page>
+          catalog={catalog}
+          onOpen={entry => openEntry(entry, 3)}
+        />
       </Tab>
       </TabView>
     </ZStack>

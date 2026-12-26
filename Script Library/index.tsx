@@ -1,11 +1,10 @@
 import {
   Button,
-  EmptyView,
-  List,
   Navigation,
   NavigationStack,
   ProgressView,
   Script,
+  ScrollView,
   Text,
   VStack,
 } from "scripting";
@@ -23,13 +22,13 @@ function IOSLoadingView(props: {
   onRefresh: () => Promise<void>;
 }) {
   return (
-    <NavigationStack>
-      <List
+    <NavigationStack presentationBackground={PAGE_BACKGROUND}>
+      <ScrollView
         navigationTitle={t("title")}
         navigationBarTitleDisplayMode="inline"
-        listStyle="plain"
-        scrollContentBackground="hidden"
+        navigationContainerBackground={PAGE_BACKGROUND}
         background={PAGE_BACKGROUND}
+        toolbarBackgroundVisibility={{ visibility: "hidden", bars: ["navigationBar"] }}
         toolbar={{
           topBarTrailing: props.loading ? (
             <ProgressView />
@@ -50,9 +49,6 @@ function IOSLoadingView(props: {
           spacing={10}
           padding={{ horizontal: 20, vertical: 56 }}
           frame={{ maxWidth: "infinity", alignment: "center" }}
-          listRowInsets={{ top: 0, bottom: 0, leading: 0, trailing: 0 }}
-          listRowSeparator="hidden"
-          listRowBackground={<EmptyView />}
         >
           {props.loading ? <ProgressView /> : null}
           <Text font="headline">
@@ -64,7 +60,7 @@ function IOSLoadingView(props: {
             </Text>
           ) : null}
         </VStack>
-      </List>
+      </ScrollView>
     </NavigationStack>
   );
 }

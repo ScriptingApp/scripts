@@ -45,8 +45,7 @@ function searchable(entry: RegistryEntry, lang: Lang) {
 }
 
 // Bound the JavaScript view tree too, before SwiftUI lays out the lazy stack/grid.
-export function useRowWindow(entries: RegistryEntry[]) {
-  const batch = 24
+export function useRowWindow(entries: RegistryEntry[], batch = 24) {
   const [page, setPage] = useState<{ entries: RegistryEntry[]; count: number } | null>(null)
   const count = page?.entries === entries ? page.count : batch
   const rows = useMemo(() => entries.slice(0, count), [entries, count])
@@ -57,7 +56,13 @@ export function useRowWindow(entries: RegistryEntry[]) {
   return { rows, more: count < entries.length ? advance : undefined }
 }
 
-export function useCatalog(entries: RegistryEntry[], query: string, lang: Lang) {
+export function useSearchResults(entries: RegistryEntry[], lang: Lang, query: string) {
+  const needle = query.trim().toLocaleLowerCase()
+  return useMemo(() => needle
+    ? entries.filter(entry => searchable(entry, lang).includes(needle)) : entries, [entries, lang, needle])
+}
+
+export function useCatalog(entries: RegistryEntry[], lang: Lang, query = "") {
   const [options, setOptions] = useState<Options>(() => {
     const pref = saved<Options>("catalog")
     return {
@@ -70,9 +75,7 @@ export function useCatalog(entries: RegistryEntry[], query: string, lang: Lang) 
   const visits = options.filters.includes("unread") ? seen : undefined
   const selected = useMemo(() => select(entries, options, visits), [entries, options, visits])
   const unread = useMemo(() => entries.filter(e => changedSinceVisit(e, seen)), [entries, seen])
-  const needle = query.trim().toLocaleLowerCase()
-  const filteredAll = useMemo(() => needle
-    ? selected.filter(entry => searchable(entry, lang).includes(needle)) : selected, [selected, lang, needle])
+  const filteredAll = useSearchResults(selected, lang, query)
   const filteredOfficial = useMemo(() => filteredAll.filter(e => e.trust === "official"), [filteredAll])
   const filteredCommunity = useMemo(() => filteredAll.filter(e => e.trust !== "official"), [filteredAll])
   const officialCount = useMemo(() => entries.filter(e => e.trust === "official").length, [entries])
