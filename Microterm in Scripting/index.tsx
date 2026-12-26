@@ -59,6 +59,7 @@ let stealthHost: any = null
 let stealthPresented = false
 let stealthParked = false
 let objcRuntimeState: boolean | null = null
+let uikitMod: any = null
 
 // UIKit objects warmed in the instance's initial run; reused later to park the WebView.
 let stealthPre: { win: any; host: any; used: boolean } | null = null
@@ -127,6 +128,7 @@ async function warmStealthHost(): Promise<void> {
   let step = "import"
   try {
     const UI: any = await import("UIKit")
+    uikitMod = UI
     dbg("warm: uikit imported")
     step = "objc"
     if (!(await ensureObjcRuntime())) { dbg("warm: no objcRuntime"); return }
@@ -146,7 +148,7 @@ async function warmStealthHost(): Promise<void> {
     step = "view"
     const hv: any = host.view
     if (hv) {
-      try { hv.frame = { x: -2000, y: -2000, width: 1, height: 1 } } catch (_) {}
+      try { hv.frame = { x: -3000, y: -3000, width: 120, height: 120 } } catch (_) {}
       step = "addSubview"
       try { win.addSubview(hv) } catch (_) {}
     }
@@ -189,7 +191,7 @@ async function tryUIKitStealth(controller: WebViewController): Promise<boolean> 
     const host = new UI.UIHostingController(el)
     const hv: any = (host as any).view
     if (hv) {
-      try { hv.frame = { x: -2000, y: -2000, width: 1, height: 1 } } catch (_) {}
+      try { hv.frame = { x: -3000, y: -3000, width: 120, height: 120 } } catch (_) {}
     }
     if (hv) win.addSubview(hv)
     try { win.userInteractionEnabled = false } catch (_) {}
@@ -226,6 +228,82 @@ function releaseStealth(): void {
     pre.used = false
     try { pre.host.rootView = <Text> </Text> } catch (e) { dbg("park reset err: " + String(e)) }
   }
+}
+
+// ---------------------------------------------------------------------------
+// Audio gate watchdog
+// Page audio is what keeps the WebContent process "audible" (foreground process
+// assertion) in background, but WebKit turns audible pages into a non-mixable
+// Playback AVAudioSession which interrupts other apps' audio. So the page's silent
+// keep-alive clip only plays while no other app is playing audio
+// (`AVAudioSession.isOtherAudioPlaying`); otherwise the VM runs throttled in
+// background but we never cut off the user's music.
+// ---------------------------------------------------------------------------
+
+let audioGateTimer: any = null
+let audioGateRunning = false
+let audioGateLast: boolean | null = null
+
+function otherAudioPlaying(): boolean | null {
+  try {
+    const UI = uikitMod
+    if (!UI) return null
+    const sess = UI.getClass("AVAudioSession").send("sharedInstance")
+    return Boolean(sess.send("isOtherAudioPlaying"))
+  } catch (_) {
+    return null
+  }
+}
+
+async function audioGateTick(s: MicrotermSession): Promise<void> {
+  if (!audioGateRunning) return
+  const wv = s.wv
+  if (!wv) return
+  if (audioGateLast === true) {
+    // Gate is ON: `isOtherAudioPlaying` is polluted while our own page audio plays, so
+    // watch the audio element instead. If it was paused (another app started playing
+    // and interrupted us), turn the gate off and re-evaluate on the next ticks.
+    let playing = false
+    try {
+      playing = Boolean(await wv.evaluateJavaScript("return (window.__mtAudio && !window.__mtAudio.paused && !window.__mtAudio.ended) ? 1 : 0"))
+    } catch (_) {
+      return
+    }
+    if (playing) return
+    try { await wv.evaluateJavaScript("window.__mtAudioSetAllowed && window.__mtAudioSetAllowed(false); return 1") } catch (_) {}
+    audioGateLast = false
+    dbg("audio gate: off (page audio stopped)")
+    return
+  }
+  // Gate is OFF: our page audio is silent, so the native flag is reliable.
+  const other = otherAudioPlaying()
+  if (other === null) return
+  if (other) {
+    if (audioGateLast !== false) dbg("audio gate: off other=true")
+    audioGateLast = false
+    return
+  }
+  try {
+    await wv.evaluateJavaScript("window.__mtAudioSetAllowed && window.__mtAudioSetAllowed(true); return 1")
+    audioGateLast = true
+    dbg("audio gate: on other=false")
+  } catch (_) {
+    audioGateLast = null
+  }
+}
+
+function startAudioGate(s: MicrotermSession): void {
+  if (audioGateTimer) return
+  audioGateRunning = true
+  audioGateLast = null
+  audioGateTimer = setInterval(() => { void audioGateTick(s) }, 2000)
+  void audioGateTick(s)
+}
+
+function stopAudioGate(): void {
+  audioGateRunning = false
+  if (audioGateTimer) { clearInterval(audioGateTimer); audioGateTimer = null }
+  audioGateLast = null
 }
 
 // ---------------------------------------------------------------------------
@@ -493,6 +571,7 @@ async function main() {
     parkDisabled = true
     allowPark = false
     try { releaseStealth() } catch (_) {}
+    try { stopAudioGate() } catch (_) {}
     try { dismissUI?.() } catch (_) {}
     try { await disableBackgroundKeeper() } catch (_) {}
     try { await session?.shutdown() } catch (_) {}
@@ -505,7 +584,7 @@ async function main() {
     if (!session) throw new Error("Microterm session not initialized")
     switch (cmd) {
       case "status": {
-        const st: Record<string, any> = { ...session.status(), presented: uiPresented }
+        const st: Record<string, any> = { ...session.status(), presented: uiPresented, parked: stealthParked }
         if (lastError) st.error = lastError
         try { if (typeof BackgroundKeeper !== "undefined") st.background = await BackgroundKeeper.getState() } catch (_) {}
         return st
@@ -565,12 +644,33 @@ async function main() {
       case "show": {
         releaseStealth()
         await session.start({ installDaemon: true })
-        if (!uiPresented && session.wv) void openFullscreenUI(session.wv)
+        startAudioGate(session)
+        if (!uiPresented && session.wv) {
+          const wv = session.wv
+          void openFullscreenUI(wv)
+          // Safety net: presenting JSX from a service callback may fail silently
+          // (hosting context restriction). If the UI did not come up, re-park the
+          // WebView so the audio keep-alive / VM are not left throttled.
+          setTimeout(async () => {
+            if (!uiPresented && session && session.wv === wv && !stealthPresented) {
+              const ok = await tryUIKitStealth(wv)
+              if (ok) stealthParked = true
+              dbg("show fell back to park: " + String(ok))
+            }
+          }, 2000)
+        }
         return { presented: true }
       }
       case "hide": {
         try { releaseStealth() } catch (_) {}
         try { dismissUI?.() } catch (_) {}
+        // Re-park offscreen right away: the page must stay "visible" to WebKit so the
+        // silent audio keep-alive (audible foreground assertion) keeps running.
+        if (session.wv) {
+          const ok = await tryUIKitStealth(session.wv)
+          if (ok) stealthParked = true
+          dbg("hide re-park: " + String(ok))
+        }
         return { presented: false }
       }
       case "stop": {
@@ -661,6 +761,16 @@ async function main() {
         const allowResume = params.allowResume !== undefined ? Boolean(params.allowResume) : true
         await s.start({ installDaemon: true, progressPage: false, allowResume })
         dbg("headless started")
+        // Keep the WebView parked in the offscreen (WebKit-visible) 1x1 window for the
+        // rest of the service lifetime: the in-page silent audio keep-alive needs a
+        // visible page to start, and WebKit then holds a foreground assertion for the
+        // WebContent process ("audible" activity) even while the app is backgrounded.
+        if (s.wv) {
+          const parked = await tryUIKitStealth(s.wv)
+          if (parked) stealthParked = true
+          dbg("headless park: " + String(parked))
+          startAudioGate(s)
+        }
         await s.waitBooted(180000)
         dbg("headless booted=" + s.booted)
         // Daemon liveness is verified lazily by exec()/file helpers.
@@ -806,6 +916,7 @@ async function main() {
             void openFullscreenUI(wv)
           },
         })
+        startAudioGate(s)
         void (async () => {
           const ok = await s.waitBooted(180000)
           configUi?.setVm(ok ? t("vmReady") : t("vmBootTimeout"))
@@ -818,6 +929,7 @@ async function main() {
         parkDisabled = true
         allowPark = false
         try { releaseStealth() } catch (_) {}
+        try { stopAudioGate() } catch (_) {}
         try { dismissUI?.() } catch (_) {}
         try { await disableBackgroundKeeper() } catch (_) {}
         try { await s.shutdown() } catch (_) {}
@@ -843,6 +955,7 @@ async function main() {
           await s.start({ installDaemon: true })
           configUi?.setVm(describeVm())
         }
+        startAudioGate(s)
         dbg("workspace pull start")
         const r = await pullWorkspaceToMirror(s)
         dbg("workspace pull files=" + r.files + " skipped=" + r.skipped)
@@ -1007,6 +1120,7 @@ async function main() {
     if (!keepAlive) {
       try { dismissUI?.() } catch (_) {}
       try { releaseStealth() } catch (_) {}
+      try { stopAudioGate() } catch (_) {}
       try { await disableBackgroundKeeper() } catch (_) {}
       try { await session.shutdown() } catch (_) {}
       Script.exit(JSON.stringify(result))

@@ -6,6 +6,76 @@
 
 export const MICROTERM_PAGE_TITLE = "Microterm in Scripting"
 
+// Silent audio keep-alive for the page ("audible" foreground assertion for WebContent).
+//
+// * Why a short (< 0.95 s) silent WAV clip: WebKit only publishes the iOS Now Playing
+//   card if `MediaElementSession::canShowControlsManager(NowPlaying)` is true; for audio
+//   it returns false when the clip is shorter than 0.95 s and the app has not yet been
+//   registered as a Now Playing application. So a short looping clip stays "audible"
+//   without ever creating a Now Playing session.
+// * Why gated by the host (`__mtAudioSetAllowed`): WebKit sets AVAudioSession to
+//   AVAudioSessionCategoryPlayback with options = 0 (not mixable) whenever a page becomes
+//   audible, which interrupts other apps' audio. The host watches
+//   `AVAudioSession.isOtherAudioPlaying` and only enables this keep-alive when no other
+//   audio is playing, so we never cut off the user's music.
+export const WEBUI_AUDIO_SCRIPT = [
+  "(function () {",
+  "  if (window.__mtAudioKeepAlive) return;",
+  "  window.__mtAudioKeepAlive = true;",
+  '  window.__mtAudioState = "init";',
+  "  window.__mtAudioAllowed = false;",
+  "  function wavBlob(seconds) {",
+  "    var sr = 8000, n = Math.floor(sr * seconds);",
+  "    var buf = new ArrayBuffer(44 + n), dv = new DataView(buf);",
+  "    function str(o, s) { for (var i = 0; i < s.length; i++) dv.setUint8(o + i, s.charCodeAt(i)); }",
+  '    str(0, "RIFF"); dv.setUint32(4, 36 + n, true); str(8, "WAVE"); str(12, "fmt ");',
+  "    dv.setUint32(16, 16, true); dv.setUint16(20, 1, true); dv.setUint16(22, 1, true);",
+  "    dv.setUint32(24, sr, true); dv.setUint32(28, sr, true); dv.setUint16(32, 1, true); dv.setUint16(34, 8, true);",
+  '    str(36, "data"); dv.setUint32(40, n, true);',
+  "    new Uint8Array(buf, 44, n).fill(128);",
+  '    return new Blob([buf], { type: "audio/wav" });',
+  "  }",
+  "  function start() {",
+  "    try {",
+  "      if (!window.__mtAudioAllowed) return;",
+  "      var a = window.__mtAudio;",
+  "      if (!a) {",
+  "        a = new Audio();",
+  "        a.src = URL.createObjectURL(wavBlob(0.85));",
+  "        a.loop = true;",
+  "        a.volume = 1;",
+  '        a.preload = "auto";',
+  '        a.setAttribute("playsinline", "");',
+  '        a.addEventListener("playing", function () { window.__mtAudioState = "playing"; });',
+  '        a.addEventListener("pause", function () { window.__mtAudioState = "paused"; window.__mtAudioAllowed = false; });',
+  '        a.addEventListener("error", function () { window.__mtAudioState = "error:" + (a.error && a.error.code); });',
+  "        window.__mtAudio = a;",
+  "      }",
+  "      if (a.paused || a.ended) {",
+  "        var p = a.play();",
+  '        if (p && p.catch) p.catch(function (e) { window.__mtAudioState = "rej:" + e; });',
+  "      }",
+  "    } catch (e) {",
+  '      window.__mtAudioState = "throw:" + e;',
+  "    }",
+  "  }",
+  "  function stop() {",
+  "    try {",
+  "      var a = window.__mtAudio;",
+  "      if (a && !a.paused) { a.pause(); window.__mtAudioState = \"off\"; }",
+  "    } catch (e) {}",
+  "  }",
+  "  window.__mtAudioSetAllowed = function (v) {",
+  "    window.__mtAudioAllowed = !!v;",
+  "    if (v) start(); else stop();",
+  "  };",
+  "  window.__mtAudioStart = start;",
+  "  setInterval(start, 3000);",
+  '  document.addEventListener("visibilitychange", function () { if (!document.hidden) start(); });',
+  '  window.addEventListener("pageshow", start);',
+  "})();",
+].join("\n")
+
 export const WEBUI_SCRIPT = [
   "(function () {",
   "  if (window.__mtScriptingUi) return;",
