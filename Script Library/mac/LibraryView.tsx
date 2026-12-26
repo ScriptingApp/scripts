@@ -1,3 +1,5 @@
+import type { Order } from "../catalog";
+import { CatalogControls, useCatalog, useRowWindow } from "../CatalogView";
 import {
   Button,
   EmptyView,
@@ -14,8 +16,6 @@ import {
 
 import { ScriptDetail, SettingsSheet } from "../components";
 import {
-  displayName,
-  displaySummary,
   type Registry,
   type RegistryEntry,
 } from "../registry";
@@ -30,7 +30,7 @@ import {
 } from "./Cards";
 import { useDebouncedQuery } from "../search";
 
-export type MacLibraryViewProps = {
+type MacLibraryViewProps = {
   registry: Registry | null;
   lang: Lang;
   query: string;
@@ -42,7 +42,7 @@ export type MacLibraryViewProps = {
   onDismiss: () => void;
   onOpen: (entry: RegistryEntry) => void;
   selectedEntry: RegistryEntry | null;
-  onDetailChanged: (value: boolean) => void;
+  onCloseDetail: () => void;
   settings: AppSettings;
   showSettings: boolean;
   onSettingsChanged: (value: boolean) => void;
@@ -55,37 +55,29 @@ type DetailPath = {
   setValue: (value: boolean) => void;
 };
 
-function matchesQuery(entry: RegistryEntry, lang: Lang, needle: string) {
-  if (!needle) return true;
-  return [
-    displayName(entry, lang),
-    displaySummary(entry, lang),
-    entry.slug,
-    entry.repo,
-    entry.author?.name,
-    entry.author?.github,
-    ...(entry.capabilities || []),
-    ...(entry.permissions || []),
-  ]
-    .filter(Boolean)
-    .join(" ")
-    .toLocaleLowerCase()
-    .includes(needle);
-}
-
-function dailyFeaturedEntries(entries: RegistryEntry[], count: number) {
-  const day = Math.floor(Date.now() / 86_400_000);
-  return entries
-    .map(function (entry, index) {
-      let score = day + index * 17;
-      for (let i = 0; i < entry.slug.length; i++) {
-        score = (score * 31 + entry.slug.charCodeAt(i)) % 1_000_003;
-      }
-      return { entry, score };
-    })
-    .sort((left, right) => right.score - left.score)
-    .slice(0, count)
-    .map((item) => item.entry);
+function MacRows(props: {
+  entries: RegistryEntry[];
+  order: Order;
+  lang: Lang;
+  onOpen: (entry: RegistryEntry) => void;
+}) {
+  const { rows, more } = useRowWindow(props.entries);
+  return (
+    <LazyVGrid
+      columns={[{ size: { type: "adaptive", min: 270 } }]}
+      spacing={12}
+      padding={{ top: 12 }}
+      listRowInsets={{ top: 0, bottom: 0, leading: 0, trailing: 0 }}
+      listRowSeparator="hidden"
+      listRowBackground={<EmptyView />}
+    >
+      {rows.map(entry => (
+        <MacScriptRow key={entry.id || entry.slug} entry={entry} order={props.order}
+          lang={props.lang} onOpen={props.onOpen} />
+      ))}
+      {more ? <Button key={"next-" + rows.length} title={t("showMore")} onAppear={more} action={more} /> : null}
+    </LazyVGrid>
+  );
 }
 
 function MacSectionHeading(props: { title: string; count?: number }) {
@@ -112,7 +104,7 @@ function MacPage(props: {
   detailPath: DetailPath;
   lang: Lang;
   onDismiss: () => void;
-  onDetailChanged: (value: boolean) => void;
+  onCloseDetail: () => void;
   busy: boolean;
   onRefresh: () => Promise<void>;
   onSettingsChanged: (value: boolean) => void;
@@ -198,7 +190,7 @@ function MacPage(props: {
             isPresented: props.detailPath.value,
             onChanged: (value: boolean) => {
               props.detailPath.setValue(value);
-              if (!value) props.onDetailChanged(false);
+              if (!value) props.onCloseDetail();
             },
             content: props.selectedEntry ? (
               <ScriptDetail
@@ -206,7 +198,7 @@ function MacPage(props: {
                 lang={props.lang}
                 onClose={() => {
                   props.detailPath.setValue(false);
-                  props.onDetailChanged(false);
+                  props.onCloseDetail();
                 }}
               />
             ) : (
@@ -227,33 +219,11 @@ export function MacLibraryView(props: MacLibraryViewProps) {
     () => props.registry?.scripts || [],
     [props.registry],
   );
-  const official = useMemo(
-    () => scripts.filter((entry) => entry.trust === "official"),
-    [scripts],
-  );
-  const community = useMemo(
-    () => scripts.filter((entry) => entry.trust !== "official"),
-    [scripts],
-  );
-  const normalizedQuery = useMemo(
-    () => props.query.trim().toLocaleLowerCase(),
-    [props.query],
-  );
-  const filteredOfficial = useMemo(
-    () => official.filter((entry) => matchesQuery(entry, props.lang, normalizedQuery)),
-    [official, props.lang, normalizedQuery],
-  );
-  const filteredCommunity = useMemo(
-    () => community.filter((entry) => matchesQuery(entry, props.lang, normalizedQuery)),
-    [community, props.lang, normalizedQuery],
-  );
-  const featuredDay = Math.floor(Date.now() / 86_400_000);
-  const featured = useMemo(
-    () => dailyFeaturedEntries(scripts, 5),
-    [scripts, featuredDay],
-  );
+  const catalog = useCatalog(scripts, props.query, props.lang);
+  const { filteredAll, filteredOfficial, filteredCommunity, officialCount, featured, highlights } = catalog;
 
   function openEntry(entry: RegistryEntry) {
+    catalog.visit(entry);
     props.onOpen(entry);
     libraryDetailPath.setValue(true);
   }
@@ -267,7 +237,7 @@ export function MacLibraryView(props: MacLibraryViewProps) {
       detailPath={libraryDetailPath}
       lang={props.lang}
       onDismiss={props.onDismiss}
-      onDetailChanged={props.onDetailChanged}
+      onCloseDetail={props.onCloseDetail}
       busy={props.busy}
       onRefresh={props.onRefresh}
       onSettingsChanged={props.onSettingsChanged}
@@ -293,118 +263,98 @@ export function MacLibraryView(props: MacLibraryViewProps) {
             listRowSeparator="hidden"
             listRowBackground={<EmptyView />}
           >
-            {props.error}
+            {t("loadFailedTitle") + " · " + props.error}
           </Text>
         </Section>
       ) : null}
 
-      <MacOverviewCard
-        total={scripts.length}
-        official={official.length}
-        community={community.length}
-      />
-
-      <Section
-        header={<MacSectionHeading title={t("featuredSection")} />}
-        listRowSeparator="hidden"
-        listRowBackground={<EmptyView />}
-      >
-        <MacFeaturedScroller entries={featured} lang={props.lang} onOpen={openEntry} />
-      </Section>
-
-      <Section
-        header={
-          <MacSectionHeading
-            title={t("sectionOfficial")}
-            count={filteredOfficial.length}
+      {props.registry ? (
+        <>
+          <MacOverviewCard
+            total={scripts.length}
+            official={officialCount}
+            community={scripts.length - officialCount}
           />
-        }
-        listRowSeparator="hidden"
-        listRowBackground={<EmptyView />}
-      >
-        <MacSummaryCard
-          title={t("sectionOfficial")}
-          subtitle={t("officialFooter")}
-          count={official.length}
-          symbol="checkmark.seal.fill"
-          tint="systemBlue"
-        />
-        {filteredOfficial.length > 0 ? (
-          <LazyVGrid
-            columns={[{ size: { type: "flexible" } }, { size: { type: "flexible" } }]}
-            spacing={12}
-            padding={{ top: 12 }}
-            listRowInsets={{ top: 0, bottom: 0, leading: 0, trailing: 0 }}
-            listRowSeparator="hidden"
-            listRowBackground={<EmptyView />}
-          >
-            {filteredOfficial.map((entry) => (
-              <MacScriptRow
-                key={entry.slug}
-                entry={entry}
-                lang={props.lang}
-                onOpen={openEntry}
-              />
-            ))}
-          </LazyVGrid>
-        ) : (
-          <Text
-            foregroundStyle="secondaryLabel"
-            listRowInsets={{ top: 0, bottom: 0, leading: 0, trailing: 0 }}
-            listRowSeparator="hidden"
-            listRowBackground={<EmptyView />}
-          >
-            {scripts.length > 0 ? t("noResults") : t("loading")}
-          </Text>
-        )}
-      </Section>
 
-      <Section
-        header={
-          <MacSectionHeading
-            title={t("sectionUnverified")}
-            count={filteredCommunity.length}
-          />
-        }
-        listRowSeparator="hidden"
-        listRowBackground={<EmptyView />}
-      >
-        <MacSummaryCard
-          title={t("sectionUnverified")}
-          subtitle={t("unverifiedFooter")}
-          count={community.length}
-          symbol="person.2.fill"
-          tint="systemOrange"
-        />
-        {filteredCommunity.length > 0 ? (
-          <LazyVGrid
-            columns={[{ size: { type: "flexible" } }, { size: { type: "flexible" } }]}
-            spacing={12}
-            padding={{ top: 12 }}
-            listRowInsets={{ top: 0, bottom: 0, leading: 0, trailing: 0 }}
+          <Section
+            header={<MacSectionHeading title={t("featuredSection")} />}
             listRowSeparator="hidden"
             listRowBackground={<EmptyView />}
           >
-            {filteredCommunity.map((entry) => (
-              <MacScriptRow
-                key={entry.slug}
-                entry={entry}
-                lang={props.lang}
-                onOpen={openEntry}
+            <MacFeaturedScroller entries={featured} lang={props.lang} onOpen={openEntry} />
+          </Section>
+
+          {!props.query.trim() && !catalog.options.filters.length ? highlights.map(group => group.entries.length ? (
+            <Section key={group.title} header={<MacSectionHeading title={t(group.title)} />}
+              listRowSeparator="hidden" listRowBackground={<EmptyView />}>
+              <MacRows entries={group.entries} order={group.order} lang={props.lang} onOpen={openEntry} />
+            </Section>
+          ) : null) : null}
+          <CatalogControls catalog={catalog} count={filteredAll.length} />
+
+          <Section
+            header={
+              <MacSectionHeading
+                title={t("sectionOfficial")}
+                count={filteredOfficial.length}
               />
-            ))}
-          </LazyVGrid>
-        ) : (
-          <Text
-            foregroundStyle="secondaryLabel"
-            listRowInsets={{ top: 0, bottom: 0, leading: 0, trailing: 0 }}
+            }
             listRowSeparator="hidden"
             listRowBackground={<EmptyView />}
           >
-            {scripts.length > 0 ? t("noResults") : t("loading")}
-          </Text>
-        )}
-      </Section>
+            <MacSummaryCard
+              title={t("sectionOfficial")}
+              subtitle={t("officialFooter")}
+              count={filteredOfficial.length}
+              symbol="checkmark.seal.fill"
+              tint="systemBlue"
+            />
+            {filteredOfficial.length > 0 ? (
+              <MacRows entries={filteredOfficial} order={catalog.options.order} lang={props.lang} onOpen={openEntry} />
+            ) : (
+              <Text
+                foregroundStyle="secondaryLabel"
+                listRowInsets={{ top: 0, bottom: 0, leading: 0, trailing: 0 }}
+                listRowSeparator="hidden"
+                listRowBackground={<EmptyView />}
+              >
+                {t("noResults")}
+              </Text>
+            )}
+          </Section>
+
+          <Section
+            header={
+              <MacSectionHeading
+                title={t("sectionUnverified")}
+                count={filteredCommunity.length}
+              />
+            }
+            listRowSeparator="hidden"
+            listRowBackground={<EmptyView />}
+          >
+            <MacSummaryCard
+              title={t("sectionUnverified")}
+              subtitle={t("unverifiedFooter")}
+              count={filteredCommunity.length}
+              symbol="person.2.fill"
+              tint="systemOrange"
+            />
+            {filteredCommunity.length > 0 ? (
+              <MacRows entries={filteredCommunity} order={catalog.options.order} lang={props.lang} onOpen={openEntry} />
+            ) : (
+              <Text
+                foregroundStyle="secondaryLabel"
+                listRowInsets={{ top: 0, bottom: 0, leading: 0, trailing: 0 }}
+                listRowSeparator="hidden"
+                listRowBackground={<EmptyView />}
+              >
+                {t("noResults")}
+              </Text>
+            )}
+          </Section>
+        </>
+      ) : null}
     </MacPage>
   );
 }

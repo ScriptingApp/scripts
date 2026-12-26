@@ -1,6 +1,6 @@
-import type { Lang } from "./i18n"
+import { currentLanguage, t, toTraditional, type Lang } from "./i18n"
 
-export type TagInfo = {
+type TagInfo = {
   label: string
   symbol: string
 }
@@ -60,7 +60,7 @@ const PERMISSIONS: Record<string, LabelEntry> = {
 function resolve(map: Record<string, LabelEntry>, id: string, lang: Lang, fallbackSymbol: string): TagInfo {
   const entry = map[id]
   if (!entry) return { label: id, symbol: fallbackSymbol }
-  return { label: lang === "zh" ? entry.zh : entry.en, symbol: entry.symbol }
+  return { label: lang === "en" ? entry.en : lang === "zh-Hant" ? toTraditional(entry.zh) : entry.zh, symbol: entry.symbol }
 }
 
 export function capabilityInfo(id: string, lang: Lang): TagInfo {
@@ -69,4 +69,19 @@ export function capabilityInfo(id: string, lang: Lang): TagInfo {
 
 export function permissionInfo(id: string, lang: Lang): TagInfo {
   return resolve(PERMISSIONS, id, lang, "lock.shield.fill")
+}
+
+export function accessSummary(entry: import("./registry").RegistryEntry): string {
+  const changes = entry.accessChanges
+  if (!changes) return ""
+  const lang = currentLanguage()
+  const lines: string[] = []
+  for (const side of ["Added", "Removed"] as const) {
+    const label = t(side === "Added" ? "addedAccess" : "removedAccess")
+    const permissions = changes[`permissions${side}`]?.map(id => permissionInfo(id, lang).label)
+    const capabilities = changes[`capabilities${side}`]?.map(id => capabilityInfo(id, lang).label)
+    if (permissions?.length) lines.push(label + " · " + t("permissions") + " · " + permissions.join(", "))
+    if (capabilities?.length) lines.push(label + " · " + t("capabilities") + " · " + capabilities.join(", "))
+  }
+  return lines.join("\n")
 }

@@ -84,7 +84,7 @@ function readReleases(repo: string, data: unknown): Release[] | null {
       if (!/^[^/?#\\]+\/[^/?#\\]+$/.test(path)) continue
       try {
         const [tag, filename] = path.split("/").map(decodeURIComponent)
-        if (/^\.{1,2}$/.test(tag) || filename !== name || /[/\\]/.test(name)) continue
+        if (/^\.{1,2}$/.test(tag) || /[/\\]/.test(tag) || filename !== name || /[/\\]/.test(name)) continue
       } catch {
         continue
       }
@@ -101,7 +101,7 @@ function scriptNames(entry: RegistryEntry): string[] {
   const folder = entry.path?.split("/").filter(Boolean).pop()
   return [
     ...new Set(
-      [folder, entry.slug, entry.name].filter(
+      [folder, entry.originalSlug || entry.slug, entry.name].filter(
         (name): name is string => !!name && name !== "." && name !== ".." && !/[/\\]/.test(name),
       ),
     ),
@@ -148,6 +148,19 @@ export function createInstallResolver(request: Request) {
   })
 
   async function findPackage(entry: RegistryEntry): Promise<string | null> {
+    if (entry.installMethod === "directory") return null
+    if (entry.downloadUrl || (entry.repo && entry.installMethod === "release")) {
+      const repo = repository(entry)
+      const url = entry.downloadUrl
+      if (!repo || typeof url !== "string") return null
+      const releases = readReleases(repo, [{
+        assets: [{ name: decodeURIComponent(url.split("/").pop()!), browser_download_url: url,
+                   state: "uploaded", size: entry.packageSize }],
+      }])
+      const match = releases && matchAsset(releases, scriptNames(entry), entry.version)
+      if (!match || (await available(match)) === false) return null
+      return match
+    }
     const indexed = entry.package?.url
     if (isHttpUrl(indexed)) {
       // Keep the registry's authoritative URL on transient network errors.
@@ -174,6 +187,7 @@ export function createInstallResolver(request: Request) {
   }
 
   return async (entry: RegistryEntry) => {
+    if (entry.status === "unavailable") return null
     const url = await findPackage(entry).catch(() => null)
     return url ?? sourceDirectoryUrl(entry)
   }

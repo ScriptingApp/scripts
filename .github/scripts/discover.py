@@ -17,6 +17,12 @@ registry.json on the `registry` branch with trust "unverified".
 from __future__ import annotations
 
 import argparse
+import copy
+from collections import Counter
+from pathlib import Path
+
+import assets
+import timeline
 import io
 import json
 import os
@@ -44,14 +50,12 @@ from registry import (
 
 API = "https://api.github.com"
 CODELOAD = "https://codeload.github.com"
-RAW = "https://raw.githubusercontent.com"
 USER_AGENT = "ScriptingApp-scripts-discover/1"
 MAX_ARCHIVE_BYTES = 128 * 1024 * 1024
 MAX_EXTRACTED_BYTES = 256 * 1024 * 1024
 MAX_SCRIPT_BYTES = 20 * 1024 * 1024
 MAX_SEARCH_RESULTS = 1000
 EARLIEST = datetime(2007, 1, 1, tzinfo=timezone.utc)
-SEARCH_EPOCH = EARLIEST
 
 
 class RepoError(Exception):
@@ -127,6 +131,8 @@ def search_page(query: str, page: int, token: str | None) -> dict[str, Any]:
     data = json.loads(raw)
     if not isinstance(data, dict):
         raise ValueError("Unexpected GitHub search response")
+    if data.get("incomplete_results") or "items" not in data or "total_count" not in data:
+        raise ValueError("Incomplete GitHub search; retaining previous index")
     return data
 
 
@@ -157,9 +163,12 @@ def search_all(topic: str, token: str | None) -> list[dict[str, Any]]:
         if total <= 0:
             return
         pages = min((total + 99) // 100, 10)
-        add(first.get("items") or [])
+        items = list(first["items"])
         for n in range(2, pages + 1):
-            add((page(q, n).get("items") or []))
+            items.extend(page(q, n)["items"])
+        if len({item["id"] for item in items}) != total:
+            raise ValueError("Missing or duplicate search results; retaining previous index")
+        add(items)
 
     def collect(q: str, dated: bool, lo: datetime, hi: datetime) -> None:
         ask = f"{q} created:{_iso(lo)}..{_iso(hi)}" if dated else q
@@ -185,6 +194,8 @@ def search_all(topic: str, token: str | None) -> list[dict[str, Any]]:
     base = f"topic:{topic} archived:false fork:false"
     collect(base, False, EARLIEST, limit)
     items = list(collected.values())
+    if len({item["id"] for item in items}) != len(items):
+        raise ValueError("Inconsistent search results; retaining previous index")
     items.sort(key=lambda it: (-int(it.get("stargazers_count") or 0), str(it.get("full_name") or "").lower()))
     return items
 
@@ -196,8 +207,7 @@ def search_all(topic: str, token: str | None) -> list[dict[str, Any]]:
 def fetch_archive(full_name: str, ref: str, token: str | None) -> dict[str, bytes]:
     url = f"{CODELOAD}/{full_name}/tar.gz/{urllib.parse.quote(ref, safe='')}"
     headers = {"User-Agent": USER_AGENT}
-    if token:
-        headers["Authorization"] = f"Bearer {token}"
+
     req = urllib.request.Request(url, headers=headers)
     with urllib.request.urlopen(req, timeout=90) as resp:
         chunks: list[bytes] = []
@@ -210,7 +220,10 @@ def fetch_archive(full_name: str, ref: str, token: str | None) -> dict[str, byte
             if size > MAX_ARCHIVE_BYTES:
                 raise RepoError(f"archive exceeds {MAX_ARCHIVE_BYTES} bytes")
             chunks.append(chunk)
-    data = b"".join(chunks)
+    return parse_archive(b"".join(chunks))
+
+
+def parse_archive(data: bytes) -> dict[str, bytes]:
     files: dict[str, bytes] = {}
     total = 0
     try:
@@ -231,15 +244,17 @@ def fetch_archive(full_name: str, ref: str, token: str | None) -> dict[str, byte
                 handle = tar.extractfile(member)
                 if handle is None:
                     raise RepoError(f"cannot read archive entry: {member.name}")
+                if member.size > MAX_EXTRACTED_BYTES - total:
+                    raise RepoError("extracted archive too large")
                 content = handle.read()
                 total += len(content)
                 if total > MAX_EXTRACTED_BYTES:
                     raise RepoError(f"extracted archive exceeds {MAX_EXTRACTED_BYTES} bytes")
                 files[rel] = content
     except tarfile.TarError as exc:
-        raise RepoError(f"invalid archive: {exc}") from exc
+        raise OSError(f"invalid archive: {exc}") from exc
     if not files:
-        raise RepoError("empty archive")
+        raise OSError("empty archive")
     return files
 
 
@@ -480,13 +495,9 @@ def build_entry(file_map: dict[str, bytes], item: dict[str, Any], spec: dict[str
         repo_license = (item.get("license") or {}).get("spdx_id") if isinstance(item.get("license"), dict) else None
         license_id = repo_license if isinstance(repo_license, str) and repo_license not in ("NOASSERTION", "") else "NOASSERTION"
 
-    updated_at = item.get("pushed_at") or generated_at
-    if not isinstance(updated_at, str) or not re.fullmatch(r"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z", updated_at):
-        updated_at = generated_at
-
     entry_obj: dict[str, Any] = {
         "slug": spec["slug"],
-        "name": display_name,
+        "name": single_line(display_name, 80),
         "localizedNames": localized_names,
         "summary": summary,
         "icon": icon,
@@ -502,7 +513,7 @@ def build_entry(file_map: dict[str, bytes], item: dict[str, Any], spec: dict[str
         "license": license_id,
         "trust": "unverified",
         "addedAt": previous_added or generated_at,
-        "updatedAt": updated_at,
+        "updatedAt": generated_at,
         "repoStars": int(item.get("stargazers_count") or 0),
         "repoPushedAt": item.get("pushed_at") or generated_at,
     }
@@ -514,123 +525,265 @@ def build_entry(file_map: dict[str, bytes], item: dict[str, Any], spec: dict[str
 
     url = urllib.parse.quote(spec["path"]) if spec["path"] else ""
     entry_obj["sourceUrl"] = f"https://github.com/{name}" + (f"/tree/{urllib.parse.quote(default_branch)}/{url}" if url else "")
+    entry_obj["repoId"] = item["id"]
+    timeline.describe(entry_obj, metadata, file_map, name, default_branch)
     return entry_obj
 
 
-def discover(repos: list[dict[str, Any]], token: str | None, generated_at: str,
-             previous: dict[str, Any] | None,
-             self_repo: str = "ScriptingApp/scripts") -> tuple[list[dict[str, Any]], list[str]]:
-    prev_added: dict[str, str] = {}
-    if isinstance(previous, dict) and isinstance(previous.get("scripts"), list):
-        for entry in previous["scripts"]:
-            if isinstance(entry, dict):
-                key = f"{str(entry.get('repo','')).lower()}|{entry.get('path','')}|{entry.get('slug','')}"
-                added = entry.get("addedAt")
-                if isinstance(added, str):
-                    prev_added[key] = added
+# Invalidate cached parsing even if a repository has not changed.
+CACHE_VERSION = sha256(b''.join(Path(__file__).with_name(f).read_bytes() for f in
+                                ('discover.py', 'timeline.py', 'registry.py', 'assets.py'))).hexdigest()
 
-    scripts: list[dict[str, Any]] = []
-    warnings: list[str] = []
-    seen_slugs: set[str] = set()
-    seen_source: set[tuple[str, str]] = set()
+
+class GitHub:
+    def __init__(self, token):
+        self.token = token
+        self.remaining = 400
+
+    def get(self, repo, endpoint, **params):
+        if self.remaining <= 0:
+            raise RuntimeError('API budget exhausted; keeping previous index')
+        self.remaining -= 1
+        url = f"{API}/repos/{repo}/{endpoint}?" + urllib.parse.urlencode(params)
+        try:
+            return json.loads(github_request(url, self.token, timeout=15, retries=0))
+        except urllib.error.HTTPError as exc:
+            if exc.code in (403, 429):
+                raise RuntimeError('GitHub rate limited; keeping previous index') from exc
+            raise
+
+    def commit(self, item, ref, path=None):
+        params = {'sha': ref, 'per_page': 1}
+        if path and path != '.':
+            params['path'] = path
+        data = self.get(item['full_name'], 'commits', **params)[0]
+        return data['sha'], data['commit']['committer']['date'], data['commit']['message'].splitlines()[0]
+
+    def releases(self, item):
+        return self.get(item['full_name'], 'releases', per_page=20)
+
+    def archive(self, item, sha):
+        return fetch_archive(item['full_name'], sha, None)
+
+
+def repo_info(item):
+    return dict(repoStars=int(item.get('stargazers_count') or 0),
+                repoForks=int(item.get('forks_count') or 0),
+                repoDescription=single_line(item.get('description') or '', 300),
+                repoTopics=item.get('topics') or [], repoArchived=bool(item.get('archived')),
+                repoCreatedAt=item.get('created_at'), repoPushedAt=item.get('pushed_at'),
+                ownerAvatarUrl=(item.get('owner') or {}).get('avatar_url'),
+                repoHomepage=item.get('homepage'))
+
+
+def scan(repos, previous, state, now, client, self_repo='ScriptingApp/scripts'):
+    history = state.setdefault('history', {})
+    records = state.setdefault('repos', {})
+    prior = {}
+    for entry in previous.get('scripts', []):
+        if entry.get('trust') == 'official':
+            continue
+        prior.setdefault(entry['repo'].lower(), []).append(entry)
+        history.setdefault(timeline.key(entry), entry)
+    stats = Counter(repositories=len(repos))
+    warnings = []
+    scripts = []
+    active = set()
+
+    def warn(message):
+        warnings.append(message)
+        log('warning: ' + ' '.join(message.splitlines())[:400])
+
+    def unavailable(record, entries, error, missing=False):
+        count = record.get('consecutiveFailures', 0) + 1
+        reason = 'missing from topic search' if missing else type(error).__name__
+        record.update(consecutiveFailures=count, lastError=reason, status='unavailable')
+        if missing:
+            record.setdefault('missingSince', now)
+            record['misses'] = record.get('misses', 0) + 1
+            if record['misses'] >= 3:
+                record['status'] = 'removed'
+                stats['removed'] += len(entries)
+                return
+        stats['unavailable'] += len(entries)
+        scripts.extend(dict(e, status='unavailable') for e in entries)
 
     for item in repos:
-        full_name = item.get("full_name") or ""
-        if (item.get("fork") or item.get("archived") or "/" not in full_name
-                or full_name.casefold() == self_repo.casefold()):
+        repo = item['full_name']
+        if (item.get('archived') or item.get('fork') or item.get('private') or
+                repo.lower() == self_repo.lower() or not re.fullmatch(r'[\w.-]+/[\w.-]+', repo)):
             continue
+        rid = str(item['id'])
+        record = records.setdefault(rid, {})
+        old_name = record.get('name', repo).lower()
+        active.update((old_name, repo.lower()))
+        prior_entries = [e for e in prior.get(old_name, []) if e.get("repoId", item["id"]) == item["id"]]
+        branch = item.get('default_branch') or 'HEAD'
+        record.pop('missingSince', None)
+        record.pop('misses', None)
         try:
-            files = fetch_archive(full_name, item.get("default_branch") or "HEAD", token)
-        except Exception as exc:
-            message = f"{full_name}: archive unavailable: {exc}"
-            warnings.append(message)
-            log(f"warning: {message}")
-            continue
-        try:
-            specs = parse_manifest(files, full_name.split("/", 1)[1])
+            head = client.commit(item, branch)
+            sha = head[0]
+            if not re.fullmatch('[a-f0-9]{40}', sha):
+                raise ValueError('invalid commit')
+            fingerprint = [CACHE_VERSION, repo, branch, sha, item.get('license', {})]
+            if record.get('cache') == fingerprint and prior_entries:
+                entries = copy.deepcopy(prior_entries)
+                stats['cached'] += 1
+                for e in entries:
+                    e['slug'] = e.pop('originalSlug', e['slug'])
+            else:
+                files = client.archive(item, sha)
+                stats['scanned'] += 1
+                specs = parse_manifest(files, repo.split('/', 1)[1])
+                entries = []
+                for spec in specs:
+                    try:
+                        subset = script_files(files, spec['path'])
+                        e = build_entry(subset, item, spec, now, None)
+                    except (RepoError, ValueError, TypeError, KeyError) as exc:
+                        stats['invalid'] += 1
+                        warn(f"{repo} ({spec['slug']}): {exc}")
+                        continue
+                    entries.append(e)
+                del files
         except RepoError as exc:
-            message = f"{full_name}: skipped: {exc}"
-            warnings.append(message)
-            log(f"warning: {message}")
+            stats['invalid'] += 1
+            record.update(status='invalid', lastError='invalid repository')
+            record.pop('cache', None)
+            warn(f'{repo}: {exc}')
+            continue
+        except (OSError, ValueError, IndexError, KeyError, TimeoutError, EOFError) as exc:
+            unavailable(record, prior_entries, exc)
+            warn(f'{repo}: {exc}')
             continue
 
-        for spec in specs:
-            try:
-                subset = script_files(files, spec["path"])
-                key = f"{full_name.lower()}|{spec['path'] or '.'}|{spec['slug']}"
-                built = build_entry(subset, item, spec, generated_at, prev_added.get(key))
-            except Exception as exc:
-                message = f"{full_name} ({spec['slug']}): skipped: {exc}"
-                warnings.append(message)
-                log(f"warning: {message}")
-                continue
-            if built is None:
-                continue
-            source_key = (full_name.lower(), spec["path"])
-            if source_key in seen_source:
-                message = f"{full_name}: duplicate path {spec['path']!r}; skipped"
-                warnings.append(message)
-                log(f"warning: {message}")
-                continue
-            if built["slug"] in seen_slugs:
-                message = f"{full_name}: duplicate slug {built['slug']!r}; skipped"
-                warnings.append(message)
-                log(f"warning: {message}")
-                continue
-            seen_source.add(source_key)
-            seen_slugs.add(built["slug"])
-            scripts.append(built)
-
-    scripts.sort(key=lambda e: (-int(e.get("repoStars") or 0), e["slug"]))
-    return scripts, warnings
-
-
-def main() -> None:
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--topic", default="scripting-script")
-    parser.add_argument("--repo", default="ScriptingApp/scripts")
-    parser.add_argument("--token", default=os.environ.get("GITHUB_TOKEN"))
-    parser.add_argument("--version", type=int, default=1)
-    parser.add_argument("--generated-at", default=None)
-    parser.add_argument("--previous", default=None, help="previous discover.json path for addedAt preservation")
-    parser.add_argument("--output", required=True)
-    args = parser.parse_args()
-
-    generated_at = args.generated_at or datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
-    if not re.fullmatch(r"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z", generated_at):
-        raise SystemExit("Invalid --generated-at (expected RFC3339 UTC)")
-    if args.version < 1:
-        raise SystemExit("--version must be a positive integer")
-
-    previous = None
-    if args.previous and os.path.isfile(args.previous):
+        record.clear()
+        record.update(name=repo, cache=fingerprint, status='ok', lastSeenAt=now,
+                      lastSuccessfulScanAt=now, consecutiveFailures=0)
+        for e in entries:
+            old = history.get(e['id']) or history.pop(timeline.legacy_key(e), None)
+            commit = None
+            if (not old or e['sha256'] != old['sha256'] or old.get('updatedAtSource') != 'commit'
+                    or e['path'] != old['path'] or repo != old.get('repo')):
+                try:
+                    commit = head if e['path'] == '.' else client.commit(item, sha, e['path'])
+                except (OSError, RepoError, ValueError, KeyError, IndexError) as exc:
+                    stats['commitFallbacks'] += 1
+                    if stats['commitFallbacks'] == 1:
+                        warn(f'{repo}: path date unavailable, using observation time ({exc})')
+            e.update(status='ok', commitSha=sha)
+            info = repo_info(item)
+            for field in info:
+                e.pop(field, None)
+            e.update({k: v for k, v in info.items() if v is not None and
+                      (k != 'repoHomepage' or str(v).startswith(('http://', 'https://')))})
+            e.pop('homepage', None)
+            if e.get('repoHomepage'):
+                e['homepage'] = e['repoHomepage']
+            e.setdefault('repoPushedAt', head[1])
+            timeline.track(e, old, now, commit, repo)
+            if not old:
+                stats['new'] += 1
+            elif e['version'] != old['version']:
+                stats['versions'] += 1
+            elif e['sha256'] != old['sha256']:
+                stats['content'] += 1
+        if not entries:
+            continue
         try:
-            previous = json.loads(open(args.previous, encoding="utf-8").read())
-        except Exception as exc:
-            log(f"warning: ignoring invalid previous file: {exc}")
+            releases = client.releases(item)
+            if not isinstance(releases, list):
+                raise ValueError('invalid release response')
+            assets.match(entries, releases)
+        except (OSError, RepoError, ValueError, KeyError, TypeError) as exc:
+            stats['releaseFallbacks'] += 1
+            warn(f'{repo}: releases unavailable ({exc})')
+            for e in entries:
+                old = history.get(e['id'], {})
+                if old.get('sha256') == e['sha256'] and old.get('repo') == repo:
+                    for field in (*assets.FIELDS, 'installMethod'):
+                        if field in old:
+                            e[field] = old[field]
+                e.setdefault('installMethod', 'unknown')
+        for e in entries:
+            old = history.get(e['id'])
+            if (old and old.get('installMethod') in ('release', 'directory') and
+                    e['installMethod'] in ('release', 'directory') and old['installMethod'] != e['installMethod']):
+                e['installChangedAt'] = now
+            elif old and 'installChangedAt' in old:
+                e['installChangedAt'] = old['installChangedAt']
+            history[e['id']] = copy.deepcopy(e)
+        scripts.extend(entries)
 
-    try:
-        repos = search_all(args.topic, args.token)
-    except Exception as exc:
-        raise SystemExit(f"GitHub search failed: {exc}")
-    log(f"search: {len(repos)} repositories for topic:{args.topic}")
+    for name, entries in prior.items():
+        if name not in active:
+            record = records.setdefault(str(entries[0].get('repoId', name)), {})
+            unavailable(record, entries, 'absent from complete topic search', missing=True)
 
-    scripts, warnings = discover(repos, args.token, generated_at, previous, args.repo)
-    doc = {
-        "schemaVersion": 1,
-        "version": args.version,
-        "generatedAt": generated_at,
-        "topic": args.topic,
-        "source": f"https://github.com/topics/{args.topic}",
-        "name": "Scripting App Unofficial Scripts",
-        "homepage": "https://scripting.fun",
-        "scripts": scripts,
-    }
-    with open(args.output, "w", encoding="utf-8") as handle:
-        json.dump(doc, handle, ensure_ascii=False, indent=2)
-        handle.write("\n")
-    print(f"{len(scripts)} scripts discovered ({len(warnings)} warnings) -> {args.output}")
+    # Keep every repository. A stable ID disambiguates identical slugs.
+    stats['duplicates'] = len(scripts) - len({e['slug'] for e in scripts})
+    scripts.sort(key=lambda e: (-e['repoStars'], e['slug'], timeline.key(e)))
+    stats['scripts'] = len(scripts)
+    stats['packages'] = sum('downloadUrl' in e for e in scripts)
+    return scripts, stats, warnings
 
 
-if __name__ == "__main__":
+def report(stats, warnings):
+    lines = ['## Community script scan', '', '| Metric | Count |', '|---|---:|']
+    for field in ('repositories', 'scanned', 'cached', 'scripts', 'new', 'versions', 'content',
+                  'packages', 'invalid', 'duplicates', 'unavailable', 'removed',
+                  'commitFallbacks', 'releaseFallbacks'):
+        lines.append(f'| {field} | {stats[field]} |')
+    lines += ['', f'{len(warnings)} warnings. See scan logs for details.']
+    output = '\n'.join(lines) + '\n'
+    print(output)
+    if os.getenv('GITHUB_STEP_SUMMARY'):
+        with open(os.environ['GITHUB_STEP_SUMMARY'], 'a') as f:
+            f.write(output)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--topic', default='scripting-script')
+    parser.add_argument('--repo', default='ScriptingApp/scripts')
+    parser.add_argument('--version', type=int, required=True)
+    parser.add_argument('--generated-at', required=True)
+    parser.add_argument('--previous', type=Path, required=True)
+    parser.add_argument('--registry', type=Path, required=True)
+    parser.add_argument('--output', type=Path, required=True)
+    args = parser.parse_args()
+    now = timeline.timestamp(args.generated_at)
+    if not now or args.version < 1:
+        raise SystemExit('Invalid scan time/version')
+    previous = json.loads(args.previous.read_bytes(), object_pairs_hook=unique_pairs)
+    public = json.loads(args.registry.read_bytes(), object_pairs_hook=unique_pairs)
+    if not isinstance(previous.get('scripts'), list) or not public.get('scripts'):
+        raise SystemExit('Invalid previous index')
+    state_file = args.previous.with_name('scan-state.json')
+    if state_file.exists():
+        state = json.loads(state_file.read_bytes(), object_pairs_hook=unique_pairs)
+        if not isinstance(state.get('history'), dict) or not isinstance(state.get('repos'), dict):
+            raise SystemExit('Invalid scan state')
+    else:
+        history = timeline.replay([(p.parent, 'HEAD', p.name) for p in (args.previous, args.registry)], False)
+        state = {'history': history}
+    token = os.getenv('GITHUB_TOKEN')
+    repos = search_all(args.topic, token)
+    if not repos and previous['scripts']:
+        raise SystemExit('Empty search; retaining previous index')
+    scripts, stats, warnings = scan(repos, previous, state, now, GitHub(token), args.repo)
+    report(stats, warnings)
+    doc = dict(schemaVersion=1, version=args.version, generatedAt=now, topic=args.topic,
+               source=f'https://github.com/topics/{args.topic}', name='Scripting App Unofficial Scripts',
+               homepage='https://scripting.fun', scripts=scripts)
+    if previous["scripts"] == scripts and previous.get("topic") == args.topic:
+        doc = previous
+    else:
+        doc["version"] = max(args.version, previous["version"] + 1)
+    for path, data in ((args.output, doc), (args.output.with_name('scan-state.json'), state)):
+        path.write_text(json.dumps(data, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
+
+
+if __name__ == '__main__':
     main()

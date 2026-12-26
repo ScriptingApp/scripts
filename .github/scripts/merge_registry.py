@@ -13,20 +13,22 @@ Inputs:
                  registry. Entries whose trust is not "official" form the
                  unverified section. Optional.
   * --previous:  the previously published merged registry. Used to keep
-                 discovered entries' addedAt stable (keyed by repo, path, slug)
+                 discovered entries' addedAt stable across refreshes
                  and to keep the top-level version strictly increasing. Optional.
 
 Merge rules:
   * Official entries keep their registry order and always win on slug conflict.
-    A discovered entry using an official slug is skipped with a warning.
+    A collision receives a deterministic scoped suffix.
   * Discovered entries are ordered after the official ones by repoStars
-    descending, then slug. Duplicate discovered slugs are skipped.
+    descending, then slug. Duplicate IDs are skipped.
   * Discovered trust values "community" and "unverified" are kept; anything
     else is normalized to "unverified".
 """
 from __future__ import annotations
 
 import argparse
+import hashlib
+import timeline
 import copy
 import json
 import re
@@ -69,13 +71,6 @@ def valid_timestamp(value) -> bool:
     return True
 
 
-def entry_key(entry: dict[str, Any]) -> str:
-    repo = str(entry.get("repo") or "").lower()
-    path = str(entry.get("path") or ".") or "."
-    slug = str(entry.get("slug") or "")
-    return f"{repo}|{path}|{slug}"
-
-
 def previous_added_map(previous: dict[str, Any] | None, warnings: list[str]) -> dict[str, str]:
     added: dict[str, str] = {}
     if not isinstance(previous, dict):
@@ -96,7 +91,7 @@ def previous_added_map(previous: dict[str, Any] | None, warnings: list[str]) -> 
         if not isinstance(repo, str) or not repo or not isinstance(slug, str) or not slug:
             warnings.append(f"previous entry missing repo/slug: {slug!r}")
             continue
-        added[entry_key(entry)] = value
+        added[timeline.key(entry)] = value
     return added
 
 
@@ -104,12 +99,14 @@ def merge(official_doc: dict[str, Any],
           discover_doc: dict[str, Any] | None,
           previous_doc: dict[str, Any] | None,
           version: int,
-          generated_at: str) -> tuple[dict[str, Any], list[str]]:
+          generated_at: str, history=None, root=None, repo="ScriptingApp/scripts") -> tuple[dict[str, Any], list[str]]:
     warnings: list[str] = []
 
     # ------------------------------------------------------------------
     # Official section
     # ------------------------------------------------------------------
+    old_official = {e["slug"]: e for e in (previous_doc or {}).get("scripts", [])
+                    if e.get("trust") == "official"}
     official_entries: list[dict[str, Any]] = []
     official_slugs: set[str] = set()
     official_scripts = official_doc.get("scripts")
@@ -132,6 +129,13 @@ def merge(official_doc: dict[str, Any],
             continue
         entry = copy.deepcopy(raw)
         entry["trust"] = "official"
+        if root is not None:
+            old = (history or {}).get(timeline.key(entry)) or old_official.get(slug)
+            commit = None
+            if (not old or old.get("updatedAtSource") != "commit" or old["sha256"] != entry["sha256"]
+                    or old["path"] != entry["path"]):
+                commit = timeline.git_commit(root, "HEAD", entry["path"])
+            timeline.track(entry, old, generated_at, commit, repo)
         official_slugs.add(slug)
         official_entries.append(entry)
 
@@ -177,25 +181,43 @@ def merge(official_doc: dict[str, Any],
                 if not isinstance(slug, str) or not slug:
                     warnings.append(f"discovered scripts[{index}] has no slug; skipped")
                     continue
-                if slug in official_slugs:
-                    warnings.append(f"discovered slug {slug} conflicts with official script; skipped")
-                    continue
-                if slug in seen_unverified:
-                    warnings.append(f"duplicate discovered slug {slug}; skipped")
-                    continue
                 entry = copy.deepcopy(raw)
+                identifier = timeline.key(entry)
+                if identifier in seen_unverified:
+                    warnings.append(f"duplicate script ID {identifier}; skipped")
+                    continue
+                seen_unverified.add(identifier)
                 if trust not in UNVERIFIED_TRUST:
                     if trust not in (None, ""):
                         warnings.append(f"discovered slug {slug}: unknown trust {trust!r}; using unverified")
                     entry["trust"] = "unverified"
-                added = prev_added.get(entry_key(entry))
+                added = prev_added.get(identifier)
                 if added is not None:
-                    entry["addedAt"] = added
+                    entry["addedAt"] = min(added, entry["addedAt"]) if valid_timestamp(entry.get("addedAt")) else added
                 elif not valid_timestamp(entry.get("addedAt")):
                     entry["addedAt"] = generated_at
-                seen_unverified.add(slug)
                 unverified_entries.append(entry)
 
+    # Preserve an existing slug owner even when star counts change.
+    owners = {e["slug"]: timeline.key(e) for e in (previous_doc or {}).get("scripts", [])
+              if e.get("trust") != "official"}
+    occupied = set(official_slugs)
+    for e in sorted(unverified_entries, key=lambda x: (
+            owners.get(x["slug"]) != timeline.key(x), timeline.key(x))):
+        slug = e.get("originalSlug", e["slug"])
+        candidate = slug
+        attempt = 0
+        while candidate in occupied:
+            digest = hashlib.sha256(f"{timeline.key(e)}:{attempt}".encode()).hexdigest()[:12]
+            candidate = slug[:35].rstrip("-") + "-" + digest
+            attempt += 1
+        if candidate != slug:
+            e["originalSlug"] = slug
+            warnings.append(f"slug collision {slug} resolved as {candidate}")
+        else:
+            e.pop("originalSlug", None)
+        e["slug"] = candidate
+        occupied.add(candidate)
     unverified_entries.sort(
         key=lambda e: (-int(e.get("repoStars") or 0), str(e.get("slug") or ""))
     )
@@ -229,6 +251,10 @@ def merge(official_doc: dict[str, Any],
             "count": len(unverified_entries),
         }
     doc["scripts"] = official_entries + unverified_entries
+    if (previous_doc and root is None and previous_doc.get("scripts") == doc["scripts"]
+            and previous_doc.get("officialUpdatedAt") == official_updated_at
+            and (previous_doc.get("discover") or {}).get("topic") == topic):
+        return previous_doc, warnings
     return doc, warnings
 
 
@@ -243,6 +269,8 @@ def main() -> None:
     parser.add_argument("--version", type=int, required=True)
     parser.add_argument("--generated-at", default=None)
     parser.add_argument("--output", required=True)
+    parser.add_argument("--root", type=Path, help="Official release checkout with full Git history")
+    parser.add_argument("--repo", default="ScriptingApp/scripts")
     args = parser.parse_args()
 
     generated_at = args.generated_at or datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
@@ -255,8 +283,14 @@ def main() -> None:
         official_doc = load_document(args.official, "--official")
         discover_doc = load_document(args.discover, "--discover") if args.discover else None
         previous_doc = load_document(args.previous, "--previous") if args.previous else None
+        history = {}
+        if previous_doc is not None and not previous_doc.get("scripts"):
+            raise ValueError("Previous registry cannot be empty")
+        if args.root is not None and previous_doc and any(
+                e.get("trust") == "official" and not e.get("updatedAtSource") for e in previous_doc["scripts"]):
+            history = timeline.replay([(Path(args.previous).parent, "HEAD", "registry.json")], True)
         doc, warnings = merge(official_doc, discover_doc, previous_doc,
-                              args.version, generated_at)
+                              args.version, generated_at, history, args.root, args.repo)
     except Exception as exc:
         raise SystemExit(f"merge failed: {exc}")
 

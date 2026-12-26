@@ -26,6 +26,39 @@
         "url": { "type": "string", "pattern": "^https?://" }
       }
     },
+    "changes": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "permissionsAdded": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "permissionsRemoved": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "capabilitiesAdded": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "capabilitiesRemoved": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "authorChanged": {
+          "type": "boolean"
+        }
+      }
+    },
     "entry": {
       "type": "object",
       "additionalProperties": false,
@@ -35,6 +68,54 @@
         "addedAt", "updatedAt", "sourceUrl", "repoStars", "repoPushedAt"
       ],
       "properties": {
+        "id": {"type": "string"},
+        "originalSlug": {"type": "string"},
+        "lastCommitMessage": {"type": "string"},
+        "releaseTag": {"type": "string"},
+        "releaseNotes": {"type": "string"},
+        "previousVersion": {"type": "string"},
+        "repoDescription": {"type": "string"},
+        "minScriptingVersion": {"type": "string"},
+        "minOSVersion": {"type": "string"},
+        "changelog": {"type": "string"},
+        "repoId": {"type": "integer", "minimum": 1},
+        "releaseAssetId": {"type": "integer", "minimum": 1},
+        "fileCount": {"type": "integer", "minimum": 1},
+        "repoForks": {"type": "integer", "minimum": 0},
+        "sourceSize": {"type": "integer", "minimum": 0},
+        "packageSize": {"type": "integer", "minimum": 0},
+        "downloadCount": {"type": "integer", "minimum": 0},
+        "hasReadme": {"type": "boolean"},
+        "hasChangelog": {"type": "boolean"},
+        "repoArchived": {"type": "boolean"},
+        "repoCreatedAt": {"type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}Z$"},
+        "releasePublishedAt": {"type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}Z$"},
+        "versionUpdatedAt": {"type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}Z$"},
+        "metadataUpdatedAt": {"type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}Z$"},
+        "changeDetectedAt": {"type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}Z$"},
+        "accessChangedAt": {"type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}Z$"},
+        "installChangedAt": {"type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}Z$"},
+        "ownerAvatarUrl": {"type": "string", "pattern": "^https://"},
+        "downloadUrl": {"type": "string", "pattern": "^https://"},
+        "readmeUrl": {"type": "string", "pattern": "^https://"},
+        "changelogUrl": {"type": "string", "pattern": "^https://"},
+        "lastCommitUrl": {"type": "string", "pattern": "^https://"},
+        "repoHomepage": {"type": "string", "pattern": "^https?://"},
+        "packageSha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+        "codeSha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+        "commitSha": {"type": "string", "pattern": "^[a-f0-9]{40}$"},
+        "lastCommitSha": {"type": "string", "pattern": "^[a-f0-9]{40}$"},
+        "repoTopics": {"type": "array", "items": {"type": "string"}},
+        "languages": {"type": "array", "items": {"type": "string"}},
+        "platforms": {"type": "array", "items": {"type": "string"}},
+        "dependencies": {"type": "array", "items": {"type": "string"}},
+        "installMethod": {"enum": ["release", "directory", "unknown"]},
+        "status": {"enum": ["ok", "unavailable"]},
+        "changeType": {"enum": ["new", "major", "minor", "patch", "version", "rollback", "metadata", "content"]},
+        "versionSource": {"enum": ["declared", "fallback"]},
+        "updatedAtSource": {"enum": ["commit", "observed"]},
+        "changes": {"$ref": "#/$defs/changes"},
+        "accessChanges": {"$ref": "#/$defs/changes"},
         "slug": { "type": "string", "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$", "minLength": 2, "maxLength": 48 },
         "name": { "type": "string", "minLength": 1, "maxLength": 80 },
         "localizedNames": {

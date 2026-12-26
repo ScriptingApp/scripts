@@ -4,9 +4,10 @@ export type AppSettings = {
   language: LanguagePreference
 }
 
-const STORAGE_KEY = "script-library.settings.v1"
+export const storagePrefix = "script-library."
+const STORAGE_KEY = storagePrefix + "settings.v1"
 
-export const DEFAULT_SETTINGS: AppSettings = {
+const DEFAULT_SETTINGS: AppSettings = {
   language: "system",
 }
 
