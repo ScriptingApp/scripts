@@ -25,6 +25,7 @@ jobs:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
         with:
           persist-credentials: false
+          fetch-depth: 0
       - name: Build and verify all archives from a clean checkout
         run: |
           test -z "$(git status --porcelain --ignored)"
@@ -48,16 +49,14 @@ jobs:
           # Merge the freshly built official entries with unverified entries from
           # the current `registry` branch. The merged file is uploaded with the
           # release as a compatibility alias of the single public registry.
-          prev_registry="$RUNNER_TEMP/previous-registry.json"
-          curl -fsSL --max-time 60 \
-            "https://raw.githubusercontent.com/${GITHUB_REPOSITORY}/registry/registry.json" \
-            -o "$prev_registry" || rm -f "$prev_registry"
-          merge_args=(--official "$dir/official-registry.json" --version "$GITHUB_RUN_NUMBER" \
-            --generated-at "$now" --output "$dir/registry.json")
-          if [[ -f "$prev_registry" ]]; then
-            merge_args+=(--discover "$prev_registry" --previous "$prev_registry")
-          fi
-          python3.12 .github/scripts/merge_registry.py "${merge_args[@]}"
+          work="$RUNNER_TEMP/registry-branch"
+          gh auth setup-git
+          git clone --single-branch --branch registry "https://github.com/$GITHUB_REPOSITORY.git" "$work"
+          prev_registry="$work/registry.json"
+          python3.12 .github/scripts/merge_registry.py --official "$dir/official-registry.json" \
+            --root . --repo "$GITHUB_REPOSITORY" --version "$GITHUB_RUN_NUMBER" \
+            --discover "$prev_registry" --previous "$prev_registry" \
+            --generated-at "$now" --output "$dir/registry.json"
           rm -f "$dir/official-registry.json"
           head_sha() { gh api "$repo/commits/main" --jq .sha; }
           head=$(head_sha)
@@ -94,16 +93,6 @@ jobs:
           done
           # Publish the same merged registry.json to the `registry` branch so the
           # single public URL stays in sync with the release asset alias.
-          work="$RUNNER_TEMP/registry-branch"
-          rm -rf "$work"
-          remote="https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
-          if git clone --depth 1 --branch registry "$remote" "$work" 2>/dev/null; then
-            :
-          else
-            mkdir -p "$work"
-            git -C "$work" init -b registry
-            git -C "$work" remote add origin "$remote"
-          fi
           cp "$dir/registry.json" "$work/registry.json"
           git -C "$work" config user.name "github-actions[bot]"
           git -C "$work" config user.email "41898282+github-actions[bot]@users.noreply.github.com"

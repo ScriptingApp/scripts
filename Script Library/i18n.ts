@@ -2,12 +2,60 @@ import { loadSettings, type LanguagePreference } from "./settings";
 
 export type Lang = "zh" | "zh-Hant" | "en";
 
-export type AdaptiveColor = {
+type AdaptiveColor = {
   light: string;
   dark: string;
 };
 
 const EN = {
+  recent: "Recently updated",
+  newest: "Recently added",
+  versionUpdates: "Version changes",
+  downloads: "Downloads",
+  defaultOrder: "Registry order",
+  filter: "Filter",
+  reset: "Clear filters",
+  chinese: "Chinese metadata",
+  widgets: "Widgets",
+  ios: "iPhone",
+  ipad: "iPad",
+  mac: "Mac",
+  unknownPlatform: "Platform unspecified",
+  hasDocs: "Has README",
+  accessUpdates: "Access changes",
+  unread: "Changed since last view",
+  activity: "Update history",
+  firstSeen: "First listed",
+  versionDate: "Version first seen",
+  observed: "Change detected",
+  commitDate: "Last script commit",
+  metadataDate: "Metadata changed",
+  installDate: "Install method changed",
+  unavailable: "Temporarily unavailable",
+  undeclared: "Unspecified",
+  languages: "Metadata languages",
+  platforms: "Declared platforms",
+  dependencies: "Dependencies",
+  sourceFiles: "Source files",
+  releaseDate: "Release published",
+  readme: "Read README",
+  swipeMore: "Swipe for more",
+  showMore: "Show more",
+  readmeFailed: "Couldn’t load this README.",
+  changelog: "Changelog",
+  viewCommit: "View commit",
+  addedAccess: "Added",
+  removedAccess: "Removed",
+  authorChanged: "Author changed",
+  new: "First listed",
+  major: "Major update",
+  minor: "Minor update",
+  patch: "Patch update",
+  rollback: "Version rollback",
+  metadata: "Metadata or documentation",
+  content: "Content changed",
+  sourceHash: "Source SHA-256",
+  packageHash: "Package SHA-256",
   title: "Script Library",
   close: "Close",
   done: "Done",
@@ -89,6 +137,54 @@ const EN = {
 export type StringKey = keyof typeof EN;
 
 const ZH: Record<StringKey, string> = {
+  recent: "最近更新",
+  newest: "最新收录",
+  versionUpdates: "版本更新",
+  downloads: "下载量",
+  defaultOrder: "索引顺序",
+  filter: "筛选",
+  reset: "清除筛选",
+  chinese: "中文介绍",
+  widgets: "小组件",
+  ios: "iPhone",
+  ipad: "iPad",
+  mac: "Mac",
+  unknownPlatform: "平台未声明",
+  hasDocs: "有使用说明",
+  accessUpdates: "权限与能力变更",
+  unread: "上次查看后有更新",
+  activity: "更新记录",
+  firstSeen: "首次收录",
+  versionDate: "发现版本变更",
+  observed: "扫描发现变更",
+  commitDate: "脚本最近提交",
+  metadataDate: "资料变更",
+  installDate: "安装方式变更",
+  unavailable: "暂不可用",
+  undeclared: "未声明",
+  languages: "资料语言",
+  platforms: "支持平台",
+  dependencies: "依赖项",
+  sourceFiles: "源码文件",
+  releaseDate: "发布于",
+  readme: "使用说明",
+  swipeMore: "横滑查看更多",
+  showMore: "显示更多",
+  readmeFailed: "暂时无法加载使用说明。",
+  changelog: "更新日志",
+  viewCommit: "查看提交",
+  addedAccess: "新增",
+  removedAccess: "移除",
+  authorChanged: "作者已变更",
+  new: "首次收录",
+  major: "主版本更新",
+  minor: "次版本更新",
+  patch: "补丁更新",
+  rollback: "版本回退",
+  metadata: "资料或文档变更",
+  content: "内容变更",
+  sourceHash: "源码 SHA-256",
+  packageHash: "安装包 SHA-256",
   title: "脚本库",
   close: "关闭",
   done: "完成",
@@ -167,6 +263,7 @@ const ZH: Record<StringKey, string> = {
 };
 
 const TRADITIONAL_CHARACTERS: Record<string, string> = {
+  组: "組", 键: "鍵", 盘: "盤", 译: "譯", 动: "動", 实: "實", 摄: "攝", 录: "錄", 识: "識", 麦: "麥", 风: "風", 话: "話", 码: "碼", 览: "覽",
   脚: "腳", 库: "庫", 复: "複", 制: "製", 链: "鏈", 装: "裝",
   资: "資", 创: "創", 发: "發", 现: "現", 筛: "篩", 选: "選",
   题: "題", 审: "審", 阅: "閱", 经: "經", 过: "過", 汉: "漢",
@@ -181,7 +278,7 @@ const TRADITIONAL_CHARACTERS: Record<string, string> = {
   软: "軟", 读: "讀", 取: "取", 清: "清", 源: "源",
 };
 
-function toTraditional(value: string): string {
+export function toTraditional(value: string): string {
   const phrases: Array<[string, string]> = [
     ["搜索", "搜尋"],
     ["脚本库", "腳本庫"],
@@ -214,6 +311,57 @@ const ZH_HANT: Record<StringKey, string> = Object.keys(ZH).reduce(
   },
   {} as Record<StringKey, string>,
 );
+
+Object.assign(ZH_HANT, {
+  recent: "最近更新",
+  newest: "最新收錄",
+  versionUpdates: "版本更新",
+  downloads: "下載量",
+  defaultOrder: "索引順序",
+  filter: "篩選",
+  reset: "清除篩選",
+  chinese: "中文介紹",
+  widgets: "小工具",
+  ios: "iPhone",
+  ipad: "iPad",
+  mac: "Mac",
+  unknownPlatform: "平台未聲明",
+  hasDocs: "有使用說明",
+  accessUpdates: "權限與功能變更",
+  unread: "上次查看後有更新",
+  activity: "更新紀錄",
+  firstSeen: "首次收錄",
+  versionDate: "發現版本變更",
+  observed: "掃描發現變更",
+  commitDate: "腳本最近提交",
+  metadataDate: "資料變更",
+  installDate: "安裝方式變更",
+  unavailable: "暫時無法使用",
+  undeclared: "未聲明",
+  languages: "資料語言",
+  platforms: "支援平台",
+  dependencies: "相依項目",
+  sourceFiles: "原始碼檔案",
+  releaseDate: "發佈於",
+  readme: "使用說明",
+  swipeMore: "橫向滑動查看更多",
+  showMore: "顯示更多",
+  readmeFailed: "暫時無法載入使用說明。",
+  changelog: "更新日誌",
+  viewCommit: "檢視提交",
+  addedAccess: "新增",
+  removedAccess: "移除",
+  authorChanged: "作者已變更",
+  new: "首次收錄",
+  major: "主版本更新",
+  minor: "次版本更新",
+  patch: "修補更新",
+  rollback: "版本回退",
+  metadata: "資料或文件變更",
+  content: "內容變更",
+  sourceHash: "原始碼 SHA-256",
+  packageHash: "安裝包 SHA-256",
+});
 
 const TABLES: Record<Lang, Record<StringKey, string>> = {
   en: EN,
@@ -323,7 +471,7 @@ export function formatSize(bytes: number | undefined): string {
   return (bytes / 1024 / 1024).toFixed(1) + " MB";
 }
 
-export type TrustTone = {
+type TrustTone = {
   labelKey: StringKey;
   noteKey: StringKey;
   color: string;

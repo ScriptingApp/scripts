@@ -22,7 +22,14 @@ export const secondaryButtonStyle: "glass" | "bordered" = supportsLiquidGlass
   : "bordered";
 export const primaryButtonTint = "systemBlue" as unknown as Color;
 
-export const CARD_BACKGROUND: DynamicShapeStyle = {
+export const detailActionStyle = {
+  buttonStyle: secondaryButtonStyle,
+  buttonBorderShape: "capsule",
+  controlSize: "regular",
+  tint: "systemBlue",
+} as const;
+
+const CARD_BACKGROUND: DynamicShapeStyle = {
   light: "rgba(255,255,255,0.76)",
   dark: "rgba(255,255,255,0.10)",
 } as unknown as DynamicShapeStyle;

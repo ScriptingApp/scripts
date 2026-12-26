@@ -1,27 +1,74 @@
 import { fetch } from "scripting"
 import { localize, type Lang } from "./i18n"
 
-export type Trust = "official" | "community" | "unverified"
+type Trust = "official" | "community" | "unverified"
 
-export type RegistryIcon = {
+type RegistryIcon = {
   symbol?: string
   color?: string
 }
 
-export type RegistryPackage = {
+type RegistryPackage = {
   url?: string
   sha256?: string
   size?: number
 }
 
-export type RegistryAuthor = {
+type RegistryAuthor = {
   name?: string
   github?: string
   url?: string
   email?: string
 }
 
+type AccessChanges = {
+  permissionsAdded?: string[]
+  permissionsRemoved?: string[]
+  capabilitiesAdded?: string[]
+  capabilitiesRemoved?: string[]
+  authorChanged?: boolean
+}
+
 export type RegistryEntry = {
+  id?: string
+  originalSlug?: string
+  status?: "ok" | "unavailable"
+  installMethod?: "release" | "directory" | "unknown"
+  downloadUrl?: string
+  packageSize?: number
+  packageSha256?: string
+  releaseTag?: string
+  releasePublishedAt?: string
+  releaseNotes?: string
+  downloadCount?: number
+  sourceSize?: number
+  fileCount?: number
+  versionSource?: "declared" | "fallback"
+  previousVersion?: string
+  versionUpdatedAt?: string
+  updatedAtSource?: "commit" | "observed"
+  metadataUpdatedAt?: string
+  changeDetectedAt?: string
+  changeType?: "new" | "major" | "minor" | "patch" | "version" | "rollback" | "content" | "metadata"
+  changes?: AccessChanges
+  accessChanges?: AccessChanges
+  accessChangedAt?: string
+  installChangedAt?: string
+  commitSha?: string
+  lastCommitSha?: string
+  lastCommitMessage?: string
+  lastCommitUrl?: string
+  platforms?: string[]
+  languages?: string[]
+  dependencies?: string[]
+  minScriptingVersion?: string
+  minOSVersion?: string
+  readmeUrl?: string
+  changelogUrl?: string
+  changelog?: string
+  repoForks?: number
+  repoTopics?: string[]
+  repoDescription?: string
   slug: string
   name: string
   localizedNames?: Record<string, string>
@@ -48,7 +95,7 @@ export type RegistryEntry = {
   repoPushedAt?: string
 }
 
-export type RegistryDiscover = {
+type RegistryDiscover = {
   topic?: string
   generatedAt?: string
   count?: number
@@ -65,17 +112,10 @@ export type Registry = {
   scripts: RegistryEntry[]
 }
 
-export type RegistryCache = {
-  fetchedAt: number
-  registry: Registry
-}
-
-export const REGISTRY_URLS = [
+const REGISTRY_URLS = [
   "https://raw.githubusercontent.com/ScriptingApp/scripts/registry/registry.json",
   "https://github.com/ScriptingApp/scripts/releases/latest/download/registry.json",
 ]
-
-const CACHE_KEY = "script-library.registry.cache.v1"
 
 function normalizeTrust(value: unknown): Trust {
   if (value === "official" || value === "community" || value === "unverified") {
@@ -84,11 +124,14 @@ function normalizeTrust(value: unknown): Trust {
   return "unverified"
 }
 
-export function normalizeRegistry(input: unknown): Registry {
+function normalizeRegistry(input: unknown): Registry {
   if (!input || typeof input !== "object") {
     throw new Error("Invalid registry payload")
   }
   const raw = input as Record<string, unknown>
+  if (raw.schemaVersion != null && raw.schemaVersion !== 1) {
+    throw new Error("Unsupported registry version")
+  }
   const list: unknown[] = Array.isArray(raw.scripts) ? raw.scripts : []
   const scripts: RegistryEntry[] = []
   for (let i = 0; i < list.length; i++) {
@@ -123,10 +166,10 @@ export function normalizeRegistry(input: unknown): Registry {
 
 export async function fetchRegistry(): Promise<Registry> {
   let lastError: unknown = null
-  for (let i = 0; i < REGISTRY_URLS.length; i++) {
-    const url = REGISTRY_URLS[i]
+  for (const url of REGISTRY_URLS) {
     try {
       const response = await fetch(url, {
+        timeout: 8,
         headers: {
           Accept: "application/json",
           "Cache-Control": "no-cache",
@@ -147,31 +190,6 @@ export async function fetchRegistry(): Promise<Registry> {
   }
   if (lastError instanceof Error) throw lastError
   throw new Error(String(lastError || "Failed to load registry"))
-}
-
-export function readCache(): RegistryCache | null {
-  try {
-    const cached = Storage.get<RegistryCache>(CACHE_KEY)
-    if (!cached || typeof cached !== "object") return null
-    if (!cached.registry || !Array.isArray(cached.registry.scripts)) return null
-    if (typeof cached.fetchedAt !== "number") return null
-    return cached
-  } catch (error) {
-    return null
-  }
-}
-
-export function writeCache(registry: Registry, fetchedAt: number): void {
-  try {
-    Storage.set(CACHE_KEY, { fetchedAt, registry })
-  } catch (error) {
-    console.error("Failed to cache registry:", error)
-  }
-}
-
-export function errorMessage(error: unknown): string {
-  if (error instanceof Error) return error.message
-  return String(error)
 }
 
 export function displayName(entry: RegistryEntry, lang: Lang): string {

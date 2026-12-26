@@ -16,6 +16,7 @@ fallbacks and reported as warnings.
 from __future__ import annotations
 
 import argparse
+import timeline
 import json
 import re
 import sys
@@ -69,7 +70,8 @@ def clean_localized(mapping, limit: int) -> dict[str, str]:
     out: dict[str, str] = {}
     if isinstance(mapping, dict):
         for lang, text in mapping.items():
-            if isinstance(text, str) and text.strip():
+            if (isinstance(text, str) and text.strip() and
+                    re.fullmatch(r"[a-z]{2,3}(?:-[A-Za-z0-9]{2,8})*", lang)):
                 out[str(lang)] = single_line(text, limit)
     return out
 
@@ -119,7 +121,9 @@ def author_from(value):
         return None
     out = {"name": name}
     if isinstance(value.get("github"), str) and value["github"].strip():
-        out["github"] = normalize_text(value["github"]).lstrip("@")
+        github = normalize_text(value["github"]).lstrip("@")
+        if re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9-]{0,38}", github):
+            out["github"] = github
     home = value.get("homepage") or value.get("url")
     if isinstance(home, str) and home.strip():
         home = normalize_text(home)
@@ -187,6 +191,7 @@ def build(root: Path, packages: Path, repository: str, version: int, generated_a
 
     scripts = []
     warnings: list[str] = []
+    head = timeline.git(root, "rev-parse", "HEAD").strip() if (root / ".git").exists() else None
     for slug in sorted(registry):
         if not SLUG_RE.fullmatch(slug):
             raise ValueError(f"Invalid ID: {slug}")
@@ -271,12 +276,19 @@ def build(root: Path, packages: Path, repository: str, version: int, generated_a
         }
         if entry["icon"] is None:
             del entry["icon"]
+        file_map = {p.relative_to(project).as_posix(): p.read_bytes()
+                    for p in project.rglob('*') if p.is_file()}
+        timeline.describe(entry, metadata, file_map, repository, 'main')
+        entry['installMethod'] = 'release'
+        if head:
+            entry['commitSha'] = head
         scripts.append(entry)
 
     doc = {
         "schemaVersion": 1,
         "version": version,
         "generatedAt": generated_at,
+        "officialUpdatedAt": generated_at,
         "name": "Scripting App Scripts",
         "homepage": "https://scripting.fun",
         "scripts": scripts,

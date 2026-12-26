@@ -1,3 +1,4 @@
+import { ActivityDetails } from "./ActivityDetails";
 import {
   Button,
   Divider,
@@ -18,7 +19,6 @@ import {
   Text,
   VStack,
   ZStack,
-  useMemo,
   useState,
   type Color,
   type DynamicShapeStyle,
@@ -36,8 +36,6 @@ import {
   type RegistryEntry,
 } from "./registry";
 import {
-  formatDateTime,
-  formatSize,
   t,
   trustTone,
   type Lang,
@@ -51,6 +49,7 @@ import {
   primaryButtonTint,
   primaryButtonStyle,
   secondaryButtonStyle,
+  detailActionStyle,
   glassSurface,
   roundedShape,
 } from "./theme";
@@ -210,7 +209,7 @@ function InfoRow(props: {
   );
 }
 
-export function TagChip(props: {
+function TagChip(props: {
   symbol: string;
   label: string;
   tone: "blue" | "orange";
@@ -229,25 +228,6 @@ export function TagChip(props: {
         {props.label}
       </Text>
     </HStack>
-  );
-}
-
-function SecondaryAction(props: {
-  symbol: string;
-  label: string;
-  tint: string;
-  action: () => void;
-}) {
-  return (
-    <Button
-      title={props.label}
-      systemImage={props.symbol}
-      action={props.action}
-      buttonStyle={secondaryButtonStyle}
-      tint={props.tint as unknown as Color}
-      controlSize="regular"
-      frame={{ maxWidth: "infinity" }}
-    />
   );
 }
 
@@ -290,7 +270,7 @@ function DetailHero(props: {
           ) : null}
           <HStack spacing={7}>
             <TrustBadge trust={trust} />
-            {props.entry.version ? (
+            {props.entry.version && props.entry.versionSource !== "fallback" ? (
               <Text font="caption" foregroundStyle={LABEL_COLOR}>
                 {"v" + props.entry.version}
               </Text>
@@ -413,6 +393,38 @@ function MacDetailActionButton(props: {
   );
 }
 
+function AccessSections({ entry, lang }: { entry: RegistryEntry; lang: Lang }) {
+  const groups = [
+    { title: "capabilities", items: entry.capabilities, info: capabilityInfo, tone: "blue" },
+    { title: "permissions", items: entry.permissions, info: permissionInfo, tone: "orange" },
+  ] as const;
+  return <>
+    {groups.map(group => group.items?.length ? (
+      <Section key={group.title} header={<DetailSectionHeader title={t(group.title)} />}
+        listRowInsets={{ top: 0, bottom: 0, leading: 0, trailing: 0 }}
+        listRowSeparator="hidden" listRowBackground={<EmptyView />}>
+        <VStack alignment="leading" padding={14} frame={{ maxWidth: "infinity", alignment: "leading" }}
+          {...glassSurface(18)}>
+          <FlowLayout spacing={8}>
+            {group.items.map(item => {
+              const info = group.info(item, lang);
+              return <TagChip key={item} symbol={info.symbol} label={info.label} tone={group.tone} />;
+            })}
+          </FlowLayout>
+        </VStack>
+      </Section>
+    ) : null)}
+  </>;
+}
+
+function detailMetadata(entry: RegistryEntry) {
+  const source = entry.sourceUrl || (entry.repo ? "https://github.com/" + entry.repo : null);
+  const author = [entry.author?.name, entry.author?.github && "@" + entry.author.github]
+    .filter(Boolean)
+    .join(" · ");
+  return { source, author };
+}
+
 function IOSScriptDetail(props: {
   entry: RegistryEntry;
   lang: Lang;
@@ -423,20 +435,8 @@ function IOSScriptDetail(props: {
   const summary = displaySummary(entry, lang);
   const { resource, scheme, method, copied, copyScheme, copyResource, install } =
     useInstallLinks(entry);
-  const source = useMemo(() => {
-    if (entry.sourceUrl) return entry.sourceUrl;
-    if (entry.repo) return "https://github.com/" + entry.repo;
-    return null;
-  }, [entry.slug]);
   const [showStickyInstall, setShowStickyInstall] = useState(false);
-
-  const authorParts: string[] = [];
-  if (entry.author?.name) authorParts.push(entry.author.name);
-  if (entry.author?.github) authorParts.push("@" + entry.author.github);
-  const author = authorParts.join(" · ");
-  const capabilities = entry.capabilities || [];
-  const permissions = entry.permissions || [];
-  const size = entry.package ? formatSize(entry.package.size) : "";
+  const { source, author } = detailMetadata(entry);
 
   return (
     <ZStack frame={{ maxWidth: "infinity", maxHeight: "infinity" }}>
@@ -470,7 +470,7 @@ function IOSScriptDetail(props: {
           );
         },
       }}
-      toolbar={showStickyInstall ? {
+      toolbar={showStickyInstall && entry.status !== "unavailable" ? {
         topBarTrailing: <StickyInstallButton action={install} />,
       } : undefined}
       listStyle="plain"
@@ -491,7 +491,7 @@ function IOSScriptDetail(props: {
           lang={lang}
           author={author}
           onInstall={install}
-          showInstall={!showStickyInstall}
+          showInstall={!showStickyInstall && entry.status !== "unavailable"}
         />
       </Section>
 
@@ -524,6 +524,14 @@ function IOSScriptDetail(props: {
       ) : null}
 
       <Section
+        header={<DetailSectionHeader title={t("activity")} />}
+        listRowInsets={{ top: 0, bottom: 0, leading: 0, trailing: 0 }}
+        listRowSeparator="hidden"
+        listRowBackground={<EmptyView />}
+      >
+        <ActivityDetails entry={entry} />
+      </Section>
+      <Section
         header={<DetailSectionHeader title={t("metadataSection")} />}
         listRowInsets={{ top: 0, bottom: 0, leading: 0, trailing: 0 }}
         listRowSeparator="hidden"
@@ -543,7 +551,7 @@ function IOSScriptDetail(props: {
           <InfoRow
             icon="tag.fill"
             label={t("version")}
-            value={entry.version || "—"}
+            value={entry.versionSource === "fallback" ? t("undeclared") : entry.version || "—"}
           />
           <Divider />
           <InfoRow
@@ -577,84 +585,10 @@ function IOSScriptDetail(props: {
               value={entry.license}
             />
           ) : null}
-          {size ? <Divider /> : null}
-          {size ? (
-            <InfoRow
-              icon="shippingbox.fill"
-              label={t("packageSize")}
-              value={size}
-            />
-          ) : null}
-          {entry.updatedAt ? <Divider /> : null}
-          {entry.updatedAt ? (
-            <InfoRow
-              icon="clock.fill"
-              label={t("updated")}
-              value={formatDateTime(entry.updatedAt)}
-            />
-          ) : null}
         </VStack>
       </Section>
 
-      {capabilities.length > 0 ? (
-        <Section
-          header={<DetailSectionHeader title={t("capabilities")} />}
-          listRowInsets={{ top: 0, bottom: 0, leading: 0, trailing: 0 }}
-          listRowSeparator="hidden"
-          listRowBackground={<EmptyView />}
-        >
-          <VStack
-            alignment="leading"
-            padding={14}
-            frame={{ maxWidth: "infinity", alignment: "leading" }}
-            {...glassSurface(18)}
-          >
-            <FlowLayout spacing={8}>
-              {capabilities.map(function (capability) {
-                const info = capabilityInfo(capability, lang);
-                return (
-                  <TagChip
-                    key={capability}
-                    symbol={info.symbol}
-                    label={info.label}
-                    tone="blue"
-                  />
-                );
-              })}
-            </FlowLayout>
-          </VStack>
-        </Section>
-      ) : null}
-
-      {permissions.length > 0 ? (
-        <Section
-          header={<DetailSectionHeader title={t("permissions")} />}
-          listRowInsets={{ top: 0, bottom: 0, leading: 0, trailing: 0 }}
-          listRowSeparator="hidden"
-          listRowBackground={<EmptyView />}
-        >
-          <VStack
-            alignment="leading"
-            padding={14}
-            frame={{ maxWidth: "infinity", alignment: "leading" }}
-            {...glassSurface(18)}
-          >
-            <FlowLayout spacing={8}>
-              {permissions.map(function (permission) {
-                const info = permissionInfo(permission, lang);
-                return (
-                  <TagChip
-                    key={permission}
-                    symbol={info.symbol}
-                    label={info.label}
-                    tone="orange"
-                  />
-                );
-              })}
-            </FlowLayout>
-          </VStack>
-        </Section>
-      ) : null}
+      <AccessSections entry={entry} lang={lang} />
 
       {scheme || source ? (
         <Section
@@ -675,10 +609,7 @@ function IOSScriptDetail(props: {
                 <Menu
                   title={copied ? t("copied") : t("copyLinkShort")}
                   systemImage={copied ? "checkmark" : "doc.on.doc"}
-                  buttonStyle={secondaryButtonStyle}
-                  buttonBorderShape="capsule"
-                  tint="systemBlue"
-                  controlSize="regular"
+                  {...detailActionStyle}
                   frame={{ maxWidth: "infinity" }}
                 >
                   {resource ? (
@@ -702,13 +633,12 @@ function IOSScriptDetail(props: {
                 </Menu>
               ) : null}
               {source ? (
-                <SecondaryAction
-                  symbol="safari"
-                  label={t("openSource")}
-                  tint="systemBlue"
-                  action={() => {
-                    void Promise.resolve(openExternalUrl(source));
-                  }}
+                <Button
+                  title={t("openSource")}
+                  systemImage="safari"
+                  action={() => { void openExternalUrl(source); }}
+                  {...detailActionStyle}
+                  frame={{ maxWidth: "infinity" }}
                 />
               ) : null}
             </HStack>
@@ -750,17 +680,7 @@ function MacScriptDetail(props: {
   const summary = displaySummary(entry, props.lang);
   const { resource, scheme, method, copied, copyScheme, copyResource, install } =
     useInstallLinks(entry);
-  const source = useMemo(() => {
-    if (entry.sourceUrl) return entry.sourceUrl;
-    if (entry.repo) return "https://github.com/" + entry.repo;
-    return null;
-  }, [entry.slug]);
-  const author = [
-    entry.author?.name,
-    entry.author?.github ? "@" + entry.author.github : "",
-  ]
-    .filter(Boolean)
-    .join(" · ");
+  const { source, author } = detailMetadata(entry);
 
   return (
     <NavigationStack
@@ -838,7 +758,7 @@ function MacScriptDetail(props: {
                   lang={props.lang}
                   author={author}
                   onInstall={install}
-                  showInstall
+                  showInstall={entry.status !== "unavailable"}
                 />
               </VStack>
             </Section>
@@ -960,6 +880,14 @@ function MacScriptDetail(props: {
               </VStack>
             </Section>
             <Section
+              header={<Text>{t("activity")}</Text>}
+              listRowInsets={{ top: 0, bottom: 0, leading: 0, trailing: 0 }}
+              listRowSeparator="hidden"
+              listRowBackground={<EmptyView />}
+            >
+              <ActivityDetails entry={entry} />
+            </Section>
+            <Section
               header={<Text>{t("metadataSection")}</Text>}
               listRowInsets={{ top: 0, bottom: 0, leading: 0, trailing: 0 }}
               listRowSeparator="hidden"
@@ -983,7 +911,7 @@ function MacScriptDetail(props: {
                 <InfoRow
                   icon="tag.fill"
                   label={t("version")}
-                  value={entry.version || "—"}
+                  value={entry.versionSource === "fallback" ? t("undeclared") : entry.version || "—"}
                   padded={false}
                 />
                 <InfoRow
@@ -1020,6 +948,7 @@ function MacScriptDetail(props: {
                 ) : null}
               </VStack>
             </Section>
+            <AccessSections entry={entry} lang={props.lang} />
           </List>
         </VStack>
       </ZStack>
@@ -1055,12 +984,8 @@ export function SettingsSheet(props: {
     LANGUAGE_OPTIONS.find(function (option) {
       return option.id === props.settings.language;
     }) ?? LANGUAGE_OPTIONS[0];
-  const version =
-    typeof Script.metadata !== "undefined" &&
-    Script.metadata &&
-    Script.metadata.version
-      ? String(Script.metadata.version)
-      : "";
+  const version = Script.metadata?.version || "—";
+  const registrySource = "ScriptingApp/scripts · registry.json";
   if (isMac) {
     return (
       <NavigationStack
@@ -1182,11 +1107,11 @@ export function SettingsSheet(props: {
                     multilineTextAlignment="trailing"
                     lineLimit={2}
                   >
-                    {"ScriptingApp/scripts · registry.json"}
+                    {registrySource}
                   </Text>
                 </LabeledContent>
                 <Text font="caption" foregroundStyle="secondaryLabel">
-                  {t("settingsAboutFooter", { version: version || "1.2.0" })}
+                  {t("settingsAboutFooter", { version })}
                 </Text>
               </VStack>
               <Spacer />
@@ -1282,7 +1207,7 @@ export function SettingsSheet(props: {
           header={<Text>{t("settingsAboutSection")}</Text>}
           footer={
             <Text font="caption" foregroundStyle="secondaryLabel">
-              {t("settingsAboutFooter", { version: version || "1.2.0" })}
+              {t("settingsAboutFooter", { version })}
             </Text>
           }
         >
@@ -1299,7 +1224,7 @@ export function SettingsSheet(props: {
               multilineTextAlignment="trailing"
               lineLimit={2}
             >
-              {"ScriptingApp/scripts · registry.json"}
+              {registrySource}
             </Text>
           </LabeledContent>
         </Section>

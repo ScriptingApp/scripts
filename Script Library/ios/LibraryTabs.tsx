@@ -1,3 +1,5 @@
+import type { Order } from "../catalog";
+import { ActivityLine, CatalogControls, useCatalog, useRowWindow } from "../CatalogView";
 import {
   Button,
   Device,
@@ -16,7 +18,6 @@ import {
   Text,
   VStack,
   ZStack,
-  useMemo,
   useObservable,
   useState,
   type Color,
@@ -43,7 +44,7 @@ import { ScriptDetail, SettingsSheet } from "../components";
 import type { AppSettings, LanguagePreference } from "../settings";
 import { useDebouncedQuery } from "../search";
 
-export type IOSLibraryTabsProps = {
+type IOSLibraryTabsProps = {
   registry: Registry;
   lang: Lang;
   query: string;
@@ -53,45 +54,13 @@ export type IOSLibraryTabsProps = {
   onCloseDetail: () => void;
   onDismiss: () => void;
   busy: boolean;
+  error: string | null;
   onRefresh: () => Promise<void>;
   settings: AppSettings;
   showSettings: boolean;
   onSettingsChanged: (value: boolean) => void;
   onLanguageChange: (preference: LanguagePreference) => void;
 };
-
-function dailyFeaturedEntries(entries: RegistryEntry[], count: number) {
-  const day = Math.floor(Date.now() / 86_400_000);
-  return entries
-    .map(function (entry, index) {
-      let score = day + index * 17;
-      for (let i = 0; i < entry.slug.length; i++) {
-        score = (score * 31 + entry.slug.charCodeAt(i)) % 1_000_003;
-      }
-      return { entry, score };
-    })
-    .sort((left, right) => right.score - left.score)
-    .slice(0, count)
-    .map((item) => item.entry);
-}
-
-function matchesQuery(entry: RegistryEntry, lang: Lang, normalized: string) {
-  if (!normalized) return true;
-  return [
-    displayName(entry, lang),
-    displaySummary(entry, lang),
-    entry.slug,
-    entry.repo,
-    entry.author?.name,
-    entry.author?.github,
-    ...(entry.capabilities || []),
-    ...(entry.permissions || []),
-  ]
-    .filter(Boolean)
-    .join(" ")
-    .toLocaleLowerCase()
-    .includes(normalized);
-}
 
 function ScriptIcon(props: { entry: RegistryEntry; size?: number }) {
   const size = props.size ?? 58;
@@ -145,9 +114,8 @@ function FeatureCard(props: {
   onOpen: (entry: RegistryEntry) => void;
 }) {
   const containerWidth = Device.sceneBounds?.width ?? Device.screen.width;
-  // The list row already supplies the standard 20pt horizontal margin. Keep
-  // the card inside that row so every card has a complete, visible edge.
-  const cardWidth = Math.max(300, Math.min(520, containerWidth - 40));
+  // Leave a sliver of the next card visible beyond the 12pt gap.
+  const cardWidth = Math.max(248, Math.min(520, containerWidth - 68));
   const summary = displaySummary(props.entry, props.lang);
   const capabilities = props.entry.capabilities || [];
   const permissions = props.entry.permissions || [];
@@ -220,14 +188,14 @@ function FeatureCard(props: {
           spacing={10}
           frame={{ maxWidth: "infinity", alignment: "leading" }}
         >
-          {props.entry.version ? (
+          {props.entry.version && props.entry.versionSource !== "fallback" ? (
             <Text font="caption" foregroundStyle="secondaryLabel" lineLimit={1}>
               {"v" + props.entry.version}
             </Text>
           ) : null}
-          {props.entry.package?.size ? (
+          {props.entry.package?.size || props.entry.packageSize ? (
             <Text font="caption" foregroundStyle="secondaryLabel" lineLimit={1}>
-              {formatSize(props.entry.package.size)}
+              {formatSize(props.entry.package?.size || props.entry.packageSize)}
             </Text>
           ) : null}
           {typeof props.entry.repoStars === "number" ? (
@@ -321,6 +289,7 @@ function SummaryCard(props: {
 }
 
 function ScriptRow(props: {
+  order?: Order;
   entry: RegistryEntry;
   lang: Lang;
   onOpen: (entry: RegistryEntry) => void;
@@ -355,6 +324,7 @@ function ScriptRow(props: {
           <Text font="caption" foregroundStyle="secondaryLabel" lineLimit={2}>
             {summary || props.entry.author?.name || t("communityFallback")}
           </Text>
+          <ActivityLine entry={props.entry} order={props.order} />
         </VStack>
         <VStack
           alignment="trailing"
@@ -374,6 +344,24 @@ function ScriptRow(props: {
   );
 }
 
+function ScriptRows(props: {
+  entries: RegistryEntry[];
+  order: Order;
+  lang: Lang;
+  onOpen: (entry: RegistryEntry) => void;
+}) {
+  const { rows, more } = useRowWindow(props.entries);
+  return (
+    <LazyVStack spacing={10}>
+      {rows.map(entry => (
+        <ScriptRow key={entry.id || entry.slug} entry={entry} order={props.order}
+          lang={props.lang} onOpen={props.onOpen} />
+      ))}
+      {more ? <Button key={"next-" + rows.length} title={t("showMore")} onAppear={more} action={more} /> : null}
+    </LazyVStack>
+  );
+}
+
 type DetailPath = {
   readonly value: boolean;
   setValue: (value: boolean) => void;
@@ -389,6 +377,7 @@ function Page(props: {
   onCloseDetail: () => void;
   onDismiss: () => void;
   busy: boolean;
+  error: string | null;
   onRefresh: () => Promise<void>;
   onSettingsChanged: (value: boolean) => void;
   showSearch?: boolean;
@@ -479,6 +468,11 @@ function Page(props: {
           listRowSeparator="hidden"
           listRowBackground={<Rectangle fill="clear" />}
         >
+          {props.error ? (
+            <Text font="footnote" foregroundStyle="systemOrange">
+              {t("loadFailedTitle") + " · " + t("loadFailedHint")}
+            </Text>
+          ) : null}
           {props.children}
         </LazyVStack>
       </List>
@@ -494,35 +488,9 @@ export function IOSLibraryTabs(props: IOSLibraryTabsProps) {
   const communityDetailPath = useObservable<boolean>(false);
   const searchDetailPath = useObservable<boolean>(false);
   const [detailTab, setDetailTab] = useState<number | null>(null);
-  const official = useMemo(
-    () => props.registry.scripts.filter((entry) => entry.trust === "official"),
-    [props.registry],
-  );
-  const community = useMemo(
-    () => props.registry.scripts.filter((entry) => entry.trust !== "official"),
-    [props.registry],
-  );
-  const normalizedQuery = useMemo(
-    () => props.query.trim().toLocaleLowerCase(),
-    [props.query],
-  );
-  const filteredOfficial = useMemo(
-    () => official.filter((entry) => matchesQuery(entry, props.lang, normalizedQuery)),
-    [official, props.lang, normalizedQuery],
-  );
-  const filteredCommunity = useMemo(
-    () => community.filter((entry) => matchesQuery(entry, props.lang, normalizedQuery)),
-    [community, props.lang, normalizedQuery],
-  );
-  const filteredAll = useMemo(
-    () => props.registry.scripts.filter((entry) => matchesQuery(entry, props.lang, normalizedQuery)),
-    [props.registry, props.lang, normalizedQuery],
-  );
-  const featuredDay = Math.floor(Date.now() / 86_400_000);
-  const featured = useMemo(
-    () => dailyFeaturedEntries(props.registry.scripts, 5),
-    [props.registry, featuredDay],
-  );
+  const scripts = props.registry.scripts;
+  const catalog = useCatalog(scripts, props.query, props.lang);
+  const { filteredAll, filteredOfficial, filteredCommunity, officialCount, featured, highlights } = catalog;
 
   function closeOtherDetailPaths(tabIndex: number) {
     if (tabIndex !== 0) todayDetailPath.setValue(false);
@@ -534,6 +502,7 @@ export function IOSLibraryTabs(props: IOSLibraryTabsProps) {
   function openEntry(entry: RegistryEntry, tabIndex: number) {
     closeOtherDetailPaths(tabIndex);
     setDetailTab(tabIndex);
+    catalog.visit(entry);
     props.onOpen(entry);
     if (tabIndex === 0) todayDetailPath.setValue(true);
     if (tabIndex === 1) officialDetailPath.setValue(true);
@@ -583,6 +552,7 @@ export function IOSLibraryTabs(props: IOSLibraryTabsProps) {
           onCloseDetail={closeDetail}
           onDismiss={props.onDismiss}
           busy={props.busy}
+          error={props.error}
           onRefresh={props.onRefresh}
           onSettingsChanged={props.onSettingsChanged}
           showSearch={false}
@@ -611,7 +581,7 @@ export function IOSLibraryTabs(props: IOSLibraryTabsProps) {
                 {t("statsOfficial")}
               </Text>
               <Text font="title2" fontWeight="bold">
-                {String(official.length)}
+                {String(officialCount)}
               </Text>
             </VStack>
             <VStack alignment="leading" frame={{ maxWidth: "infinity" }}>
@@ -619,13 +589,20 @@ export function IOSLibraryTabs(props: IOSLibraryTabsProps) {
                 {t("statsThirdParty")}
               </Text>
               <Text font="title2" fontWeight="bold">
-                {String(community.length)}
+                {String(scripts.length - officialCount)}
               </Text>
             </VStack>
           </HStack>
-          <Text font="title3" fontWeight="bold" padding={{ top: 10 }}>
-            {t("featuredSection")}
-          </Text>
+          <HStack spacing={10} padding={{ top: 10 }}>
+            <Text font="title3" fontWeight="bold">{t("featuredSection")}</Text>
+            <Spacer />
+            {featured.length > 1 ? (
+              <HStack spacing={4} foregroundStyle="secondaryLabel">
+                <Text font="caption" lineLimit={1}>{t("swipeMore")}</Text>
+                <Image systemName="chevron.right" font="caption2" accessibilityHidden />
+              </HStack>
+            ) : null}
+          </HStack>
           <ScrollView
             axes="horizontal"
             scrollIndicator="hidden"
@@ -643,7 +620,7 @@ export function IOSLibraryTabs(props: IOSLibraryTabsProps) {
             <HStack spacing={12} scrollTargetLayout>
               {featured.map((entry) => (
                 <FeatureCard
-                  key={entry.slug}
+                  key={entry.id || entry.slug}
                   entry={entry}
                   lang={props.lang}
                   onOpen={(entry) => openEntry(entry, 0)}
@@ -651,6 +628,15 @@ export function IOSLibraryTabs(props: IOSLibraryTabsProps) {
               ))}
             </HStack>
           </ScrollView>
+          {highlights.map(group => group.entries.length ? (
+            <VStack key={group.title} alignment="leading" spacing={10}>
+              <Text font="title3" fontWeight="bold">{t(group.title)}</Text>
+              {group.entries.map(entry => (
+                <ScriptRow key={entry.id || entry.slug} entry={entry} order={group.order}
+                  lang={props.lang} onOpen={entry => openEntry(entry, 0)} />
+              ))}
+            </VStack>
+          ) : null)}
         </Page>
       </Tab>
       <Tab title={t("officialTab")} systemImage="checkmark.seal.fill" value={1}>
@@ -664,6 +650,7 @@ export function IOSLibraryTabs(props: IOSLibraryTabsProps) {
           onCloseDetail={closeDetail}
           onDismiss={props.onDismiss}
           busy={props.busy}
+          error={props.error}
           onRefresh={props.onRefresh}
           onSettingsChanged={props.onSettingsChanged}
           showSearch={false}
@@ -671,23 +658,17 @@ export function IOSLibraryTabs(props: IOSLibraryTabsProps) {
           <SummaryCard
             title={t("sectionOfficial")}
             subtitle={t("officialFooter")}
-            count={official.length}
+            count={filteredOfficial.length}
             symbol="checkmark.seal.fill"
             tint="systemBlue"
           />
           <Text font="title3" fontWeight="bold">
             {t("sectionOfficial")}
           </Text>
-          <LazyVStack spacing={10}>
-            {filteredOfficial.map((entry) => (
-              <ScriptRow
-                key={entry.slug}
-                entry={entry}
-                lang={props.lang}
-                onOpen={(entry) => openEntry(entry, 1)}
-              />
-            ))}
-          </LazyVStack>
+          <CatalogControls catalog={catalog} count={filteredOfficial.length} />
+          {!filteredOfficial.length ? <Text foregroundStyle="secondaryLabel">{t("noResults")}</Text> : null}
+          <ScriptRows entries={filteredOfficial} order={catalog.options.order} lang={props.lang}
+            onOpen={entry => openEntry(entry, 1)} />
         </Page>
       </Tab>
       <Tab title={t("communityTab")} systemImage="person.2.fill" value={2}>
@@ -701,6 +682,7 @@ export function IOSLibraryTabs(props: IOSLibraryTabsProps) {
           onCloseDetail={closeDetail}
           onDismiss={props.onDismiss}
           busy={props.busy}
+          error={props.error}
           onRefresh={props.onRefresh}
           onSettingsChanged={props.onSettingsChanged}
           showSearch={false}
@@ -708,23 +690,17 @@ export function IOSLibraryTabs(props: IOSLibraryTabsProps) {
           <SummaryCard
             title={t("sectionUnverified")}
             subtitle={t("unverifiedFooter")}
-            count={community.length}
+            count={filteredCommunity.length}
             symbol="person.2.fill"
             tint="systemOrange"
           />
           <Text font="title3" fontWeight="bold">
             {t("sectionUnverified")}
           </Text>
-          <LazyVStack spacing={10}>
-            {filteredCommunity.map((entry) => (
-              <ScriptRow
-                key={entry.slug}
-                entry={entry}
-                lang={props.lang}
-                onOpen={(entry) => openEntry(entry, 2)}
-              />
-            ))}
-          </LazyVStack>
+          <CatalogControls catalog={catalog} count={filteredCommunity.length} />
+          {!filteredCommunity.length ? <Text foregroundStyle="secondaryLabel">{t("noResults")}</Text> : null}
+          <ScriptRows entries={filteredCommunity} order={catalog.options.order} lang={props.lang}
+            onOpen={entry => openEntry(entry, 2)} />
         </Page>
       </Tab>
       <Tab title="" systemImage="magnifyingglass" value={3} role="search">
@@ -738,6 +714,7 @@ export function IOSLibraryTabs(props: IOSLibraryTabsProps) {
           onCloseDetail={closeDetail}
           onDismiss={props.onDismiss}
           busy={props.busy}
+          error={props.error}
           onRefresh={props.onRefresh}
           onSettingsChanged={props.onSettingsChanged}
           showSearch
@@ -746,17 +723,10 @@ export function IOSLibraryTabs(props: IOSLibraryTabsProps) {
             {t("searchPrompt")}
           </Text>
           <Text foregroundStyle="secondaryLabel">{t("searchScopeHint")}</Text>
+          <CatalogControls catalog={catalog} count={filteredAll.length} />
           {filteredAll.length > 0 ? (
-            <LazyVStack spacing={10}>
-              {filteredAll.map((entry) => (
-                <ScriptRow
-                  key={entry.slug}
-                  entry={entry}
-                  lang={props.lang}
-                  onOpen={(entry) => openEntry(entry, 3)}
-                />
-              ))}
-            </LazyVStack>
+            <ScriptRows entries={filteredAll} order={catalog.options.order} lang={props.lang}
+              onOpen={entry => openEntry(entry, 3)} />
           ) : (
             <Text foregroundStyle="secondaryLabel">{t("noResults")}</Text>
           )}

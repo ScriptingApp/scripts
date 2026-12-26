@@ -1,3 +1,5 @@
+import type { Order } from "../catalog";
+import { ActivityLine } from "../CatalogView";
 import {
   Button,
   EmptyView,
@@ -162,7 +164,7 @@ export function MacSummaryCard(props: {
   );
 }
 
-export function MacFeatureCard(props: {
+function MacFeatureCard(props: {
   entry: RegistryEntry;
   lang: Lang;
   onOpen: (entry: RegistryEntry) => void;
@@ -236,7 +238,7 @@ export function MacFeatureCard(props: {
         ) : null}
         <Spacer />
         <HStack spacing={10} frame={{ maxWidth: "infinity", alignment: "leading" }}>
-          {props.entry.version ? (
+          {props.entry.version && props.entry.versionSource !== "fallback" ? (
             <Text font="caption" foregroundStyle="secondaryLabel" lineLimit={1}>
               {"v" + props.entry.version}
             </Text>
@@ -256,6 +258,7 @@ export function MacFeatureCard(props: {
 }
 
 export function MacScriptRow(props: {
+  order?: Order;
   entry: RegistryEntry;
   lang: Lang;
   onOpen: (entry: RegistryEntry) => void;
@@ -300,6 +303,7 @@ export function MacScriptRow(props: {
           <Text font="caption" foregroundStyle="secondaryLabel" lineLimit={2}>
             {summary || props.entry.author?.name || t("communityFallback")}
           </Text>
+          <ActivityLine entry={props.entry} order={props.order} />
         </VStack>
         <VStack alignment="trailing" spacing={8} frame={{ width: 28, height: 58 }}>
           <TrustBadge trust={props.entry.trust || "unverified"} compact />
@@ -328,7 +332,7 @@ export function MacFeaturedScroller(props: {
       <HStack spacing={14} padding={{ horizontal: 2 }}>
         {props.entries.map((entry) => (
           <MacFeatureCard
-            key={entry.slug}
+            key={entry.id || entry.slug}
             entry={entry}
             lang={props.lang}
             onOpen={props.onOpen}

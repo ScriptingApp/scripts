@@ -8,28 +8,12 @@ import {
   Script,
   Text,
   VStack,
-  useEffect,
-  useState,
 } from "scripting";
 
 import { IOSLibraryTabs } from "./ios/LibraryTabs";
 import { MacLibraryView } from "./mac/LibraryView";
-import {
-  errorMessage,
-  fetchRegistry,
-  readCache,
-  writeCache,
-  type Registry,
-  type RegistryCache,
-  type RegistryEntry,
-} from "./registry";
-import { currentLanguage, setLanguagePreference, t, type Lang } from "./i18n";
-import {
-  loadSettings,
-  saveSettings,
-  type AppSettings,
-  type LanguagePreference,
-} from "./settings";
+import { t } from "./i18n";
+import { useLibrary } from "./useLibrary";
 import { isMac } from "./platform";
 import { PAGE_BACKGROUND } from "./theme";
 
@@ -74,10 +58,11 @@ function IOSLoadingView(props: {
           <Text font="headline">
             {props.error ? t("loadFailedTitle") : t("loading")}
           </Text>
-          <Text foregroundStyle="secondaryLabel" multilineTextAlignment="center">
-            {props.error ||
-              (props.loading ? t("loading") : t("loadFailedHint"))}
-          </Text>
+          {props.error ? (
+            <Text foregroundStyle="secondaryLabel" multilineTextAlignment="center">
+              {t("loadFailedHint") + "\n" + props.error}
+            </Text>
+          ) : null}
         </VStack>
       </List>
     </NavigationStack>
@@ -86,95 +71,16 @@ function IOSLoadingView(props: {
 
 function App() {
   const dismiss = Navigation.useDismiss();
-  const [settings, setSettings] = useState<AppSettings>(() => loadSettings());
-  const [lang, setLang] = useState<Lang>(() => currentLanguage());
-  const [showSettings, setShowSettings] = useState(false);
-  const [initialCache] = useState<RegistryCache | null>(() => readCache());
-  const [registry, setRegistry] = useState<Registry | null>(
-    initialCache ? initialCache.registry : null,
-  );
-  const [loading, setLoading] = useState(initialCache === null);
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const [query, setQuery] = useState("");
-  const [selectedEntry, setSelectedEntry] = useState<RegistryEntry | null>(
-    null,
-  );
-
-  function updateLanguage(preference: LanguagePreference) {
-    setLanguagePreference(preference);
-    const nextSettings: AppSettings = { language: preference };
-    setSettings(nextSettings);
-    saveSettings(nextSettings);
-    setLang(currentLanguage());
-  }
-
-  async function refresh(): Promise<void> {
-    setBusy(true);
-    if (registry === null) setLoading(true);
-    try {
-      const next = await fetchRegistry();
-      setRegistry(next);
-      setError(null);
-      writeCache(next, Date.now());
-    } catch (caught) {
-      setError(errorMessage(caught));
-    } finally {
-      setLoading(false);
-      setBusy(false);
-    }
-  }
-
-  useEffect(() => {
-    void refresh();
-  }, []);
-
+  const library = useLibrary();
   if (!isMac) {
-    if (!registry) {
-      return <IOSLoadingView loading={loading} error={error} onRefresh={refresh} />;
+    if (!library.registry) {
+      return <IOSLoadingView loading={library.loading} error={library.error} onRefresh={library.onRefresh} />;
     }
-    return (
-      <IOSLibraryTabs
-        registry={registry}
-        lang={lang}
-        query={query}
-        onQueryChange={setQuery}
-        onOpen={setSelectedEntry}
-        selectedEntry={selectedEntry}
-        onCloseDetail={() => setSelectedEntry(null)}
-        onDismiss={dismiss}
-        busy={busy}
-        onRefresh={refresh}
-        settings={settings}
-        showSettings={showSettings}
-        onSettingsChanged={setShowSettings}
-        onLanguageChange={updateLanguage}
-      />
-    );
+    return <IOSLibraryTabs {...library} registry={library.registry} onDismiss={dismiss} />;
   }
-
   return (
     <NavigationStack>
-      <MacLibraryView
-        registry={registry}
-        lang={lang}
-        query={query}
-        onQueryChange={setQuery}
-        loading={loading}
-        error={error}
-        busy={busy}
-        onRefresh={refresh}
-        onDismiss={dismiss}
-        onOpen={setSelectedEntry}
-        selectedEntry={selectedEntry}
-        onDetailChanged={(presented) => {
-          if (!presented) setSelectedEntry(null);
-        }}
-        settings={settings}
-        showSettings={showSettings}
-        onSettingsChanged={setShowSettings}
-        onLanguageChange={updateLanguage}
-      />
+      <MacLibraryView {...library} onDismiss={dismiss} />
     </NavigationStack>
   );
 }
