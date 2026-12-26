@@ -392,6 +392,31 @@ function dbg(line: string): void {
   } catch (_) {}
 }
 
+// Keep the app alive in the background so the service / VM is not suspended when the
+// user leaves Scripting. Uses Scripting's BackgroundKeeper (audio keep-alive request),
+// released on stop. System may still suspend/terminate; network may still fail.
+let backgroundKeeperOn = false
+async function enableBackgroundKeeper(): Promise<void> {
+  try {
+    if (typeof BackgroundKeeper === "undefined") { dbg("background keeper unavailable"); return }
+    const ok = await BackgroundKeeper.keepAlive("audio")
+    backgroundKeeperOn = Boolean(ok)
+    dbg("background keeper: " + String(ok))
+  } catch (e) {
+    dbg("background keeper err: " + String(e))
+  }
+}
+async function disableBackgroundKeeper(): Promise<void> {
+  if (!backgroundKeeperOn) return
+  backgroundKeeperOn = false
+  try {
+    if (typeof BackgroundKeeper !== "undefined") await BackgroundKeeper.stopKeepAlive()
+    dbg("background keeper released")
+  } catch (e) {
+    dbg("background keeper stop err: " + String(e))
+  }
+}
+
 /** Skill names used by earlier versions of this script (renamed in place on update). */
 const LEGACY_SKILL_NAMES = ["Microterm Sandbox"]
 
@@ -469,6 +494,7 @@ async function main() {
     allowPark = false
     try { releaseStealth() } catch (_) {}
     try { dismissUI?.() } catch (_) {}
+    try { await disableBackgroundKeeper() } catch (_) {}
     try { await session?.shutdown() } catch (_) {}
     Script.exit(JSON.stringify({ ok: true, closed: true }))
   }
@@ -481,6 +507,7 @@ async function main() {
       case "status": {
         const st: Record<string, any> = { ...session.status(), presented: uiPresented }
         if (lastError) st.error = lastError
+        try { if (typeof BackgroundKeeper !== "undefined") st.background = await BackgroundKeeper.getState() } catch (_) {}
         return st
       }
       case "start": {
@@ -623,6 +650,7 @@ async function main() {
         // initial run context (no service request yet): Scripting only allows creating
         // the JSX host there. Later requests only swap `rootView`.
         try { await warmStealthHost() } catch (e) { dbg("warm err: " + String(e)) }
+        await enableBackgroundKeeper()
         const granted = await Script.requestAccess(["fileSystem"])
         dbg("headless granted=" + granted.join(","))
         if (!granted.includes("fileSystem")) {
@@ -702,6 +730,7 @@ async function main() {
     // Warm up the UIKit offscreen host while we are still in the initial run context
     // (it can only be created here; later callbacks cannot control a JSX host).
     if (interactiveConfig) await warmStealthHost()
+    if (interactiveConfig) await enableBackgroundKeeper()
 
     // ---- Configuration UI flow (default when the user opens the script) ----
     if (interactiveConfig) {
@@ -790,6 +819,7 @@ async function main() {
         allowPark = false
         try { releaseStealth() } catch (_) {}
         try { dismissUI?.() } catch (_) {}
+        try { await disableBackgroundKeeper() } catch (_) {}
         try { await s.shutdown() } catch (_) {}
         configUi?.setVm(t("vmStoppedAfter"))
         try { dismissConfigUI?.() } catch (_) {}
@@ -977,6 +1007,7 @@ async function main() {
     if (!keepAlive) {
       try { dismissUI?.() } catch (_) {}
       try { releaseStealth() } catch (_) {}
+      try { await disableBackgroundKeeper() } catch (_) {}
       try { await session.shutdown() } catch (_) {}
       Script.exit(JSON.stringify(result))
     }
