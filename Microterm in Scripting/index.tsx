@@ -754,8 +754,8 @@ async function main() {
       }
       case "start": {
         await session.start({ installDaemon: true })
-        const booted = await session.waitBooted(180000)
-        if(!booted)throw Error(t('errVmBootTimeout'))
+        const booted = await session.waitBooted(180000,true)
+        if(!booted)throw Error(session.bootTimeout())
         lastError=''
         return { ...session.status(), booted, presented: uiPresented }
       }
@@ -979,7 +979,7 @@ async function main() {
           dbg("headless park: " + String(parked))
           startAudioGate(s)
         }
-        if(!await s.waitBooted(180000))throw Error(t('errVmBootTimeout'))
+        if(!await s.waitBooted(180000,true))throw Error(s.bootTimeout())
         startupStage='booted'
         dbg("headless booted=" + s.booted)
         // Daemon liveness is verified lazily by exec()/file helpers.
@@ -1140,8 +1140,8 @@ async function main() {
         if (s.guardedResume && s.wv && !uiPresented) void openFullscreenUI(s.wv)
         startAudioGate(s)
         void (async () => {
-          const ok = await s.waitBooted(180000)
-          configUi?.setVm(ok ? t("vmReady") : t("vmBootTimeout"))
+          const ok = await s.waitBooted(180000,true)
+          configUi?.setVm(ok ? t("vmReady") : s.bootTimeout())
         })().catch(e=>{configUi?.setVm(t('vmBootTimeout'));configUi?.setMsg(String(e))})
       }
 
@@ -1311,9 +1311,9 @@ async function main() {
       if (settleMs > 0) await sleep(settleMs)
     } else if (smokeSecs > 0 || !doPresent) {
       const maxWait = smokeSecs > 0 ? smokeSecs : waitSecs
-      const ok = await session.waitBooted(maxWait * 1000)
+      const ok = await session.waitBooted(maxWait * 1000,smokeSecs<=0&&!params.wait)
       result.booted = ok
-      if(!ok)throw Error(t("errVmBootTimeout"))
+      if(!ok)throw Error(session.bootTimeout())
       if (session.lastEvalError) result.evalError = session.lastEvalError
       if (!doPresent && settleMs <= 0) await sleep(2500)
     }

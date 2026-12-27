@@ -261,6 +261,9 @@ export class MicrotermSession {
   onProgress?: (text: string) => void
   booted = false
   lastEvalError = ""
+  bootPhase = 'page'
+  bootElapsedMs = 0
+  bootTimeout(){return t('errVmBootTimeout')+' · '+this.bootPhase+' · '+Math.round(this.bootElapsedMs/1000)+'s'}
   lastUrl = ""
   private startPromise: Promise<void> | null = null
   private readyPromise: Promise<void> | null = null
@@ -598,35 +601,60 @@ export class MicrotermSession {
     }
   }
 
-  async waitBooted(timeoutMs: number): Promise<boolean> {
+  async waitBooted(timeoutMs: number, allowTransfer = false): Promise<boolean> {
     if (!this.wv) return false
     if (this.booted) return true
     const started = Date.now()
-    while (Date.now() - started < timeoutMs) {
+    let diskSince=0, highWater=0, deadline=started+timeoutMs
+    const limit=deadline+(allowTransfer?420000:0)
+    const probe=async (p:Promise<any>)=>{
+      let timer:ReturnType<typeof setTimeout>|undefined
+      try{return await Promise.race([p,new Promise<never>((_,reject)=>{
+        timer=setTimeout(()=>reject(Error('Boot probe timeout')),Math.max(1,deadline-Date.now()))
+      })])}finally{if(timer!==undefined)clearTimeout(timer)}
+    }
+    while (Date.now()<deadline) {
+      if(this.stopped||!this.wv)return false
+      this.bootElapsedMs=Date.now()-started
       try {
-        const raw = String(await this.wv.evaluateJavaScript(
-          "return JSON.stringify({hasOverlay: !!document.querySelector('.terminal-loading-overlay'), title: document.title, ready: document.readyState})"
-        ))
+        const raw = String(await probe(this.wv.evaluateJavaScript(
+          "return JSON.stringify({diskError:!!window.__mtDiskError,phase:window.__mtPhase,bytes:window.__mtPackBytes,failed:!!document.querySelector('.terminal-loading-error'),hasOverlay: !!document.querySelector('.terminal-loading-overlay'), title: document.title, ready: document.readyState})"
+        )))
         this.lastEvalError = ""
         let st: any = null
         try { st = JSON.parse(raw) } catch (_) {}
+        if(st?.diskError){this.bootPhase='disk';throw Error('Disk error: '+t('bootFailed'))}
+        if(st?.failed){this.bootPhase='error';throw Error(t('bootFailed'))}
+        if(st?.hasOverlay){
+          diskSince=0
+          this.bootPhase=['pack','manifest','loading-wasm','mounting','spawning','booting','running','ctl-ready'].includes(st.phase)?st.phase:'loading'
+          if(allowTransfer&&st.phase==='pack'&&Number.isSafeInteger(st.bytes)&&st.bytes>highWater&&Date.now()<deadline){
+            highWater=st.bytes;deadline=Math.min(limit,Date.now()+timeoutMs)
+          }
+        }
         // The VM page is only really up once its document finished loading, it is not the
         // bridge/progress page, and the terminal loading overlay is gone.
         if (st && st.ready === "complete" && !st.hasOverlay && typeof st.title === "string" && st.title.length > 0 && st.title !== "Microterm Sandbox Bridge") {
-          const disk=JSON.parse(String(await this.wv.callAsyncJavaScript('return JSON.stringify({info:window.__mtDiskState?.()||null,error:window.__mtDiskError||null})')))
+          if(!diskSince)diskSince=Date.now()
+          this.bootPhase='disk'
+          const disk=JSON.parse(String(await probe(this.wv.callAsyncJavaScript('return JSON.stringify({info:window.__mtDiskState?.()||null,error:window.__mtDiskError||null})'))))
           this.diskInfo=disk.info
           if(disk.error)throw Error('Disk error: '+disk.error)
-          if(!disk.info&&Date.now()-started>45000)throw Error(t('errPageLoad'))
-          if(!disk.info?.verified){if(Date.now()-started>45000)throw Error('Disk error: ext4 size not verified / 数据盘扩容未确认');await sleep(400);continue}
+          if(!disk.info&&Date.now()-diskSince>45000)throw Error(t('errPageLoad'))
+          if(!disk.info?.verified){if(Date.now()-diskSince>45000)throw Error('Disk error: ext4 size not verified / 数据盘扩容未确认');await sleep(400);continue}
+          if(this.stopped||Date.now()>=deadline)return false
+          this.bootPhase='ready'
           this.booted = true
           return true
         }
       } catch (e) {
-        if(String(e).includes('Disk error:')||String(e).includes(t('errPageLoad')))throw e
+        if(String(e).includes(t('bootFailed'))||String(e).includes('Disk error:')||String(e).includes(t('errPageLoad')))throw e
         this.lastEvalError = String(e)
+        if(this.lastEvalError.includes('Boot probe timeout')){this.bootPhase='unresponsive';break}
       }
-      await sleep(900)
+      await sleep(Math.max(0,Math.min(900,deadline-Date.now())))
     }
+    this.bootElapsedMs=Date.now()-started
     return false
   }
 
@@ -681,8 +709,8 @@ export class MicrotermSession {
   private async ensureDaemon(): Promise<void> {
     if (await this.pingDaemon(45000)) return
     if (!this.booted) {
-      const ok = await this.waitBooted(180000)
-      if (!ok) throw new Error(t("errVmBootTimeout"))
+      const ok = await this.waitBooted(180000,true)
+      if (!ok) throw new Error(this.bootTimeout())
     }
     // The VM may still be restoring/booting (login shell + #run loader + daemon
     // start): wait a bit before deciding the snapshot lacks the daemon.
@@ -701,8 +729,8 @@ export class MicrotermSession {
       if (!this.startPromise) await this.start({ installDaemon: true })
       else await this.startPromise
       if (!this.booted) {
-        const ok = await this.waitBooted(180000)
-        if (!ok) throw new Error(t("errVmBootTimeout"))
+        const ok = await this.waitBooted(180000,true)
+        if (!ok) throw new Error(this.bootTimeout())
       }
       await this.ensureDaemon()
     })()
@@ -821,6 +849,7 @@ export class MicrotermSession {
     return {
       port: this.port,
       booted: this.booted,
+      bootPhase:this.bootPhase,bootElapsedMs:this.bootElapsedMs,
       packId:this.packId,
       started: Boolean(this.startPromise),
       diagnostic:this.issue,
