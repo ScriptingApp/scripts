@@ -9,8 +9,6 @@ import {
   b64ToText,
   clearPackCache,
   deleteSnapshots,
-  hasSnapshots,
-  resetSandbox,
   sandboxCall,
   textToB64,
   wsDelete,
@@ -24,7 +22,7 @@ import {
 import { fakeIPEnabled } from './fakeIP'
 import { attachLocalNetwork } from './localNetwork'
 import { freeMiB } from './diskSpace'
-import { recoverBootstrap, runBootstrap, validateMirror, upgradeDiskMirror } from "./bootstrap"
+import { recoverBootstrap, runBootstrap, inspectMirror, upgradeDiskMirror, archivePrevious, MirrorError } from "./bootstrap"
 import { RECOVERY_PATCH, recoveryBridge, recoverOnce, waitForRestore } from './snapshotRecovery'
 import { t } from "./i18n"
 import { WEBUI_SCRIPT, WEBUI_AUDIO_SCRIPT } from "./webui"
@@ -205,6 +203,7 @@ export interface SessionOptions {
   onProgress?: (text: string) => void
   localNetwork?: boolean
   ramMiB?: number
+  disableSnapshots?: boolean
   guardedResume?: boolean
   /** Called from the injected page button to hide the presented UI. */
   onPageHide?: () => void
@@ -251,12 +250,13 @@ export class MicrotermSession {
   private readonly forcedPack?:string
   private box=SANDBOX_DIR
   readonly workaround: boolean
-  private readonly reinit: boolean
+  private reinit: boolean
   fakeIP = false
   readonly localNetwork: boolean
   private readonly ramMiB?: number
   private skipSnapshots = false
   private localBridge: Awaited<ReturnType<typeof attachLocalNetwork>> | null = null
+  readonly disableSnapshots: boolean
   readonly guardedResume: boolean
   private pendingView: WebViewController | null = null
   wv: WebViewController | null = null
@@ -283,7 +283,8 @@ export class MicrotermSession {
     this.reinit = opts.reinit === true
     this.localNetwork = opts.localNetwork !== false
     this.ramMiB = opts.ramMiB
-    this.guardedResume = opts.guardedResume === true
+    this.disableSnapshots=opts.disableSnapshots===true
+    this.guardedResume = opts.guardedResume === true&&!this.disableSnapshots
     this.onProgress = opts.onProgress
     this.onPageHide = opts.onPageHide
   }
@@ -298,14 +299,85 @@ export class MicrotermSession {
     if (this.serverJob) return
     this.serverKey=Array.from(crypto.getRandomValues(new Uint8Array(24)),v=>v.toString(16).padStart(2,'0')).join('')
     const budget=Math.floor((this.deviceMiB-1536)*1048576)
-    this.serverJob = await Node.start("server.mjs", { args: [String(this.port), SITE_ROOT,String(this.nativeGiB),this.serverKey,String(budget),String(this.selectedRam),this.packId] })
+    this.serverJob = await Node.start("server.mjs", { args: [String(this.port), SITE_ROOT,String(this.nativeGiB),this.serverKey,String(budget),String(this.selectedRam),this.packId,String(DEFAULT_PORT)] })
     let ready = false
     for (let i = 0; i < 80 && !ready; i++) {
       try { ready = (await (await fetch(this.httpBase + "/__ping")).text())===this.serverKey.slice(0,12) } catch (_) {}
       if (!ready) await sleep(100)
     }
-    if (!ready) throw new Error(t("errLocalServer"))
+    if (!ready || this.stopped) throw new Error(t('runtimeBusy'))
+    this.ownsServer=true
   }
+
+  private ownsServer=false
+  private maintaining=false
+  private issue: {stage:string, code:string, message:string} | null = null
+  private async control(action:'check'|'enable',root=SITE_ROOT,full=false){
+    if(!this.ownsServer||this.stopped||!root.startsWith(SITE_ROOT))throw Error(t('runtimeBusy'))
+    const headers:Record<string,string>={'X-Mt-Key':this.serverKey,'X-Mt-Full':full?'1':'0'}
+    if(root!==SITE_ROOT)headers['X-Mt-Stage']=root.slice(SITE_ROOT.length)
+    const r=await fetch(this.httpBase+'/__'+action,{method:'POST',headers})
+    if(this.stopped||!this.ownsServer)throw Error(t('runtimeBusy'))
+    if(r.status===409&&action==='check')throw new MirrorError('runtime')
+    if(r.status!==200||await r.text()!=='ok')throw Error(t('errLocalServer'))
+  }
+
+  private async prepareSite(force:boolean,manual:boolean){
+    this.onProgress?.(t('runtimeCheck'))
+    recoverBootstrap(SITE_ROOT)
+    const state=force?'replace':inspectMirror(SITE_ROOT)
+    const verify=async (stage:string)=>{
+      this.onProgress?.(t('runtimeVerify'))
+      await this.control('check',stage,true)
+      if(this.stopped)throw Error(t('runtimeBusy'))
+    }
+    if(state==='migrate'){
+      this.onProgress?.(t('runtimeMigrate'))
+      await upgradeDiskMirror(SITE_ROOT,verify)
+    }else if(state==='replace'||state==='empty'){
+      const localPack=FileManager.existsSync(SITE_ROOT+'/packs/'+DEBIAN+'/manifest.json')
+      await runBootstrap({siteRoot:SITE_ROOT,packId:this.packId,localPack,verify,onProgress:m=>this.onProgress?.(m)})
+      this.reinit=false
+    }
+    this.onProgress?.(t('runtimeVerify'))
+    await this.control('check',SITE_ROOT,manual&&state==='ready')
+    archivePrevious(SITE_ROOT)
+    return state
+  }
+
+  // No WebView, volume, OPFS access or guest startup during maintenance.
+  async maintain(confirm:(reason:string)=>Promise<boolean>):Promise<string>{
+    if(this.stopped||this.startPromise||this.maintaining||this.serverJob||this.wv)throw Error(t('runtimeBusy'))
+    this.maintaining=true
+    try{
+      this.deviceMiB=await freeMiB()
+      await this.ensureServer()
+      recoverBootstrap(SITE_ROOT)
+      let reason=''
+      try{
+        const state=inspectMirror(SITE_ROOT)
+        if(state==='ready'){
+          await this.prepareSite(false,true)
+          this.issue=null
+          return t('runtimeGood')
+        }
+        if(state==='migrate'){
+          if(!await confirm(t('runtimeMigrate')))return t('cancelled')
+          await this.prepareSite(false,true)
+          this.issue=null
+          return t('runtimeDone')
+        }
+        reason=t('runtimeEmpty')
+      }catch(e){if(!(e instanceof MirrorError))throw e;reason=e.message}
+      if(!await confirm(reason))return t('cancelled')
+      if(this.deviceMiB>=0&&this.deviceMiB<512)throw Error(t('runtimeSpace'))
+      await this.prepareSite(true,true)
+      this.issue=null
+      return t('runtimeDone')
+    }finally{await this.releaseResources();this.maintaining=false}
+  }
+
+  get repairing(){return this.maintaining}
 
   private createWebView(): WebViewController {
     // "none" lets the silent keep-alive audio element start without a user gesture
@@ -345,12 +417,15 @@ export class MicrotermSession {
   }
 
   start(opts: StartOptions = {}): Promise<void> {
+    if(this.maintaining)return Promise.reject(Error(t('runtimeBusy')))
     if (this.startPromise) return this.startPromise
+    this.issue=null
     if (this.stopped) return Promise.reject(Error('Session stopped'))
     const p = this.doStart(this.guardedResume ? { ...opts, installDaemon: true, progressPage: false, allowResume: true } : opts)
-    this.startPromise = p.catch((e) => {
-      if (!this.guardedResume) this.startPromise = null
-      else this.releasePending()
+    this.startPromise = p.catch(async (e) => {
+      await this.releaseResources()
+      this.startPromise=null
+      this.readyPromise=null
       throw e
     })
     return this.startPromise
@@ -419,15 +494,9 @@ export class MicrotermSession {
     try {
     this.deviceMiB=await freeMiB()
     if(this.deviceMiB>=0&&this.deviceMiB<512)throw Error('Insufficient device storage / 设备可用空间不足')
-    recoverBootstrap(SITE_ROOT)
-    if(!this.reinit&&!opts.reinit)upgradeDiskMirror(SITE_ROOT)
-    const reinit = this.reinit || opts.reinit === true
-    const needBootstrap = reinit || !FileManager.existsSync(BOOTSTRAP_MARKER)
-    // Never auto-migrate an installed mirror, including a manual one with no marker.
-    if (needBootstrap && !reinit && ["/index.html", "/tinyarm", "/assets"].some(p => FileManager.existsSync(SITE_ROOT + p))) {
-      throw new Error("Existing Microterm mirror has no bootstrap.json; use reinit=true to replace it")
-    }
-    if (!needBootstrap) validateMirror(SITE_ROOT)
+    const reinit=this.reinit||opts.reinit===true
+    if(opts.reset)throw Error('Shared workspace reset is disabled')
+    this.box=SANDBOX_DIR
     const profile = DATA_ROOT + '/device.json'
     this.fakeIP = this.localNetwork && fakeIPEnabled()
     this.packId=this.forcedPack||selectedPack()
@@ -440,12 +509,14 @@ export class MicrotermSession {
     if(![0,320,384,512,1024,1536,2048,2560,3072].includes(this.selectedRam))throw Error('Invalid RAM setting')
     if(this.nativeGiB && (this.deviceMiB<2048||this.port!==DEFAULT_PORT||opts.reset||opts.fresh||opts.clearPack||this.ephemeral))throw Error('Native disk requires 2 GiB free, fixed port and a persistent session')
     this.largeRam = this.selectedRam===2560
-    this.skipSnapshots = !!opts.bootScript || this.ephemeral
-    this.ensureSandboxPage()
-    step = "ensureServer"
+    this.skipSnapshots = !!opts.bootScript || this.ephemeral || this.disableSnapshots
+    step='ensureServer'
     await this.ensureServer()
-
-    const useProgressPage = Boolean(needBootstrap && opts.progressPage)
+    step='runtime'
+    await this.prepareSite(reinit,false)
+    this.ensureSandboxPage()
+    await this.control('enable')
+    this.onProgress?.(t('vmStarting'))
     step = "createWebView"
     const wv = this.createWebView()
     if (this.guardedResume) this.pendingView = wv
@@ -455,41 +526,16 @@ export class MicrotermSession {
 
     // Network selection is per page. Never alter the shared 127.0.0.1 cookies.
 
-    if (useProgressPage && opts.onWebView) {
-      step = "progressPage"
-      await wv.loadURL(this.httpBase + "/sandbox.html")
-      opts.onWebView(wv)
-    }
-
-    if (needBootstrap) {
-      step = "bootstrap"
-      const localPack = FileManager.existsSync(SITE_ROOT + "/packs/" + DEBIAN + "/manifest.json")
-      const boot = await runBootstrap({
-        siteRoot: SITE_ROOT,
-        packId: this.packId,
-        localPack,
-        onProgress: (t: string) => {
-          try { this.onProgress?.(t) } catch (_) {}
-          if (useProgressPage) void this.updatePageProgress(t)
-        },
-      })
-      if (!FileManager.existsSync(BOOTSTRAP_MARKER)) throw new Error(t("errBootstrapMarker"))
-      this.onProgress?.("Site files: " + boot.files + " (" + boot.packBase + ")")
-    }
-
-    if (needBootstrap) validateMirror(SITE_ROOT)
     if(this.packId===ALPINE){
       step='Alpine'
       await ensureAlpine(SITE_ROOT,m=>this.onProgress?.(m))
     }
     // Keep caller boot policy. The patched worker independently checks snapshot identity.
-    const freshBoot = !this.skipSnapshots && opts.allowResume !== true
-    const prepNeeded = Boolean(opts.reset || opts.fresh || freshBoot || opts.clearPack || (opts.files && Object.keys(opts.files).length > 0))
+    const prepNeeded = Boolean(opts.fresh || opts.clearPack || (opts.files && Object.keys(opts.files).length > 0))
     if (prepNeeded) {
       step = "prep"
-      if (!useProgressPage) await wv.loadURL(this.httpBase + "/sandbox.html")
-      if (opts.reset) throw Error("Use the per-distribution disk reset in the terminal; shared workspace reset is disabled")
-      else if (!this.skipSnapshots && (opts.fresh || freshBoot)) await deleteSnapshots(wv,this.packId,this.nativeGiB>0)
+      if (!await wv.loadURL(this.httpBase + "/sandbox.html"))throw Error(t("errPageLoad"))
+      if (!this.skipSnapshots && opts.fresh===true) await deleteSnapshots(wv,this.packId,this.nativeGiB>0)
       if (opts.clearPack) await clearPackCache(wv,this.packId)
       if (opts.files) await wsWriteMany(wv, opts.files)
     }
@@ -502,8 +548,8 @@ export class MicrotermSession {
       step = "writeDaemon"
       // Write the daemon script into the guest workspace from the host side
       // (guest heredocs are unreliable on this 9p mount).
-      if (!useProgressPage && !prepNeeded) {
-        await wv.loadURL(this.httpBase + "/sandbox.html")
+      if (!prepNeeded) {
+        if(!await wv.loadURL(this.httpBase + "/sandbox.html"))throw Error(t("errPageLoad"))
       }
       await ensureDaemonScript(wv,this.box)
       // Best effort: a guest that still holds one of these open makes OPFS refuse
@@ -524,10 +570,12 @@ export class MicrotermSession {
     const okLoad = await wv.loadURL(url)
     this.lastUrl = url
     if (!okLoad) throw new Error(t("errPageLoad"))
-    if (!useProgressPage && opts.onWebView) opts.onWebView(wv)
+    if (opts.onWebView) opts.onWebView(wv)
     this.startClockTimer()
     } catch (e) {
-      throw new Error("session start failed at [" + step + "]: " + String(e))
+      this.issue={stage:step,code:e instanceof MirrorError?e.code:'failed',message:e instanceof Error?e.message:String(e)}
+      if(e instanceof MirrorError)throw e
+      throw new Error('['+step+'] '+this.issue.message)
     }
   }
 
@@ -571,12 +619,13 @@ export class MicrotermSession {
           const disk=JSON.parse(String(await this.wv.callAsyncJavaScript('return JSON.stringify({info:window.__mtDiskState?.()||null,error:window.__mtDiskError||null})')))
           this.diskInfo=disk.info
           if(disk.error)throw Error('Disk error: '+disk.error)
+          if(!disk.info&&Date.now()-started>45000)throw Error(t('errPageLoad'))
           if(!disk.info?.verified){if(Date.now()-started>45000)throw Error('Disk error: ext4 size not verified / 数据盘扩容未确认');await sleep(400);continue}
           this.booted = true
           return true
         }
       } catch (e) {
-        if(String(e).includes('Disk error:'))throw e
+        if(String(e).includes('Disk error:')||String(e).includes(t('errPageLoad')))throw e
         this.lastEvalError = String(e)
       }
       await sleep(900)
@@ -643,32 +692,8 @@ export class MicrotermSession {
       if (await this.pingDaemon(45000)) return
       if (!this.booted) break
     }
-    if (this.guardedResume||this.nativeGiB) throw new Error(t('errDaemonNoResponse'))
-    // Daemon is not running (snapshot from a boot without the loader, or it died).
-    // Unload the VM page first so the old VM releases its OPFS sync handles, then
-    // delete the snapshot so the next load is a cold boot that runs the #run loader.
-    const wv = this.wv
-    if (!wv) throw new Error(t("errNoWebView"))
-    await wv.loadURL(this.httpBase + "/sandbox.html")
-    await sleep(300)
-    for (let attempt = 0; attempt < 10; attempt++) {
-      try { await deleteSnapshots(wv,this.packId,this.nativeGiB>0) } catch (_) {}
-      let left = 0
-      try { left = await hasSnapshots(wv,this.packId,this.nativeGiB>0) } catch (_) { left = 1 }
-      if (left === 0) break
-      await sleep(400)
-    }
-    await ensureDaemonScript(wv,this.box)
-    this.booted = false
-    await wv.loadURL(this.buildVmUrl(buildDaemonLoader(this.box)))
-    this.startedWithDaemon = true
-    const ok = await this.waitBooted(180000)
-    if (!ok) throw new Error(t("errVmBootTimeout"))
-    for (let i = 0; i < 16; i++) {
-      if (await this.pingDaemon(2000)) return
-      await sleep(800)
-    }
-    throw new Error(t("errDaemonNoResponse"))
+    // A daemon timeout is not permission to delete the user's RAM snapshot.
+    throw new Error(t('errDaemonNoResponse'))
   }
 
   ensureReady(): Promise<void> {
@@ -777,6 +802,8 @@ export class MicrotermSession {
       booted: this.booted,
       packId:this.packId,
       started: Boolean(this.startPromise),
+      diagnostic:this.issue,
+      maintaining:this.maintaining,
       daemon: this.startedWithDaemon,
       workaround: this.workaround,
       localNetwork: this.localNetwork,
@@ -793,6 +820,15 @@ export class MicrotermSession {
   async shutdown(): Promise<void> {
     if (this.stopped) return
     this.stopped = true
+    await this.releaseResources()
+  }
+
+  private cleaning: Promise<void> | null=null
+  private releaseResources():Promise<void>{
+    if(!this.cleaning)this.cleaning=this.cleanup().finally(()=>{this.cleaning=null})
+    return this.cleaning
+  }
+  private async cleanup(){
     this.releasePending()
     this.stopClockTimer()
     // dispose() alone may leave a live page writing snapshots after shutdown.
@@ -802,11 +838,19 @@ export class MicrotermSession {
     if (this.wv && this.serverJob) {
       try { await Promise.race([this.wv.loadURL(this.httpBase + '/sandbox.html'), sleep(2000)]) } catch (_) {}
     }
-    if (this.serverJob) try { await Promise.race([fetch(this.httpBase + "/__stop",{headers:{"X-Mt-Key":this.serverKey}}), sleep(800)]) } catch (_) {}
+    if (this.ownsServer&&this.serverJob) try { await Promise.race([fetch(this.httpBase + "/__stop",{headers:{"X-Mt-Key":this.serverKey}}), sleep(800)]) } catch (_) {}
     try { await Promise.race([this.serverJob?.stop() ?? Promise.resolve(), sleep(1500)]) } catch (_) {}
     await sleep(100)
     try { this.wv?.dispose() } catch (_) {}
     this.wv = null
+    this.serverJob=null
+    this.ownsServer=false
+    this.serverKey=''
+    this.booted=false
+    this.startedWithDaemon=false
+    this.bootMode=null
+    this.diskInfo=null
+    this.lastEvalError=''
   }
 }
 

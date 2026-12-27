@@ -3,9 +3,9 @@
   "entry": "index.tsx",
   "icon": "terminal.fill",
   "color": "rgba(10, 132, 255, 1)",
-  "version": "4.0.0",
+  "version": "4.0.1",
   "runInApp": true,
-  "description": "Run ARM64 Debian or Alpine in a full-screen terminal or via ScriptSession. Each system has its own disk and automatic snapshots, with a shared /workspace. Keep OPFS or opt into a separate 8–128 GiB sparse disk. Configure RAM up to 3 GiB on capable devices. Native disks and 3 GiB RAM are experimental. Device IPv4 TCP includes Fake-IP compatibility for trusted VPNs by default.",
+  "description": "Run ARM64 Debian or Alpine in a full-screen terminal or via ScriptSession. Each system has its own disk and automatic snapshots, with a shared /workspace. Keep OPFS or opt into a separate 8–128 GiB sparse disk. Configure RAM up to 3 GiB on capable devices. Native disks and 3 GiB RAM are experimental. Device IPv4 TCP includes Fake-IP compatibility for trusted VPNs by default. Check and repair runtime components from settings without resetting disks or /workspace.",
   "author": {
     "name": "Scripting Agent"
   },
@@ -14,7 +14,7 @@
     "zh": "Microterm in Scripting"
   },
   "localizedDescriptions": {
-    "en": "Run ARM64 Debian or Alpine in a full-screen terminal or via ScriptSession. Each system has its own disk and automatic snapshots, with a shared /workspace. Keep OPFS or opt into a separate 8–128 GiB sparse disk. Configure RAM up to 3 GiB on capable devices. Native disks and 3 GiB RAM are experimental. Device IPv4 TCP includes Fake-IP compatibility for trusted VPNs by default.",
-    "zh": "在全屏终端或通过 ScriptSession 运行 ARM64 Debian 或 Alpine。两套系统各有独立数据盘和自动快照，共享 /workspace。可沿用 OPFS，或另建 8–128 GiB 原生稀疏盘。内存可调，最高 3 GiB，受设备限制。原生盘和 3 GiB 内存为实验功能。使用本机 IPv4 TCP，默认开启适用于受信任 VPN 的 Fake-IP 兼容。"
+    "en": "Run ARM64 Debian or Alpine in a full-screen terminal or via ScriptSession. Each system has its own disk and automatic snapshots, with a shared /workspace. Keep OPFS or opt into a separate 8–128 GiB sparse disk. Configure RAM up to 3 GiB on capable devices. Native disks and 3 GiB RAM are experimental. Device IPv4 TCP includes Fake-IP compatibility for trusted VPNs by default. Check and repair runtime components from settings without resetting disks or /workspace.",
+    "zh": "在全屏终端或通过 ScriptSession 运行 ARM64 Debian 或 Alpine。两套系统各有独立数据盘和自动快照，共享 /workspace。可沿用 OPFS，或另建 8–128 GiB 原生稀疏盘。内存可调，最高 3 GiB，受设备限制。原生盘和 3 GiB 内存为实验功能。使用本机 IPv4 TCP，默认开启适用于受信任 VPN 的 Fake-IP 兼容。 可在设置中检查与修复运行组件，无需重置数据盘或 /workspace。"
   }
 }

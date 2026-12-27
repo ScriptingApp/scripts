@@ -1,0 +1,29 @@
+Microterm runtime components for Scripting
+
+Microterm (https://microterm.dev), Copyright 2026 Max Kupriianov.
+Licensed under Apache-2.0; see LICENSE-Microterm.txt.
+
+runtimeBundle.ts contains modified copies of the following files originally
+from webapp/public/tinyarm/. Source snapshot: the Scripting 4.0.0 compatible
+runtime paired with main-JcLHMEZg.js. SHA-256 of patched scripts before the
+additional file attribution headers (not upstream commit identifiers):
+
+microterm-worker.js
+20c7d91322daeb16cb5fe490d2765b294bfd802e0960c5d75ed9498f7e354b99
+microterm-cpu-worker.js
+adbac6516793358e772cfbaf99ad3407704caede4b050924fa888e5eefdfd6c2
+opfs-disk-worker.js
+d0e35636bc69e4f080bd466ebe8217a5f4d2ffb37d1b34e5be9e7e7cde9621f2
+
+Modified for Scripting: local WebAssembly loading, WebKit compatibility,
+networking, memory profiles, snapshot recovery and disk consistency.
+The original upstream revision was not recorded; these identifiers refer to
+the exact locally verified deployment, not the latest web application.
+
+runtime-web.zip contains the compatible UI, terminal renderer, web workers,
+styles and browser WASI shim. See WEB-LICENSES.txt for dependency notices.
+The main script is modified on installation and when served locally for
+Scripting integration, local networking and storage, and VM configuration.
+Fonts, the disk template, TinyArm engine and Linux packs are not included;
+they are fetched separately from their providers or reused locally, and are
+subject to their respective licenses.

@@ -1,3 +1,4 @@
+import { MirrorError } from './bootstrap'
 import {ALPINE,DEBIAN,selectedPack,choosePack,packName} from './distro'
 import {
   Script,
@@ -333,6 +334,7 @@ interface ConfigUi {
 let configUi: ConfigUi | null = null
 let dismissConfigUI: (() => void) | null = null
 let configActions: {
+  maintain: () => Promise<void>
   refresh: () => Promise<void>
   installSkill: () => Promise<void>
   removeSkill: () => Promise<void>
@@ -440,7 +442,12 @@ function ConfigPage() {
     if (busy) return
     setMsg("")
     setBusy(label)
-    fn().catch((e) => setMsg(String(e))).finally(() => setBusy(""))
+    fn().catch(async e=>{
+      const message=e instanceof Error?e.message:String(e)
+      setMsg(message)
+      if(!activeSessionRef?.wv)configUi?.setVm(t('vmStopped'))
+      await Dialog.alert({message,buttonLabel:t('done')})
+    }).finally(()=>setBusy(''))
   }
 
   const resourceRow = (title: string, value: string, choose: typeof chooseDisk) => (
@@ -494,6 +501,9 @@ function ConfigPage() {
             disabled={Boolean(busy)}
             action={() => run(t("busySyncFiles"), () => configActions!.browseWorkspace())}
           />
+          <Button title={t('runtimeAction')} systemImage="wrench.and.screwdriver"
+            disabled={Boolean(busy)}
+            action={()=>run(t('runtimeCheck'),()=>configActions!.maintain())} />
           <Button
             title={t("stopSandbox")}
             role="destructive"
@@ -570,7 +580,10 @@ function normalizeReadList(raw: any): string[] {
 }
 
 function isFalsy(v: any): boolean {
-  return v === false || v === 0 || v === "0" || v === "false" || v === "off"
+  return /^(0|false|off|no)$/i.test(String(v).trim())
+}
+function enabled(v:unknown){
+  return /^(1|true|on|yes)$/i.test(String(v).trim())
 }
 
 // ---------------------------------------------------------------------------
@@ -682,10 +695,25 @@ async function main() {
     return
   }
   const port = Number(params.port || DEFAULT_PORT)
-  const ephemeral = Boolean(params.ephemeral)
+  const ephemeral = enabled(params.ephemeral)
+  const runScript = typeof params.run === 'string' ? params.run : ''
+  const wantRun = runScript.length > 0
+  const runId = String(Date.now())
+  const filesMap = normalizeFiles(params.files)
+  const readList = normalizeReadList(params.read)
+  const doReset = enabled(params.reset)
+  const doFresh = enabled(params.fresh)
+  const clearPack = enabled(params.clearPackCache)
+  const doPresent = !isFalsy(params.present)
+  const resume = !isFalsy(params.allowResume)
+  const service = enabled(params.service)
   const packId = params.pack ? String(params.pack) : undefined
-  const headless = Boolean(params.headless) || source === "scriptSessionCall"
+  const headless = enabled(params.headless) || source === "scriptSessionCall"
 
+  const reinit=enabled(params.reinit)
+  if(headless&&(reinit||doReset||doFresh||clearPack)){
+    Script.exit(JSON.stringify({ok:false,error:t('mirrorHint')}));return
+  }
   let session: MicrotermSession | null = null
   let stopping = false
   let lastError = ""
@@ -704,9 +732,10 @@ async function main() {
   }
 
   const handler = async (message: any, _request: any) => {
-    dbg("handler " + JSON.stringify(message || {}).slice(0, 160))
+
     const cmd = message && typeof message === "object" ? String(message.command || "") : ""
     if (!session) throw new Error("Microterm session not initialized")
+    if(session.repairing&&cmd!=='status')throw Error(t('runtimeBusy'))
     switch (cmd) {
       case "status": {
         const st: Record<string, any> = { ...session.status(), presented: uiPresented, parked: stealthParked }
@@ -717,6 +746,8 @@ async function main() {
       case "start": {
         await session.start({ installDaemon: true })
         const booted = await session.waitBooted(180000)
+        if(!booted)throw Error(t('errVmBootTimeout'))
+        lastError=''
         return { ...session.status(), booted, presented: uiPresented }
       }
       case "exec": {
@@ -835,8 +866,9 @@ async function main() {
     ephemeral,
     packId,
     ramMiB: params.ramMiB === undefined ? undefined : Number(params.ramMiB),
-    guardedResume: !ephemeral && !isFalsy(params.allowResume) && !params.run && !params.reset && !params.fresh && !params.clearPackCache && !params.files,
-    reinit: /^(1|true|on)$/i.test(String(params.reinit)),
+    guardedResume: !ephemeral && resume && !wantRun && !doReset && !doFresh && !clearPack && !filesMap,
+    reinit,
+    disableSnapshots: !resume,
     onProgress: (t: string) => {
       if (uiPresented && session?.wv) void session.updatePageProgress(t)
     },
@@ -879,6 +911,7 @@ async function main() {
       } catch (e) {
         lastError = "resume ui: " + String(e)
         dbg("resume ui err: " + String(e))
+        await Dialog.alert({message:String(e),buttonLabel:t('done')})
       }
     }
     try {
@@ -914,7 +947,7 @@ async function main() {
           dbg("headless park: " + String(parked))
           startAudioGate(s)
         }
-        await s.waitBooted(180000)
+        if(!await s.waitBooted(180000))throw Error(t('errVmBootTimeout'))
         dbg("headless booted=" + s.booted)
         // Daemon liveness is verified lazily by exec()/file helpers.
       } catch (e) {
@@ -926,15 +959,6 @@ async function main() {
   }
 
   // ---- Interactive / one-shot mode ----
-  const runScript = typeof params.run === "string" ? params.run : ""
-  const wantRun = runScript.length > 0
-  const runId = String(Date.now())
-  const filesMap = normalizeFiles(params.files)
-  const readList = normalizeReadList(params.read)
-  const doReset = Boolean(params.reset)
-  const doFresh = !isFalsy(params.fresh) && Boolean(params.fresh)
-  const clearPack = Boolean(params.clearPackCache)
-  const doPresent = params.present !== false
   const waitSecs = Number(params.wait || (wantRun ? 180 : 120))
   const smokeSecs = Number(params.smoke || 0)
   const autoCloseSecs = Number(params.autoClose || 0)
@@ -950,9 +974,9 @@ async function main() {
   }
   // Plain interactive launch (opened from the app, no one-shot params): show the
   // configuration UI. Closing it keeps a running sandbox alive in the background.
-  const interactiveConfig = !doReset && !doFresh && !clearPack && doPresent && !wantRun && smokeSecs <= 0 && autoCloseSecs <= 0 && !params.service && !filesMap && readList.length === 0
+  const interactiveConfig = !doReset && !doFresh && !clearPack && doPresent && !wantRun && smokeSecs <= 0 && autoCloseSecs <= 0 && !service && !filesMap && readList.length === 0
   // One-shot params still force the old headless-ish flow.
-  const serviceOnClose = Boolean(params.service) || (!wantRun && smokeSecs <= 0 && autoCloseSecs <= 0 && doPresent)
+  const serviceOnClose = service || (!wantRun && smokeSecs <= 0 && autoCloseSecs <= 0 && doPresent)
   let keepAlive = false
 
   try {
@@ -1039,6 +1063,24 @@ async function main() {
         await refreshSkill()
       }
 
+      const maintain = async () => {
+        s.onProgress=text=>configUi?.setVm(text)
+        try{
+          const result=await s.maintain(async reason=>!!await Dialog.confirm({
+            title:t('runtimeAction'),message:reason.replace(t('mirrorHint'),'').trim()+'\n\n'+t('runtimeNote'),
+            confirmLabel:t('runtimeConfirm'),cancelLabel:t('resourceCancel')
+          }))
+          configUi?.setMsg(result)
+          if(result!==t('cancelled'))await Dialog.alert({message:result,buttonLabel:t('done')})
+        }finally{configUi?.setVm(describeVm())}
+      }
+      const launch=async (fn:()=>Promise<void>)=>{
+        try{await fn()}catch(e){
+          configUi?.setVm(describeVm())
+          if(!(e instanceof MirrorError))throw e
+          await maintain()
+        }
+      }
       const openTerminal = async (): Promise<void> => {
         const acc = await Script.requestAccess(["fileSystem"])
         if (!acc.includes("fileSystem")) throw new Error(t("errFilePermission"))
@@ -1064,7 +1106,7 @@ async function main() {
         void (async () => {
           const ok = await s.waitBooted(180000)
           configUi?.setVm(ok ? t("vmReady") : t("vmBootTimeout"))
-        })()
+        })().catch(e=>{configUi?.setVm(t('vmBootTimeout'));configUi?.setMsg(String(e))})
       }
 
       let exitRequested = false
@@ -1127,8 +1169,9 @@ async function main() {
         },
         installSkill,
         removeSkill,
-        openTerminal,
-        browseWorkspace,
+        maintain,
+        openTerminal:()=>launch(openTerminal),
+        browseWorkspace:()=>launch(browseWorkspace),
         stopSandbox,
       }
 
@@ -1152,7 +1195,7 @@ async function main() {
 
       await presentConfig()
       dbg("config closed exitRequested=" + String(exitRequested))
-      if (exitRequested || (!s.wv && !s.serverJob)) {
+      if (exitRequested || (!s.wv && (!s.serverJob||s.repairing))) {
         // Let main()'s finally shut everything down and Script.exit.
         result.ok = true
         result.stopped = exitRequested
@@ -1230,6 +1273,7 @@ async function main() {
       const maxWait = smokeSecs > 0 ? smokeSecs : waitSecs
       const ok = await session.waitBooted(maxWait * 1000)
       result.booted = ok
+      if(!ok)throw Error(t("errVmBootTimeout"))
       if (session.lastEvalError) result.evalError = session.lastEvalError
       if (!doPresent && settleMs <= 0) await sleep(2500)
     }
@@ -1260,6 +1304,7 @@ async function main() {
     result.ok = !result.error
   } catch (e) {
     result.error = String(e)
+    result.diagnostic=session.status().diagnostic
   } finally {
     if (!keepAlive) {
       try { dismissUI?.() } catch (_) {}

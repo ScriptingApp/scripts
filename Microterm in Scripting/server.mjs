@@ -43,12 +43,16 @@ function upgrade(s,h){
  }
  }catch(e){console.log('disk stopped',String(e));s.destroy()}})
 }
-function runtime(path){
- if(cap&&path==='/tinyarm/opfs-disk-worker.js')return volumeWorker.replace("m.packId!=='debian-arm64-ios'","m.packId!=='"+pack+"'")
-
+function runtime(path,root=ROOT,capacity=cap,memory=ram,os=pack){
+ const cap=capacity,ram=memory,pack=os,alpine=os==='alpine-arm64-ios'
+ if(cap&&path==='/tinyarm/opfs-disk-worker.js'){
+   const anchor="m.packId!=='debian-arm64-ios'"
+   if(volumeWorker.split(anchor).length!==2)throw Error('Native disk worker mismatch')
+   return volumeWorker.replace(anchor,"m.packId!=='"+pack+"'")
+ }
  const main=/^\/assets\/main-[a-zA-Z0-9_-]+\.js$/.test(path)
  if(!main&&path!=='/tinyarm/microterm-worker.js')return null
- let text=fs.readFileSync(ROOT+path,'utf8')
+ let text=fs.readFileSync(root+path,'utf8')
  function edit(a,b){if(text.indexOf(a)<0||text.indexOf(a)!==text.lastIndexOf(a))throw Error('Incompatible runtime: '+a.slice(0,32));text=text.replace(a,()=>b)}
  if(main){
    // Snapshot restore reopens 9p files by name. Never capture a command whose
@@ -97,6 +101,30 @@ function runtime(path){
    }
  }
  return text
+}
+// The server holds the origin before the first rename. Do not expose an
+// incomplete site or accept volume connections until the owner releases it.
+let serving=false,checked=false
+const prepared=new Map()
+function preflight(root,full){
+ const html=fs.readFileSync(root+'/index.html','utf8')
+ const entries=[...html.matchAll(/<script\b[^>]*\bsrc=["'](\/assets\/main-[\w-]+\.js)["']/gi)]
+ if(entries.length!==1)throw Error('entry')
+ const main=entries[0][1]
+ // Syntax smoke test only. No downloaded code runs under Node. Substitute
+ // module-only import.meta for this check, never for the actual response.
+ function compile(source){new Function('"use strict";\n'+source.replace(/\bimport\.meta\b/g,'({})'))}
+ const profiles=full?[['debian-arm64-ios',0,0],['alpine-arm64-ios',0,384],
+     ['debian-arm64-ios',8589934592,2560],['alpine-arm64-ios',8589934592,3072]]:[[pack,cap,ram]]
+ prepared.clear()
+ for(const [os,size,mem] of profiles){
+   for(const path of [main,'/tinyarm/microterm-worker.js','/tinyarm/opfs-disk-worker.js']){
+     const text=runtime(path,root,size,mem,os)??fs.readFileSync(root+path,'utf8')
+     compile(text)
+     if(!full)prepared.set(path,text)
+   }
+ }
+ compile(fs.readFileSync(root+'/tinyarm/microterm-cpu-worker.js','utf8'))
 }
 const BR_PREFIX = '/packs/'
 
@@ -293,15 +321,6 @@ const server = net.createServer((socket) => {
     }
     if(headers.host!=='127.0.0.1:'+PORT||!['127.0.0.1','::ffff:127.0.0.1','::1'].includes(socket.remoteAddress))return socket.destroy()
     const pathOnly = target.split('?')[0]
-    if(cap&&pathOnly==='/__volume')return upgrade(socket,headers)
-    try {
-      const js=runtime(pathOnly)
-      if(js!==null){
-        const body=Buffer.from(js,'utf8')
-        const hdr=['HTTP/1.1 200 OK','Content-Type: application/javascript; charset=utf-8','Content-Length: '+body.length,...baseHeaders(),'Connection: close','',''].join('\r\n')
-        socket.write(Buffer.from(hdr));socket.end(method==='HEAD'?Buffer.alloc(0):body);return
-      }
-    }catch(e){console.log(String(e));sendText(socket,method,'500 Internal Server Error','Runtime mismatch');return}
     if (pathOnly === '/__ping') {
       sendText(socket, method, '200 OK', auth.slice(0,12))
       return
@@ -313,6 +332,34 @@ const server = net.createServer((socket) => {
       setTimeout(() => process.exit(0), 50)
       return
     }
+    if(!serving && (pathOnly==='/__check'||pathOnly==='/__enable')){
+      if(method!=='POST'||headers['x-mt-key']!==auth)return socket.destroy()
+      const suffix=headers['x-mt-stage']||''
+      if(suffix&&!/^\.bootstrap-\d+-[a-z0-9]+$/.test(suffix))return socket.destroy()
+      if(pathOnly==='/__enable'){
+        if(!checked)return sendText(socket,method,'409 Conflict','unchecked')
+        serving=true
+      }else try{
+        checked=false
+        preflight(ROOT+suffix,!!suffix||headers['x-mt-full']==='1')
+        checked=!suffix
+      }catch(e){
+        console.log('Preflight failed',e.name,String(e.message).slice(0,65))
+        return sendText(socket,method,'409 Conflict','runtime')
+      }
+      return sendText(socket,method,'200 OK','ok')
+    }
+    if(!serving)return sendText(socket,method,'503 Service Unavailable','starting')
+    if(cap&&pathOnly==='/__volume')return upgrade(socket,headers)
+    try {
+      const js=prepared.get(pathOnly)??runtime(pathOnly)
+      prepared.delete(pathOnly)
+      if(js!==null){
+        const body=Buffer.from(js,'utf8')
+        const hdr=['HTTP/1.1 200 OK','Content-Type: application/javascript; charset=utf-8','Content-Length: '+body.length,...baseHeaders(),'Connection: close','',''].join('\r\n')
+        socket.write(Buffer.from(hdr));socket.end(method==='HEAD'?Buffer.alloc(0):body);return
+      }
+    }catch(e){console.log(String(e));sendText(socket,method,'500 Internal Server Error','Runtime mismatch');return}
     handle(socket, method, target, headers)
   })
   socket.on('error', () => {})
@@ -323,6 +370,11 @@ server.on('error', (e) => {
   process.exit(1)
 })
 
-server.listen(PORT, () => {
-  console.log('LISTENING', PORT, ROOT)
-})
+// A custom OPFS origin still shares the same mirror with the default one.
+const ownerPort=Number(process.argv[9]||PORT)
+if(ownerPort===PORT)server.listen(PORT)
+else {
+  const reserve=net.createServer(s=>s.destroy())
+  reserve.on('error',()=>process.exit(1))
+  reserve.listen(ownerPort,()=>server.listen(PORT))
+}
