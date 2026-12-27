@@ -1,3 +1,4 @@
+import {readExit} from './commandResult'
 import { MirrorError } from './bootstrap'
 import {ALPINE,DEBIAN,selectedPack,choosePack,packName} from './distro'
 import {
@@ -717,6 +718,8 @@ async function main() {
   let session: MicrotermSession | null = null
   let stopping = false
   let lastError = ""
+  let bootTask: Promise<void> | undefined
+  let startupStage = headless ? 'starting' : 'interactive'
 
   const shutdownAll = async () => {
     if (stopping) return
@@ -736,9 +739,14 @@ async function main() {
     const cmd = message && typeof message === "object" ? String(message.command || "") : ""
     if (!session) throw new Error("Microterm session not initialized")
     if(session.repairing&&cmd!=='status')throw Error(t('runtimeBusy'))
+    if(bootTask && ['exec','commandResult','start','readFile','writeFile','list','delete'].includes(cmd)){
+      await bootTask
+      if(stopping)throw Error('Service stopping')
+      if(startupStage==='failed')throw Error(lastError||'Startup failed')
+    }
     switch (cmd) {
       case "status": {
-        const st: Record<string, any> = { ...session.status(), presented: uiPresented, parked: stealthParked }
+        const st: Record<string, any> = { ...session.status(), startupStage, presented: uiPresented, parked: stealthParked }
         if (lastError) st.error = lastError
         try { if (typeof BackgroundKeeper !== "undefined") st.background = await BackgroundKeeper.getState() } catch (_) {}
         return st
@@ -750,6 +758,8 @@ async function main() {
         lastError=''
         return { ...session.status(), booted, presented: uiPresented }
       }
+      case "commandResult":
+        return {...await session.commandResult(String(message.commandId||''),Number(message.maxOutputChars))}
       case "exec": {
         await session.start({ installDaemon: true })
         if (message.stealth !== false) await holdStealthVisible(session.wv)
@@ -759,7 +769,7 @@ async function main() {
             cwd: message.cwd ? String(message.cwd) : undefined,
             maxOutputChars: message.maxOutputChars ? Number(message.maxOutputChars) : undefined,
           })
-          return { exitCode: r.exitCode, output: r.output, truncated: Boolean(r.truncated), timedOut: Boolean(r.timedOut), ms: r.ms }
+          return {...r}
         } finally {
           if (!stealthParked) releaseStealth()
         }
@@ -921,12 +931,15 @@ async function main() {
       dbg("resume hook failed: " + String(e))
     }
 
-    void (async () => {
+    bootTask = (async () => {
       try {
+        startupStage='preparingUI'
         // Warm the offscreen UIKit window/host while we are still in the instance's
         // initial run context (no service request yet): Scripting only allows creating
         // the JSX host there. Later requests only swap `rootView`.
         try { await warmStealthHost() } catch (e) { dbg("warm err: " + String(e)) }
+        if(stopping)return
+        startupStage='requestingAccess'
         await enableBackgroundKeeper()
         const granted = await Script.requestAccess(["fileSystem"])
         dbg("headless granted=" + granted.join(","))
@@ -934,8 +947,11 @@ async function main() {
           throw new Error(t("errFilePermission"))
         }
         // Compatible snapshots resume via TinyARM's own clock rebasing.
+        if(stopping)return
+        startupStage='startingRuntime'
         const allowResume = s.guardedResume
         await s.start({ installDaemon: true, progressPage: false, allowResume })
+        startupStage='bootingGuest'
         dbg("headless started")
         // Keep the WebView parked in the offscreen (WebKit-visible) 1x1 window for the
         // rest of the service lifetime: the in-page silent audio keep-alive needs a
@@ -948,11 +964,15 @@ async function main() {
           startAudioGate(s)
         }
         if(!await s.waitBooted(180000))throw Error(t('errVmBootTimeout'))
+        startupStage='booted'
         dbg("headless booted=" + s.booted)
         // Daemon liveness is verified lazily by exec()/file helpers.
       } catch (e) {
         lastError = String(e)
+        startupStage='failed'
         dbg("headless err: " + String(e))
+      } finally {
+        bootTask=undefined
       }
     })()
     return
@@ -1263,11 +1283,15 @@ async function main() {
       if (lastStatErr) result.statErr = lastStatErr
       if (done) {
         try {
-          const rcText = (await wsReadText(wv, rcPath)).trim()
-          result.exitCode = Number(rcText)
+          const code = await readExit(wv,rcPath)
+          if(code===null)throw Error('exit_unavailable')
+          result.exitCode = code
+          try { await wsDelete(wv, donePath); await wsDelete(wv, rcPath) } catch (_) {}
         } catch (e) { result.rcErr = String(e) }
-        try { await wsDelete(wv, donePath); await wsDelete(wv, rcPath) } catch (_) {}
       }
+      result.commandOk = done && result.exitCode===0 && !result.rcErr
+      result.timedOut = !done
+      result.state = !done ? 'unknown' : result.rcErr ? 'result_error' : 'completed'
       if (settleMs > 0) await sleep(settleMs)
     } else if (smokeSecs > 0 || !doPresent) {
       const maxWait = smokeSecs > 0 ? smokeSecs : waitSecs
@@ -1301,7 +1325,7 @@ async function main() {
       result.closed = true
     }
     if (serviceOnClose) keepAlive = true
-    result.ok = !result.error
+    result.ok = !result.error && (!wantRun || result.commandOk===true)
   } catch (e) {
     result.error = String(e)
     result.diagnostic=session.status().diagnostic

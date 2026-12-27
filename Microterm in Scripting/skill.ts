@@ -21,14 +21,20 @@ Use the shell tool with the CLI below — one command per call:
 
 The call returns JSON:
 
-    {"ok":true,"reply":{"exitCode":0,"output":"...","truncated":false,"timedOut":false,"ms":123}}
+    {"ok":true,"reply":{"commandId":"c1_1798377175343","state":"completed","commandOk":true,"exitCode":0,"output":"...","truncated":false,"timedOut":false,"ms":123}}
+
+The outer ok only confirms RPC delivery. For exec, require reply.commandOk, state completed, exitCode 0, and any expected application-level evidence. Never treat missing output as proof. An unknown state, result_error, timeout, or transport failure is NOT cancellation. Do not automatically replay a command, especially one that modifies data. If an exec timeout or result error includes a commandId, check for late output on the same running guest:
+
+    scripting-ts run "${cliPath}" --queryparameters '{"command":"commandResult","commandId":"c1_1798377175343"}'
+
+This is a read-only lookup of retained files, not job history. Normally delivered results are cleaned up. Missing files leave the outcome unknown. Late commands can delay automatic snapshots while waiting for a valid exit record. If snapshotGuardUnavailable is true, protection could not be established. An outer RPC timeout may not provide an ID.
 
 Optional query parameters for \`cmd\`:
 
 - \`cwd\`: working directory inside the guest (default \`/workspace\`).
 - \`timeoutMs\`: per-command timeout in ms (default 60000).
-- \`maxOutputChars\`: output is truncated to this length (default 12000). For large output, redirect to a file in \`/workspace\` and read it with \`readFile\`.
-- \`callTimeout\`: overall ScriptSession deadline in ms (default 120000, max 300000).
+- \`maxOutputChars\`: output is truncated to this length (default 12000, max 1000000 UTF-16 units). For large output, redirect to a file in \`/workspace\` and read it with \`readFile\`.
+- \`callTimeout\`: overall ScriptSession deadline in ms (default 120000, increased for longer commands to timeoutMs + 60000 up to 300000). Use a longer shell deadline than the RPC deadline. If an RPC fails before delivery is confirmed, inspect status and the intended effects before retrying.
 - \`stealth\`: \`false\` disables the invisible keep-alive window (slower; rarely needed).
 
 \`cmd\` runs with \`/bin/sh\`. Heredocs are unreliable in this guest: write a script with \`writeFile\` and run it with \`sh /workspace/<file>\` instead. \`mv\`/\`rename\` do not work on the shared \`/workspace\` mount; \`cp\` and \`rm\` work.

@@ -76,6 +76,64 @@ if (op === 'stat') {
   } catch (e) {}
   return 'missing';
 }
+if (op === 'watchLate') {
+  // Acquire a separate lease before the RPC releases its normal command window.
+  // No second exec, no guest-side mutation, and no callbacks into a stopped script.
+  const id = b64;
+  if (!/^c[1-9][0-9]{0,11}_[0-9]{13}$/.test(id)) throw Error('Bad receipt id');
+  const box = await (await wsRoot(false)).getDirectoryHandle(relPath);
+  const file = async (folder, suffix) => {
+    try {
+      const d = await box.getDirectoryHandle(folder);
+      return await (await d.getFileHandle(id + suffix)).getFile();
+    } catch (e) { if (e.name === 'NotFoundError') return null; throw e; }
+  };
+  window.__mtCmdCount = (window.__mtCmdCount || 0) + 1;
+  window.__mtLateCount = (window.__mtLateCount || 0) + 1;
+  let empty = 0, claimed = false, delay = 350;
+  async function probe() {
+    let finished = false;
+    try {
+      const rc = await file('out', '.rc');
+      if (rc) {
+        claimed = true;
+        if (rc.size >= 2 && rc.size <= 4) {
+          const text = await rc.text();
+          finished = /^(0|[1-9][0-9]{0,2})\\n$/.test(text) && Number(text) <= 255;
+        }
+      } else if (!claimed) {
+        claimed = !!(await file('work', '.sh') || await file('out', '.out'));
+        if (!claimed && !await file('inbox', '.cmd')) finished = ++empty >= 5;
+        else empty = 0;
+      }
+    } catch (_) { empty = 0; }
+    if (!finished) {
+      delay = Math.min(5000, delay + 350);
+      setTimeout(probe, delay);
+      return;
+    }
+    window.__mtCmdUntil = performance.now() + 1500;
+    window.__mtCmdCount = Math.max(0, window.__mtCmdCount - 1);
+    window.__mtLateCount = Math.max(0, window.__mtLateCount - 1);
+  }
+  setTimeout(probe, delay);
+  return 'watching';
+}
+if (op === 'readExit' || op === 'readOutput') {
+  const {dir, name} = await wsParent(relPath, false);
+  const f = await (await dir.getFileHandle(name)).getFile();
+  if (op === 'readExit') {
+    if (f.size < 2 || f.size > 4) return '';
+    const bytes = new Uint8Array(await f.arrayBuffer());
+    return String.fromCharCode(...bytes);
+  }
+  const max = Math.min(1000000, Math.max(1, Math.floor(depthLimit)));
+  const end = Math.min(f.size, max * 4 + 4);
+  const text = await f.slice(0, end).text();
+  let cut = Math.min(max, text.length);
+  if (cut < text.length && (text.charCodeAt(cut - 1) & 0xfc00) === 0xd800) cut--;
+  return JSON.stringify({ output: text.slice(0, cut), truncated: cut < text.length || end < f.size });
+}
 if (op === 'read') {
   const {dir, name} = await wsParent(relPath, false);
   const fh = await dir.getFileHandle(name);

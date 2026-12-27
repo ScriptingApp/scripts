@@ -1,3 +1,4 @@
+import {readReceipt,readExit,unknown,checkId,type CommandReceipt} from './commandResult'
 import { DEBIAN,ALPINE,choosePack,selectedPack } from './distro'
 import { ensureAlpine } from './alpine'
 import { resources } from './resources'
@@ -234,13 +235,7 @@ export interface ExecOptions {
   maxOutputChars?: number
 }
 
-export interface ExecResult {
-  exitCode: number
-  output: string
-  truncated?: boolean
-  timedOut?: boolean
-  ms: number
-}
+export interface ExecResult extends CommandReceipt { ms: number; snapshotGuardUnavailable?: boolean }
 
 export class MicrotermSession {
   readonly port: number
@@ -668,6 +663,7 @@ export class MicrotermSession {
       await sleep(220)
       try {
         if ((await wsStat(wv, this.box + "/out/" + id + ".rc")) === "file") {
+          if(await readExit(wv,this.box+'/out/'+id+'.rc',deadline)!==0)return false
           try { await wsDelete(wv, this.box + "/out/" + id + ".rc") } catch (_) {}
           try { await wsDelete(wv, this.box + "/out/" + id + ".out") } catch (_) {}
           try { await wsDelete(wv, this.box + "/work/" + id + ".sh") } catch (_) {}
@@ -726,15 +722,25 @@ export class MicrotermSession {
     const t0 = Date.now()
     await this.ensureReady()
     const wv = this.wv as WebViewController
-    return this.commandWindow(wv,()=>this.doExec(wv,t0,cmd,opts))
+    return this.commandWindow(wv,async()=>{
+      const result=await this.doExec(wv,t0,cmd,opts)
+      if(result.timedOut||result.resultError==='submit_unknown'||result.resultError==='exit_unavailable'){
+        try{await sandboxCall(wv,'watchLate',{relPath:this.box,b64:result.commandId})}
+        catch{result.snapshotGuardUnavailable=true}
+      }
+      return result
+    })
   }
   private async doExec(wv:WebViewController,t0:number,cmd:string,opts:ExecOptions):Promise<ExecResult>{
     const id = "c" + (++this.seq) + "_" + Date.now()
     const cwd = opts.cwd ? String(opts.cwd) : "/workspace"
-    const script = "cd " + shellQuote(cwd) + " 2>/dev/null || cd /workspace 2>/dev/null || cd /\n" + String(cmd || "") + "\n"
+    if(cwd.includes('\0')||cwd.startsWith('-'))throw Error('Invalid working directory')
+    const script = "CDPATH='' cd " + shellQuote(cwd) + " || exit 125\n" + String(cmd || "") + "\n"
     await this.writeHostTime()
-    await wsWriteText(wv, this.box + "/inbox/" + id + ".cmd", script)
-    const timeoutMs = Math.max(1000, Number(opts.timeoutMs || 60000))
+    const timeoutMs = Math.max(1000, Number(opts.timeoutMs ?? 60000))
+    if(!Number.isFinite(timeoutMs))throw Error('Invalid command deadline')
+    try{await wsWriteText(wv, this.box + "/inbox/" + id + ".cmd", script)}
+    catch{return {...unknown(id,false,'submit_unknown'),ms:Date.now()-t0}}
     const deadline = Date.now() + timeoutMs
     let done = false
     while (Date.now() < deadline) {
@@ -745,22 +751,22 @@ export class MicrotermSession {
     }
     if (!done) {
       try { await wsDelete(wv, this.box + "/inbox/" + id + ".cmd") } catch (_) {}
-      return { exitCode: -1, output: "", timedOut: true, ms: Date.now() - t0 }
+      return { ...unknown(id,true), ms: Date.now() - t0 }
     }
-    let exitCode = 0
-    try { exitCode = Number((await wsReadText(wv, this.box + "/out/" + id + ".rc")).trim()) } catch (_) {}
-    let output = ""
-    try { output = await wsReadText(wv, this.box + "/out/" + id + ".out") } catch (_) {}
-    const maxChars = Number(opts.maxOutputChars || 12000)
-    let truncated = false
-    if (output.length > maxChars) {
-      output = output.slice(0, maxChars)
-      truncated = true
-    }
+    const result=await readReceipt(wv,this.box,id,opts.maxOutputChars,true,deadline)
+    if(result.state!=='completed')return {...result,ms:Date.now()-t0}
     try { await wsDelete(wv, this.box + "/out/" + id + ".out") } catch (_) {}
     try { await wsDelete(wv, this.box + "/out/" + id + ".rc") } catch (_) {}
     try { await wsDelete(wv, this.box + "/work/" + id + ".sh") } catch (_) {}
-    return { exitCode, output, truncated, ms: Date.now() - t0 }
+    return { ...result, ms: Date.now() - t0 }
+  }
+
+  async commandResult(id:string,maxChars?:number):Promise<ExecResult>{
+    checkId(id)
+    const start=Date.now(),wv=this.wv
+    if(!wv||!this.booted)return {...unknown(id,false,'bridge_unavailable'),ms:Date.now()-start}
+    const result=await readReceipt(wv,this.box,id,maxChars)
+    return {...result,ms:Date.now()-start}
   }
 
   async writeFile(relPath: string, data: string, encoding: "text" | "base64" = "text"): Promise<number> {
