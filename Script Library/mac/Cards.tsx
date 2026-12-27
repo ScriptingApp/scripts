@@ -1,11 +1,10 @@
-import type { Order } from "../catalog";
+import { entryKey, type Order } from "../catalog";
 import { ActivityLine } from "../CatalogView";
 import {
   Button,
-  EmptyView,
   HStack,
   Image,
-  RoundedRectangle,
+  LazyHStack,
   ScrollView,
   Spacer,
   Text,
@@ -14,6 +13,7 @@ import {
 } from "scripting";
 
 import { t, type Lang } from "../i18n";
+import { isMac } from "../platform";
 import {
   displayName as registryDisplayName,
   displaySummary as registryDisplaySummary,
@@ -29,25 +29,23 @@ import {
   scriptTintGradient,
 } from "../theme";
 
+const rowSurface = isMac && glassSurface(16, false, "clear");
+const summarySurface = isMac && glassSurface(18, false, "clear");
+const featureSurface = isMac && glassSurface(22, false, "clear");
+
 function MacIconTile(props: { entry: RegistryEntry; size: number }) {
   const radius = Math.round(props.size * 0.26);
   return (
-    <HStack
-      alignment="center"
-      spacing={0}
+    <Image
+      systemName={registryIconSymbol(props.entry)}
+      font={Math.round(props.size * 0.42)}
+      foregroundStyle="white"
       frame={{ width: props.size, height: props.size }}
       background={{
-        style: registryIconColor(props.entry) as unknown as Color,
+        style: registryIconColor(props.entry) as Color,
         shape: roundedShape(radius),
       }}
-      clipShape={roundedShape(radius)}
-    >
-      <Image
-        systemName={registryIconSymbol(props.entry)}
-        font={Math.round(props.size * 0.42)}
-        foregroundStyle="white"
-      />
-    </HStack>
+    />
   );
 }
 
@@ -67,10 +65,7 @@ export function MacOverviewCard(props: {
       spacing={16}
       padding={22}
       frame={{ maxWidth: "infinity", alignment: "leading" }}
-      {...glassSurface(22, false, "clear")}
-      listRowInsets={{ top: 0, bottom: 0, leading: 0, trailing: 0 }}
-      listRowSeparator="hidden"
-      listRowBackground={<EmptyView />}
+      {...featureSurface}
     >
       <VStack alignment="leading" spacing={5}>
         <Text font="title2" fontWeight="bold">
@@ -114,10 +109,7 @@ export function MacSummaryCard(props: {
       spacing={12}
       padding={18}
       frame={{ maxWidth: "infinity", alignment: "leading" }}
-      {...glassSurface(18, false, "clear")}
-      listRowInsets={{ top: 0, bottom: 0, leading: 0, trailing: 0 }}
-      listRowSeparator="hidden"
-      listRowBackground={<EmptyView />}
+      {...summarySurface}
     >
       <HStack spacing={10} alignment="top">
         <Image
@@ -169,6 +161,7 @@ function MacFeatureCard(props: {
   lang: Lang;
   onOpen: (entry: RegistryEntry) => void;
 }) {
+  const name = registryDisplayName(props.entry, props.lang);
   const summary = registryDisplaySummary(props.entry, props.lang);
   const capabilities = props.entry.capabilities || [];
   const permissions = props.entry.permissions || [];
@@ -179,24 +172,17 @@ function MacFeatureCard(props: {
       frame={{ width: 360, height: 292, alignment: "leading" }}
       fixedSize={{ horizontal: true, vertical: false }}
       contentShape="rect"
-      accessibilityLabel={registryDisplayName(props.entry, props.lang)}
+      accessibilityLabel={name}
     >
       <VStack
         alignment="leading"
         spacing={11}
         padding={18}
         frame={{ width: 360, height: 292, alignment: "leading" }}
-        {...glassSurface(22, false, "clear")}
+        {...featureSurface}
         background={{
-          content: (
-            <RoundedRectangle
-              cornerRadius={22}
-              style="continuous"
-              fill={featuredTintGradient(registryIconColor(props.entry))}
-              opacity={0.82}
-            />
-          ),
-          alignment: "center",
+          style: featuredTintGradient(registryIconColor(props.entry), 0.82),
+          shape: roundedShape(22),
         }}
         clipShape={roundedShape(22)}
       >
@@ -208,7 +194,7 @@ function MacFeatureCard(props: {
             frame={{ maxWidth: "infinity", alignment: "leading" }}
           >
             <Text font="title3" fontWeight="bold" lineLimit={2}>
-              {registryDisplayName(props.entry, props.lang)}
+              {name}
             </Text>
             <Text font="caption" foregroundStyle="secondaryLabel" lineLimit={1}>
               {props.entry.author?.name ?? t("communityFallback")}
@@ -263,6 +249,7 @@ export function MacScriptRow(props: {
   lang: Lang;
   onOpen: (entry: RegistryEntry) => void;
 }) {
+  const name = registryDisplayName(props.entry, props.lang);
   const summary = registryDisplaySummary(props.entry, props.lang);
   return (
     <Button
@@ -270,20 +257,13 @@ export function MacScriptRow(props: {
       buttonStyle="plain"
       frame={{ maxWidth: "infinity", alignment: "leading" }}
       contentShape="rect"
-      {...glassSurface(16, false, "clear")}
+      {...rowSurface}
       background={{
-        content: (
-          <RoundedRectangle
-            cornerRadius={16}
-            style="continuous"
-            fill={scriptTintGradient(registryIconColor(props.entry))}
-            opacity={0.78}
-          />
-        ),
-        alignment: "center",
+        style: scriptTintGradient(registryIconColor(props.entry), 0.78),
+        shape: roundedShape(16),
       }}
       clipShape={roundedShape(16)}
-      accessibilityLabel={registryDisplayName(props.entry, props.lang)}
+      accessibilityLabel={name}
     >
       <HStack
         spacing={12}
@@ -298,7 +278,7 @@ export function MacScriptRow(props: {
           frame={{ maxWidth: "infinity", alignment: "leading" }}
         >
           <Text font="body" fontWeight="semibold" lineLimit={1}>
-            {registryDisplayName(props.entry, props.lang)}
+            {name}
           </Text>
           <Text font="caption" foregroundStyle="secondaryLabel" lineLimit={2}>
             {summary || props.entry.author?.name || t("communityFallback")}
@@ -324,21 +304,18 @@ export function MacFeaturedScroller(props: {
     <ScrollView
       axes="horizontal"
       scrollIndicator="hidden"
-      listRowInsets={{ top: 0, bottom: 0, leading: 0, trailing: 0 }}
-      listRowSeparator="hidden"
-      listRowBackground={<EmptyView />}
       frame={{ maxWidth: "infinity", alignment: "leading" }}
     >
-      <HStack spacing={14} padding={{ horizontal: 2 }}>
+      <LazyHStack spacing={14} padding={{ horizontal: 2 }}>
         {props.entries.map((entry) => (
           <MacFeatureCard
-            key={entry.id || entry.slug}
+            key={entryKey(entry)}
             entry={entry}
             lang={props.lang}
             onOpen={props.onOpen}
           />
         ))}
-      </HStack>
+      </LazyHStack>
     </ScrollView>
   );
 }
