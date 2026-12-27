@@ -1,3 +1,4 @@
+import {BeforeSubmission,ExecBudget} from './execBudget'
 import {readReceipt,readExit,unknown,checkId,type CommandReceipt} from './commandResult'
 import { DEBIAN,ALPINE,choosePack,selectedPack } from './distro'
 import { ensureAlpine } from './alpine'
@@ -230,12 +231,13 @@ export interface StartOptions {
 }
 
 export interface ExecOptions {
+  budget?: ExecBudget
   timeoutMs?: number
   cwd?: string
   maxOutputChars?: number
 }
 
-export interface ExecResult extends CommandReceipt { ms: number; snapshotGuardUnavailable?: boolean }
+export interface ExecResult extends CommandReceipt { ms: number; snapshotGuardUnavailable?: boolean; timeoutStage?:string }
 
 export class MicrotermSession {
   readonly port: number
@@ -630,15 +632,16 @@ export class MicrotermSession {
 
   // Enter on the page event loop before writing to the 9p inbox. If a save
   // already owns the VM, wait for its ack before publishing a new command.
-  private async commandWindow<T>(wv:WebViewController, task:()=>Promise<T>):Promise<T>{
+  private async commandWindow<T>(wv:WebViewController, task:()=>Promise<T>,budget?:ExecBudget):Promise<T>{
+    budget?.check('snapshot')
     const ok=await wv.callAsyncJavaScript(`
-      const stop=Date.now()+15000;
+      const stop=Math.min(Date.now()+15000,${budget?.until||Number.MAX_SAFE_INTEGER});
       while(window.__mtSnapBusy?.()){
         if(Date.now()>stop)return false;
         await new Promise(r=>setTimeout(r,100));
       }
       window.__mtCmdCount=(window.__mtCmdCount||0)+1;return true`)
-    if(!ok)throw Error('Snapshot busy; no command submitted')
+    if(!ok){budget?.check('snapshot');throw Error('Snapshot busy; no command submitted')}
     try{return await task()}
     finally{
       try{await wv.callAsyncJavaScript(`window.__mtCmdUntil=performance.now()+1500;window.__mtCmdCount=Math.max(0,(window.__mtCmdCount||0)-1);return true`)}catch{}
@@ -720,16 +723,19 @@ export class MicrotermSession {
 
   async exec(cmd: string, opts: ExecOptions = {}): Promise<ExecResult> {
     const t0 = Date.now()
-    await this.ensureReady()
+    const budget=opts.budget
+    if(budget){budget.check('ready');await budget.ready('ready',this.ensureReady())}
+    else await this.ensureReady()
     const wv = this.wv as WebViewController
     return this.commandWindow(wv,async()=>{
+      budget?.check('snapshot');budget?.mark('snapshot')
       const result=await this.doExec(wv,t0,cmd,opts)
       if(result.timedOut||result.resultError==='submit_unknown'||result.resultError==='exit_unavailable'){
         try{await sandboxCall(wv,'watchLate',{relPath:this.box,b64:result.commandId})}
         catch{result.snapshotGuardUnavailable=true}
       }
       return result
-    })
+    },budget)
   }
   private async doExec(wv:WebViewController,t0:number,cmd:string,opts:ExecOptions):Promise<ExecResult>{
     const id = "c" + (++this.seq) + "_" + Date.now()
@@ -739,19 +745,28 @@ export class MicrotermSession {
     await this.writeHostTime()
     const timeoutMs = Math.max(1000, Number(opts.timeoutMs ?? 60000))
     if(!Number.isFinite(timeoutMs))throw Error('Invalid command deadline')
-    try{await wsWriteText(wv, this.box + "/inbox/" + id + ".cmd", script)}
-    catch{return {...unknown(id,false,'submit_unknown'),ms:Date.now()-t0}}
-    const deadline = Date.now() + timeoutMs
+    const budget=opts.budget
+    budget?.check('hostTime');budget?.mark('hostTime')
+    const relPath=this.box+'/inbox/'+id+'.cmd'
+    let published:string
+    try{published=await sandboxCall(wv,'publishCommand',{relPath,b64:textToB64(script),deadlineAt:budget?.until})}
+    catch{published='uncertain'}
+    if(published==='expired')throw new BeforeSubmission('publish')
+    budget?.mark('publish')
+    if(published!=='published')return {...unknown(id,false,'submit_unknown'),ms:Date.now()-t0}
+    const guestDeadline=Date.now()+timeoutMs
+    const deadline=Math.min(guestDeadline,budget?.until||guestDeadline)
     let done = false
     while (Date.now() < deadline) {
-      await sleep(200)
+      await sleep(Math.max(1,Math.min(200,deadline-Date.now())))
       try {
         if ((await wsStat(wv, this.box + "/out/" + id + ".rc")) === "file") { done = true; break }
       } catch (_) {}
     }
+    budget?.mark('resultWait')
     if (!done) {
       try { await wsDelete(wv, this.box + "/inbox/" + id + ".cmd") } catch (_) {}
-      return { ...unknown(id,true), ms: Date.now() - t0 }
+      return { ...unknown(id,true), timeoutStage:deadline<guestDeadline?'rpc_budget':'command', ms: Date.now() - t0 }
     }
     const result=await readReceipt(wv,this.box,id,opts.maxOutputChars,true,deadline)
     if(result.state!=='completed')return {...result,ms:Date.now()-t0}

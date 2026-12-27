@@ -35,15 +35,20 @@ async function main() {
 
   const requested=Number(message.timeoutMs)
   const defaultTimeout = message.command === "exec" ? Math.min(300000,Math.max(120000,(Number.isFinite(requested)?requested:0)+60000)) : 30000
-  const timeout = callTimeout > 0 ? callTimeout : defaultTimeout
+  const timeout = Math.min(300000,Math.max(100,Math.floor(callTimeout > 0 ? callTimeout : defaultTimeout)))
 
   const t0 = Date.now()
+  if(message.command==='exec'){
+    // Account for cold start and service queueing, leaving time for a receipt.
+    message.deadlineAt=t0+timeout-Math.min(1200,Math.floor(timeout/4))
+    message.sentAt=t0
+  }
   try {
     const reply = await (ScriptSession as any).call({ name, message, timeout })
     Script.exit(JSON.stringify({ ok: true, t1: Date.now(), elapsedMs: Date.now() - t0, reply }))
   } catch (e: any) {
     Script.exit(JSON.stringify({
-      ok: false,
+      ok: false, elapsedMs: Date.now()-t0,
       code: e && e.code,
       ...(message.command==='exec'?{state:'unknown',commandOk:false,transportError:true}:{}),
       error: String((e && (e.message || e.code)) || e),

@@ -141,6 +141,34 @@ if (op === 'read') {
   const buf = new Uint8Array(await f.arrayBuffer());
   return bytesToB64(buf);
 }
+if (op === 'publishCommand') {
+  const expired = () => deadlineAt > 0 && Date.now() >= deadlineAt;
+  if (expired()) return 'expired';
+  const {dir, name} = await wsParent(relPath, true);
+  const bytes = b64ToBytes(b64);
+  const staged = typeof globalThis.FileSystemFileHandle?.prototype?.move === 'function';
+  const path = staged ? name + '.' + crypto.randomUUID() + '.pending' : name;
+  if (expired()) return 'expired';
+  const fh = await dir.getFileHandle(path, {create: true});
+  let writer, moving = false;
+  try {
+    if (staged && expired()) return 'expired';
+    writer = await fh.createWritable();
+    await writer.write(bytes);
+    await writer.close();
+    writer = null;
+    if (staged) {
+      // The guest watches only *.cmd. Do not retry if a move is ambiguous.
+      if (expired()) return 'expired';
+      moving = true;
+      await fh.move(dir, name);
+    }
+    return 'published';
+  } finally {
+    if (writer) try {await writer.abort()} catch (_) {}
+    if (staged && !moving) try {await dir.removeEntry(path)} catch (_) {}
+  }
+}
 if (op === 'write') {
   let __stage = 'start';
   let __w = null;
@@ -257,6 +285,7 @@ export interface BridgeFile {
 }
 
 export interface SandboxCallArgs {
+  deadlineAt?: number
   relPath?: string
   b64?: string
   files?: BridgeFile[]
@@ -267,6 +296,7 @@ export async function sandboxCall(wv: WebViewController, op: string, args: Sandb
   return String(await wv.callAsyncJavaScript(BRIDGE_JS, {
     op,
     relPath: args.relPath || "",
+    deadlineAt: args.deadlineAt || 0,
     b64: args.b64 || "",
     files: (args.files || null) as any,
     depthLimit: typeof args.depthLimit === "number" ? args.depthLimit : 2,

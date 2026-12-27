@@ -1,4 +1,5 @@
 import {readExit} from './commandResult'
+import {ExecBudget,BeforeSubmission} from './execBudget'
 import { MirrorError } from './bootstrap'
 import {ALPINE,DEBIAN,selectedPack,choosePack,packName} from './distro'
 import {
@@ -739,7 +740,7 @@ async function main() {
     const cmd = message && typeof message === "object" ? String(message.command || "") : ""
     if (!session) throw new Error("Microterm session not initialized")
     if(session.repairing&&cmd!=='status')throw Error(t('runtimeBusy'))
-    if(bootTask && ['exec','commandResult','start','readFile','writeFile','list','delete'].includes(cmd)){
+    if(bootTask && ['commandResult','start','readFile','writeFile','list','delete'].includes(cmd)){
       await bootTask
       if(stopping)throw Error('Service stopping')
       if(startupStage==='failed')throw Error(lastError||'Startup failed')
@@ -761,17 +762,32 @@ async function main() {
       case "commandResult":
         return {...await session.commandResult(String(message.commandId||''),Number(message.maxOutputChars))}
       case "exec": {
-        await session.start({ installDaemon: true })
-        if (message.stealth !== false) await holdStealthVisible(session.wv)
+        const budget=new ExecBudget(message.deadlineAt)
+        if(Number.isSafeInteger(message.sentAt))budget.phases.dispatch=Math.max(0,budget.start-message.sentAt)
+        let held=false
         try {
+          budget.check('dispatch')
+          if(bootTask){
+            await budget.ready('startup',bootTask)
+            if(stopping||startupStage==='failed')throw Error(lastError||'Service stopping')
+          }
+          budget.check('runtime')
+          await budget.ready('runtime',session.start({ installDaemon: true }))
+          if (message.stealth !== false) {held=true;await holdStealthVisible(session.wv)}
+          budget.mark('attach')
           const r = await session.exec(String(message.cmd || ""), {
+            budget,
             timeoutMs: message.timeoutMs ? Number(message.timeoutMs) : undefined,
             cwd: message.cwd ? String(message.cwd) : undefined,
             maxOutputChars: message.maxOutputChars ? Number(message.maxOutputChars) : undefined,
           })
-          return {...r}
+          budget.mark('reply')
+          return {...r,phasesMs:budget.phases}
+        } catch(e) {
+          if(e instanceof BeforeSubmission)return {...budget.expired(e.stage),startupStage}
+          throw e
         } finally {
-          if (!stealthParked) releaseStealth()
+          if (held&&!stealthParked) releaseStealth()
         }
       }
       case "writeFile":
