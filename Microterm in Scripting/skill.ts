@@ -4,12 +4,12 @@
 
 export const SKILL_NAME = "Microterm in Scripting"
 export const SKILL_DESCRIPTION =
-  "Run shell commands and exchange files in a local AArch64 Debian Linux sandbox (Microterm in Scripting) inside Scripting."
+  "Run commands and exchange files in a persistent ARM64 Debian or Alpine VM in Scripting, with automatic snapshots and device-backed IPv4 TCP access with Fake-IP compatibility for trusted VPNs."
 
 export function buildSkillInstructions(cliPath: string): string {
   return `# Microterm in Scripting
 
-The installed **Microterm in Scripting** script runs a local AArch64 Debian Linux VM inside Scripting and exposes it as the ScriptSession service \`Microterm in Scripting\`. The VM has its own Linux userland (user \`user\`, passwordless \`sudo -n\`) and a persistent \`/workspace\` shared with the host.
+The installed **Microterm in Scripting** script runs a local AArch64 Debian or Alpine Linux VM inside Scripting and exposes it as the ScriptSession service \`Microterm in Scripting\`. The VM has its own Linux userland (user \`user\`, passwordless \`sudo -n\`) and a persistent \`/workspace\` shared with the host.
 
 Use it for Linux shell work: running commands, installing packages with \`apt-get\`, testing ARM64 binaries, or keeping files in \`/workspace\`.
 
@@ -21,14 +21,20 @@ Use the shell tool with the CLI below — one command per call:
 
 The call returns JSON:
 
-    {"ok":true,"reply":{"exitCode":0,"output":"...","truncated":false,"timedOut":false,"ms":123}}
+    {"ok":true,"reply":{"commandId":"c1_1798377175343","state":"completed","commandOk":true,"exitCode":0,"output":"...","truncated":false,"timedOut":false,"ms":123}}
 
-Optional query parameters for \`cmd\`:
+The outer ok only confirms RPC delivery. For exec, require reply.commandOk, state completed, exitCode 0, and any expected application-level evidence. Never treat missing output as proof. With a 4.2.1 CLI and service, state not_submitted means the deadline expired before publishing the command. No guest command was sent. Otherwise an unknown state, result_error, timeout, or transport failure is NOT cancellation. Do not automatically replay a command, especially one that modifies data. If an exec timeout or result error includes a commandId, check for late output on the same running guest:
+
+    scripting-ts run "${cliPath}" --queryparameters '{"command":"commandResult","commandId":"c1_1798377175343"}'
+
+This is a read-only lookup of retained files, not job history. Normally delivered results are cleaned up. Missing files leave the outcome unknown. Late commands can delay automatic snapshots while waiting for a valid exit record. If snapshotGuardUnavailable is true, protection could not be established. An outer RPC timeout may not provide an ID.
+
+The 4.2.1 CLI passes an absolute deadline including queue and startup time, reserving up to 1200 ms for the reply. Direct ScriptSession clients can supply deadlineAt (Unix ms, no more than 300000 ms ahead); clients without it keep the previous behavior. When provided, phasesMs reports elapsed milliseconds in dispatch, startup, runtime preparation, attachment, readiness, snapshot waiting, clock sync, command publication, result waiting and reply handling where applicable. These are elapsed times, not guest CPU usage. An already published job may still run past either deadline. Restart an older running service after upgrading to use this protection.\n\nOptional query parameters for \`cmd\`:
 
 - \`cwd\`: working directory inside the guest (default \`/workspace\`).
 - \`timeoutMs\`: per-command timeout in ms (default 60000).
-- \`maxOutputChars\`: output is truncated to this length (default 12000). For large output, redirect to a file in \`/workspace\` and read it with \`readFile\`.
-- \`callTimeout\`: overall ScriptSession deadline in ms (default 120000, max 300000).
+- \`maxOutputChars\`: output is truncated to this length (default 12000, max 1000000 UTF-16 units). For large output, redirect to a file in \`/workspace\` and read it with \`readFile\`.
+- \`callTimeout\`: overall ScriptSession deadline in ms (default 120000, increased for longer commands to timeoutMs + 60000 up to 300000). Use a longer shell deadline than the RPC deadline. If an RPC fails before delivery is confirmed, inspect status and the intended effects before retrying.
 - \`stealth\`: \`false\` disables the invisible keep-alive window (slower; rarely needed).
 
 \`cmd\` runs with \`/bin/sh\`. Heredocs are unreliable in this guest: write a script with \`writeFile\` and run it with \`sh /workspace/<file>\` instead. \`mv\`/\`rename\` do not work on the shared \`/workspace\` mount; \`cp\` and \`rm\` work.
@@ -57,7 +63,9 @@ Optional query parameters for \`cmd\`:
 ## Limits and notes
 
 - Replies travel as JSON strings and ScriptSession payloads are capped at 64 KiB: keep each reply small.
-- The first call cold-starts the service and boots the VM (tens of seconds; the very first run on a device also downloads the site mirror). Later calls reuse the running service; snapshot resume takes a few seconds.
+- First install downloads the site and a pinned TinyArm pair. Start interactively to grant permissions (including C runtime for DNS). Older mirrors require an explicit reinstall after stopping and backing up. Never reset or reinstall on the user's behalf without approval.
+- Later calls reuse the service. A compatible automatic snapshot can resume in seconds. Changes to the data disk trigger saves after a quiet interval; a snapshot is not a backup. Reconnect TCP sessions after restore. Do not automatically replay a command that timed out.
+- By default guest TCP uses the device network, with public IPv4 and short-lived DNS mappings for 198.18.0.0/15 on a matching tunnel. Fake-IP compatibility is on by default. Use only with a trusted VPN; turn it off under Network and restart the sandbox for public IPv4 only. No direct LAN, inbound forwarding, general UDP, IPv6, or relay fallback. The launch parameter network=off disables guest networking.
 - Everything the VM writes outside \`/workspace\` lives in the VM disk image; \`/workspace\` is the shared bridge for files you read and write from here.
 - The first use may show permission prompts (script session call, file access). Allow once.
 - If a call returns \`{"ok":false,"code":"SCRIPT_SESSION_START_FAILED",...}\`, open the Microterm in Scripting script once in the app, then retry.

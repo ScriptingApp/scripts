@@ -1,3 +1,8 @@
+import {BeforeSubmission,ExecBudget} from './execBudget'
+import {readReceipt,readExit,unknown,checkId,type CommandReceipt} from './commandResult'
+import { DEBIAN,ALPINE,choosePack,selectedPack } from './distro'
+import { ensureAlpine } from './alpine'
+import { resources } from './resources'
 // Microterm VM session: local Node server + WebViewController + OPFS workspace bridge + guest daemon.
 // Used both for the interactive fullscreen UI and for the headless ScriptSession service.
 
@@ -6,10 +11,6 @@ import {
   b64ToText,
   clearPackCache,
   deleteSnapshots,
-  hasSnapshots,
-  metaReadText,
-  metaWriteText,
-  resetSandbox,
   sandboxCall,
   textToB64,
   wsDelete,
@@ -20,7 +21,11 @@ import {
   wsWriteMany,
   wsWriteText,
 } from "./sandbox"
-import { runBootstrap } from "./bootstrap"
+import { fakeIPEnabled } from './fakeIP'
+import { attachLocalNetwork } from './localNetwork'
+import { freeMiB } from './diskSpace'
+import { recoverBootstrap, runBootstrap, inspectMirror, upgradeDiskMirror, archivePrevious, MirrorError } from "./bootstrap"
+import { RECOVERY_PATCH, recoveryBridge, recoverOnce, waitForRestore } from './snapshotRecovery'
 import { t } from "./i18n"
 import { WEBUI_SCRIPT, WEBUI_AUDIO_SCRIPT } from "./webui"
 
@@ -112,8 +117,8 @@ export function buildHostTimeText(): string {
   return String(Math.floor(Date.now() / 1000)) + "\n" + deviceTimeZone() + "\n"
 }
 
-export function buildDaemonScript(): string {
-  return DAEMON_LINES.join("\n") + "\n"
+export function buildDaemonScript(box=SANDBOX_DIR): string {
+  return DAEMON_LINES.join("\n").replace("SBX=/workspace/.microterm-sbx","SBX=/workspace/"+box) + "\n"
 }
 
 /**
@@ -122,8 +127,8 @@ export function buildDaemonScript(): string {
  * another context still holds (InvalidStateError / NoModificationAllowedError),
  * so every distinct script version gets its own file instead of being rewritten.
  */
-export function daemonFileName(): string {
-  const s = buildDaemonScript()
+export function daemonFileName(box=SANDBOX_DIR): string {
+  const s = buildDaemonScript(box)
   let h = 0x811c9dc5
   for (let i = 0; i < s.length; i++) {
     h ^= s.charCodeAt(i)
@@ -136,13 +141,13 @@ export function daemonFileName(): string {
  * Write the content-addressed daemon script unless it is already there. A stale
  * OPFS lock on an identical file must not block the session.
  */
-async function ensureDaemonScript(wv: any): Promise<void> {
-  const path = SANDBOX_DIR + "/" + daemonFileName()
+async function ensureDaemonScript(wv: any,box=SANDBOX_DIR): Promise<void> {
+  const path = box + "/" + daemonFileName(box)
   let exists = false
   try { exists = (await wsStat(wv, path)) === "file" } catch (_) {}
   if (exists) return
   try {
-    await wsWriteText(wv, path, buildDaemonScript())
+    await wsWriteText(wv, path, buildDaemonScript(box))
   } catch (e) {
     let nowExists = false
     try { nowExists = (await wsStat(wv, path)) === "file" } catch (_) {}
@@ -160,11 +165,11 @@ export const ISSUE_TEXT = [
 ].join("\n")
 
 /** Tiny #run boot script (no heredocs: heredocs hang/misparse in this guest shell). */
-export function buildDaemonLoader(): string {
-  const name = daemonFileName()
+export function buildDaemonLoader(box=SANDBOX_DIR): string {
+  const name = daemonFileName(box)
   return [
     "#!/bin/sh",
-    "SBX=/workspace/.microterm-sbx",
+    "SBX=/workspace/"+box,
     // Run a copy from tmpfs so the workspace file on 9p is not held open forever.
     'cp "$SBX/' + name + '" /tmp/.sbx-daemon.sh 2>/dev/null || true',
     'chmod +x /tmp/.sbx-daemon.sh 2>/dev/null || true',
@@ -195,7 +200,13 @@ export interface SessionOptions {
   port?: number
   ephemeral?: boolean
   packId?: string
+  /** Explicit re-download on first start, regardless of which entry opens the session. */
+  reinit?: boolean
   onProgress?: (text: string) => void
+  localNetwork?: boolean
+  ramMiB?: number
+  disableSnapshots?: boolean
+  guardedResume?: boolean
   /** Called from the injected page button to hide the presented UI. */
   onPageHide?: () => void
 }
@@ -212,7 +223,7 @@ export interface StartOptions {
   reset?: boolean
   clearPack?: boolean
   reinit?: boolean
-  /** Force a cold boot instead of resuming the VM snapshot (avoids the stale snapshot clock). */
+  /** Let the worker resume a compatible snapshot instead of forcing a cold boot. */
   allowResume?: boolean
   files?: Record<string, string>
   /** undefined = leave cookies alone */
@@ -220,25 +231,31 @@ export interface StartOptions {
 }
 
 export interface ExecOptions {
+  budget?: ExecBudget
   timeoutMs?: number
   cwd?: string
   maxOutputChars?: number
 }
 
-export interface ExecResult {
-  exitCode: number
-  output: string
-  truncated?: boolean
-  timedOut?: boolean
-  ms: number
-}
+export interface ExecResult extends CommandReceipt { ms: number; snapshotGuardUnavailable?: boolean; timeoutStage?:string }
 
 export class MicrotermSession {
   readonly port: number
   readonly httpBase: string
   readonly ephemeral: boolean
-  readonly packId: string
+  packId: string
+  private readonly forcedPack?:string
+  private box=SANDBOX_DIR
   readonly workaround: boolean
+  private reinit: boolean
+  fakeIP = false
+  readonly localNetwork: boolean
+  private readonly ramMiB?: number
+  private skipSnapshots = false
+  private localBridge: Awaited<ReturnType<typeof attachLocalNetwork>> | null = null
+  readonly disableSnapshots: boolean
+  readonly guardedResume: boolean
+  private pendingView: WebViewController | null = null
   wv: WebViewController | null = null
   serverJob: NodeJob | null = null
   onProgress?: (text: string) => void
@@ -257,29 +274,107 @@ export class MicrotermSession {
     this.port = Number(opts.port || DEFAULT_PORT)
     this.httpBase = "http://127.0.0.1:" + this.port
     this.ephemeral = Boolean(opts.ephemeral)
-    this.packId = String(opts.packId || DEFAULT_PACK)
+    this.forcedPack=opts.packId
+    this.packId = opts.packId||DEFAULT_PACK
     this.workaround = osNeedsTailCallWorkaround()
+    this.reinit = opts.reinit === true
+    this.localNetwork = opts.localNetwork !== false
+    this.ramMiB = opts.ramMiB
+    this.disableSnapshots=opts.disableSnapshots===true
+    this.guardedResume = opts.guardedResume === true&&!this.disableSnapshots
     this.onProgress = opts.onProgress
     this.onPageHide = opts.onPageHide
   }
 
   private ensureSandboxPage(): void {
-    try {
-      FileManager.createDirectorySync(SITE_ROOT, true)
-      FileManager.writeAsStringSync(SITE_ROOT + "/sandbox.html", SANDBOX_HTML)
-    } catch (_) {}
+    if (FileManager.existsSync(SITE_ROOT + "/sandbox.html")) return
+    FileManager.createDirectorySync(SITE_ROOT, true)
+    FileManager.writeAsStringSync(SITE_ROOT + "/sandbox.html", SANDBOX_HTML)
   }
 
   private async ensureServer(): Promise<void> {
     if (this.serverJob) return
-    this.serverJob = await Node.start("server.mjs", { args: [String(this.port), SITE_ROOT] })
+    this.serverKey=Array.from(crypto.getRandomValues(new Uint8Array(24)),v=>v.toString(16).padStart(2,'0')).join('')
+    const budget=Math.floor((this.deviceMiB-1536)*1048576)
+    this.serverJob = await Node.start("server.mjs", { args: [String(this.port), SITE_ROOT,String(this.nativeGiB),this.serverKey,String(budget),String(this.selectedRam),this.packId,String(DEFAULT_PORT)] })
     let ready = false
     for (let i = 0; i < 80 && !ready; i++) {
-      try { ready = (await fetch(this.httpBase + "/__ping")).ok } catch (_) {}
+      try { ready = (await (await fetch(this.httpBase + "/__ping")).text())===this.serverKey.slice(0,12) } catch (_) {}
       if (!ready) await sleep(100)
     }
-    if (!ready) throw new Error(t("errLocalServer"))
+    if (!ready || this.stopped) throw new Error(t('runtimeBusy'))
+    this.ownsServer=true
   }
+
+  private ownsServer=false
+  private maintaining=false
+  private issue: {stage:string, code:string, message:string} | null = null
+  private async control(action:'check'|'enable',root=SITE_ROOT,full=false){
+    if(!this.ownsServer||this.stopped||!root.startsWith(SITE_ROOT))throw Error(t('runtimeBusy'))
+    const headers:Record<string,string>={'X-Mt-Key':this.serverKey,'X-Mt-Full':full?'1':'0'}
+    if(root!==SITE_ROOT)headers['X-Mt-Stage']=root.slice(SITE_ROOT.length)
+    const r=await fetch(this.httpBase+'/__'+action,{method:'POST',headers})
+    if(this.stopped||!this.ownsServer)throw Error(t('runtimeBusy'))
+    if(r.status===409&&action==='check')throw new MirrorError('runtime')
+    if(r.status!==200||await r.text()!=='ok')throw Error(t('errLocalServer'))
+  }
+
+  private async prepareSite(force:boolean,manual:boolean){
+    this.onProgress?.(t('runtimeCheck'))
+    recoverBootstrap(SITE_ROOT)
+    const state=force?'replace':inspectMirror(SITE_ROOT)
+    const verify=async (stage:string)=>{
+      this.onProgress?.(t('runtimeVerify'))
+      await this.control('check',stage,true)
+      if(this.stopped)throw Error(t('runtimeBusy'))
+    }
+    if(state==='migrate'){
+      this.onProgress?.(t('runtimeMigrate'))
+      await upgradeDiskMirror(SITE_ROOT,verify)
+    }else if(state==='replace'||state==='empty'){
+      const localPack=FileManager.existsSync(SITE_ROOT+'/packs/'+DEBIAN+'/manifest.json')
+      await runBootstrap({siteRoot:SITE_ROOT,packId:this.packId,localPack,verify,onProgress:m=>this.onProgress?.(m)})
+      this.reinit=false
+    }
+    this.onProgress?.(t('runtimeVerify'))
+    await this.control('check',SITE_ROOT,manual&&state==='ready')
+    archivePrevious(SITE_ROOT)
+    return state
+  }
+
+  // No WebView, volume, OPFS access or guest startup during maintenance.
+  async maintain(confirm:(reason:string)=>Promise<boolean>):Promise<string>{
+    if(this.stopped||this.startPromise||this.maintaining||this.serverJob||this.wv)throw Error(t('runtimeBusy'))
+    this.maintaining=true
+    try{
+      this.deviceMiB=await freeMiB()
+      await this.ensureServer()
+      recoverBootstrap(SITE_ROOT)
+      let reason=''
+      try{
+        const state=inspectMirror(SITE_ROOT)
+        if(state==='ready'){
+          await this.prepareSite(false,true)
+          this.issue=null
+          return t('runtimeGood')
+        }
+        if(state==='migrate'){
+          if(!await confirm(t('runtimeMigrate')))return t('cancelled')
+          await this.prepareSite(false,true)
+          this.issue=null
+          return t('runtimeDone')
+        }
+        reason=t('runtimeEmpty')
+      }catch(e){if(!(e instanceof MirrorError))throw e;reason=e.message}
+      if(!await confirm(reason))return t('cancelled')
+      if(this.deviceMiB>=0&&this.deviceMiB<512)throw Error(t('runtimeSpace'))
+      await this.prepareSite(true,true)
+      this.issue=null
+      return t('runtimeDone')
+    }finally{await this.releaseResources();this.maintaining=false}
+  }
+
+  get repairing(){return this.maintaining}
 
   private createWebView(): WebViewController {
     // "none" lets the silent keep-alive audio element start without a user gesture
@@ -287,6 +382,7 @@ export class MicrotermSession {
     const wv = new WebViewController({
       ephemeral: this.ephemeral,
       mediaTypesRequiringUserActionForPlayback: "none",
+      settings: { inactiveSchedulingPolicy: "none" },
     })
     return wv
   }
@@ -300,134 +396,183 @@ export class MicrotermSession {
     } catch (_) {}
   }
 
+  private nativeGiB = 0
+  private selectedRam = 0
+  private serverKey = ''
+  private largeRam = false
+  private deviceMiB=-1
+  private diskInfo:any=null
+  private vmQuery(): string {
+    const params = ['mt_free='+this.deviceMiB,this.workaround ? 'mt_td=1' : '', this.localNetwork ? 'mt_nat=1' : '', this.largeRam ? 'mt_ram=2560' : '', this.skipSnapshots ? 'mt_nosnap=1' : ''].filter(Boolean)
+    return params.length ? '?' + params.join('&') : ''
+  }
+
   private buildVmUrl(bootScript?: string): string {
-    const q = this.workaround ? "?mt_td=1" : ""
-    const script = bootScript && bootScript.length > 0 ? bootScript : buildDaemonLoader()
+    const q = this.vmQuery()
+    const script = bootScript && bootScript.length > 0 ? bootScript : buildDaemonLoader(this.box)
     return this.httpBase + "/" + q + "#run=base64;" + textToB64(script)
   }
 
   start(opts: StartOptions = {}): Promise<void> {
+    if(this.maintaining)return Promise.reject(Error(t('runtimeBusy')))
     if (this.startPromise) return this.startPromise
-    const p = this.doStart(opts)
-    this.startPromise = p.catch((e) => {
-      this.startPromise = null
+    this.issue=null
+    if (this.stopped) return Promise.reject(Error('Session stopped'))
+    const p = this.doStart(this.guardedResume ? { ...opts, installDaemon: true, progressPage: false, allowResume: true } : opts)
+    this.startPromise = p.catch(async (e) => {
+      await this.releaseResources()
+      this.startPromise=null
+      this.readyPromise=null
       throw e
     })
     return this.startPromise
   }
 
+  private releasePending(): void {
+    const wv = this.pendingView
+    this.pendingView = null
+    if (wv) { this.localBridge?.shutdown(); this.localBridge = null }
+    try { wv?.dispose() } catch (_) {}
+  }
+
+  private async configureView(wv: WebViewController) {
+    await wv.addScriptMessageHandler('mtSelectOS',async (msg:any,info)=>{
+      const frame=info?.frame,so=frame?.securityOrigin
+      if(!frame?.isMainFrame||so?.protocol!=='http'||so.host!=='127.0.0.1'||Number(so.port)!==this.port||frame.url?.split(/[?#]/)[0]!==this.httpBase+'/'||this.wv!==wv||this.stopped||!['alpine','debian'].includes(msg))return ''
+      try {return await choosePack(SITE_ROOT,msg==='alpine'?ALPINE:DEBIAN,m=>{this.onProgress?.(m);void wv.callAsyncJavaScript("const p=document.getElementById('mtPackProgress');if(p)p.textContent=msg",{msg:m}).catch(()=>{})})?t('distroSaved'):''}catch(e){return String(e)}
+    },{includeFrameInfo:true})
+    await wv.addUserScript({source:`window.__mtSelectOS=async os=>{if(window.__mtPicking)return;window.__mtPicking=true;const p=document.createElement('div');p.id='mtPackProgress';p.style.cssText='position:fixed;top:15%;left:5%;max-width:90%;z-index:2147483647;background:#161922;color:white;padding:12px;border-radius:10px;overflow-wrap:anywhere';p.textContent='Linux · '+os;document.body.append(p);try{const r=await window.webkit.messageHandlers.mtSelectOS.postMessage(os);if(r)alert(r)}catch(e){alert(String(e))}finally{p.remove();window.__mtPicking=false}}`,injectionTime:'documentStart',forMainFrameOnly:true})
+    if(this.nativeGiB)await wv.addUserScript({source:`if(location.origin===${JSON.stringify(this.httpBase)}&&location.pathname==='/')window.__mtNativeKey=${JSON.stringify(this.serverKey)}`,injectionTime:'documentStart',forMainFrameOnly:true})
+    if (this.localNetwork) {
+      const bridge = await attachLocalNetwork(wv, this.httpBase, this.fakeIP)
+      if (this.stopped) { bridge.shutdown(); throw Error('Session stopped') }
+      this.localBridge?.shutdown()
+      this.localBridge = bridge
+    }
+    try {
+      await wv.addScriptMessageHandler('mtHide', () => {
+        if (this.wv === wv) { try { this.onPageHide?.() } catch (_) {} }
+        return 'ok'
+      })
+    } catch (_) {}
+    for (const source of [WEBUI_SCRIPT, WEBUI_AUDIO_SCRIPT]) {
+      try { await wv.addUserScript({source, injectionTime: 'documentEnd', forMainFrameOnly: true}) } catch (_) {}
+    }
+    try { await wv.setSettings({inactiveSchedulingPolicy: 'none'}) } catch (_) {}
+  }
+
+  private bootMode: 'cold' | 'restored' | null = null
+  private async guardedLoad(url: string) {
+    const marker = JSON.parse(FileManager.readAsStringSync(BOOTSTRAP_MARKER))
+    if (!marker.patches?.includes(RECOVERY_PATCH)) throw Error('Snapshot guard is not installed on this mirror')
+    const target = url.replace(/^(.*?)(#|$)/, (_, base: string, hash: string) => base + (base.includes('?') ? '&' : '?') + 'mt_rg=1' + hash)
+    const stopped = () => this.stopped
+    const result = await recoverOnce(async expected => {
+      if (!this.pendingView) {
+        this.pendingView = this.createWebView()
+        await this.configureView(this.pendingView)
+      }
+      const view = this.pendingView
+      if (!view || this.stopped) throw Error('Session stopped')
+      await view.addUserScript({source: recoveryBridge(expected), injectionTime:'documentStart', forMainFrameOnly:true})
+      if (this.stopped || !await view.loadURL(target)) throw Error(t('errPageLoad'))
+      return await waitForRestore(view, stopped)
+    }, async () => { this.releasePending() }, stopped)
+    if (this.stopped || !this.pendingView) throw Error('Session stopped')
+    this.bootMode = result === 'output' ? 'restored' : 'cold'
+    this.wv = this.pendingView
+    this.pendingView = null
+    this.lastUrl = target
+  }
+
   private async doStart(opts: StartOptions): Promise<void> {
     let step = "init"
+    if (this.guardedResume && (this.ephemeral || opts.reset || opts.fresh || opts.clearPack || opts.files || opts.bootScript)) throw Error('Incompatible snapshot guard options')
     try {
-    this.ensureSandboxPage()
-    step = "ensureServer"
+    this.deviceMiB=await freeMiB()
+    if(this.deviceMiB>=0&&this.deviceMiB<512)throw Error('Insufficient device storage / 设备可用空间不足')
+    const reinit=this.reinit||opts.reinit===true
+    if(opts.reset)throw Error('Shared workspace reset is disabled')
+    this.box=SANDBOX_DIR
+    const profile = DATA_ROOT + '/device.json'
+    this.fakeIP = this.localNetwork && fakeIPEnabled()
+    this.packId=this.forcedPack||selectedPack()
+    if(this.packId!==ALPINE&&this.packId!==DEBIAN)throw Error(t('distroInvalid'))
+    if(this.packId===ALPINE)this.box=SANDBOX_DIR+'-alpine'
+    const prefs=resources()
+    this.nativeGiB=prefs.nativeGiB
+    this.selectedRam=this.ramMiB??prefs.ramMiB
+    if(!this.selectedRam&&FileManager.existsSync(profile)&&JSON.parse(FileManager.readAsStringSync(profile)).ramMiB===2560)this.selectedRam=2560
+    if(![0,320,384,512,1024,1536,2048,2560,3072].includes(this.selectedRam))throw Error('Invalid RAM setting')
+    if(this.nativeGiB && (this.deviceMiB<2048||this.port!==DEFAULT_PORT||opts.reset||opts.fresh||opts.clearPack||this.ephemeral))throw Error('Native disk requires 2 GiB free, fixed port and a persistent session')
+    this.largeRam = this.selectedRam===2560
+    this.skipSnapshots = !!opts.bootScript || this.ephemeral || this.disableSnapshots
+    step='ensureServer'
     await this.ensureServer()
-
-    const needBootstrap = Boolean(opts.reinit) || !FileManager.existsSync(BOOTSTRAP_MARKER)
-    const useProgressPage = Boolean(needBootstrap && opts.progressPage)
+    step='runtime'
+    await this.prepareSite(reinit,false)
+    this.ensureSandboxPage()
+    await this.control('enable')
+    this.onProgress?.(t('vmStarting'))
     step = "createWebView"
     const wv = this.createWebView()
-    this.wv = wv
+    if (this.guardedResume) this.pendingView = wv
+    else this.wv = wv
     step = "webui"
-    try {
-      await wv.addScriptMessageHandler("mtHide", () => {
-        try { this.onPageHide?.() } catch (_) {}
-        return "ok"
-      })
-    } catch (_) {}
-    try {
-      await wv.addUserScript({ source: WEBUI_SCRIPT, injectionTime: "documentEnd", forMainFrameOnly: true })
-    } catch (_) {}
-    // Silent audio loop: makes WebKit treat the page as audible so it holds a foreground
-    // process assertion for the WebContent process while Scripting is in the background.
-    try {
-      await wv.addUserScript({ source: WEBUI_AUDIO_SCRIPT, injectionTime: "documentEnd", forMainFrameOnly: true })
-    } catch (_) {}
-    step = "setSettings"
-    try { await wv.setSettings({ inactiveSchedulingPolicy: "none" }) } catch (_) {}
+    await this.configureView(wv)
 
-    if (opts.net !== undefined && opts.net !== null) {
-      step = "cookie"
-      if (!opts.net) {
-        await wv.setCookie({
-          name: "mt_net_disabled",
-          value: "1",
-          domain: "127.0.0.1",
-          path: "/",
-          isSecure: false,
-          isHTTPOnly: false,
-          isSessionOnly: false,
-          expiresDate: new Date(Date.now() + 365 * 86400 * 1000),
-        })
-      } else {
-        await wv.deleteCookie({ name: "mt_net_disabled", domain: "127.0.0.1" })
-      }
+    // Network selection is per page. Never alter the shared 127.0.0.1 cookies.
+
+    if(this.packId===ALPINE){
+      step='Alpine'
+      await ensureAlpine(SITE_ROOT,m=>this.onProgress?.(m))
     }
-
-    if (useProgressPage && opts.onWebView) {
-      step = "progressPage"
-      await wv.loadURL(this.httpBase + "/sandbox.html")
-      opts.onWebView(wv)
-    }
-
-    if (needBootstrap) {
-      step = "bootstrap"
-      const localPack = FileManager.existsSync(SITE_ROOT + "/packs/" + this.packId + "/manifest.json")
-      const boot = await runBootstrap({
-        siteRoot: SITE_ROOT,
-        packId: this.packId,
-        localPack,
-        onProgress: (t: string) => {
-          try { this.onProgress?.(t) } catch (_) {}
-          if (useProgressPage) void this.updatePageProgress(t)
-        },
-      })
-      if (!FileManager.existsSync(BOOTSTRAP_MARKER)) throw new Error(t("errBootstrapMarker"))
-      this.onProgress?.("Site files: " + boot.files + " (" + boot.packBase + ")")
-    }
-
-    // Default: cold boot so the guest clock matches the device (the snapshot restores an
-    // old clock, and the resume clock sync can't work without CAP_SYS_TIME). The guest
-    // masks systemd-logind on first boot which cuts cold boot from ~60 s to ~15 s.
-    const freshBoot = opts.allowResume !== true
-    const prepNeeded = Boolean(opts.reset || opts.fresh || freshBoot || opts.clearPack || (opts.files && Object.keys(opts.files).length > 0))
+    // Keep caller boot policy. The patched worker independently checks snapshot identity.
+    const prepNeeded = Boolean(opts.fresh || opts.clearPack || (opts.files && Object.keys(opts.files).length > 0))
     if (prepNeeded) {
       step = "prep"
-      if (!useProgressPage) await wv.loadURL(this.httpBase + "/sandbox.html")
-      if (opts.reset) await resetSandbox(wv)
-      else if (opts.fresh || freshBoot) await deleteSnapshots(wv)
-      if (opts.clearPack) await clearPackCache(wv)
+      if (!await wv.loadURL(this.httpBase + "/sandbox.html"))throw Error(t("errPageLoad"))
+      if (!this.skipSnapshots && opts.fresh===true) await deleteSnapshots(wv,this.packId,this.nativeGiB>0)
+      if (opts.clearPack) await clearPackCache(wv,this.packId)
       if (opts.files) await wsWriteMany(wv, opts.files)
     }
 
     const bootScript = opts.bootScript && opts.bootScript.length > 0
       ? opts.bootScript
-      : (opts.installDaemon ? buildDaemonLoader() : "")
+      : (opts.installDaemon ? buildDaemonLoader(this.box) : "")
     this.startedWithDaemon = Boolean(opts.installDaemon && !opts.bootScript)
     if (opts.installDaemon && !opts.bootScript) {
       step = "writeDaemon"
       // Write the daemon script into the guest workspace from the host side
       // (guest heredocs are unreliable on this 9p mount).
-      if (!useProgressPage && !prepNeeded) {
-        await wv.loadURL(this.httpBase + "/sandbox.html")
+      if (!prepNeeded) {
+        if(!await wv.loadURL(this.httpBase + "/sandbox.html"))throw Error(t("errPageLoad"))
       }
-      await ensureDaemonScript(wv)
+      await ensureDaemonScript(wv,this.box)
       // Best effort: a guest that still holds one of these open makes OPFS refuse
       // the rewrite; the boot does not depend on them being refreshed right now.
-      try { await wsWriteText(wv, SANDBOX_DIR + "/issue.txt", ISSUE_TEXT) } catch (_) {}
-      try { await wsWriteText(wv, SANDBOX_DIR + "/hosttime", buildHostTimeText()) } catch (_) {}
+      try { await wsWriteText(wv, this.box + "/issue.txt", ISSUE_TEXT) } catch (_) {}
+      try { await wsWriteText(wv, this.box + "/hosttime", buildHostTimeText()) } catch (_) {}
     }
     const url = bootScript.length > 0
-      ? this.httpBase + "/" + (this.workaround ? "?mt_td=1" : "") + "#run=base64;" + textToB64(bootScript)
-      : this.httpBase + "/" + (this.workaround ? "?mt_td=1" : "")
+      ? this.httpBase + "/" + this.vmQuery() + "#run=base64;" + textToB64(bootScript)
+      : this.httpBase + "/" + this.vmQuery()
     step = "loadURL"
+    if (this.guardedResume) {
+      await this.guardedLoad(url)
+      if (this.wv) opts.onWebView?.(this.wv)
+      this.startClockTimer()
+      return
+    }
     const okLoad = await wv.loadURL(url)
     this.lastUrl = url
     if (!okLoad) throw new Error(t("errPageLoad"))
-    if (!useProgressPage && opts.onWebView) opts.onWebView(wv)
+    if (opts.onWebView) opts.onWebView(wv)
     this.startClockTimer()
     } catch (e) {
-      throw new Error("session start failed at [" + step + "]: " + String(e))
+      this.issue={stage:step,code:e instanceof MirrorError?e.code:'failed',message:e instanceof Error?e.message:String(e)}
+      if(e instanceof MirrorError)throw e
+      throw new Error('['+step+'] '+this.issue.message)
     }
   }
 
@@ -435,7 +580,7 @@ export class MicrotermSession {
   private async writeHostTime(): Promise<void> {
     const wv = this.wv
     if (!wv) return
-    try { await wsWriteText(wv, SANDBOX_DIR + "/hosttime", buildHostTimeText()) } catch (_) {}
+    try { await wsWriteText(wv, this.box + "/hosttime", buildHostTimeText()) } catch (_) {}
   }
 
   private startClockTimer(): void {
@@ -468,10 +613,16 @@ export class MicrotermSession {
         // The VM page is only really up once its document finished loading, it is not the
         // bridge/progress page, and the terminal loading overlay is gone.
         if (st && st.ready === "complete" && !st.hasOverlay && typeof st.title === "string" && st.title.length > 0 && st.title !== "Microterm Sandbox Bridge") {
+          const disk=JSON.parse(String(await this.wv.callAsyncJavaScript('return JSON.stringify({info:window.__mtDiskState?.()||null,error:window.__mtDiskError||null})')))
+          this.diskInfo=disk.info
+          if(disk.error)throw Error('Disk error: '+disk.error)
+          if(!disk.info&&Date.now()-started>45000)throw Error(t('errPageLoad'))
+          if(!disk.info?.verified){if(Date.now()-started>45000)throw Error('Disk error: ext4 size not verified / 数据盘扩容未确认');await sleep(400);continue}
           this.booted = true
           return true
         }
       } catch (e) {
+        if(String(e).includes('Disk error:')||String(e).includes(t('errPageLoad')))throw e
         this.lastEvalError = String(e)
       }
       await sleep(900)
@@ -479,12 +630,34 @@ export class MicrotermSession {
     return false
   }
 
+  // Enter on the page event loop before writing to the 9p inbox. If a save
+  // already owns the VM, wait for its ack before publishing a new command.
+  private async commandWindow<T>(wv:WebViewController, task:()=>Promise<T>,budget?:ExecBudget):Promise<T>{
+    budget?.check('snapshot')
+    const ok=await wv.callAsyncJavaScript(`
+      const stop=Math.min(Date.now()+15000,${budget?.until||Number.MAX_SAFE_INTEGER});
+      while(window.__mtSnapBusy?.()){
+        if(Date.now()>stop)return false;
+        await new Promise(r=>setTimeout(r,100));
+      }
+      window.__mtCmdCount=(window.__mtCmdCount||0)+1;return true`)
+    if(!ok){budget?.check('snapshot');throw Error('Snapshot busy; no command submitted')}
+    try{return await task()}
+    finally{
+      try{await wv.callAsyncJavaScript(`window.__mtCmdUntil=performance.now()+1500;window.__mtCmdCount=Math.max(0,(window.__mtCmdCount||0)-1);return true`)}catch{}
+    }
+  }
+
   private async pingDaemon(timeoutMs = 4000): Promise<boolean> {
+    if(!this.wv||!this.booted)return false
+    return this.commandWindow(this.wv,()=>this.doPing(timeoutMs))
+  }
+  private async doPing(timeoutMs:number): Promise<boolean> {
     const wv = this.wv
     if (!wv || !this.booted) return false
-    const id = "ping" + (++this.seq)
+    const id = "ping" + Date.now() + "_" + (++this.seq)
     try {
-      await wsWriteText(wv, SANDBOX_DIR + "/inbox/" + id + ".cmd", "true\n")
+      await wsWriteText(wv, this.box + "/inbox/" + id + ".cmd", "true\n")
     } catch (_) {
       return false
     }
@@ -492,56 +665,34 @@ export class MicrotermSession {
     while (Date.now() < deadline) {
       await sleep(220)
       try {
-        if ((await wsStat(wv, SANDBOX_DIR + "/out/" + id + ".rc")) === "file") {
-          try { await wsDelete(wv, SANDBOX_DIR + "/out/" + id + ".rc") } catch (_) {}
-          try { await wsDelete(wv, SANDBOX_DIR + "/out/" + id + ".out") } catch (_) {}
-          try { await wsDelete(wv, SANDBOX_DIR + "/work/" + id + ".sh") } catch (_) {}
+        if ((await wsStat(wv, this.box + "/out/" + id + ".rc")) === "file") {
+          if(await readExit(wv,this.box+'/out/'+id+'.rc',deadline)!==0)return false
+          try { await wsDelete(wv, this.box + "/out/" + id + ".rc") } catch (_) {}
+          try { await wsDelete(wv, this.box + "/out/" + id + ".out") } catch (_) {}
+          try { await wsDelete(wv, this.box + "/work/" + id + ".sh") } catch (_) {}
           return true
         }
       } catch (_) {}
     }
-    try { await wsDelete(wv, SANDBOX_DIR + "/inbox/" + id + ".cmd") } catch (_) {}
+    try { await wsDelete(wv, this.box + "/inbox/" + id + ".cmd") } catch (_) {}
     return false
   }
 
   private async ensureDaemon(): Promise<void> {
-    if (await this.pingDaemon(2500)) return
+    if (await this.pingDaemon(45000)) return
     if (!this.booted) {
       const ok = await this.waitBooted(180000)
       if (!ok) throw new Error(t("errVmBootTimeout"))
     }
     // The VM may still be restoring/booting (login shell + #run loader + daemon
     // start): wait a bit before deciding the snapshot lacks the daemon.
-    const daemonDeadline = Date.now() + 30000
+    const daemonDeadline = Date.now() + (this.nativeGiB ? 90000 : 30000)
     while (Date.now() < daemonDeadline) {
-      if (await this.pingDaemon(3000)) return
+      if (await this.pingDaemon(45000)) return
       if (!this.booted) break
     }
-    // Daemon is not running (snapshot from a boot without the loader, or it died).
-    // Unload the VM page first so the old VM releases its OPFS sync handles, then
-    // delete the snapshot so the next load is a cold boot that runs the #run loader.
-    const wv = this.wv
-    if (!wv) throw new Error(t("errNoWebView"))
-    await wv.loadURL(this.httpBase + "/sandbox.html")
-    await sleep(300)
-    for (let attempt = 0; attempt < 10; attempt++) {
-      try { await deleteSnapshots(wv) } catch (_) {}
-      let left = 0
-      try { left = await hasSnapshots(wv) } catch (_) { left = 1 }
-      if (left === 0) break
-      await sleep(400)
-    }
-    await ensureDaemonScript(wv)
-    this.booted = false
-    await wv.loadURL(this.buildVmUrl(buildDaemonLoader()))
-    this.startedWithDaemon = true
-    const ok = await this.waitBooted(180000)
-    if (!ok) throw new Error(t("errVmBootTimeout"))
-    for (let i = 0; i < 16; i++) {
-      if (await this.pingDaemon(2000)) return
-      await sleep(800)
-    }
-    throw new Error(t("errDaemonNoResponse"))
+    // A daemon timeout is not permission to delete the user's RAM snapshot.
+    throw new Error(t('errDaemonNoResponse'))
   }
 
   ensureReady(): Promise<void> {
@@ -554,7 +705,6 @@ export class MicrotermSession {
         if (!ok) throw new Error(t("errVmBootTimeout"))
       }
       await this.ensureDaemon()
-      // await this.probeClockLag() // disabled while validating the request-time anchor
     })()
     this.readyPromise = p.catch((e) => {
       this.readyPromise = null
@@ -571,81 +721,67 @@ export class MicrotermSession {
     return this.wv
   }
 
-  /**
-   * Measure guest-vs-host clock skew once per session (the site patch restores
-   * the guest clock to the device time on snapshot resume). The snapshot state
-   * is frozen a bit before its file is written (pause + serialize), so the
-   * guest lands that much behind; accumulate the residual into
-   * microterm-debug/clock-lag.txt for the next resume to compensate.
-   */
-  private clockLagProbed = false
-  private async probeClockLag(): Promise<void> {
-    if (this.clockLagProbed) return
-    this.clockLagProbed = true
-    try {
-      const wv = this.wv
-      if (!wv) return
-      const id = "lag" + (++this.seq) + "_" + Date.now()
-      await this.writeHostTime()
-      await wsWriteText(wv, SANDBOX_DIR + "/inbox/" + id + ".cmd", "head -1 " + shellQuote(SANDBOX_DIR + "/hosttime") + "\ndate +%s\n")
-      const deadline = Date.now() + 8000
-      let done = false
-      while (Date.now() < deadline) {
-        await sleep(150)
-        try { if ((await wsStat(wv, SANDBOX_DIR + "/out/" + id + ".rc")) === "file") { done = true; break } } catch (_) {}
-      }
-      if (!done) return
-      let out = ""
-      try { out = await wsReadText(wv, SANDBOX_DIR + "/out/" + id + ".out") } catch (_) {}
-      try { await wsDelete(wv, SANDBOX_DIR + "/out/" + id + ".rc") } catch (_) {}
-      try { await wsDelete(wv, SANDBOX_DIR + "/out/" + id + ".out") } catch (_) {}
-      try { await wsDelete(wv, SANDBOX_DIR + "/work/" + id + ".sh") } catch (_) {}
-      const nums = String(out).trim().split(/\s+/).map((x) => Number(x))
-      if (nums.length < 2 || !Number.isFinite(nums[0]) || !Number.isFinite(nums[1])) return
-      const skewSec = nums[0] - nums[1]
-      if (Math.abs(skewSec) < 3) return
-      const prev = Number(String(await metaReadText(wv, "clock-lag.txt")).trim()) || 0
-      const nextMs = Math.max(0, Math.min(180000, prev + skewSec * 1000))
-      await metaWriteText(wv, "clock-lag.txt", String(Math.round(nextMs)))
-    } catch (_) {}
-  }
-
   async exec(cmd: string, opts: ExecOptions = {}): Promise<ExecResult> {
     const t0 = Date.now()
-    await this.ensureReady()
+    const budget=opts.budget
+    if(budget){budget.check('ready');await budget.ready('ready',this.ensureReady())}
+    else await this.ensureReady()
     const wv = this.wv as WebViewController
+    return this.commandWindow(wv,async()=>{
+      budget?.check('snapshot');budget?.mark('snapshot')
+      const result=await this.doExec(wv,t0,cmd,opts)
+      if(result.timedOut||result.resultError==='submit_unknown'||result.resultError==='exit_unavailable'){
+        try{await sandboxCall(wv,'watchLate',{relPath:this.box,b64:result.commandId})}
+        catch{result.snapshotGuardUnavailable=true}
+      }
+      return result
+    },budget)
+  }
+  private async doExec(wv:WebViewController,t0:number,cmd:string,opts:ExecOptions):Promise<ExecResult>{
     const id = "c" + (++this.seq) + "_" + Date.now()
     const cwd = opts.cwd ? String(opts.cwd) : "/workspace"
-    const script = "cd " + shellQuote(cwd) + " 2>/dev/null || cd /workspace 2>/dev/null || cd /\n" + String(cmd || "") + "\n"
+    if(cwd.includes('\0')||cwd.startsWith('-'))throw Error('Invalid working directory')
+    const script = "CDPATH='' cd " + shellQuote(cwd) + " || exit 125\n" + String(cmd || "") + "\n"
     await this.writeHostTime()
-    await wsWriteText(wv, SANDBOX_DIR + "/inbox/" + id + ".cmd", script)
-    const timeoutMs = Math.max(1000, Number(opts.timeoutMs || 60000))
-    const deadline = Date.now() + timeoutMs
+    const timeoutMs = Math.max(1000, Number(opts.timeoutMs ?? 60000))
+    if(!Number.isFinite(timeoutMs))throw Error('Invalid command deadline')
+    const budget=opts.budget
+    budget?.check('hostTime');budget?.mark('hostTime')
+    const relPath=this.box+'/inbox/'+id+'.cmd'
+    let published:string
+    try{published=await sandboxCall(wv,'publishCommand',{relPath,b64:textToB64(script),deadlineAt:budget?.until})}
+    catch{published='uncertain'}
+    if(published==='expired')throw new BeforeSubmission('publish')
+    budget?.mark('publish')
+    if(published!=='published')return {...unknown(id,false,'submit_unknown'),ms:Date.now()-t0}
+    const guestDeadline=Date.now()+timeoutMs
+    const deadline=Math.min(guestDeadline,budget?.until||guestDeadline)
     let done = false
     while (Date.now() < deadline) {
-      await sleep(200)
+      await sleep(Math.max(1,Math.min(200,deadline-Date.now())))
       try {
-        if ((await wsStat(wv, SANDBOX_DIR + "/out/" + id + ".rc")) === "file") { done = true; break }
+        if ((await wsStat(wv, this.box + "/out/" + id + ".rc")) === "file") { done = true; break }
       } catch (_) {}
     }
+    budget?.mark('resultWait')
     if (!done) {
-      try { await wsDelete(wv, SANDBOX_DIR + "/inbox/" + id + ".cmd") } catch (_) {}
-      return { exitCode: -1, output: "", timedOut: true, ms: Date.now() - t0 }
+      try { await wsDelete(wv, this.box + "/inbox/" + id + ".cmd") } catch (_) {}
+      return { ...unknown(id,true), timeoutStage:deadline<guestDeadline?'rpc_budget':'command', ms: Date.now() - t0 }
     }
-    let exitCode = 0
-    try { exitCode = Number((await wsReadText(wv, SANDBOX_DIR + "/out/" + id + ".rc")).trim()) } catch (_) {}
-    let output = ""
-    try { output = await wsReadText(wv, SANDBOX_DIR + "/out/" + id + ".out") } catch (_) {}
-    const maxChars = Number(opts.maxOutputChars || 12000)
-    let truncated = false
-    if (output.length > maxChars) {
-      output = output.slice(0, maxChars)
-      truncated = true
-    }
-    try { await wsDelete(wv, SANDBOX_DIR + "/out/" + id + ".out") } catch (_) {}
-    try { await wsDelete(wv, SANDBOX_DIR + "/out/" + id + ".rc") } catch (_) {}
-    try { await wsDelete(wv, SANDBOX_DIR + "/work/" + id + ".sh") } catch (_) {}
-    return { exitCode, output, truncated, ms: Date.now() - t0 }
+    const result=await readReceipt(wv,this.box,id,opts.maxOutputChars,true,deadline)
+    if(result.state!=='completed')return {...result,ms:Date.now()-t0}
+    try { await wsDelete(wv, this.box + "/out/" + id + ".out") } catch (_) {}
+    try { await wsDelete(wv, this.box + "/out/" + id + ".rc") } catch (_) {}
+    try { await wsDelete(wv, this.box + "/work/" + id + ".sh") } catch (_) {}
+    return { ...result, ms: Date.now() - t0 }
+  }
+
+  async commandResult(id:string,maxChars?:number):Promise<ExecResult>{
+    checkId(id)
+    const start=Date.now(),wv=this.wv
+    if(!wv||!this.booted)return {...unknown(id,false,'bridge_unavailable'),ms:Date.now()-start}
+    const result=await readReceipt(wv,this.box,id,maxChars)
+    return {...result,ms:Date.now()-start}
   }
 
   async writeFile(relPath: string, data: string, encoding: "text" | "base64" = "text"): Promise<number> {
@@ -685,9 +821,19 @@ export class MicrotermSession {
     return {
       port: this.port,
       booted: this.booted,
+      packId:this.packId,
       started: Boolean(this.startPromise),
+      diagnostic:this.issue,
+      maintaining:this.maintaining,
       daemon: this.startedWithDaemon,
       workaround: this.workaround,
+      localNetwork: this.localNetwork,
+      fakeIP: this.localNetwork && this.fakeIP,
+      requestedRamMiB: this.selectedRam || null,
+      guardedResume: this.guardedResume,
+      bootMode: this.bootMode,
+      disk: this.diskInfo,
+      networkStats: this.localBridge ? {...this.localBridge.stats} : null,
       os: Device.systemVersion,
     }
   }
@@ -695,12 +841,37 @@ export class MicrotermSession {
   async shutdown(): Promise<void> {
     if (this.stopped) return
     this.stopped = true
+    await this.releaseResources()
+  }
+
+  private cleaning: Promise<void> | null=null
+  private releaseResources():Promise<void>{
+    if(!this.cleaning)this.cleaning=this.cleanup().finally(()=>{this.cleaning=null})
+    return this.cleaning
+  }
+  private async cleanup(){
+    this.releasePending()
     this.stopClockTimer()
-    try { await Promise.race([fetch(this.httpBase + "/__stop"), sleep(800)]) } catch (_) {}
+    // dispose() alone may leave a live page writing snapshots after shutdown.
+    // Navigate away while the local server still exists so pagehide stops workers.
+    this.localBridge?.shutdown()
+    this.localBridge = null
+    if (this.wv && this.serverJob) {
+      try { await Promise.race([this.wv.loadURL(this.httpBase + '/sandbox.html'), sleep(2000)]) } catch (_) {}
+    }
+    if (this.ownsServer&&this.serverJob) try { await Promise.race([fetch(this.httpBase + "/__stop",{headers:{"X-Mt-Key":this.serverKey}}), sleep(800)]) } catch (_) {}
     try { await Promise.race([this.serverJob?.stop() ?? Promise.resolve(), sleep(1500)]) } catch (_) {}
     await sleep(100)
     try { this.wv?.dispose() } catch (_) {}
     this.wv = null
+    this.serverJob=null
+    this.ownsServer=false
+    this.serverKey=''
+    this.booted=false
+    this.startedWithDaemon=false
+    this.bootMode=null
+    this.diskInfo=null
+    this.lastEvalError=''
   }
 }
 

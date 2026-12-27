@@ -76,12 +76,98 @@ if (op === 'stat') {
   } catch (e) {}
   return 'missing';
 }
+if (op === 'watchLate') {
+  // Acquire a separate lease before the RPC releases its normal command window.
+  // No second exec, no guest-side mutation, and no callbacks into a stopped script.
+  const id = b64;
+  if (!/^c[1-9][0-9]{0,11}_[0-9]{13}$/.test(id)) throw Error('Bad receipt id');
+  const box = await (await wsRoot(false)).getDirectoryHandle(relPath);
+  const file = async (folder, suffix) => {
+    try {
+      const d = await box.getDirectoryHandle(folder);
+      return await (await d.getFileHandle(id + suffix)).getFile();
+    } catch (e) { if (e.name === 'NotFoundError') return null; throw e; }
+  };
+  window.__mtCmdCount = (window.__mtCmdCount || 0) + 1;
+  window.__mtLateCount = (window.__mtLateCount || 0) + 1;
+  let empty = 0, claimed = false, delay = 350;
+  async function probe() {
+    let finished = false;
+    try {
+      const rc = await file('out', '.rc');
+      if (rc) {
+        claimed = true;
+        if (rc.size >= 2 && rc.size <= 4) {
+          const text = await rc.text();
+          finished = /^(0|[1-9][0-9]{0,2})\\n$/.test(text) && Number(text) <= 255;
+        }
+      } else if (!claimed) {
+        claimed = !!(await file('work', '.sh') || await file('out', '.out'));
+        if (!claimed && !await file('inbox', '.cmd')) finished = ++empty >= 5;
+        else empty = 0;
+      }
+    } catch (_) { empty = 0; }
+    if (!finished) {
+      delay = Math.min(5000, delay + 350);
+      setTimeout(probe, delay);
+      return;
+    }
+    window.__mtCmdUntil = performance.now() + 1500;
+    window.__mtCmdCount = Math.max(0, window.__mtCmdCount - 1);
+    window.__mtLateCount = Math.max(0, window.__mtLateCount - 1);
+  }
+  setTimeout(probe, delay);
+  return 'watching';
+}
+if (op === 'readExit' || op === 'readOutput') {
+  const {dir, name} = await wsParent(relPath, false);
+  const f = await (await dir.getFileHandle(name)).getFile();
+  if (op === 'readExit') {
+    if (f.size < 2 || f.size > 4) return '';
+    const bytes = new Uint8Array(await f.arrayBuffer());
+    return String.fromCharCode(...bytes);
+  }
+  const max = Math.min(1000000, Math.max(1, Math.floor(depthLimit)));
+  const end = Math.min(f.size, max * 4 + 4);
+  const text = await f.slice(0, end).text();
+  let cut = Math.min(max, text.length);
+  if (cut < text.length && (text.charCodeAt(cut - 1) & 0xfc00) === 0xd800) cut--;
+  return JSON.stringify({ output: text.slice(0, cut), truncated: cut < text.length || end < f.size });
+}
 if (op === 'read') {
   const {dir, name} = await wsParent(relPath, false);
   const fh = await dir.getFileHandle(name);
   const f = await fh.getFile();
   const buf = new Uint8Array(await f.arrayBuffer());
   return bytesToB64(buf);
+}
+if (op === 'publishCommand') {
+  const expired = () => deadlineAt > 0 && Date.now() >= deadlineAt;
+  if (expired()) return 'expired';
+  const {dir, name} = await wsParent(relPath, true);
+  const bytes = b64ToBytes(b64);
+  const staged = typeof globalThis.FileSystemFileHandle?.prototype?.move === 'function';
+  const path = staged ? name + '.' + crypto.randomUUID() + '.pending' : name;
+  if (expired()) return 'expired';
+  const fh = await dir.getFileHandle(path, {create: true});
+  let writer, moving = false;
+  try {
+    if (staged && expired()) return 'expired';
+    writer = await fh.createWritable();
+    await writer.write(bytes);
+    await writer.close();
+    writer = null;
+    if (staged) {
+      // The guest watches only *.cmd. Do not retry if a move is ambiguous.
+      if (expired()) return 'expired';
+      moving = true;
+      await fh.move(dir, name);
+    }
+    return 'published';
+  } finally {
+    if (writer) try {await writer.abort()} catch (_) {}
+    if (staged && !moving) try {await dir.removeEntry(path)} catch (_) {}
+  }
 }
 if (op === 'write') {
   let __stage = 'start';
@@ -130,20 +216,21 @@ if (op === 'rm') {
 }
 if (op === 'deleteSnapshots') {
   let snaps = null;
-  try { snaps = await root.getDirectoryHandle('microterm-snapshots') } catch (e) {}
+  try { snaps = await root.getDirectoryHandle(b64==='native'?'microterm-native-snapshots':'microterm-snapshots') } catch (e) {}
   if (!snaps) return 'none';
   const names = [];
-  for await (const n of snaps.keys()) names.push(n);
+  for await (const n of snaps.keys()) if(n===relPath)names.push(n);
   let removed = 0;
   for (const n of names) { if (await rmEntry(snaps, n)) removed++ }
   return 'removed:' + removed;
 }
 if (op === 'hasSnapshots') {
   let snaps = null;
-  try { snaps = await root.getDirectoryHandle('microterm-snapshots') } catch (e) {}
+  try { snaps = await root.getDirectoryHandle(b64==='native'?'microterm-native-snapshots':'microterm-snapshots') } catch (e) {}
   if (!snaps) return '0';
   let count = 0;
   for await (const packName of snaps.keys()) {
+    if(packName!==relPath)continue;
     let pd = null;
     try { pd = await snaps.getDirectoryHandle(packName) } catch (e) {}
     if (!pd) continue;
@@ -153,14 +240,13 @@ if (op === 'hasSnapshots') {
   }
   return String(count);
 }
-if (op === 'reset') {
-  const targets = ['microterm-snapshots', 'microterm-disks', 'microterm-workspace', '.workspace-meta'];
-  const removed = [];
-  for (const t of targets) { if (await rmEntry(root, t)) removed.push(t) }
-  return JSON.stringify(removed);
-}
+if (op === 'reset') throw Error('Global reset disabled for shared workspace');
 if (op === 'clearPackCache') {
-  return (await rmEntry(root, 'microterm-pack-cache')) ? 'ok' : 'none';
+  if(!['alpine-arm64-ios','debian-arm64-ios'].includes(relPath))throw Error('Bad cache scope');
+  let cache;
+  try{cache=await root.getDirectoryHandle('microterm-pack-cache')}catch{return 'none'}
+  const keys=[];for await(const k of cache.keys())if(k.startsWith(relPath+'-'))keys.push(k);
+  for(const k of keys)await rmEntry(cache,k);return 'ok';
 }
 if (op === 'storage') {
   let est = null;
@@ -199,6 +285,7 @@ export interface BridgeFile {
 }
 
 export interface SandboxCallArgs {
+  deadlineAt?: number
   relPath?: string
   b64?: string
   files?: BridgeFile[]
@@ -209,6 +296,7 @@ export async function sandboxCall(wv: WebViewController, op: string, args: Sandb
   return String(await wv.callAsyncJavaScript(BRIDGE_JS, {
     op,
     relPath: args.relPath || "",
+    deadlineAt: args.deadlineAt || 0,
     b64: args.b64 || "",
     files: (args.files || null) as any,
     depthLimit: typeof args.depthLimit === "number" ? args.depthLimit : 2,
@@ -290,12 +378,12 @@ export async function metaReadText(wv: WebViewController, name: string): Promise
   return b64 ? b64ToText(b64) : ""
 }
 
-export async function deleteSnapshots(wv: WebViewController): Promise<string> {
-  return await sandboxCall(wv, "deleteSnapshots")
+export async function deleteSnapshots(wv: WebViewController, pack="debian-arm64-ios",native=false): Promise<string> {
+  return await sandboxCall(wv, "deleteSnapshots",{relPath:pack,b64:native?"native":"opfs"})
 }
 
-export async function hasSnapshots(wv: WebViewController): Promise<number> {
-  const n = Number(await sandboxCall(wv, "hasSnapshots"))
+export async function hasSnapshots(wv: WebViewController, pack="debian-arm64-ios",native=false): Promise<number> {
+  const n = Number(await sandboxCall(wv, "hasSnapshots",{relPath:pack,b64:native?"native":"opfs"}))
   return Number.isFinite(n) ? n : 0
 }
 
@@ -303,15 +391,15 @@ export async function resetSandbox(wv: WebViewController): Promise<string> {
   return await sandboxCall(wv, "reset")
 }
 
-export async function clearPackCache(wv: WebViewController): Promise<string> {
-  return await sandboxCall(wv, "clearPackCache")
+export async function clearPackCache(wv: WebViewController,pack:string): Promise<string> {
+  return await sandboxCall(wv, "clearPackCache",{relPath:pack})
 }
 
 /**
  * Wrap a user shell script so the launcher can detect completion and read the exit code.
  * The wrapper writes `<runId>.rc` and `<runId>.done` into /workspace/.microterm-sbx.
  */
-export function buildBootScript(userScript: string, runId: string): string {
+export function buildBootScript(userScript: string, runId: string,box=SANDBOX_DIR): string {
   const body = String(userScript || "").replace(/^#![^\n]*\r?\n?/, "")
   return [
     "#!/bin/sh",
@@ -320,9 +408,9 @@ export function buildBootScript(userScript: string, runId: string): string {
     body,
     ")",
     "__sbx_rc=$?",
-    "mkdir -p /workspace/" + SANDBOX_DIR + " 2>/dev/null || true",
-    "printf '%s\\n' \"$__sbx_rc\" > /workspace/" + SANDBOX_DIR + "/" + runId + ".rc 2>/dev/null || true",
-    "printf 'done\\n' > /workspace/" + SANDBOX_DIR + "/" + runId + ".done 2>/dev/null || true",
+    "mkdir -p /workspace/" + box + " 2>/dev/null || true",
+    "printf '%s\\n' \"$__sbx_rc\" > /workspace/" + box + "/" + runId + ".rc 2>/dev/null || true",
+    "printf 'done\\n' > /workspace/" + box + "/" + runId + ".done 2>/dev/null || true",
     "",
   ].join("\n")
 }

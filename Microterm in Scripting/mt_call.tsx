@@ -21,7 +21,7 @@ async function main() {
     if (p.cwd !== undefined) message.cwd = String(p.cwd)
     if (p.timeoutMs !== undefined) message.timeoutMs = Number(p.timeoutMs)
     if (p.maxOutputChars !== undefined) message.maxOutputChars = Number(p.maxOutputChars)
-    if (p.stealth !== undefined) message.stealth = Boolean(p.stealth)
+    if (p.stealth !== undefined) message.stealth = !['false','0','off','no'].includes(String(p.stealth).trim().toLowerCase())
   } else if (p.command) {
     message = {}
     for (const k of Object.keys(p)) {
@@ -33,17 +33,24 @@ async function main() {
     message = { command: "status" }
   }
 
-  const defaultTimeout = message.command === "exec" ? 120000 : 30000
-  const timeout = callTimeout > 0 ? callTimeout : defaultTimeout
+  const requested=Number(message.timeoutMs)
+  const defaultTimeout = message.command === "exec" ? Math.min(300000,Math.max(120000,(Number.isFinite(requested)?requested:0)+60000)) : 30000
+  const timeout = Math.min(300000,Math.max(100,Math.floor(callTimeout > 0 ? callTimeout : defaultTimeout)))
 
   const t0 = Date.now()
+  if(message.command==='exec'){
+    // Account for cold start and service queueing, leaving time for a receipt.
+    message.deadlineAt=t0+timeout-Math.min(1200,Math.floor(timeout/4))
+    message.sentAt=t0
+  }
   try {
     const reply = await (ScriptSession as any).call({ name, message, timeout })
     Script.exit(JSON.stringify({ ok: true, t1: Date.now(), elapsedMs: Date.now() - t0, reply }))
   } catch (e: any) {
     Script.exit(JSON.stringify({
-      ok: false,
+      ok: false, elapsedMs: Date.now()-t0,
       code: e && e.code,
+      ...(message.command==='exec'?{state:'unknown',commandOk:false,transportError:true}:{}),
       error: String((e && (e.message || e.code)) || e),
     }))
   }

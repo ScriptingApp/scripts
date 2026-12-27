@@ -1,0 +1,22 @@
+{
+  "author": {
+    "github": "SylvanRoe",
+    "name": "SylvanRoe"
+  },
+  "color": "rgba(239, 68, 68, 1)",
+  "description": "实时全国各省市汽柴油价格监控与调价预测桌面小组件，支持系统定位与自定义省份。",
+  "entry": "index.tsx",
+  "icon": "fuelpump.fill",
+  "localizedDescriptions": {
+    "en": "Real-time national fuel price monitoring and price adjustment forecast widget.",
+    "zh": "实时全国各省市汽柴油价格监控与调价预测桌面小组件，支持系统定位与自定义省份。"
+  },
+  "localizedNames": {
+    "en": "Fuel Price",
+    "zh": "今日油价"
+  },
+  "name": "今日油价",
+  "remoteResource": null,
+  "runInApp": false,
+  "version": "1.5.0"
+}

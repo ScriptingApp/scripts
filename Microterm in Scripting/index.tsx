@@ -1,3 +1,7 @@
+import {readExit} from './commandResult'
+import {ExecBudget,BeforeSubmission} from './execBudget'
+import { MirrorError } from './bootstrap'
+import {ALPINE,DEBIAN,selectedPack,choosePack,packName} from './distro'
 import {
   Script,
   Navigation,
@@ -6,6 +10,7 @@ import {
   List,
   Section,
   Button,
+  Toggle,
   Text,
   HStack,
   Spacer,
@@ -21,14 +26,16 @@ import {
   wsReadText,
   wsStat,
 } from "./sandbox"
+import {fakeIPEnabled, setFakeIPEnabled} from './fakeIP'
 import {
   MicrotermSession,
   DEFAULT_PORT,
-  DEFAULT_PACK,
+  SITE_ROOT,
   sleep,
 } from "./session"
 import { SKILL_NAME, SKILL_DESCRIPTION, buildSkillInstructions } from "./skill"
 import { t } from "./i18n"
+import { RAM_OPTIONS, nativeFloor, resourceSettings, saveResources, validNativeSize } from "./resources"
 import {
   WORKSPACE_MIRROR_DIR,
   pullWorkspaceToMirror,
@@ -296,8 +303,15 @@ function startAudioGate(s: MicrotermSession): void {
   if (audioGateTimer) return
   audioGateRunning = true
   audioGateLast = null
-  audioGateTimer = setInterval(() => { void audioGateTick(s) }, 2000)
-  void audioGateTick(s)
+  // WebKit may defer a reply while backgrounded. Do not queue stale checks.
+  let busy = false
+  const tick = async () => {
+    if (busy || !audioGateRunning) return
+    busy = true
+    try { await audioGateTick(s) } finally { busy = false }
+  }
+  audioGateTimer = setInterval(() => { void tick() }, 2000)
+  void tick()
 }
 
 function stopAudioGate(): void {
@@ -322,6 +336,7 @@ interface ConfigUi {
 let configUi: ConfigUi | null = null
 let dismissConfigUI: (() => void) | null = null
 let configActions: {
+  maintain: () => Promise<void>
   refresh: () => Promise<void>
   installSkill: () => Promise<void>
   removeSkill: () => Promise<void>
@@ -349,12 +364,78 @@ function WorkspaceBrowserPage() {
   )
 }
 
+// Only display an observed, verified disk. A saved target is not a live disk.
+function currentDisk() {
+  const disk = activeSessionRef?.status().disk
+  if (disk?.verified !== true || !Number.isSafeInteger(disk.size) || disk.size <= 0) return null
+  const size = disk.size / (1024 ** 3)
+  const native = disk.backend === 'native'
+  return {
+    label: native ? t('nativeDisk', { size }) + (Number.isSafeInteger(disk.storedBytes)?' · '+(disk.storedBytes/1048576).toFixed(1)+' MiB':'') : `OPFS · ${size} GiB`,
+    nativeGiB: native ? Math.ceil(size) : 0,
+  }
+}
+
+function diskLabel(size: number) {
+  return size ? t('nativeDisk', { size }) : t('diskAuto')
+}
+
+function ramLabel(size: number) {
+  return size===3072?t('ramExperimental'):size ? `${size} MiB` : t('ramAuto')
+}
+
+async function chooseDisk(before: ReturnType<typeof resourceSettings>) {
+  const floor = nativeFloor(before, currentDisk()?.nativeGiB ?? 0)
+  const sizes = [0, 8, 16, 32, 64, 128].filter(n => !n || n >= floor)
+  if (validNativeSize(floor) && !sizes.includes(floor)) sizes.splice(1, 0, floor)
+  const actions = sizes.map(n => ({ label: diskLabel(n) }))
+  actions.push({ label: t('diskCustom') })
+  const i = await Dialog.actionSheet({ title: t('dataDisk'), message: t('diskNote'), actions })
+  if (i == null || !actions[i]) return
+  let size = sizes[i]
+  if (i === sizes.length) {
+    const input = await Dialog.prompt({
+      title: t('dataDisk'), message: t('diskRange'), keyboardType: 'asciiCapableNumberPad',
+      defaultValue: floor ? String(floor) : '', selectAll: true,
+      cancelLabel: t('resourceCancel'), confirmLabel: t('resourceNext'),
+    })
+    if (input == null) return
+    size = Number(input.trim())
+    if (!/^\d+$/.test(input.trim()) || !validNativeSize(size)) throw new Error(t('diskRange'))
+  }
+  if (size === before.nativeGiB) return
+  if (size && size < floor) throw new Error(t('nativeMinimum', { size: floor }))
+  const confirmed = await Dialog.confirm({
+    title: size && before.nativeGiB ? t('diskGrow', { size }) : t('diskSwitch', { disk: diskLabel(size) }),
+    message: t('diskNote') + '\n' + t('resourceNote'),
+    cancelLabel: t('resourceCancel'), confirmLabel: t('resourceSave'),
+  })
+  if (confirmed) saveResources(before, { nativeGiB: size, ramMiB: before.ramMiB }, currentDisk()?.nativeGiB ?? 0)
+}
+
+async function chooseRam(before: ReturnType<typeof resourceSettings>) {
+  const i = await Dialog.actionSheet({
+    title: t('ramLabel'), message: t('ramNote') + '\n' + t('resourceNote'),
+    actions: RAM_OPTIONS.map(n => ({ label: ramLabel(n) })),
+  })
+  if (i == null || RAM_OPTIONS[i] == null || RAM_OPTIONS[i] === before.ramMiB) return
+  if(RAM_OPTIONS[i]===3072&&!await Dialog.confirm({title:t('ramExperimental'),message:t('ramWarning'),confirmLabel:t('resourceSave'),cancelLabel:t('resourceCancel')}))return
+  saveResources(before, { nativeGiB: before.nativeGiB, ramMiB: RAM_OPTIONS[i] }, currentDisk()?.nativeGiB ?? 0)
+}
+
 function ConfigPage() {
   const dismiss = Navigation.useDismiss()
+  const [fakeIP, setFakeIP] = useState(fakeIPEnabled())
   const [vm, setVm] = useState<string>(t("vmStopped"))
   const [skill, setSkill] = useState<string>(t("skillChecking"))
   const [busy, setBusy] = useState<string>("")
   const [msg, setMsg] = useState<string>("")
+
+  const disk = currentDisk()
+  let nextOS=''
+  try{nextOS=selectedPack()}catch{}
+  let settings: ReturnType<typeof resourceSettings> | null = null
+  try { settings = resourceSettings() } catch { /* Show the error, never substitute defaults. */ }
 
   configUi = { setVm, setSkill, setBusy, setMsg }
   dismissConfigUI = dismiss
@@ -363,8 +444,26 @@ function ConfigPage() {
     if (busy) return
     setMsg("")
     setBusy(label)
-    fn().catch((e) => setMsg(String(e))).finally(() => setBusy(""))
+    fn().catch(async e=>{
+      const message=e instanceof Error?e.message:String(e)
+      setMsg(message)
+      if(!activeSessionRef?.wv)configUi?.setVm(t('vmStopped'))
+      await Dialog.alert({message,buttonLabel:t('done')})
+    }).finally(()=>setBusy(''))
   }
+
+  const resourceRow = (title: string, value: string, choose: typeof chooseDisk) => (
+    <Button disabled={Boolean(busy)} action={() => run(title, async () => {
+      try { if (settings) await choose(settings) }
+      catch (e) { await Dialog.alert({ message: e instanceof Error ? e.message : String(e), buttonLabel: t('done') }) }
+    })}>
+      <HStack>
+        <Text foregroundStyle="label">{title}</Text>
+        <Spacer />
+        <Text>{value}</Text>
+      </HStack>
+    </Button>
+  )
 
   return (
     <NavigationStack>
@@ -385,10 +484,17 @@ function ConfigPage() {
             <Spacer />
             <Text>{vm}</Text>
           </HStack>
+          {disk ? (
+            <HStack>
+              <Text>{t('currentDisk')}</Text>
+              <Spacer />
+              <Text>{disk.label}</Text>
+            </HStack>
+          ) : null}
           <Button
             title={t("openTerminal")}
             systemImage="terminal"
-            disabled={Boolean(busy)}
+            disabled={Boolean(busy) || (!settings && !activeSessionRef?.wv)}
             action={() => run(t("busyOpenTerminal"), () => configActions!.openTerminal())}
           />
           <Button
@@ -397,12 +503,33 @@ function ConfigPage() {
             disabled={Boolean(busy)}
             action={() => run(t("busySyncFiles"), () => configActions!.browseWorkspace())}
           />
+          <Button title={t('runtimeAction')} systemImage="wrench.and.screwdriver"
+            disabled={Boolean(busy)}
+            action={()=>run(t('runtimeCheck'),()=>configActions!.maintain())} />
           <Button
             title={t("stopSandbox")}
             role="destructive"
             disabled={Boolean(busy)}
             action={() => run(t("busyStopSandbox"), () => configActions!.stopSandbox())}
           />
+        </Section>
+        <Section header={<Text>{t('sectionResources')}</Text>} footer={<Text>{t('resourceNote')}</Text>}>
+          <Button disabled={Boolean(busy)} action={()=>run(t('distroLabel'),async()=>{
+            const pick=await Dialog.actionSheet({title:t('distroLabel'),message:t('distroNote'),actions:[{label:packName(DEBIAN)},{label:packName(ALPINE)}]})
+            if(pick!==0&&pick!==1)return
+            const target=pick===1?ALPINE:DEBIAN
+            if(target!==nextOS&&await choosePack(SITE_ROOT,target,setMsg))setMsg(t('distroSaved'))
+          })}><HStack><Text foregroundStyle="label">{t('distroLabel')}</Text><Spacer/><Text>{nextOS?packName(nextOS):t('distroInvalid')}</Text></HStack></Button>
+          {settings ? resourceRow(t('dataDisk'), diskLabel(settings.nativeGiB), chooseDisk) : <Text>{t('resourceReadError')}</Text>}
+          {settings ? resourceRow(t('ramLabel'), ramLabel(settings.ramMiB), chooseRam) : null}
+        </Section>
+        <Section header={<Text>{t("sectionNetwork")}</Text>} footer={<Text>{t("fakeIPFooter")}</Text>}>
+          <Toggle title={t("fakeIPLabel")} value={fakeIP} disabled={Boolean(busy)}
+            onChanged={value => {
+              if (!setFakeIPEnabled(value)) { setMsg(t("fakeIPError")); return }
+              setFakeIP(value)
+              setMsg("")
+            }} />
         </Section>
         <Section
           header={<Text>{t("sectionSkill")}</Text>}
@@ -455,7 +582,10 @@ function normalizeReadList(raw: any): string[] {
 }
 
 function isFalsy(v: any): boolean {
-  return v === false || v === 0 || v === "0" || v === "false" || v === "off"
+  return /^(0|false|off|no)$/i.test(String(v).trim())
+}
+function enabled(v:unknown){
+  return /^(1|true|on|yes)$/i.test(String(v).trim())
 }
 
 // ---------------------------------------------------------------------------
@@ -556,14 +686,41 @@ async function main() {
   }
   dbg("main start source=" + String((Script.invocation as any)?.source) + " headlessParam=" + String(params.headless))
   const source = String((Script.invocation as any)?.source || "other")
+  const networkMode = String(params.network ?? '').toLowerCase()
+  const localNetwork = networkMode !== 'off' && !isFalsy(params.net)
+  if (networkMode === 'local' && isFalsy(params.net)) {
+    Script.exit(JSON.stringify({ ok: false, error: 'Conflicting network options: network=local and net=off' }))
+    return
+  }
+  if (!['', 'local', 'off'].includes(networkMode)) {
+    Script.exit(JSON.stringify({ ok: false, error: 'Use network=local or network=off' }))
+    return
+  }
   const port = Number(params.port || DEFAULT_PORT)
-  const ephemeral = Boolean(params.ephemeral)
-  const packId = String(params.pack || DEFAULT_PACK)
-  const headless = Boolean(params.headless) || source === "scriptSessionCall"
+  const ephemeral = enabled(params.ephemeral)
+  const runScript = typeof params.run === 'string' ? params.run : ''
+  const wantRun = runScript.length > 0
+  const runId = String(Date.now())
+  const filesMap = normalizeFiles(params.files)
+  const readList = normalizeReadList(params.read)
+  const doReset = enabled(params.reset)
+  const doFresh = enabled(params.fresh)
+  const clearPack = enabled(params.clearPackCache)
+  const doPresent = !isFalsy(params.present)
+  const resume = !isFalsy(params.allowResume)
+  const service = enabled(params.service)
+  const packId = params.pack ? String(params.pack) : undefined
+  const headless = enabled(params.headless) || source === "scriptSessionCall"
 
+  const reinit=enabled(params.reinit)
+  if(headless&&(reinit||doReset||doFresh||clearPack)){
+    Script.exit(JSON.stringify({ok:false,error:t('mirrorHint')}));return
+  }
   let session: MicrotermSession | null = null
   let stopping = false
   let lastError = ""
+  let bootTask: Promise<void> | undefined
+  let startupStage = headless ? 'starting' : 'interactive'
 
   const shutdownAll = async () => {
     if (stopping) return
@@ -579,12 +736,18 @@ async function main() {
   }
 
   const handler = async (message: any, _request: any) => {
-    dbg("handler " + JSON.stringify(message || {}).slice(0, 160))
+
     const cmd = message && typeof message === "object" ? String(message.command || "") : ""
     if (!session) throw new Error("Microterm session not initialized")
+    if(session.repairing&&cmd!=='status')throw Error(t('runtimeBusy'))
+    if(bootTask && ['commandResult','start','readFile','writeFile','list','delete'].includes(cmd)){
+      await bootTask
+      if(stopping)throw Error('Service stopping')
+      if(startupStage==='failed')throw Error(lastError||'Startup failed')
+    }
     switch (cmd) {
       case "status": {
-        const st: Record<string, any> = { ...session.status(), presented: uiPresented, parked: stealthParked }
+        const st: Record<string, any> = { ...session.status(), startupStage, presented: uiPresented, parked: stealthParked }
         if (lastError) st.error = lastError
         try { if (typeof BackgroundKeeper !== "undefined") st.background = await BackgroundKeeper.getState() } catch (_) {}
         return st
@@ -592,20 +755,39 @@ async function main() {
       case "start": {
         await session.start({ installDaemon: true })
         const booted = await session.waitBooted(180000)
+        if(!booted)throw Error(t('errVmBootTimeout'))
+        lastError=''
         return { ...session.status(), booted, presented: uiPresented }
       }
+      case "commandResult":
+        return {...await session.commandResult(String(message.commandId||''),Number(message.maxOutputChars))}
       case "exec": {
-        await session.start({ installDaemon: true })
-        if (message.stealth !== false) await holdStealthVisible(session.wv)
+        const budget=new ExecBudget(message.deadlineAt)
+        if(Number.isSafeInteger(message.sentAt))budget.phases.dispatch=Math.max(0,budget.start-message.sentAt)
+        let held=false
         try {
+          budget.check('dispatch')
+          if(bootTask){
+            await budget.ready('startup',bootTask)
+            if(stopping||startupStage==='failed')throw Error(lastError||'Service stopping')
+          }
+          budget.check('runtime')
+          await budget.ready('runtime',session.start({ installDaemon: true }))
+          if (message.stealth !== false) {held=true;await holdStealthVisible(session.wv)}
+          budget.mark('attach')
           const r = await session.exec(String(message.cmd || ""), {
+            budget,
             timeoutMs: message.timeoutMs ? Number(message.timeoutMs) : undefined,
             cwd: message.cwd ? String(message.cwd) : undefined,
             maxOutputChars: message.maxOutputChars ? Number(message.maxOutputChars) : undefined,
           })
-          return { exitCode: r.exitCode, output: r.output, truncated: Boolean(r.truncated), timedOut: Boolean(r.timedOut), ms: r.ms }
+          budget.mark('reply')
+          return {...r,phasesMs:budget.phases}
+        } catch(e) {
+          if(e instanceof BeforeSubmission)return {...budget.expired(e.stage),startupStage}
+          throw e
         } finally {
-          if (!stealthParked) releaseStealth()
+          if (held&&!stealthParked) releaseStealth()
         }
       }
       case "writeFile":
@@ -688,12 +870,31 @@ async function main() {
   } catch (e) {
     lastError = "ScriptSession.serve failed: " + String(e)
     dbg("serve fail: " + String(e))
+    // A second main cannot own the same origin. Never start a second Node or
+    // touch OPFS, even when registration failed for an unrelated reason.
+    if (!headless && Object.keys(params).length === 0) {
+      try {
+        const existing: any = await ScriptSession.call({name: SKILL_NAME, message: {command:'status'}, timeout: 3500})
+        if (existing?.port === port && existing.started && !existing.error) {
+          if (!existing.presented) await ScriptSession.call({name: SKILL_NAME, message:{command:'show'}, timeout: 8000})
+          Script.exit(JSON.stringify({ok:true, reused:true}))
+          return
+        }
+      } catch (err) { dbg('existing session: ' + String(err)) }
+    }
+    Script.exit(JSON.stringify({ok:false, error:lastError}))
+    return
   }
 
   session = new MicrotermSession({
+    localNetwork,
     port,
     ephemeral,
     packId,
+    ramMiB: params.ramMiB === undefined ? undefined : Number(params.ramMiB),
+    guardedResume: !ephemeral && resume && !wantRun && !doReset && !doFresh && !clearPack && !filesMap,
+    reinit,
+    disableSnapshots: !resume,
     onProgress: (t: string) => {
       if (uiPresented && session?.wv) void session.updatePageProgress(t)
     },
@@ -720,6 +921,7 @@ async function main() {
           throw new Error(t("errFilePermission"))
         }
         allowPark = true
+        if (s.guardedResume) await s.start({ installDaemon: true })
         if (s.wv) {
           releaseStealth()
           await openFullscreenUI(s.wv)
@@ -735,6 +937,7 @@ async function main() {
       } catch (e) {
         lastError = "resume ui: " + String(e)
         dbg("resume ui err: " + String(e))
+        await Dialog.alert({message:String(e),buttonLabel:t('done')})
       }
     }
     try {
@@ -744,55 +947,54 @@ async function main() {
       dbg("resume hook failed: " + String(e))
     }
 
-    void (async () => {
+    bootTask = (async () => {
       try {
+        startupStage='preparingUI'
         // Warm the offscreen UIKit window/host while we are still in the instance's
         // initial run context (no service request yet): Scripting only allows creating
         // the JSX host there. Later requests only swap `rootView`.
         try { await warmStealthHost() } catch (e) { dbg("warm err: " + String(e)) }
+        if(stopping)return
+        startupStage='requestingAccess'
         await enableBackgroundKeeper()
         const granted = await Script.requestAccess(["fileSystem"])
         dbg("headless granted=" + granted.join(","))
         if (!granted.includes("fileSystem")) {
           throw new Error(t("errFilePermission"))
         }
-        // Snapshot resume is the fast path (the site patch injects the device clock after
-        // restore); ?,allowResume=false forces a cold boot.
-        const allowResume = params.allowResume !== undefined ? Boolean(params.allowResume) : true
+        // Compatible snapshots resume via TinyARM's own clock rebasing.
+        if(stopping)return
+        startupStage='startingRuntime'
+        const allowResume = s.guardedResume
         await s.start({ installDaemon: true, progressPage: false, allowResume })
+        startupStage='bootingGuest'
         dbg("headless started")
         // Keep the WebView parked in the offscreen (WebKit-visible) 1x1 window for the
         // rest of the service lifetime: the in-page silent audio keep-alive needs a
         // visible page to start, and WebKit then holds a foreground assertion for the
         // WebContent process ("audible" activity) even while the app is backgrounded.
-        if (s.wv) {
+        if (s.wv && !uiPresented) {
           const parked = await tryUIKitStealth(s.wv)
           if (parked) stealthParked = true
           dbg("headless park: " + String(parked))
           startAudioGate(s)
         }
-        await s.waitBooted(180000)
+        if(!await s.waitBooted(180000))throw Error(t('errVmBootTimeout'))
+        startupStage='booted'
         dbg("headless booted=" + s.booted)
         // Daemon liveness is verified lazily by exec()/file helpers.
       } catch (e) {
         lastError = String(e)
+        startupStage='failed'
         dbg("headless err: " + String(e))
+      } finally {
+        bootTask=undefined
       }
     })()
     return
   }
 
   // ---- Interactive / one-shot mode ----
-  const runScript = typeof params.run === "string" ? params.run : ""
-  const wantRun = runScript.length > 0
-  const runId = String(Date.now())
-  const filesMap = normalizeFiles(params.files)
-  const readList = normalizeReadList(params.read)
-  const doReset = Boolean(params.reset)
-  const doFresh = wantRun ? params.fresh !== false : Boolean(params.fresh)
-  const clearPack = Boolean(params.clearPackCache)
-  const doReinit = Boolean(params.reinit)
-  const doPresent = params.present !== false
   const waitSecs = Number(params.wait || (wantRun ? 180 : 120))
   const smokeSecs = Number(params.smoke || 0)
   const autoCloseSecs = Number(params.autoClose || 0)
@@ -808,9 +1010,9 @@ async function main() {
   }
   // Plain interactive launch (opened from the app, no one-shot params): show the
   // configuration UI. Closing it keeps a running sandbox alive in the background.
-  const interactiveConfig = doPresent && !wantRun && smokeSecs <= 0 && autoCloseSecs <= 0 && !params.service && !filesMap && readList.length === 0
+  const interactiveConfig = !doReset && !doFresh && !clearPack && doPresent && !wantRun && smokeSecs <= 0 && autoCloseSecs <= 0 && !service && !filesMap && readList.length === 0
   // One-shot params still force the old headless-ish flow.
-  const serviceOnClose = Boolean(params.service) || (!wantRun && smokeSecs <= 0 && autoCloseSecs <= 0 && doPresent)
+  const serviceOnClose = service || (!wantRun && smokeSecs <= 0 && autoCloseSecs <= 0 && doPresent)
   let keepAlive = false
 
   try {
@@ -820,8 +1022,8 @@ async function main() {
     }
 
     let netOpt: boolean | undefined = undefined
-    if (params.net !== undefined) {
-      netOpt = !isFalsy(params.net)
+    if (params.net !== undefined || networkMode) {
+      netOpt = localNetwork
       result.net = netOpt ? "on" : "off"
     }
 
@@ -897,6 +1099,24 @@ async function main() {
         await refreshSkill()
       }
 
+      const maintain = async () => {
+        s.onProgress=text=>configUi?.setVm(text)
+        try{
+          const result=await s.maintain(async reason=>!!await Dialog.confirm({
+            title:t('runtimeAction'),message:reason.replace(t('mirrorHint'),'').trim()+'\n\n'+t('runtimeNote'),
+            confirmLabel:t('runtimeConfirm'),cancelLabel:t('resourceCancel')
+          }))
+          configUi?.setMsg(result)
+          if(result!==t('cancelled'))await Dialog.alert({message:result,buttonLabel:t('done')})
+        }finally{configUi?.setVm(describeVm())}
+      }
+      const launch=async (fn:()=>Promise<void>)=>{
+        try{await fn()}catch(e){
+          configUi?.setVm(describeVm())
+          if(!(e instanceof MirrorError))throw e
+          await maintain()
+        }
+      }
       const openTerminal = async (): Promise<void> => {
         const acc = await Script.requestAccess(["fileSystem"])
         if (!acc.includes("fileSystem")) throw new Error(t("errFilePermission"))
@@ -908,19 +1128,21 @@ async function main() {
         }
         configUi?.setVm(t("vmStarting"))
         dbg("open terminal")
+        s.onProgress = text => configUi?.setVm(text)
         await s.start({
           installDaemon: true,
           progressPage: true,
           onWebView: (wv) => {
             configUi?.setVm(t("vmStarting"))
-            void openFullscreenUI(wv)
+            if (!uiPresented) void openFullscreenUI(wv)
           },
         })
+        if (s.guardedResume && s.wv && !uiPresented) void openFullscreenUI(s.wv)
         startAudioGate(s)
         void (async () => {
           const ok = await s.waitBooted(180000)
           configUi?.setVm(ok ? t("vmReady") : t("vmBootTimeout"))
-        })()
+        })().catch(e=>{configUi?.setVm(t('vmBootTimeout'));configUi?.setMsg(String(e))})
       }
 
       let exitRequested = false
@@ -983,8 +1205,9 @@ async function main() {
         },
         installSkill,
         removeSkill,
-        openTerminal,
-        browseWorkspace,
+        maintain,
+        openTerminal:()=>launch(openTerminal),
+        browseWorkspace:()=>launch(browseWorkspace),
         stopSandbox,
       }
 
@@ -1008,7 +1231,7 @@ async function main() {
 
       await presentConfig()
       dbg("config closed exitRequested=" + String(exitRequested))
-      if (exitRequested || (!s.wv && !s.serverJob)) {
+      if (exitRequested || (!s.wv && (!s.serverJob||s.repairing))) {
         // Let main()'s finally shut everything down and Script.exit.
         result.ok = true
         result.stopped = exitRequested
@@ -1020,7 +1243,8 @@ async function main() {
       return
     }
 
-    const bootScript = wantRun ? buildBootScript(runScript, runId) : ""
+    const box=wantRun&&(packId||selectedPack())===ALPINE?SANDBOX_DIR+"-alpine":SANDBOX_DIR
+    const bootScript = wantRun ? buildBootScript(runScript, runId, box) : ""
     if (wantRun) result.bootScriptInjected = true
 
     let autoTimer: any = null
@@ -1046,7 +1270,6 @@ async function main() {
       fresh: doFresh,
       reset: doReset,
       clearPack,
-      reinit: doReinit,
       files: filesMap || undefined,
       net: netOpt,
     })
@@ -1058,8 +1281,8 @@ async function main() {
     const wv = session.wv as WebViewController
 
     if (wantRun) {
-      const donePath = SANDBOX_DIR + "/" + runId + ".done"
-      const rcPath = SANDBOX_DIR + "/" + runId + ".rc"
+      const donePath = box + "/" + runId + ".done"
+      const rcPath = box + "/" + runId + ".rc"
       const started = Date.now()
       let done = false
       let lastStatErr = ""
@@ -1076,16 +1299,21 @@ async function main() {
       if (lastStatErr) result.statErr = lastStatErr
       if (done) {
         try {
-          const rcText = (await wsReadText(wv, rcPath)).trim()
-          result.exitCode = Number(rcText)
+          const code = await readExit(wv,rcPath)
+          if(code===null)throw Error('exit_unavailable')
+          result.exitCode = code
+          try { await wsDelete(wv, donePath); await wsDelete(wv, rcPath) } catch (_) {}
         } catch (e) { result.rcErr = String(e) }
-        try { await wsDelete(wv, donePath); await wsDelete(wv, rcPath) } catch (_) {}
       }
+      result.commandOk = done && result.exitCode===0 && !result.rcErr
+      result.timedOut = !done
+      result.state = !done ? 'unknown' : result.rcErr ? 'result_error' : 'completed'
       if (settleMs > 0) await sleep(settleMs)
     } else if (smokeSecs > 0 || !doPresent) {
       const maxWait = smokeSecs > 0 ? smokeSecs : waitSecs
       const ok = await session.waitBooted(maxWait * 1000)
       result.booted = ok
+      if(!ok)throw Error(t("errVmBootTimeout"))
       if (session.lastEvalError) result.evalError = session.lastEvalError
       if (!doPresent && settleMs <= 0) await sleep(2500)
     }
@@ -1113,9 +1341,10 @@ async function main() {
       result.closed = true
     }
     if (serviceOnClose) keepAlive = true
-    result.ok = !result.error
+    result.ok = !result.error && (!wantRun || result.commandOk===true)
   } catch (e) {
     result.error = String(e)
+    result.diagnostic=session.status().diagnostic
   } finally {
     if (!keepAlive) {
       try { dismissUI?.() } catch (_) {}
