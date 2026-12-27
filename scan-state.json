@@ -204,7 +204,7 @@
       "releasePublishedAt": "2026-12-26T15:11:47Z",
       "downloadUrl": "https://github.com/StarYunLee/Scripting/releases/download/ai-usage-v26.1226.1/AI-Usage.scripting",
       "packageSize": 19288288,
-      "downloadCount": 3,
+      "downloadCount": 4,
       "releaseAssetId": 947077276,
       "packageSha256": "6af3afcb644332463ce56cbb1d66db6cac638a4fd4a6a9961d1b423ed9c2ee99"
     },
@@ -542,7 +542,7 @@
       "releasePublishedAt": "2026-12-19T13:42:51Z",
       "downloadUrl": "https://github.com/BlackCCCat/Scripting-Scripts/releases/download/latest/AI-Dashboard.scripting",
       "packageSize": 1001919,
-      "downloadCount": 549,
+      "downloadCount": 645,
       "releaseAssetId": 920673112,
       "packageSha256": "9f37ccc81c8b2f54bf02c7b3f7b25f25b441039d0eb3f3d1a7ce3b847bf80b95"
     },
@@ -711,7 +711,7 @@
       "releasePublishedAt": "2026-12-19T13:42:51Z",
       "downloadUrl": "https://github.com/BlackCCCat/Scripting-Scripts/releases/download/latest/Awake.scripting",
       "packageSize": 61776,
-      "downloadCount": 145,
+      "downloadCount": 146,
       "releaseAssetId": 908956119,
       "packageSha256": "f0140f96ec01a8b60192b3a07c12312b02252312b3489aef21ca15741c28a6f7"
     },
@@ -1060,7 +1060,7 @@
       "releasePublishedAt": "2026-12-19T13:42:51Z",
       "downloadUrl": "https://github.com/BlackCCCat/Scripting-Scripts/releases/download/latest/Device-Toolbox.scripting",
       "packageSize": 468687,
-      "downloadCount": 255,
+      "downloadCount": 257,
       "releaseAssetId": 908956181,
       "packageSha256": "a44af6f8d2e93a23a68585510f38942ed539c9b2971d52587fd1dba1a7643ee8"
     },
@@ -1151,7 +1151,7 @@
       "releasePublishedAt": "2026-12-19T13:42:51Z",
       "downloadUrl": "https://github.com/BlackCCCat/Scripting-Scripts/releases/download/latest/FileStore.scripting",
       "packageSize": 192190,
-      "downloadCount": 161,
+      "downloadCount": 162,
       "releaseAssetId": 908956183,
       "packageSha256": "7af5995d8458243680a5a7c75953489d2cc79db0399d466f7377d9e73afa713b"
     },
@@ -1225,7 +1225,7 @@
       "releasePublishedAt": "2026-12-19T13:42:51Z",
       "downloadUrl": "https://github.com/BlackCCCat/Scripting-Scripts/releases/download/latest/Fonts-Installer.scripting",
       "packageSize": 992251,
-      "downloadCount": 559,
+      "downloadCount": 657,
       "releaseAssetId": 908956187,
       "packageSha256": "018282f80b47c4f09f7903cfdf2138b93b7dc0b4a73243cec3ef4322d2a3e5b3"
     },
@@ -1299,7 +1299,7 @@
       "releasePublishedAt": "2026-12-19T13:42:51Z",
       "downloadUrl": "https://github.com/BlackCCCat/Scripting-Scripts/releases/download/latest/Gas-Info.scripting",
       "packageSize": 49504,
-      "downloadCount": 112,
+      "downloadCount": 113,
       "releaseAssetId": 908956186,
       "packageSha256": "44d1df75900a9d58249d57e718ad82078ee5241509d765cd2f9dabb258d4e9d4"
     },
@@ -1400,7 +1400,7 @@
       "releasePublishedAt": "2026-12-19T13:42:51Z",
       "downloadUrl": "https://github.com/BlackCCCat/Scripting-Scripts/releases/download/latest/Loopback.scripting",
       "packageSize": 382308,
-      "downloadCount": 25,
+      "downloadCount": 29,
       "releaseAssetId": 944298780,
       "packageSha256": "85b9b82294cca5096cc9b5b407cdcfacbc7a9b455639d7cc891e17af30c7b1f3"
     },
@@ -1487,7 +1487,7 @@
       "releasePublishedAt": "2026-12-19T13:42:51Z",
       "downloadUrl": "https://github.com/BlackCCCat/Scripting-Scripts/releases/download/latest/Media-Downloader.scripting",
       "packageSize": 67667,
-      "downloadCount": 98,
+      "downloadCount": 99,
       "releaseAssetId": 918765469,
       "packageSha256": "d2a5ecdc6599a9c311f8970e8520c7bfbe5ff90cb15ca7263bf908962ba0d96f"
     },
@@ -1642,7 +1642,7 @@
       "releasePublishedAt": "2026-12-19T13:42:51Z",
       "downloadUrl": "https://github.com/BlackCCCat/Scripting-Scripts/releases/download/latest/PDFHelper.scripting",
       "packageSize": 30697,
-      "downloadCount": 65,
+      "downloadCount": 66,
       "releaseAssetId": 908956233,
       "packageSha256": "7253e806e84cd004f2372d7a09e07c5a9e33fcb475684fd84b50b26648007a58"
     },
@@ -1718,7 +1718,7 @@
       "releasePublishedAt": "2026-12-19T13:42:51Z",
       "downloadUrl": "https://github.com/BlackCCCat/Scripting-Scripts/releases/download/latest/Package-Helper.scripting",
       "packageSize": 27588,
-      "downloadCount": 515,
+      "downloadCount": 613,
       "releaseAssetId": 908956235,
       "packageSha256": "6589b5ee664807304bf323dbaef2b784e5f5768742207a71faa8b83c248381ed"
     },
@@ -1952,7 +1952,7 @@
       "releasePublishedAt": "2026-12-19T13:42:51Z",
       "downloadUrl": "https://github.com/BlackCCCat/Scripting-Scripts/releases/download/latest/Regex-Tester.scripting",
       "packageSize": 22672,
-      "downloadCount": 113,
+      "downloadCount": 114,
       "releaseAssetId": 908956279,
       "packageSha256": "e3cd38aa43616d80aec81c42a73f80571349d1502dcd8bcb6bf5950282161ed6"
     },
@@ -2102,7 +2102,7 @@
       "releasePublishedAt": "2026-12-19T13:42:51Z",
       "downloadUrl": "https://github.com/BlackCCCat/Scripting-Scripts/releases/download/latest/Scripting-Rime-Keyboard.scripting",
       "packageSize": 107421,
-      "downloadCount": 526,
+      "downloadCount": 624,
       "releaseAssetId": 908956286,
       "packageSha256": "2328db313bb983eaca5df5e2a4bf055646e6748aa0cd5a11592ab2c4342784ff"
     },
@@ -2342,7 +2342,7 @@
       "releasePublishedAt": "2026-12-19T13:42:51Z",
       "downloadUrl": "https://github.com/BlackCCCat/Scripting-Scripts/releases/download/latest/Surge-Module-Manager.scripting",
       "packageSize": 537250,
-      "downloadCount": 4,
+      "downloadCount": 5,
       "releaseAssetId": 941692964,
       "packageSha256": "bc39b98b7c0f9382b7666a58dff3938d4d437108e9eb9f6b1713594e0ec2d90b"
     },
@@ -2415,7 +2415,7 @@
       "releasePublishedAt": "2026-12-19T13:42:51Z",
       "downloadUrl": "https://github.com/BlackCCCat/Scripting-Scripts/releases/download/latest/SysInfo.scripting",
       "packageSize": 34614,
-      "downloadCount": 96,
+      "downloadCount": 97,
       "releaseAssetId": 908956316,
       "packageSha256": "9203562d688b88bd1c9d3947143f29deb619dc098e3fec0d93e24b5911722b32"
     },
@@ -2581,7 +2581,7 @@
       "releasePublishedAt": "2026-12-19T13:42:51Z",
       "downloadUrl": "https://github.com/BlackCCCat/Scripting-Scripts/releases/download/latest/Translator.scripting",
       "packageSize": 285160,
-      "downloadCount": 18,
+      "downloadCount": 20,
       "releaseAssetId": 941108516,
       "packageSha256": "ba08ffc76c32f8b3da394427782d33de15dc3d19f1dee0768373dd69cdc60703"
     },
@@ -2682,7 +2682,7 @@
       "releasePublishedAt": "2026-12-19T13:42:51Z",
       "downloadUrl": "https://github.com/BlackCCCat/Scripting-Scripts/releases/download/latest/WLOC.scripting",
       "packageSize": 139011,
-      "downloadCount": 73,
+      "downloadCount": 75,
       "releaseAssetId": 926995588,
       "packageSha256": "f5b1a9e95d894497256bdbcb4b9d571f7a3e14ba3fd032dfa8a3a15b2c1bcffa"
     },
@@ -2758,7 +2758,7 @@
       "releasePublishedAt": "2026-12-19T13:42:51Z",
       "downloadUrl": "https://github.com/BlackCCCat/Scripting-Scripts/releases/download/latest/Workbuddy2API.scripting",
       "packageSize": 131433,
-      "downloadCount": 139,
+      "downloadCount": 141,
       "releaseAssetId": 908956363,
       "packageSha256": "a032ffdaede74016bd10f77dc9ddf9d5566f3a3a31dc1c33034adb66cdd5a5c2"
     },
@@ -2837,7 +2837,7 @@
       "releasePublishedAt": "2026-12-19T13:42:51Z",
       "downloadUrl": "https://github.com/BlackCCCat/Scripting-Scripts/releases/download/latest/ZDict.scripting",
       "packageSize": 23453,
-      "downloadCount": 87,
+      "downloadCount": 89,
       "releaseAssetId": 908956362,
       "packageSha256": "f4d2e03d36fdb424df84aa746332f6382b7674308ae0b83eb1efb5ef17dfc7d3"
     },
@@ -7699,11 +7699,11 @@
       "author": {
         "name": "厦门硬骨头"
       },
-      "version": "0.6.28",
+      "version": "0.6.40",
       "path": ".",
       "repo": "zy5120/BMW-Companion-ScriptingAPP-",
       "ref": "main",
-      "sha256": "4da5649782d5cc1d9588f2734038fa1ec1329b95b9a1ef44642ef5283114762e",
+      "sha256": "a2be4b00a9e7e1116035aa0c049f364d24f672bbd4a268bfc58f382d7d0f53cb",
       "capabilities": [
         "widget",
         "intent",
@@ -7711,10 +7711,10 @@
       ],
       "permissions": [],
       "tags": [],
-      "license": "NOASSERTION",
+      "license": "Apache-2.0",
       "trust": "unverified",
       "addedAt": "2026-12-24T07:19:42Z",
-      "updatedAt": "2026-12-25T12:05:47Z",
+      "updatedAt": "2026-12-27T02:18:23Z",
       "contributors": [
         {
           "name": "没带伞"
@@ -7726,10 +7726,10 @@
       "sourceUrl": "https://github.com/zy5120/BMW-Companion-ScriptingAPP-",
       "repoId": 1329416068,
       "id": "github:1329416068:bmw-companion-scriptingapp",
-      "sourceSize": 4750085,
-      "fileCount": 306,
+      "sourceSize": 1369002,
+      "fileCount": 89,
       "versionSource": "declared",
-      "codeSha256": "99c7aa3886d869dd568428436b767d23a9c23054e6cf999fe223a5d7c3bee42b",
+      "codeSha256": "cbc7b9fbff42bde9f08661bafd80f2b53d08b575f0371392c472f35b88bfe052",
       "languages": [
         "zh-Hans"
       ],
@@ -7737,18 +7737,7 @@
       "readmeUrl": "https://github.com/zy5120/BMW-Companion-ScriptingAPP-/blob/main/README.md",
       "hasChangelog": false,
       "status": "ok",
-      "commitSha": "150454e026f4536fecc36a1205da408a8e594b0e",
-      "versionUpdatedAt": "2026-12-25T15:10:11Z",
-      "previousVersion": "0.6.24",
-      "metadataUpdatedAt": "2026-12-24T07:19:42Z",
-      "changeType": "patch",
-      "changeDetectedAt": "2026-12-25T15:10:11Z",
-      "changes": {},
-      "updatedAtSource": "commit",
-      "lastCommitSha": "150454e026f4536fecc36a1205da408a8e594b0e",
-      "lastCommitMessage": "Release 0.6.28: recover missing widget cars and add three image quality options",
-      "lastCommitUrl": "https://github.com/zy5120/BMW-Companion-ScriptingAPP-/commit/150454e026f4536fecc36a1205da408a8e594b0e",
-      "installMethod": "directory",
+      "commitSha": "01bd6412baed470f324e9987f6da4ce54b6c607f",
       "repoStars": 4,
       "repoForks": 8,
       "repoDescription": "BMW/MINI vehicle status & widgets for Scripting App (BMW/MINI 车况小组件)",
@@ -7757,10 +7746,21 @@
       ],
       "repoArchived": false,
       "repoCreatedAt": "2026-08-10T04:23:27Z",
-      "repoPushedAt": "2026-12-25T12:05:50Z",
+      "repoPushedAt": "2026-12-27T02:18:33Z",
       "ownerAvatarUrl": "https://avatars.githubusercontent.com/u/33443030?v=4",
-      "repoHomepage": "https://github.com/ScriptingApp/scripts",
-      "homepage": "https://github.com/ScriptingApp/scripts"
+      "repoHomepage": "https://gitee.com/zy5120/bmw-mini-linker",
+      "homepage": "https://gitee.com/zy5120/bmw-mini-linker",
+      "versionUpdatedAt": "2026-12-27T02:28:06Z",
+      "previousVersion": "0.6.28",
+      "metadataUpdatedAt": "2026-12-27T02:28:06Z",
+      "changeType": "patch",
+      "changeDetectedAt": "2026-12-27T02:28:06Z",
+      "changes": {},
+      "updatedAtSource": "commit",
+      "lastCommitSha": "01bd6412baed470f324e9987f6da4ce54b6c607f",
+      "lastCommitMessage": "发布 0.6.40，提示 GitHub 老用户通过 Safari 切换至 Gitee 更新",
+      "lastCommitUrl": "https://github.com/zy5120/BMW-Companion-ScriptingAPP-/commit/01bd6412baed470f324e9987f6da4ce54b6c607f",
+      "installMethod": "directory"
     },
     "github:1328717616:pix-scripting": {
       "slug": "pix-scripting",
@@ -7896,18 +7896,7 @@
       "readmeUrl": "https://github.com/KyleNiu0x00/Scripting/blob/main/%E5%A4%A9%E6%B0%94%E6%97%A5%E7%A8%8B%E5%B0%8F%E7%BB%84%E4%BB%B6%E6%95%B0%E6%8D%AE%E7%89%88/README.md",
       "hasChangelog": false,
       "status": "ok",
-      "commitSha": "355b6d250f55189dc3141eb071c984421c749425",
-      "versionUpdatedAt": "2026-12-25T15:10:11Z",
-      "previousVersion": "1.3.9",
-      "metadataUpdatedAt": "2026-12-24T15:04:29Z",
-      "changeType": "minor",
-      "changeDetectedAt": "2026-12-25T15:10:11Z",
-      "changes": {},
-      "updatedAtSource": "commit",
-      "lastCommitSha": "bd9815fe715aeb5e26fa4507433e12cde4a8e162",
-      "lastCommitMessage": "天气日程小组件数据版 1.4.0：和风天气接口迁移 v1（认证继续用 API KEY）",
-      "lastCommitUrl": "https://github.com/KyleNiu0x00/Scripting/commit/bd9815fe715aeb5e26fa4507433e12cde4a8e162",
-      "installMethod": "release",
+      "commitSha": "cb4d579d1cb69b1d315bce081234ab77b62fa675",
       "repoStars": 4,
       "repoForks": 0,
       "repoDescription": "",
@@ -7916,14 +7905,25 @@
       ],
       "repoArchived": false,
       "repoCreatedAt": "2026-12-04T15:58:40Z",
-      "repoPushedAt": "2026-12-26T06:53:51Z",
+      "repoPushedAt": "2026-12-27T00:57:26Z",
       "ownerAvatarUrl": "https://avatars.githubusercontent.com/u/105152200?v=4",
-      "releaseTag": "scripts-51911920402-1",
-      "releasePublishedAt": "2026-12-26T06:53:48Z",
-      "downloadUrl": "https://github.com/KyleNiu0x00/Scripting/releases/download/scripts-51911920402-1/weather-calendar-data.scripting",
+      "versionUpdatedAt": "2026-12-25T15:10:11Z",
+      "previousVersion": "1.3.9",
+      "metadataUpdatedAt": "2026-12-24T15:04:29Z",
+      "changeType": "minor",
+      "changeDetectedAt": "2026-12-25T15:10:11Z",
+      "changes": {},
+      "lastCommitSha": "bd9815fe715aeb5e26fa4507433e12cde4a8e162",
+      "lastCommitMessage": "天气日程小组件数据版 1.4.0：和风天气接口迁移 v1（认证继续用 API KEY）",
+      "lastCommitUrl": "https://github.com/KyleNiu0x00/Scripting/commit/bd9815fe715aeb5e26fa4507433e12cde4a8e162",
+      "updatedAtSource": "commit",
+      "installMethod": "release",
+      "releaseTag": "scripts-52034742801-1",
+      "releasePublishedAt": "2026-12-27T00:57:23Z",
+      "downloadUrl": "https://github.com/KyleNiu0x00/Scripting/releases/download/scripts-52034742801-1/weather-calendar-data.scripting",
       "packageSize": 39786,
-      "downloadCount": 27,
-      "releaseAssetId": 944974850,
+      "downloadCount": 10,
+      "releaseAssetId": 949526686,
       "packageSha256": "bcae59451540fc2c8eab3350151543ec36282a5f396345a837e2d6ad30742b9b"
     },
     "github:1483711027:shift-calendar": {
@@ -7981,16 +7981,7 @@
       "readmeUrl": "https://github.com/KyleNiu0x00/Scripting/blob/main/%E6%8E%92%E7%8F%AD%E6%97%A5%E5%8E%86/README.md",
       "hasChangelog": false,
       "status": "ok",
-      "commitSha": "355b6d250f55189dc3141eb071c984421c749425",
-      "metadataUpdatedAt": "2026-12-24T15:04:29Z",
-      "changeType": "content",
-      "changeDetectedAt": "2026-12-24T15:04:29Z",
-      "changes": {},
-      "updatedAtSource": "commit",
-      "lastCommitSha": "ea152f4ddef4e6fccb61a7215bf7ae30434518a2",
-      "lastCommitMessage": "fix: pure GPL-3.0 LICENSE text for GitHub license detection",
-      "lastCommitUrl": "https://github.com/KyleNiu0x00/Scripting/commit/ea152f4ddef4e6fccb61a7215bf7ae30434518a2",
-      "installMethod": "release",
+      "commitSha": "cb4d579d1cb69b1d315bce081234ab77b62fa675",
       "repoStars": 4,
       "repoForks": 0,
       "repoDescription": "",
@@ -7999,14 +7990,23 @@
       ],
       "repoArchived": false,
       "repoCreatedAt": "2026-12-04T15:58:40Z",
-      "repoPushedAt": "2026-12-26T06:53:51Z",
+      "repoPushedAt": "2026-12-27T00:57:26Z",
       "ownerAvatarUrl": "https://avatars.githubusercontent.com/u/105152200?v=4",
-      "releaseTag": "scripts-51911920402-1",
-      "releasePublishedAt": "2026-12-26T06:53:48Z",
-      "downloadUrl": "https://github.com/KyleNiu0x00/Scripting/releases/download/scripts-51911920402-1/shift-calendar.scripting",
+      "metadataUpdatedAt": "2026-12-24T15:04:29Z",
+      "changeType": "content",
+      "changeDetectedAt": "2026-12-24T15:04:29Z",
+      "changes": {},
+      "lastCommitSha": "ea152f4ddef4e6fccb61a7215bf7ae30434518a2",
+      "lastCommitMessage": "fix: pure GPL-3.0 LICENSE text for GitHub license detection",
+      "lastCommitUrl": "https://github.com/KyleNiu0x00/Scripting/commit/ea152f4ddef4e6fccb61a7215bf7ae30434518a2",
+      "updatedAtSource": "commit",
+      "installMethod": "release",
+      "releaseTag": "scripts-52034742801-1",
+      "releasePublishedAt": "2026-12-27T00:57:23Z",
+      "downloadUrl": "https://github.com/KyleNiu0x00/Scripting/releases/download/scripts-52034742801-1/shift-calendar.scripting",
       "packageSize": 41973,
-      "downloadCount": 1,
-      "releaseAssetId": 944974849,
+      "downloadCount": 2,
+      "releaseAssetId": 949526680,
       "packageSha256": "d56f2e40055ba5b213a3c80c24a8c95ff74eac44491a18ebe032fe7ec7d8ab67"
     },
     "github:1483711027:little-decision": {
@@ -8066,18 +8066,7 @@
       "readmeUrl": "https://github.com/KyleNiu0x00/Scripting/blob/main/%E5%B0%8F%E5%86%B3%E5%AE%9A/README.md",
       "hasChangelog": false,
       "status": "ok",
-      "commitSha": "355b6d250f55189dc3141eb071c984421c749425",
-      "metadataUpdatedAt": "2026-12-26T07:12:07Z",
-      "changeType": "minor",
-      "changeDetectedAt": "2026-12-26T07:12:07Z",
-      "changes": {},
-      "updatedAtSource": "commit",
-      "lastCommitSha": "1a593dade4464e21c37e5fe63c88e4bb50fcfc5d",
-      "lastCommitMessage": "小决定 1.5.1：设置外观改为跟随系统/浅色/深色，根 README 版本同步",
-      "lastCommitUrl": "https://github.com/KyleNiu0x00/Scripting/commit/1a593dade4464e21c37e5fe63c88e4bb50fcfc5d",
-      "previousVersion": "1.4.2",
-      "versionUpdatedAt": "2026-12-26T07:12:07Z",
-      "installMethod": "release",
+      "commitSha": "cb4d579d1cb69b1d315bce081234ab77b62fa675",
       "repoStars": 4,
       "repoForks": 0,
       "repoDescription": "",
@@ -8086,14 +8075,25 @@
       ],
       "repoArchived": false,
       "repoCreatedAt": "2026-12-04T15:58:40Z",
-      "repoPushedAt": "2026-12-26T06:53:51Z",
+      "repoPushedAt": "2026-12-27T00:57:26Z",
       "ownerAvatarUrl": "https://avatars.githubusercontent.com/u/105152200?v=4",
-      "releaseTag": "scripts-51911920402-1",
-      "releasePublishedAt": "2026-12-26T06:53:48Z",
-      "downloadUrl": "https://github.com/KyleNiu0x00/Scripting/releases/download/scripts-51911920402-1/little-decision.scripting",
+      "versionUpdatedAt": "2026-12-26T07:12:07Z",
+      "previousVersion": "1.4.2",
+      "metadataUpdatedAt": "2026-12-26T07:12:07Z",
+      "changeType": "minor",
+      "changeDetectedAt": "2026-12-26T07:12:07Z",
+      "changes": {},
+      "lastCommitSha": "1a593dade4464e21c37e5fe63c88e4bb50fcfc5d",
+      "lastCommitMessage": "小决定 1.5.1：设置外观改为跟随系统/浅色/深色，根 README 版本同步",
+      "lastCommitUrl": "https://github.com/KyleNiu0x00/Scripting/commit/1a593dade4464e21c37e5fe63c88e4bb50fcfc5d",
+      "updatedAtSource": "commit",
+      "installMethod": "release",
+      "releaseTag": "scripts-52034742801-1",
+      "releasePublishedAt": "2026-12-27T00:57:23Z",
+      "downloadUrl": "https://github.com/KyleNiu0x00/Scripting/releases/download/scripts-52034742801-1/little-decision.scripting",
       "packageSize": 64163,
-      "downloadCount": 6,
-      "releaseAssetId": 944974845,
+      "downloadCount": 2,
+      "releaseAssetId": 949526683,
       "packageSha256": "9087f7d485c484cc9bcb6de9929ef91972578724ad4d9704c15375313da2cee1"
     },
     "github:1483711027:little-games": {
@@ -8153,18 +8153,7 @@
       "readmeUrl": "https://github.com/KyleNiu0x00/Scripting/blob/main/%E5%B0%8F%E6%B8%B8%E6%88%8F/README.md",
       "hasChangelog": false,
       "status": "ok",
-      "commitSha": "355b6d250f55189dc3141eb071c984421c749425",
-      "metadataUpdatedAt": "2026-12-26T07:12:07Z",
-      "changeType": "minor",
-      "changeDetectedAt": "2026-12-26T07:12:07Z",
-      "changes": {},
-      "updatedAtSource": "commit",
-      "lastCommitSha": "355b6d250f55189dc3141eb071c984421c749425",
-      "lastCommitMessage": "小游戏 1.5.6：新增箭头逃脱（20 个游戏，地狱级铺满/红心生命/破空声），外观跟随系统/浅色/深色，主界面前三箭头逃脱/雪上兄弟/挖宝藏",
-      "lastCommitUrl": "https://github.com/KyleNiu0x00/Scripting/commit/355b6d250f55189dc3141eb071c984421c749425",
-      "previousVersion": "1.1.0",
-      "versionUpdatedAt": "2026-12-26T07:12:07Z",
-      "installMethod": "release",
+      "commitSha": "cb4d579d1cb69b1d315bce081234ab77b62fa675",
       "repoStars": 4,
       "repoForks": 0,
       "repoDescription": "",
@@ -8173,14 +8162,25 @@
       ],
       "repoArchived": false,
       "repoCreatedAt": "2026-12-04T15:58:40Z",
-      "repoPushedAt": "2026-12-26T06:53:51Z",
+      "repoPushedAt": "2026-12-27T00:57:26Z",
       "ownerAvatarUrl": "https://avatars.githubusercontent.com/u/105152200?v=4",
-      "releaseTag": "scripts-51911920402-1",
-      "releasePublishedAt": "2026-12-26T06:53:48Z",
-      "downloadUrl": "https://github.com/KyleNiu0x00/Scripting/releases/download/scripts-51911920402-1/little-games.scripting",
+      "versionUpdatedAt": "2026-12-26T07:12:07Z",
+      "previousVersion": "1.1.0",
+      "metadataUpdatedAt": "2026-12-26T07:12:07Z",
+      "changeType": "minor",
+      "changeDetectedAt": "2026-12-26T07:12:07Z",
+      "changes": {},
+      "lastCommitSha": "355b6d250f55189dc3141eb071c984421c749425",
+      "lastCommitMessage": "小游戏 1.5.6：新增箭头逃脱（20 个游戏，地狱级铺满/红心生命/破空声），外观跟随系统/浅色/深色，主界面前三箭头逃脱/雪上兄弟/挖宝藏",
+      "lastCommitUrl": "https://github.com/KyleNiu0x00/Scripting/commit/355b6d250f55189dc3141eb071c984421c749425",
+      "updatedAtSource": "commit",
+      "installMethod": "release",
+      "releaseTag": "scripts-52034742801-1",
+      "releasePublishedAt": "2026-12-27T00:57:23Z",
+      "downloadUrl": "https://github.com/KyleNiu0x00/Scripting/releases/download/scripts-52034742801-1/little-games.scripting",
       "packageSize": 141005,
-      "downloadCount": 15,
-      "releaseAssetId": 944974846,
+      "downloadCount": 5,
+      "releaseAssetId": 949526699,
       "packageSha256": "492c4bcf0f3fa8b2896634d7a29ad6596b2a2f545ee9de67559aa4a379b7090b"
     },
     "github:1511094533:sngxnes": {
@@ -8396,7 +8396,7 @@
       "releasePublishedAt": "2026-12-24T15:52:15Z",
       "downloadUrl": "https://github.com/dookcss/scripting/releases/download/scripts-51618843176-1/cloudflare.scripting",
       "packageSize": 298808,
-      "downloadCount": 9,
+      "downloadCount": 13,
       "releaseAssetId": 935370109,
       "packageSha256": "9f4f67cfeee0a31466937557d6961f69a8563683f4ff80f7a344d96a75f58b85"
     },
@@ -8643,7 +8643,7 @@
       "releasePublishedAt": "2026-12-24T15:52:15Z",
       "downloadUrl": "https://github.com/dookcss/scripting/releases/download/scripts-51618843176-1/kuw.scripting",
       "packageSize": 152082,
-      "downloadCount": 5,
+      "downloadCount": 8,
       "releaseAssetId": 935370106,
       "packageSha256": "1fcdc9197148a9ccecc12b3d3263fd6ef21099389c1a605a0aebc5b87559d19f"
     },
@@ -9973,7 +9973,17 @@
       "hasReadme": false,
       "hasChangelog": false,
       "status": "ok",
-      "commitSha": "30728d14e55ca4394857cb95b971d8a5c16cc7c2",
+      "commitSha": "15add5a9fe6d8645c67ceeb1ee65a1fbd1ee87d3",
+      "repoStars": 0,
+      "repoForks": 0,
+      "repoDescription": "我的 Scripting App 脚本合集：NBA 赛程、球员评分与多尺寸桌面组件。",
+      "repoTopics": [
+        "scripting-script"
+      ],
+      "repoArchived": false,
+      "repoCreatedAt": "2026-10-19T05:04:05Z",
+      "repoPushedAt": "2026-12-27T01:13:57Z",
+      "ownerAvatarUrl": "https://avatars.githubusercontent.com/u/139056833?v=4",
       "metadataUpdatedAt": "2026-12-24T15:04:29Z",
       "changeType": "new",
       "changeDetectedAt": "2026-12-24T15:04:29Z",
@@ -9983,16 +9993,6 @@
       "lastCommitUrl": "https://github.com/Maqiaogongmin/Scripting/commit/bc0985637c4d4b1d3dd3b933fc9410519fc8115e",
       "updatedAtSource": "commit",
       "installMethod": "release",
-      "repoStars": 0,
-      "repoForks": 0,
-      "repoDescription": "我的 Scripting App 脚本合集：NBA 赛程、球员评分与多尺寸桌面组件。",
-      "repoTopics": [
-        "scripting-script"
-      ],
-      "repoArchived": false,
-      "repoCreatedAt": "2026-10-19T05:04:05Z",
-      "repoPushedAt": "2026-12-26T13:51:27Z",
-      "ownerAvatarUrl": "https://avatars.githubusercontent.com/u/139056833?v=4",
       "releaseTag": "scripts-2026-12-26",
       "releasePublishedAt": "2026-12-26T04:58:25Z",
       "downloadUrl": "https://github.com/Maqiaogongmin/Scripting/releases/download/scripts-2026-12-26/Tank-Defense-HD.zip",
@@ -10049,7 +10049,17 @@
       "hasReadme": false,
       "hasChangelog": false,
       "status": "ok",
-      "commitSha": "30728d14e55ca4394857cb95b971d8a5c16cc7c2",
+      "commitSha": "15add5a9fe6d8645c67ceeb1ee65a1fbd1ee87d3",
+      "repoStars": 0,
+      "repoForks": 0,
+      "repoDescription": "我的 Scripting App 脚本合集：NBA 赛程、球员评分与多尺寸桌面组件。",
+      "repoTopics": [
+        "scripting-script"
+      ],
+      "repoArchived": false,
+      "repoCreatedAt": "2026-10-19T05:04:05Z",
+      "repoPushedAt": "2026-12-27T01:13:57Z",
+      "ownerAvatarUrl": "https://avatars.githubusercontent.com/u/139056833?v=4",
       "metadataUpdatedAt": "2026-12-24T15:04:29Z",
       "changeType": "new",
       "changeDetectedAt": "2026-12-24T15:04:29Z",
@@ -10059,16 +10069,6 @@
       "lastCommitUrl": "https://github.com/Maqiaogongmin/Scripting/commit/9b270557f2939d884118e27387d3e2fbe2f63f54",
       "updatedAtSource": "commit",
       "installMethod": "release",
-      "repoStars": 0,
-      "repoForks": 0,
-      "repoDescription": "我的 Scripting App 脚本合集：NBA 赛程、球员评分与多尺寸桌面组件。",
-      "repoTopics": [
-        "scripting-script"
-      ],
-      "repoArchived": false,
-      "repoCreatedAt": "2026-10-19T05:04:05Z",
-      "repoPushedAt": "2026-12-26T13:51:27Z",
-      "ownerAvatarUrl": "https://avatars.githubusercontent.com/u/139056833?v=4",
       "releaseTag": "scripts-2026-12-26",
       "releasePublishedAt": "2026-12-26T04:58:25Z",
       "downloadUrl": "https://github.com/Maqiaogongmin/Scripting/releases/download/scripts-2026-12-26/Clear-Sudoku-9.zip",
@@ -10119,7 +10119,17 @@
       "readmeUrl": "https://github.com/Maqiaogongmin/Scripting/blob/main/scripts/NBA-Glass/README.md",
       "hasChangelog": false,
       "status": "ok",
-      "commitSha": "30728d14e55ca4394857cb95b971d8a5c16cc7c2",
+      "commitSha": "15add5a9fe6d8645c67ceeb1ee65a1fbd1ee87d3",
+      "repoStars": 0,
+      "repoForks": 0,
+      "repoDescription": "我的 Scripting App 脚本合集：NBA 赛程、球员评分与多尺寸桌面组件。",
+      "repoTopics": [
+        "scripting-script"
+      ],
+      "repoArchived": false,
+      "repoCreatedAt": "2026-10-19T05:04:05Z",
+      "repoPushedAt": "2026-12-27T01:13:57Z",
+      "ownerAvatarUrl": "https://avatars.githubusercontent.com/u/139056833?v=4",
       "metadataUpdatedAt": "2026-12-24T15:04:29Z",
       "changeType": "new",
       "changeDetectedAt": "2026-12-24T15:04:29Z",
@@ -10129,16 +10139,6 @@
       "lastCommitUrl": "https://github.com/Maqiaogongmin/Scripting/commit/19fbb63104a7c3eeadf702b8b792bd22d8cb0bc6",
       "updatedAtSource": "commit",
       "installMethod": "release",
-      "repoStars": 0,
-      "repoForks": 0,
-      "repoDescription": "我的 Scripting App 脚本合集：NBA 赛程、球员评分与多尺寸桌面组件。",
-      "repoTopics": [
-        "scripting-script"
-      ],
-      "repoArchived": false,
-      "repoCreatedAt": "2026-10-19T05:04:05Z",
-      "repoPushedAt": "2026-12-26T13:51:27Z",
-      "ownerAvatarUrl": "https://avatars.githubusercontent.com/u/139056833?v=4",
       "releaseTag": "scripts-2026-12-26",
       "releasePublishedAt": "2026-12-26T04:58:25Z",
       "downloadUrl": "https://github.com/Maqiaogongmin/Scripting/releases/download/scripts-2026-12-26/NBA-Glass.zip",
@@ -10189,7 +10189,17 @@
       "hasReadme": false,
       "hasChangelog": false,
       "status": "ok",
-      "commitSha": "30728d14e55ca4394857cb95b971d8a5c16cc7c2",
+      "commitSha": "15add5a9fe6d8645c67ceeb1ee65a1fbd1ee87d3",
+      "repoStars": 0,
+      "repoForks": 0,
+      "repoDescription": "我的 Scripting App 脚本合集：NBA 赛程、球员评分与多尺寸桌面组件。",
+      "repoTopics": [
+        "scripting-script"
+      ],
+      "repoArchived": false,
+      "repoCreatedAt": "2026-10-19T05:04:05Z",
+      "repoPushedAt": "2026-12-27T01:13:57Z",
+      "ownerAvatarUrl": "https://avatars.githubusercontent.com/u/139056833?v=4",
       "metadataUpdatedAt": "2026-12-24T15:04:29Z",
       "changeType": "new",
       "changeDetectedAt": "2026-12-24T15:04:29Z",
@@ -10199,16 +10209,6 @@
       "lastCommitUrl": "https://github.com/Maqiaogongmin/Scripting/commit/fd080fd8851350b4a880eb4b00432dcbbd70795c",
       "updatedAtSource": "commit",
       "installMethod": "release",
-      "repoStars": 0,
-      "repoForks": 0,
-      "repoDescription": "我的 Scripting App 脚本合集：NBA 赛程、球员评分与多尺寸桌面组件。",
-      "repoTopics": [
-        "scripting-script"
-      ],
-      "repoArchived": false,
-      "repoCreatedAt": "2026-10-19T05:04:05Z",
-      "repoPushedAt": "2026-12-26T13:51:27Z",
-      "ownerAvatarUrl": "https://avatars.githubusercontent.com/u/139056833?v=4",
       "releaseTag": "scripts-2026-12-26",
       "releasePublishedAt": "2026-12-26T04:58:25Z",
       "downloadUrl": "https://github.com/Maqiaogongmin/Scripting/releases/download/scripts-2026-12-26/Douban-Media.zip",
@@ -10258,7 +10258,17 @@
       "readmeUrl": "https://github.com/Maqiaogongmin/Scripting/blob/main/scripts/Delta-GBA/README.md",
       "hasChangelog": false,
       "status": "ok",
-      "commitSha": "30728d14e55ca4394857cb95b971d8a5c16cc7c2",
+      "commitSha": "15add5a9fe6d8645c67ceeb1ee65a1fbd1ee87d3",
+      "repoStars": 0,
+      "repoForks": 0,
+      "repoDescription": "我的 Scripting App 脚本合集：NBA 赛程、球员评分与多尺寸桌面组件。",
+      "repoTopics": [
+        "scripting-script"
+      ],
+      "repoArchived": false,
+      "repoCreatedAt": "2026-10-19T05:04:05Z",
+      "repoPushedAt": "2026-12-27T01:13:57Z",
+      "ownerAvatarUrl": "https://avatars.githubusercontent.com/u/139056833?v=4",
       "metadataUpdatedAt": "2026-12-24T15:04:29Z",
       "changeType": "content",
       "changeDetectedAt": "2026-12-26T07:12:07Z",
@@ -10268,16 +10278,6 @@
       "lastCommitUrl": "https://github.com/Maqiaogongmin/Scripting/commit/d85303b4ee1b1545e383764a41e2dacbff72e7d3",
       "updatedAtSource": "commit",
       "installMethod": "release",
-      "repoStars": 0,
-      "repoForks": 0,
-      "repoDescription": "我的 Scripting App 脚本合集：NBA 赛程、球员评分与多尺寸桌面组件。",
-      "repoTopics": [
-        "scripting-script"
-      ],
-      "repoArchived": false,
-      "repoCreatedAt": "2026-10-19T05:04:05Z",
-      "repoPushedAt": "2026-12-26T13:51:27Z",
-      "ownerAvatarUrl": "https://avatars.githubusercontent.com/u/139056833?v=4",
       "releaseTag": "scripts-2026-12-26",
       "releasePublishedAt": "2026-12-26T04:58:25Z",
       "downloadUrl": "https://github.com/Maqiaogongmin/Scripting/releases/download/scripts-2026-12-26/Delta-GBA.zip",
@@ -10305,7 +10305,7 @@
       "path": "scripts/Qingdeng-Kaotu",
       "repo": "Maqiaogongmin/Scripting",
       "ref": "main",
-      "sha256": "db3abf5cbb745651065ac5699ee939e25812ae7e3ead74fdf14b5669c585a1f2",
+      "sha256": "2c54045856bc36111eb9a1cf2b53d50715816e906d980421a5756d544a969e2f",
       "capabilities": [],
       "permissions": [],
       "tags": [
@@ -10316,31 +10316,19 @@
       "license": "NOASSERTION",
       "trust": "unverified",
       "addedAt": "2026-12-25T07:36:00Z",
-      "updatedAt": "2026-12-26T13:50:47Z",
+      "updatedAt": "2026-12-27T01:11:44Z",
       "sourceUrl": "https://github.com/Maqiaogongmin/Scripting/tree/main/scripts/Qingdeng-Kaotu",
       "repoId": 1425132620,
       "id": "github:1425132620:qingdeng-kaotu",
-      "sourceSize": 18355365,
+      "sourceSize": 18355764,
       "fileCount": 32,
       "versionSource": "declared",
-      "codeSha256": "c7356a7b9c74c1e7e0a577daa1f70e992be0e427b20ebecded9567ab38965227",
+      "codeSha256": "66f4ff56bb006c8fb527571a4cb1c694b5aa3077cf3b6c59c223abdbbb888ae6",
       "hasReadme": true,
       "readmeUrl": "https://github.com/Maqiaogongmin/Scripting/blob/main/scripts/Qingdeng-Kaotu/README.md",
       "hasChangelog": false,
       "status": "ok",
-      "commitSha": "30728d14e55ca4394857cb95b971d8a5c16cc7c2",
-      "versionUpdatedAt": "2026-12-26T14:25:33Z",
-      "previousVersion": "0.6.2",
-      "metadataUpdatedAt": "2026-12-26T14:25:33Z",
-      "changeType": "minor",
-      "changeDetectedAt": "2026-12-26T14:25:33Z",
-      "changes": {},
-      "updatedAtSource": "commit",
-      "lastCommitSha": "30728d14e55ca4394857cb95b971d8a5c16cc7c2",
-      "lastCommitMessage": "feat(Qingdeng-Kaotu): v0.7.5 tighten class resources, level-up caps & high-tier difficulty mechanics",
-      "lastCommitUrl": "https://github.com/Maqiaogongmin/Scripting/commit/30728d14e55ca4394857cb95b971d8a5c16cc7c2",
-      "installMethod": "directory",
-      "installChangedAt": "2026-12-26T14:25:33Z",
+      "commitSha": "15add5a9fe6d8645c67ceeb1ee65a1fbd1ee87d3",
       "repoStars": 0,
       "repoForks": 0,
       "repoDescription": "我的 Scripting App 脚本合集：NBA 赛程、球员评分与多尺寸桌面组件。",
@@ -10349,8 +10337,20 @@
       ],
       "repoArchived": false,
       "repoCreatedAt": "2026-10-19T05:04:05Z",
-      "repoPushedAt": "2026-12-26T13:51:27Z",
-      "ownerAvatarUrl": "https://avatars.githubusercontent.com/u/139056833?v=4"
+      "repoPushedAt": "2026-12-27T01:13:57Z",
+      "ownerAvatarUrl": "https://avatars.githubusercontent.com/u/139056833?v=4",
+      "versionUpdatedAt": "2026-12-26T14:25:33Z",
+      "previousVersion": "0.6.2",
+      "metadataUpdatedAt": "2026-12-26T14:25:33Z",
+      "changeType": "content",
+      "changeDetectedAt": "2026-12-27T02:28:06Z",
+      "changes": {},
+      "updatedAtSource": "commit",
+      "lastCommitSha": "15add5a9fe6d8645c67ceeb1ee65a1fbd1ee87d3",
+      "lastCommitMessage": "fix(Qingdeng-Kaotu): floor attack damage at 1 under paper curse & show enemy armor block feedback",
+      "lastCommitUrl": "https://github.com/Maqiaogongmin/Scripting/commit/15add5a9fe6d8645c67ceeb1ee65a1fbd1ee87d3",
+      "installMethod": "directory",
+      "installChangedAt": "2026-12-26T14:25:33Z"
     },
     "github:1428382172:asmr-one-scripting": {
       "slug": "asmr-one-scripting",
@@ -10425,7 +10425,7 @@
       "releasePublishedAt": "2026-12-22T15:24:00Z",
       "downloadUrl": "https://github.com/Mayntya/asmr-one-scripting/releases/download/v2.4.2/ASMR-One.scripting",
       "packageSize": 131376,
-      "downloadCount": 1112,
+      "downloadCount": 1236,
       "releaseAssetId": 922351320,
       "packageSha256": "8e4675a23361d7ba6d597d2c4e849d12fe05fd5cff74ddbaf90c2f9c751e67f5",
       "releaseNotes": "## v2.4.2 · Mac 修复\n\n- **重新进入脚本后可接着上次的曲目**：Mac 版 Scripting 的脚本默认没有文件权限，之前的会话/收藏/历史/断点写文件全部被静默吞掉。现在写文件失败会自动回退到本地 Storage，读时先文件后兜底；以后在「设置 → 脚本权限」里允许了，会写回文件并自动清掉兜底\n- **详情页封面不再被裁成横条**：Mac 窗口下封面改为固定 4:3（460×345）靠左显示，不再按满宽 + 固定高 258 拉伸裁切；iPhone 不变\n- 「我的」页底部新增文件权限提示（开了文件权限后离线下载 / Wiki 缓存才可用）"
@@ -10695,16 +10695,7 @@
       "readmeUrl": "https://github.com/xiaowen13d/scripting/blob/main/scripts/fitness-widget/README.md",
       "hasChangelog": false,
       "status": "ok",
-      "commitSha": "324a3ea534f9151ad5659be2772450809f8923be",
-      "metadataUpdatedAt": "2026-12-24T15:04:29Z",
-      "changeType": "new",
-      "changeDetectedAt": "2026-12-24T15:04:29Z",
-      "changes": {},
-      "updatedAtSource": "commit",
-      "lastCommitSha": "2de4abfb05f2f7bbb673e12c0e782989a13766b2",
-      "lastCommitMessage": "Update README.md",
-      "lastCommitUrl": "https://github.com/xiaowen13d/scripting/commit/2de4abfb05f2f7bbb673e12c0e782989a13766b2",
-      "installMethod": "directory",
+      "commitSha": "6b629c5da7088c5bb929441e968bd36d601d7502",
       "repoStars": 0,
       "repoForks": 0,
       "repoDescription": "",
@@ -10713,8 +10704,17 @@
       ],
       "repoArchived": false,
       "repoCreatedAt": "2026-12-23T10:06:27Z",
-      "repoPushedAt": "2026-12-26T06:45:58Z",
-      "ownerAvatarUrl": "https://avatars.githubusercontent.com/u/127399563?v=4"
+      "repoPushedAt": "2026-12-27T02:27:28Z",
+      "ownerAvatarUrl": "https://avatars.githubusercontent.com/u/127399563?v=4",
+      "metadataUpdatedAt": "2026-12-24T15:04:29Z",
+      "changeType": "new",
+      "changeDetectedAt": "2026-12-24T15:04:29Z",
+      "changes": {},
+      "lastCommitSha": "2de4abfb05f2f7bbb673e12c0e782989a13766b2",
+      "lastCommitMessage": "Update README.md",
+      "lastCommitUrl": "https://github.com/xiaowen13d/scripting/commit/2de4abfb05f2f7bbb673e12c0e782989a13766b2",
+      "updatedAtSource": "commit",
+      "installMethod": "directory"
     },
     "github:1508466775:weather-widget": {
       "slug": "weather-widget",
@@ -10771,18 +10771,7 @@
       "readmeUrl": "https://github.com/xiaowen13d/scripting/blob/main/scripts/weather-widget/README.md",
       "hasChangelog": false,
       "status": "ok",
-      "commitSha": "324a3ea534f9151ad5659be2772450809f8923be",
-      "versionUpdatedAt": "2026-12-26T07:12:07Z",
-      "previousVersion": "1.7.0",
-      "metadataUpdatedAt": "2026-12-26T07:12:07Z",
-      "changeType": "minor",
-      "changeDetectedAt": "2026-12-26T07:12:07Z",
-      "changes": {},
-      "updatedAtSource": "commit",
-      "lastCommitSha": "324a3ea534f9151ad5659be2772450809f8923be",
-      "lastCommitMessage": "WeatherWidget 1.8.0: optional street names and adjustable map zoom",
-      "lastCommitUrl": "https://github.com/xiaowen13d/scripting/commit/324a3ea534f9151ad5659be2772450809f8923be",
-      "installMethod": "directory",
+      "commitSha": "6b629c5da7088c5bb929441e968bd36d601d7502",
       "repoStars": 0,
       "repoForks": 0,
       "repoDescription": "",
@@ -10791,8 +10780,19 @@
       ],
       "repoArchived": false,
       "repoCreatedAt": "2026-12-23T10:06:27Z",
-      "repoPushedAt": "2026-12-26T06:45:58Z",
-      "ownerAvatarUrl": "https://avatars.githubusercontent.com/u/127399563?v=4"
+      "repoPushedAt": "2026-12-27T02:27:28Z",
+      "ownerAvatarUrl": "https://avatars.githubusercontent.com/u/127399563?v=4",
+      "versionUpdatedAt": "2026-12-26T07:12:07Z",
+      "previousVersion": "1.7.0",
+      "metadataUpdatedAt": "2026-12-26T07:12:07Z",
+      "changeType": "minor",
+      "changeDetectedAt": "2026-12-26T07:12:07Z",
+      "changes": {},
+      "lastCommitSha": "324a3ea534f9151ad5659be2772450809f8923be",
+      "lastCommitMessage": "WeatherWidget 1.8.0: optional street names and adjustable map zoom",
+      "lastCommitUrl": "https://github.com/xiaowen13d/scripting/commit/324a3ea534f9151ad5659be2772450809f8923be",
+      "updatedAtSource": "commit",
+      "installMethod": "directory"
     },
     "github:1508466775:xuipulse": {
       "slug": "xuipulse",
@@ -10849,18 +10849,7 @@
       "readmeUrl": "https://github.com/xiaowen13d/scripting/blob/main/scripts/xuipulse/README.md",
       "hasChangelog": false,
       "status": "ok",
-      "commitSha": "324a3ea534f9151ad5659be2772450809f8923be",
-      "metadataUpdatedAt": "2026-12-26T07:12:07Z",
-      "changeType": "minor",
-      "changeDetectedAt": "2026-12-26T07:12:07Z",
-      "changes": {},
-      "updatedAtSource": "commit",
-      "lastCommitSha": "c01af2322e27116a7066e68853644ed29a814af8",
-      "lastCommitMessage": "XuiPulse v2.8.4: fix ring centre overlap",
-      "lastCommitUrl": "https://github.com/xiaowen13d/scripting/commit/c01af2322e27116a7066e68853644ed29a814af8",
-      "previousVersion": "2.7.4",
-      "versionUpdatedAt": "2026-12-26T07:12:07Z",
-      "installMethod": "directory",
+      "commitSha": "6b629c5da7088c5bb929441e968bd36d601d7502",
       "repoStars": 0,
       "repoForks": 0,
       "repoDescription": "",
@@ -10869,8 +10858,19 @@
       ],
       "repoArchived": false,
       "repoCreatedAt": "2026-12-23T10:06:27Z",
-      "repoPushedAt": "2026-12-26T06:45:58Z",
-      "ownerAvatarUrl": "https://avatars.githubusercontent.com/u/127399563?v=4"
+      "repoPushedAt": "2026-12-27T02:27:28Z",
+      "ownerAvatarUrl": "https://avatars.githubusercontent.com/u/127399563?v=4",
+      "versionUpdatedAt": "2026-12-26T07:12:07Z",
+      "previousVersion": "2.7.4",
+      "metadataUpdatedAt": "2026-12-26T07:12:07Z",
+      "changeType": "minor",
+      "changeDetectedAt": "2026-12-26T07:12:07Z",
+      "changes": {},
+      "lastCommitSha": "c01af2322e27116a7066e68853644ed29a814af8",
+      "lastCommitMessage": "XuiPulse v2.8.4: fix ring centre overlap",
+      "lastCommitUrl": "https://github.com/xiaowen13d/scripting/commit/c01af2322e27116a7066e68853644ed29a814af8",
+      "updatedAtSource": "commit",
+      "installMethod": "directory"
     },
     "github:1505552144:json-workbench": {
       "slug": "json-workbench",
@@ -11885,6 +11885,159 @@
       "repoCreatedAt": "2026-12-26T11:13:40Z",
       "repoPushedAt": "2026-12-26T12:00:33Z",
       "ownerAvatarUrl": "https://avatars.githubusercontent.com/u/26688858?v=4"
+    },
+    "github:1483711027:moon-bay-gold-game": {
+      "slug": "moon-bay-gold-game",
+      "name": "Moon Bay Gold Game",
+      "localizedNames": {
+        "en": "Moon Bay Gold Game",
+        "zh": "月湾淘金",
+        "zh-Hant": "月灣淘金"
+      },
+      "summary": {
+        "zh": "月湾淘金：在月光下操纵探矿机器人摆钩收金，挑战 50 关渐进矿脉。连续抓金块或蓝钻有连击加分，重物可用闪收加速回收，限时内达到目标分过关。原生 Liquid Glass 界面，离线合成音效与振动可独立开关，最佳分自动保存，无账号、不联网。",
+        "zh-Hant": "月灣淘金：在月光下操縱探礦機器人擺鉤收金，挑戰 50 關漸進礦脈。連續抓金塊或藍鑽有連擊加分，重物可用閃收加速回收，限時內達到目標分過關。原生 Liquid Glass 介面，離線合成音效與振動可獨立開關，最佳分自動保存，無帳號、不聯網。",
+        "en": "Moon Bay Gold Game: swing the hook under moonlight and reel in gold across 50 p…"
+      },
+      "icon": {
+        "symbol": "diamond.fill",
+        "color": "#F69519"
+      },
+      "author": {
+        "name": "KyleNiu",
+        "github": "KyleNiu0x00",
+        "url": "https://github.com/KyleNiu0x00"
+      },
+      "version": "2.0.2",
+      "path": "月湾淘金",
+      "repo": "KyleNiu0x00/Scripting",
+      "ref": "main",
+      "sha256": "3346d39bffd2b5f6e6819286f8c1bc45ca6bef7cbdcadb6d24d68916e162b6a9",
+      "capabilities": [],
+      "permissions": [],
+      "tags": [
+        "game",
+        "gold",
+        "miner",
+        "arcade"
+      ],
+      "license": "GPL-3.0-only",
+      "trust": "unverified",
+      "addedAt": "2026-12-27T02:28:06Z",
+      "updatedAt": "2026-12-27T00:57:11Z",
+      "sourceUrl": "https://github.com/KyleNiu0x00/Scripting/tree/main/%E6%9C%88%E6%B9%BE%E6%B7%98%E9%87%91",
+      "repoId": 1483711027,
+      "id": "github:1483711027:moon-bay-gold-game",
+      "sourceSize": 608101,
+      "fileCount": 15,
+      "versionSource": "declared",
+      "codeSha256": "5711916b81321fb278d31b2bb3580cb1f3ab7deec7e8428ec851ee3c2d321888",
+      "languages": [
+        "en",
+        "zh",
+        "zh-Hant"
+      ],
+      "hasReadme": true,
+      "readmeUrl": "https://github.com/KyleNiu0x00/Scripting/blob/main/%E6%9C%88%E6%B9%BE%E6%B7%98%E9%87%91/README.md",
+      "hasChangelog": false,
+      "status": "ok",
+      "commitSha": "cb4d579d1cb69b1d315bce081234ab77b62fa675",
+      "repoStars": 4,
+      "repoForks": 0,
+      "repoDescription": "",
+      "repoTopics": [
+        "scripting-script"
+      ],
+      "repoArchived": false,
+      "repoCreatedAt": "2026-12-04T15:58:40Z",
+      "repoPushedAt": "2026-12-27T00:57:26Z",
+      "ownerAvatarUrl": "https://avatars.githubusercontent.com/u/105152200?v=4",
+      "changeType": "new",
+      "changeDetectedAt": "2026-12-27T02:28:06Z",
+      "changes": {},
+      "updatedAtSource": "commit",
+      "lastCommitSha": "cb4d579d1cb69b1d315bce081234ab77b62fa675",
+      "lastCommitMessage": "月湾淘金 2.0.2：新增发布（Moon Bay Gold Game，slug moon-bay-gold-game）",
+      "lastCommitUrl": "https://github.com/KyleNiu0x00/Scripting/commit/cb4d579d1cb69b1d315bce081234ab77b62fa675",
+      "metadataUpdatedAt": "2026-12-27T02:28:06Z",
+      "installMethod": "release",
+      "releaseTag": "scripts-52034742801-1",
+      "releasePublishedAt": "2026-12-27T00:57:23Z",
+      "downloadUrl": "https://github.com/KyleNiu0x00/Scripting/releases/download/scripts-52034742801-1/moon-bay-gold-game.scripting",
+      "packageSize": 380049,
+      "downloadCount": 5,
+      "releaseAssetId": 949526685,
+      "packageSha256": "dfdabd19da71947f1723b77feec011441cbbdeb7e57ec9d41c4cd4cc27c014ab"
+    },
+    "github:1508466775:good-widget": {
+      "slug": "good-widget",
+      "name": "Good Widget",
+      "localizedNames": {
+        "en": "Good Widget",
+        "zh": "Good 小组件"
+      },
+      "summary": {
+        "en": "Good greeting with weather, temperature range and time pills, weekday and battery. Location + Open-Meteo, no key needed. Medium and small.",
+        "zh": "Good 问候 + 三根竖条（当前天气、最高/最低温、时间）+ 星期日期 + 电量胶囊。定位 + Open-Meteo 免 Key，中号与小号。"
+      },
+      "icon": {
+        "symbol": "cloud.moon.fill",
+        "color": "rgba(14, 90, 110, 1)"
+      },
+      "author": {
+        "name": "xiaowen13d",
+        "github": "xiaowen13d"
+      },
+      "version": "1.2.2",
+      "path": "scripts/good-widget",
+      "repo": "xiaowen13d/scripting",
+      "ref": "main",
+      "sha256": "f55c05682445e3c14a216a54caa62565407ed1e9d95e580ea110616df734f57c",
+      "capabilities": [
+        "widget"
+      ],
+      "permissions": [],
+      "tags": [
+        "weather",
+        "widget",
+        "clock"
+      ],
+      "license": "NOASSERTION",
+      "trust": "unverified",
+      "addedAt": "2026-12-27T02:28:06Z",
+      "updatedAt": "2026-12-27T02:28:06Z",
+      "sourceUrl": "https://github.com/xiaowen13d/scripting/tree/main/scripts/good-widget",
+      "repoId": 1508466775,
+      "id": "github:1508466775:good-widget",
+      "sourceSize": 15878,
+      "fileCount": 4,
+      "versionSource": "declared",
+      "codeSha256": "69acadd1e3e2c1845aca02399da01ba4ffb16edd9b8068d65ef6f3caf770126a",
+      "languages": [
+        "en",
+        "zh"
+      ],
+      "hasReadme": true,
+      "readmeUrl": "https://github.com/xiaowen13d/scripting/blob/main/scripts/good-widget/README.md",
+      "hasChangelog": false,
+      "status": "ok",
+      "commitSha": "6b629c5da7088c5bb929441e968bd36d601d7502",
+      "repoStars": 0,
+      "repoForks": 0,
+      "repoDescription": "",
+      "repoTopics": [
+        "scripting-script"
+      ],
+      "repoArchived": false,
+      "repoCreatedAt": "2026-12-23T10:06:27Z",
+      "repoPushedAt": "2026-12-27T02:27:28Z",
+      "ownerAvatarUrl": "https://avatars.githubusercontent.com/u/127399563?v=4",
+      "changeType": "new",
+      "changeDetectedAt": "2026-12-27T02:28:06Z",
+      "changes": {},
+      "updatedAtSource": "observed",
+      "metadataUpdatedAt": "2026-12-27T02:28:06Z",
+      "installMethod": "directory"
     }
   },
   "repos": {
@@ -11904,8 +12057,8 @@
         }
       ],
       "status": "ok",
-      "lastSeenAt": "2026-12-26T22:44:46Z",
-      "lastSuccessfulScanAt": "2026-12-26T22:44:46Z",
+      "lastSeenAt": "2026-12-27T02:28:06Z",
+      "lastSuccessfulScanAt": "2026-12-27T02:28:06Z",
       "consecutiveFailures": 0
     },
     "1142299333": {
@@ -11924,8 +12077,8 @@
         }
       ],
       "status": "ok",
-      "lastSeenAt": "2026-12-26T22:44:46Z",
-      "lastSuccessfulScanAt": "2026-12-26T22:44:46Z",
+      "lastSeenAt": "2026-12-27T02:28:06Z",
+      "lastSuccessfulScanAt": "2026-12-27T02:28:06Z",
       "consecutiveFailures": 0
     },
     "1040542432": {
@@ -11944,8 +12097,8 @@
         }
       ],
       "status": "ok",
-      "lastSeenAt": "2026-12-26T22:44:46Z",
-      "lastSuccessfulScanAt": "2026-12-26T22:44:46Z",
+      "lastSeenAt": "2026-12-27T02:28:06Z",
+      "lastSuccessfulScanAt": "2026-12-27T02:28:06Z",
       "consecutiveFailures": 0
     },
     "1336900350": {
@@ -11958,8 +12111,8 @@
         null
       ],
       "status": "ok",
-      "lastSeenAt": "2026-12-26T22:44:46Z",
-      "lastSuccessfulScanAt": "2026-12-26T22:44:46Z",
+      "lastSeenAt": "2026-12-27T02:28:06Z",
+      "lastSuccessfulScanAt": "2026-12-27T02:28:06Z",
       "consecutiveFailures": 0
     },
     "1252888544": {
@@ -11978,8 +12131,8 @@
         }
       ],
       "status": "ok",
-      "lastSeenAt": "2026-12-26T22:44:46Z",
-      "lastSuccessfulScanAt": "2026-12-26T22:44:46Z",
+      "lastSeenAt": "2026-12-27T02:28:06Z",
+      "lastSuccessfulScanAt": "2026-12-27T02:28:06Z",
       "consecutiveFailures": 0
     },
     "1394835064": {
@@ -11992,8 +12145,8 @@
         null
       ],
       "status": "ok",
-      "lastSeenAt": "2026-12-26T22:44:46Z",
-      "lastSuccessfulScanAt": "2026-12-26T22:44:46Z",
+      "lastSeenAt": "2026-12-27T02:28:06Z",
+      "lastSuccessfulScanAt": "2026-12-27T02:28:06Z",
       "consecutiveFailures": 0
     },
     "1329416068": {
@@ -12002,12 +12155,18 @@
         "09eaefab5a7adb3d5364a48fcb060d7713ff5321a27701f8ffac435e1cb9eb64",
         "zy5120/BMW-Companion-ScriptingAPP-",
         "main",
-        "150454e026f4536fecc36a1205da408a8e594b0e",
-        null
+        "01bd6412baed470f324e9987f6da4ce54b6c607f",
+        {
+          "key": "apache-2.0",
+          "name": "Apache License 2.0",
+          "spdx_id": "Apache-2.0",
+          "url": "https://api.github.com/licenses/apache-2.0",
+          "node_id": "MDc6TGljZW5zZTI="
+        }
       ],
       "status": "ok",
-      "lastSeenAt": "2026-12-26T22:44:46Z",
-      "lastSuccessfulScanAt": "2026-12-26T22:44:46Z",
+      "lastSeenAt": "2026-12-27T02:28:06Z",
+      "lastSuccessfulScanAt": "2026-12-27T02:28:06Z",
       "consecutiveFailures": 0
     },
     "1328717616": {
@@ -12026,8 +12185,8 @@
         }
       ],
       "status": "ok",
-      "lastSeenAt": "2026-12-26T22:44:46Z",
-      "lastSuccessfulScanAt": "2026-12-26T22:44:46Z",
+      "lastSeenAt": "2026-12-27T02:28:06Z",
+      "lastSuccessfulScanAt": "2026-12-27T02:28:06Z",
       "consecutiveFailures": 0
     },
     "1483711027": {
@@ -12036,7 +12195,7 @@
         "09eaefab5a7adb3d5364a48fcb060d7713ff5321a27701f8ffac435e1cb9eb64",
         "KyleNiu0x00/Scripting",
         "main",
-        "355b6d250f55189dc3141eb071c984421c749425",
+        "cb4d579d1cb69b1d315bce081234ab77b62fa675",
         {
           "key": "gpl-3.0",
           "name": "GNU General Public License v3.0",
@@ -12046,8 +12205,8 @@
         }
       ],
       "status": "ok",
-      "lastSeenAt": "2026-12-26T22:44:46Z",
-      "lastSuccessfulScanAt": "2026-12-26T22:44:46Z",
+      "lastSeenAt": "2026-12-27T02:28:06Z",
+      "lastSuccessfulScanAt": "2026-12-27T02:28:06Z",
       "consecutiveFailures": 0
     },
     "1511094533": {
@@ -12066,8 +12225,8 @@
         }
       ],
       "status": "ok",
-      "lastSeenAt": "2026-12-26T22:44:46Z",
-      "lastSuccessfulScanAt": "2026-12-26T22:44:46Z",
+      "lastSeenAt": "2026-12-27T02:28:06Z",
+      "lastSuccessfulScanAt": "2026-12-27T02:28:06Z",
       "consecutiveFailures": 0
     },
     "1501373888": {
@@ -12086,8 +12245,8 @@
         }
       ],
       "status": "ok",
-      "lastSeenAt": "2026-12-26T22:44:46Z",
-      "lastSuccessfulScanAt": "2026-12-26T22:44:46Z",
+      "lastSeenAt": "2026-12-27T02:28:06Z",
+      "lastSuccessfulScanAt": "2026-12-27T02:28:06Z",
       "consecutiveFailures": 0
     },
     "1305375351": {
@@ -12106,8 +12265,8 @@
         }
       ],
       "status": "ok",
-      "lastSeenAt": "2026-12-26T22:44:46Z",
-      "lastSuccessfulScanAt": "2026-12-26T22:44:46Z",
+      "lastSeenAt": "2026-12-27T02:28:06Z",
+      "lastSuccessfulScanAt": "2026-12-27T02:28:06Z",
       "consecutiveFailures": 0
     },
     "1359841348": {
@@ -12120,8 +12279,8 @@
         null
       ],
       "status": "ok",
-      "lastSeenAt": "2026-12-26T22:44:46Z",
-      "lastSuccessfulScanAt": "2026-12-26T22:44:46Z",
+      "lastSeenAt": "2026-12-27T02:28:06Z",
+      "lastSuccessfulScanAt": "2026-12-27T02:28:06Z",
       "consecutiveFailures": 0
     },
     "1509552130": {
@@ -12140,8 +12299,8 @@
         }
       ],
       "status": "ok",
-      "lastSeenAt": "2026-12-26T22:44:46Z",
-      "lastSuccessfulScanAt": "2026-12-26T22:44:46Z",
+      "lastSeenAt": "2026-12-27T02:28:06Z",
+      "lastSuccessfulScanAt": "2026-12-27T02:28:06Z",
       "consecutiveFailures": 0
     },
     "1500986425": {
@@ -12160,8 +12319,8 @@
         }
       ],
       "status": "ok",
-      "lastSeenAt": "2026-12-26T22:44:46Z",
-      "lastSuccessfulScanAt": "2026-12-26T22:44:46Z",
+      "lastSeenAt": "2026-12-27T02:28:06Z",
+      "lastSuccessfulScanAt": "2026-12-27T02:28:06Z",
       "consecutiveFailures": 0
     },
     "1505535205": {
@@ -12174,8 +12333,8 @@
         null
       ],
       "status": "ok",
-      "lastSeenAt": "2026-12-26T22:44:46Z",
-      "lastSuccessfulScanAt": "2026-12-26T22:44:46Z",
+      "lastSeenAt": "2026-12-27T02:28:06Z",
+      "lastSuccessfulScanAt": "2026-12-27T02:28:06Z",
       "consecutiveFailures": 0
     },
     "1505870347": {
@@ -12188,8 +12347,8 @@
         null
       ],
       "status": "ok",
-      "lastSeenAt": "2026-12-26T22:44:46Z",
-      "lastSuccessfulScanAt": "2026-12-26T22:44:46Z",
+      "lastSeenAt": "2026-12-27T02:28:06Z",
+      "lastSuccessfulScanAt": "2026-12-27T02:28:06Z",
       "consecutiveFailures": 0
     },
     "1425132620": {
@@ -12198,12 +12357,12 @@
         "09eaefab5a7adb3d5364a48fcb060d7713ff5321a27701f8ffac435e1cb9eb64",
         "Maqiaogongmin/Scripting",
         "main",
-        "30728d14e55ca4394857cb95b971d8a5c16cc7c2",
+        "15add5a9fe6d8645c67ceeb1ee65a1fbd1ee87d3",
         null
       ],
       "status": "ok",
-      "lastSeenAt": "2026-12-26T22:44:46Z",
-      "lastSuccessfulScanAt": "2026-12-26T22:44:46Z",
+      "lastSeenAt": "2026-12-27T02:28:06Z",
+      "lastSuccessfulScanAt": "2026-12-27T02:28:06Z",
       "consecutiveFailures": 0
     },
     "1428382172": {
@@ -12222,8 +12381,8 @@
         }
       ],
       "status": "ok",
-      "lastSeenAt": "2026-12-26T22:44:46Z",
-      "lastSuccessfulScanAt": "2026-12-26T22:44:46Z",
+      "lastSeenAt": "2026-12-27T02:28:06Z",
+      "lastSuccessfulScanAt": "2026-12-27T02:28:06Z",
       "consecutiveFailures": 0
     },
     "1509805460": {
@@ -12242,8 +12401,8 @@
         }
       ],
       "status": "ok",
-      "lastSeenAt": "2026-12-26T22:44:46Z",
-      "lastSuccessfulScanAt": "2026-12-26T22:44:46Z",
+      "lastSeenAt": "2026-12-27T02:28:06Z",
+      "lastSuccessfulScanAt": "2026-12-27T02:28:06Z",
       "consecutiveFailures": 0
     },
     "1511333937": {
@@ -12262,8 +12421,8 @@
         }
       ],
       "status": "ok",
-      "lastSeenAt": "2026-12-26T22:44:46Z",
-      "lastSuccessfulScanAt": "2026-12-26T22:44:46Z",
+      "lastSeenAt": "2026-12-27T02:28:06Z",
+      "lastSuccessfulScanAt": "2026-12-27T02:28:06Z",
       "consecutiveFailures": 0
     },
     "1510928054": {
@@ -12282,8 +12441,8 @@
         }
       ],
       "status": "ok",
-      "lastSeenAt": "2026-12-26T22:44:46Z",
-      "lastSuccessfulScanAt": "2026-12-26T22:44:46Z",
+      "lastSeenAt": "2026-12-27T02:28:06Z",
+      "lastSuccessfulScanAt": "2026-12-27T02:28:06Z",
       "consecutiveFailures": 0
     },
     "1508466775": {
@@ -12292,12 +12451,12 @@
         "09eaefab5a7adb3d5364a48fcb060d7713ff5321a27701f8ffac435e1cb9eb64",
         "xiaowen13d/scripting",
         "main",
-        "324a3ea534f9151ad5659be2772450809f8923be",
+        "6b629c5da7088c5bb929441e968bd36d601d7502",
         null
       ],
       "status": "ok",
-      "lastSeenAt": "2026-12-26T22:44:46Z",
-      "lastSuccessfulScanAt": "2026-12-26T22:44:46Z",
+      "lastSeenAt": "2026-12-27T02:28:06Z",
+      "lastSuccessfulScanAt": "2026-12-27T02:28:06Z",
       "consecutiveFailures": 0
     },
     "1505552144": {
@@ -12316,8 +12475,8 @@
         }
       ],
       "status": "ok",
-      "lastSeenAt": "2026-12-26T22:44:46Z",
-      "lastSuccessfulScanAt": "2026-12-26T22:44:46Z",
+      "lastSeenAt": "2026-12-27T02:28:06Z",
+      "lastSuccessfulScanAt": "2026-12-27T02:28:06Z",
       "consecutiveFailures": 0
     },
     "1511368641": {
@@ -12336,8 +12495,8 @@
         }
       ],
       "status": "ok",
-      "lastSeenAt": "2026-12-26T22:44:46Z",
-      "lastSuccessfulScanAt": "2026-12-26T22:44:46Z",
+      "lastSeenAt": "2026-12-27T02:28:06Z",
+      "lastSuccessfulScanAt": "2026-12-27T02:28:06Z",
       "consecutiveFailures": 0
     },
     "1424266276": {
@@ -12356,8 +12515,8 @@
         }
       ],
       "status": "ok",
-      "lastSeenAt": "2026-12-26T22:44:46Z",
-      "lastSuccessfulScanAt": "2026-12-26T22:44:46Z",
+      "lastSeenAt": "2026-12-27T02:28:06Z",
+      "lastSuccessfulScanAt": "2026-12-27T02:28:06Z",
       "consecutiveFailures": 0
     },
     "1497526669": {
@@ -12376,8 +12535,8 @@
         }
       ],
       "status": "ok",
-      "lastSeenAt": "2026-12-26T22:44:46Z",
-      "lastSuccessfulScanAt": "2026-12-26T22:44:46Z",
+      "lastSeenAt": "2026-12-27T02:28:06Z",
+      "lastSuccessfulScanAt": "2026-12-27T02:28:06Z",
       "consecutiveFailures": 0
     },
     "hamletroyophelia/vtuber-scripting": {
@@ -12403,8 +12562,8 @@
         }
       ],
       "status": "ok",
-      "lastSeenAt": "2026-12-26T22:44:46Z",
-      "lastSuccessfulScanAt": "2026-12-26T22:44:46Z",
+      "lastSeenAt": "2026-12-27T02:28:06Z",
+      "lastSuccessfulScanAt": "2026-12-27T02:28:06Z",
       "consecutiveFailures": 0
     }
   }
