@@ -21,6 +21,13 @@ interface Entry {
 const STRINGS: Record<string, Entry> = {
   done: { zh: "完成", en: "Done" },
 
+  distroInvalid:{zh:"无法识别 Linux 发行版设置。",en:"Invalid Linux distribution preference."},
+  distroSelect:{zh:"下次启动 {name}",en:"Use {name} at next launch"},
+  distroNote:{zh:"系统盘和快照独立，/workspace 共用。保存后请停止并重新运行脚本。",en:"Separate disks and snapshots; shared /workspace. Stop and rerun the script to switch."},
+  distroDownload:{zh:"将下载 Alpine 镜像（约 112 MiB）。请保持前台，下载失败不会切换。",en:"Alpine download: about 112 MiB. Keep the app open. A failed download will not switch systems."},
+  distroSpace:{zh:"安装至少需要 2 GiB 剩余空间。",en:"At least 2 GiB free required for installation."},
+  distroSaved:{zh:"已保存。停止并重新运行脚本后生效。",en:"Saved. Stop and rerun the script to apply."},
+  distroLabel:{zh:"Linux 发行版",en:"Linux distribution"},
   // Config UI
   sectionSandbox: { zh: "沙盒", en: "Sandbox" },
   sandboxFooter: {
@@ -46,6 +53,37 @@ const STRINGS: Record<string, Entry> = {
   busyStopSandbox: { zh: "停止沙盒", en: "Stopping sandbox" },
   busyAddSkill: { zh: "添加技能", en: "Adding skill" },
   busyRemoveSkill: { zh: "移除技能", en: "Removing skill" },
+
+  // Resources
+  sectionResources: { zh: "资源 · 下次启动", en: "Resources · Next boot" },
+  currentDisk: { zh: "当前数据盘", en: "Current disk" },
+  dataDisk: { zh: "数据盘", en: "Data disk" },
+  diskAuto: { zh: "OPFS（自动）", en: "OPFS (Auto)" },
+  nativeDisk: { zh: "原生盘 · {size} GiB", en: "Native · {size} GiB" },
+  diskCustom: { zh: "自定义原生盘容量…", en: "Custom native size…" },
+  diskRange: { zh: "请输入 8–128 之间的整数（GiB）。", en: "Enter a whole number from 8 to 128 GiB." },
+  nativeMinimum: { zh: "原生盘不能缩小。请选择至少 {size} GiB。", en: "The experimental native disk grows only. Storage is allocated on demand, not guaranteed. Back up important data. Choose at least {size} GiB." },
+  diskSwitch: { zh: "切换到{disk}？", en: "Switch to {disk}?" },
+  diskGrow: { zh: "原生盘扩容至 {size} GiB？", en: "Expand the native disk to {size} GiB?" },
+  diskNote: {
+    zh: "OPFS 与原生盘独立，切盘不迁移数据。两盘通过 9p 共用 /workspace。实验性原生盘只增不缩，按需占用设备空间，不保证写满。请备份重要数据。",
+    en: "OPFS and the native disk are separate. Switching does not migrate data. Both share /workspace via 9p. The experimental native disk grows only. Storage is allocated on demand, not guaranteed. Back up important data.",
+  },
+  resourceNote: {
+    zh: "下次启动沙盒时生效。恢复快照须使用相同的数据盘和内存大小。",
+    en: "Applies on the next sandbox start. Restoring a snapshot requires the same disk and RAM size.",
+  },
+  ramLabel: { zh: "内存", en: "RAM" },
+  ramAuto: { zh: "自动", en: "Auto" },
+  ramExperimental:{zh:"3 GiB（实验性）",en:"3 GiB (experimental)"},
+  ramWarning:{zh:"仅部分设备可用，可能启动失败或被系统回收。请先保存工作。改变内存会冷启动，实际容量受 WebKit 限制。",en:"May fail to start or be terminated. Save work first. A RAM change requires a cold boot. Actual RAM depends on WebKit."},
+  ramNote: { zh: "自动模式沿用本机 device.json（如有）。", en: "Auto uses the local device.json if available." },
+  resourceCancel: { zh: "取消", en: "Cancel" },
+  resourceNext: { zh: "继续", en: "Continue" },
+  resourceSave: { zh: "保存", en: "Save" },
+  resourceReadError: { zh: "无法读取资源设置。为避免误切盘，已阻止启动。", en: "Cannot read resource settings. Startup is blocked to avoid switching disks." },
+  resourceSaveError: { zh: "无法确认资源设置已保存。请核对后再启动。", en: "Could not verify saved settings. Check them before starting." },
+  resourceChanged: { zh: "资源设置已更改，请重新选择。", en: "Resource settings changed. Please select again." },
 
   // VM state
   sectionNetwork: { zh: "网络", en: "Network" },

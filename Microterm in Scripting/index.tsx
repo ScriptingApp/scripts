@@ -1,3 +1,4 @@
+import {ALPINE,DEBIAN,selectedPack,choosePack,packName} from './distro'
 import {
   Script,
   Navigation,
@@ -26,11 +27,12 @@ import {fakeIPEnabled, setFakeIPEnabled} from './fakeIP'
 import {
   MicrotermSession,
   DEFAULT_PORT,
-  DEFAULT_PACK,
+  SITE_ROOT,
   sleep,
 } from "./session"
 import { SKILL_NAME, SKILL_DESCRIPTION, buildSkillInstructions } from "./skill"
 import { t } from "./i18n"
+import { RAM_OPTIONS, nativeFloor, resourceSettings, saveResources, validNativeSize } from "./resources"
 import {
   WORKSPACE_MIRROR_DIR,
   pullWorkspaceToMirror,
@@ -358,6 +360,65 @@ function WorkspaceBrowserPage() {
   )
 }
 
+// Only display an observed, verified disk. A saved target is not a live disk.
+function currentDisk() {
+  const disk = activeSessionRef?.status().disk
+  if (disk?.verified !== true || !Number.isSafeInteger(disk.size) || disk.size <= 0) return null
+  const size = disk.size / (1024 ** 3)
+  const native = disk.backend === 'native'
+  return {
+    label: native ? t('nativeDisk', { size }) + (Number.isSafeInteger(disk.storedBytes)?' · '+(disk.storedBytes/1048576).toFixed(1)+' MiB':'') : `OPFS · ${size} GiB`,
+    nativeGiB: native ? Math.ceil(size) : 0,
+  }
+}
+
+function diskLabel(size: number) {
+  return size ? t('nativeDisk', { size }) : t('diskAuto')
+}
+
+function ramLabel(size: number) {
+  return size===3072?t('ramExperimental'):size ? `${size} MiB` : t('ramAuto')
+}
+
+async function chooseDisk(before: ReturnType<typeof resourceSettings>) {
+  const floor = nativeFloor(before, currentDisk()?.nativeGiB ?? 0)
+  const sizes = [0, 8, 16, 32, 64, 128].filter(n => !n || n >= floor)
+  if (validNativeSize(floor) && !sizes.includes(floor)) sizes.splice(1, 0, floor)
+  const actions = sizes.map(n => ({ label: diskLabel(n) }))
+  actions.push({ label: t('diskCustom') })
+  const i = await Dialog.actionSheet({ title: t('dataDisk'), message: t('diskNote'), actions })
+  if (i == null || !actions[i]) return
+  let size = sizes[i]
+  if (i === sizes.length) {
+    const input = await Dialog.prompt({
+      title: t('dataDisk'), message: t('diskRange'), keyboardType: 'asciiCapableNumberPad',
+      defaultValue: floor ? String(floor) : '', selectAll: true,
+      cancelLabel: t('resourceCancel'), confirmLabel: t('resourceNext'),
+    })
+    if (input == null) return
+    size = Number(input.trim())
+    if (!/^\d+$/.test(input.trim()) || !validNativeSize(size)) throw new Error(t('diskRange'))
+  }
+  if (size === before.nativeGiB) return
+  if (size && size < floor) throw new Error(t('nativeMinimum', { size: floor }))
+  const confirmed = await Dialog.confirm({
+    title: size && before.nativeGiB ? t('diskGrow', { size }) : t('diskSwitch', { disk: diskLabel(size) }),
+    message: t('diskNote') + '\n' + t('resourceNote'),
+    cancelLabel: t('resourceCancel'), confirmLabel: t('resourceSave'),
+  })
+  if (confirmed) saveResources(before, { nativeGiB: size, ramMiB: before.ramMiB }, currentDisk()?.nativeGiB ?? 0)
+}
+
+async function chooseRam(before: ReturnType<typeof resourceSettings>) {
+  const i = await Dialog.actionSheet({
+    title: t('ramLabel'), message: t('ramNote') + '\n' + t('resourceNote'),
+    actions: RAM_OPTIONS.map(n => ({ label: ramLabel(n) })),
+  })
+  if (i == null || RAM_OPTIONS[i] == null || RAM_OPTIONS[i] === before.ramMiB) return
+  if(RAM_OPTIONS[i]===3072&&!await Dialog.confirm({title:t('ramExperimental'),message:t('ramWarning'),confirmLabel:t('resourceSave'),cancelLabel:t('resourceCancel')}))return
+  saveResources(before, { nativeGiB: before.nativeGiB, ramMiB: RAM_OPTIONS[i] }, currentDisk()?.nativeGiB ?? 0)
+}
+
 function ConfigPage() {
   const dismiss = Navigation.useDismiss()
   const [fakeIP, setFakeIP] = useState(fakeIPEnabled())
@@ -365,6 +426,12 @@ function ConfigPage() {
   const [skill, setSkill] = useState<string>(t("skillChecking"))
   const [busy, setBusy] = useState<string>("")
   const [msg, setMsg] = useState<string>("")
+
+  const disk = currentDisk()
+  let nextOS=''
+  try{nextOS=selectedPack()}catch{}
+  let settings: ReturnType<typeof resourceSettings> | null = null
+  try { settings = resourceSettings() } catch { /* Show the error, never substitute defaults. */ }
 
   configUi = { setVm, setSkill, setBusy, setMsg }
   dismissConfigUI = dismiss
@@ -375,6 +442,19 @@ function ConfigPage() {
     setBusy(label)
     fn().catch((e) => setMsg(String(e))).finally(() => setBusy(""))
   }
+
+  const resourceRow = (title: string, value: string, choose: typeof chooseDisk) => (
+    <Button disabled={Boolean(busy)} action={() => run(title, async () => {
+      try { if (settings) await choose(settings) }
+      catch (e) { await Dialog.alert({ message: e instanceof Error ? e.message : String(e), buttonLabel: t('done') }) }
+    })}>
+      <HStack>
+        <Text foregroundStyle="label">{title}</Text>
+        <Spacer />
+        <Text>{value}</Text>
+      </HStack>
+    </Button>
+  )
 
   return (
     <NavigationStack>
@@ -395,10 +475,17 @@ function ConfigPage() {
             <Spacer />
             <Text>{vm}</Text>
           </HStack>
+          {disk ? (
+            <HStack>
+              <Text>{t('currentDisk')}</Text>
+              <Spacer />
+              <Text>{disk.label}</Text>
+            </HStack>
+          ) : null}
           <Button
             title={t("openTerminal")}
             systemImage="terminal"
-            disabled={Boolean(busy)}
+            disabled={Boolean(busy) || (!settings && !activeSessionRef?.wv)}
             action={() => run(t("busyOpenTerminal"), () => configActions!.openTerminal())}
           />
           <Button
@@ -413,6 +500,16 @@ function ConfigPage() {
             disabled={Boolean(busy)}
             action={() => run(t("busyStopSandbox"), () => configActions!.stopSandbox())}
           />
+        </Section>
+        <Section header={<Text>{t('sectionResources')}</Text>} footer={<Text>{t('resourceNote')}</Text>}>
+          <Button disabled={Boolean(busy)} action={()=>run(t('distroLabel'),async()=>{
+            const pick=await Dialog.actionSheet({title:t('distroLabel'),message:t('distroNote'),actions:[{label:packName(DEBIAN)},{label:packName(ALPINE)}]})
+            if(pick!==0&&pick!==1)return
+            const target=pick===1?ALPINE:DEBIAN
+            if(target!==nextOS&&await choosePack(SITE_ROOT,target,setMsg))setMsg(t('distroSaved'))
+          })}><HStack><Text foregroundStyle="label">{t('distroLabel')}</Text><Spacer/><Text>{nextOS?packName(nextOS):t('distroInvalid')}</Text></HStack></Button>
+          {settings ? resourceRow(t('dataDisk'), diskLabel(settings.nativeGiB), chooseDisk) : <Text>{t('resourceReadError')}</Text>}
+          {settings ? resourceRow(t('ramLabel'), ramLabel(settings.ramMiB), chooseRam) : null}
         </Section>
         <Section header={<Text>{t("sectionNetwork")}</Text>} footer={<Text>{t("fakeIPFooter")}</Text>}>
           <Toggle title={t("fakeIPLabel")} value={fakeIP} disabled={Boolean(busy)}
@@ -586,7 +683,7 @@ async function main() {
   }
   const port = Number(params.port || DEFAULT_PORT)
   const ephemeral = Boolean(params.ephemeral)
-  const packId = String(params.pack || DEFAULT_PACK)
+  const packId = params.pack ? String(params.pack) : undefined
   const headless = Boolean(params.headless) || source === "scriptSessionCall"
 
   let session: MicrotermSession | null = null
@@ -1067,7 +1164,8 @@ async function main() {
       return
     }
 
-    const bootScript = wantRun ? buildBootScript(runScript, runId) : ""
+    const box=wantRun&&(packId||selectedPack())===ALPINE?SANDBOX_DIR+"-alpine":SANDBOX_DIR
+    const bootScript = wantRun ? buildBootScript(runScript, runId, box) : ""
     if (wantRun) result.bootScriptInjected = true
 
     let autoTimer: any = null
@@ -1104,8 +1202,8 @@ async function main() {
     const wv = session.wv as WebViewController
 
     if (wantRun) {
-      const donePath = SANDBOX_DIR + "/" + runId + ".done"
-      const rcPath = SANDBOX_DIR + "/" + runId + ".rc"
+      const donePath = box + "/" + runId + ".done"
+      const rcPath = box + "/" + runId + ".rc"
       const started = Date.now()
       let done = false
       let lastStatErr = ""

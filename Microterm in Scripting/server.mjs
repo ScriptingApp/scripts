@@ -7,6 +7,97 @@ import fs from 'node:fs'
 
 const PORT = Number(process.argv[2] || 18900)
 const ROOT = String(process.argv[3] || '')
+import {createHash} from 'node:crypto'
+import {openStore} from './nativeStore.cjs'
+import volumeWorker from './nativeWorker.cjs'
+const cap=Number(process.argv[4])*1073741824,auth=process.argv[5],budget=Number(process.argv[6]),ram=Number(process.argv[7])
+if(!/^[0-9a-f]{48}$/.test(auth)||!ROOT.endsWith('/site')||!Number.isSafeInteger(cap)||!Number.isSafeInteger(ram))throw Error('invalid server parameters')
+const pack=process.argv[8]||'debian-arm64-ios',alpine=pack==='alpine-arm64-ios'
+if(!alpine&&pack!=='debian-arm64-ios')throw Error('Unknown OS')
+const volumePath=ROOT.slice(0,-5)+(alpine?'/native-alpine-v1':'/native-v1')
+let alpineFiles
+function encoded(path,size){
+ if(!path.startsWith('/packs/alpine-arm64-ios/'))return path.startsWith(BR_PREFIX)&&!path.endsWith('/manifest.json')
+ if(!path.endsWith('.br'))return false
+ if(!alpineFiles){const m=JSON.parse(fs.readFileSync(ROOT+'/packs/alpine-arm64-ios/manifest.json','utf8'));alpineFiles=[m.kernel,...m.rootfs.chunks]}
+ const entry=alpineFiles.find(e=>path==='/packs/alpine-arm64-ios/'+e.file)
+ if(!entry||![entry.compressedBytes,entry.uncompressedBytes].includes(size))throw Error('Invalid pack size')
+ return size===entry.compressedBytes
+}
+let current=null
+const check=v=>{if(!v)throw Error('Malformed disk request')}
+function reply(s,b){let n=b.length,h=Buffer.alloc(n<126?2:n<65536?4:10);h[0]=130;h[1]=h.length===2?n:h.length===4?126:127;if(h.length===4)h.writeUInt16BE(n,2);if(h.length===10)h.writeUInt32BE(n,6);s.write(Buffer.concat([h,b]))}
+function upgrade(s,h){
+ const key=h['sec-websocket-key'];if(current||!key||h.origin!=='http://127.0.0.1:'+PORT||h['sec-websocket-protocol']!==auth||h.upgrade?.toLowerCase()!=='websocket')return s.destroy()
+ let volume;try{volume=openStore(volumePath,cap,budget)}catch(e){console.log(String(e));return s.destroy()}
+ current=s;let buf=Buffer.alloc(0),parts=[],len=0
+ s.write('HTTP/1.1 101 Switching Protocols\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Protocol: '+auth+'\r\nSec-WebSocket-Accept: '+createHash('sha1').update(key+'258EAFA5-E914-47DA-95CA-C5AB0DC85B11').digest('base64')+'\r\n\r\n')
+ s.on('close',()=>{if(current===s){try{volume.close()}finally{current=null}}})
+ s.on('data',chunk=>{try{
+ buf=Buffer.concat([buf,chunk]);check(buf.length<=262144)
+ while(buf.length>=6){let t=buf[0]&15,n=buf[1]&127,k=2;if(t===8){s.end(Buffer.from([136,0]));return}
+ check((buf[1]&128)&&!(buf[0]&112)&&(t===(len?0:2)||t===9||t===10));if(n===126){k=4;n=buf.readUInt16BE(2)}else if(n===127){if(buf.length<10)return;k=10;check(!buf.readUInt32BE(2));n=buf.readUInt32BE(6)}
+ check(n+len<=65552);if(buf.length<k+4+n)return
+ const fin=buf[0]&128,a=buf.subarray(k+4,k+4+n);for(let j=0;j<n;j++)a[j]^=buf[k+j%4];if(t===9||t===10){check(n<=125&&fin);if(t===9){s.write(Buffer.concat([Buffer.from([138,n]),a]))}buf=buf.subarray(k+4+n);continue}parts.push(a);len+=n;buf=buf.subarray(k+4+n);if(!fin)continue
+ const b=Buffer.concat(parts);parts=[];len=0;reply(s,volume.request(b))
+ }
+ }catch(e){console.log('disk stopped',String(e));s.destroy()}})
+}
+function runtime(path){
+ if(cap&&path==='/tinyarm/opfs-disk-worker.js')return volumeWorker.replace("m.packId!=='debian-arm64-ios'","m.packId!=='"+pack+"'")
+
+ const main=/^\/assets\/main-[a-zA-Z0-9_-]+\.js$/.test(path)
+ if(!main&&path!=='/tinyarm/microterm-worker.js')return null
+ let text=fs.readFileSync(ROOT+path,'utf8')
+ function edit(a,b){if(text.indexOf(a)<0||text.indexOf(a)!==text.lastIndexOf(a))throw Error('Incompatible runtime: '+a.slice(0,32));text=text.replace(a,()=>b)}
+ if(main){
+   // Snapshot restore reopens 9p files by name. Never capture a command whose
+   // output/script is about to be unlinked by the ScriptSession host.
+   edit('requestLiveSnapshot(){if(!this.diskCtrl', 'requestLiveSnapshot(){if(window.__mtCmdCount>0||performance.now()<(window.__mtCmdUntil||0))return;window.__mtSnapBusy=()=>this.snapshotInFlight;if(!this.diskCtrl')
+   // Keep the selected VM in sync with the native session until the next boot.
+   edit('`Host reports `,c,` logical cores.`','`Host reports `,c,` logical cores. Core changes apply on restart and invalidate the current RAM snapshot.`')
+   edit('`Dynamically compile hot AArch64 blocks to WebAssembly modules.`','`Compile hot AArch64 blocks to WebAssembly. Changes apply on restart.`')
+   edit('`Disconnects wsproxy immediately. Re-enabling requires VM reboot.`','`Disconnect this session immediately. Restart to use the script network policy again.`')
+   edit('checked:i.networkDisabled,onChange:', 'disabled:i.networkDisabled,checked:i.networkDisabled,onChange:')
+   edit('ni(F.netDisabled,e.networkDisabled?`1`:`0`),e.networkDisabled&&','e.networkDisabled&&')
+   edit('`Override wsproxy Endpoint`','`Device networking (managed by Scripting)`')
+   edit('`Route guest ethernet frames to a custom wsproxy WebSocket URL.`','`Uses the local TCP bridge. External wsproxy overrides are unavailable.`')
+   edit('checked:i.wsOverrideEnabled,onChange:', 'disabled:true,checked:false,onChange:')
+   edit('disabled:!i.wsOverrideEnabled,value:i.wsOverrideUrl','disabled:true,value:``')
+   edit('placeholder:wr(),spellCheck:!1','placeholder:`Local only`,spellCheck:!1')
+   edit('wsUrlOverride:f.wsOverrideEnabled?f.wsOverrideUrl:void 0','wsUrlOverride:void 0')
+   edit('`Cloudflare AI Voice Endpoint`','`Voice transcription endpoint`')
+   edit('`Powered by Workers AI (`,I.jsx(`code`,{children:`@cf/openai/whisper-large-v3-turbo`}),`) via AI Gateway. Leave blank for default.`','`Optional. Audio is sent to your selected HTTPS endpoint. Leave blank to disable.`')
+   edit('placeholder:fa(),spellCheck:!1','placeholder:`https://…/v1/transcriptions`,spellCheck:!1')
+   edit('try{_e.current??=new ha,await _e.current.start()', 'try{if(!/^https:\\/\\//i.test(f.voiceEndpointOverride.trim()))throw Error(`Configure a trusted HTTPS transcription endpoint first.`);_e.current??=new ha,await _e.current.start()')
+   edit('}},[Tt]),sn=_.useCallback(async()=>{let e=_e.current;', '}},[Tt,f.voiceEndpointOverride]),sn=_.useCallback(async()=>{let e=_e.current;')
+   edit('`Ask your browser to protect /workspace and root disk from automatic eviction`','`Request WebKit storage protection for the workspace, snapshots and OPFS disks only.`')
+   edit('`Protect Storage`','`Protect WebKit Storage`')
+   if(cap){
+    edit('disabled:b,onClick:()=>j(e=>!e)','disabled:true,onClick:()=>{}')
+    edit('`Reset Root Disk`','`Native disk · reset unavailable`')
+    edit('if(ne)return;re(!0),v(`none`),S(!0),ee(null),te(null),O(`Erasing persistent root disk...`)','return;')
+   }
+   edit('function br(e){let t=',`function br(e){return '${alpine?'alpine':'debian'}'}function unusedRoute(e){let t=`)
+   edit('()=>xr(s)',`()=>${JSON.stringify(pack)}`)
+   edit('window.location.assign(Sr(e))', 'window.__mtSelectOS(e)')
+   edit('`Navigates to `,I.jsx(`code`,{children:`/debian`}),` or `,I.jsx(`code`,{children:`/alpine`}),` and restarts the VM. Files in`,` `,I.jsx(`code`,{children:`/workspace`}),` are preserved.`','`Select the OS for the next launch. Separate disks and snapshots; shared /workspace.`')
+   if(alpine&&text.includes('`https://cdn.microterm.dev/packs`'))edit('`https://cdn.microterm.dev/packs`','`/packs`')
+   if(cap){
+    edit('window.__mtDisk={requested:e',`e=${cap};window.__mtDisk={backend:'native',requested:e`)
+    edit('mtManaged:true,isIOS:l','mtKey:window.__mtNativeKey,mtManaged:true,isIOS:l')
+    edit('...window.__mtDisk,verified:', '...window.__mtDisk,storedBytes:(Atomics.load(this.diskCtrl,13)>>>0)*4294967296+(Atomics.load(this.diskCtrl,12)>>>0),verified:')
+   }
+   if(ram)edit("mtRamMiB:new URLSearchParams(location.search).get('mt_ram')==='2560'?2560:0",'mtRamMiB:'+ram)
+ }else{
+   if(cap)edit("getDirectoryHandle('microterm-snapshots',", "getDirectoryHandle('microterm-native-snapshots',")
+   if(ram){
+     edit('const mtLargeRam = !!message.isIOS && message.mtRamMiB === 2560;', 'const mtLargeRam = !!message.isIOS && message.mtRamMiB >= 512;')
+     edit('if (mtLargeRam && grantedWasmMiB >= 3072) return 2560;',`if(grantedWasmMiB >= ${ram} + ${ram<=384?128:512})return ${ram};`)
+   }
+ }
+ return text
+}
 const BR_PREFIX = '/packs/'
 
 const MIME = {
@@ -84,7 +175,7 @@ function sendFile(socket, method, filePath, relPath, reqHeaders) {
       }
     }
     const length = end - start + 1
-    const isBr = relPath.startsWith(BR_PREFIX) && !relPath.endsWith('/manifest.json')
+    const isBr = encoded(relPath,total)
     if (isBr) extra.push('Content-Encoding: br')
 
     const head = [
@@ -166,7 +257,7 @@ function handle(socket, method, target, reqHeaders) {
       sendFile(socket, method, file, p, reqHeaders)
       return
     }
-    if (p.startsWith('/assets/') || p.startsWith('/tinyarm/')) {
+    if (p.startsWith('/packs/') || p.startsWith('/assets/') || p.startsWith('/tinyarm/')) {
       sendText(socket, method, '404 Not Found', 'not found: ' + p)
       return
     }
@@ -200,18 +291,28 @@ const server = net.createServer((socket) => {
       const k = lines[i].indexOf(':')
       if (k > 0) headers[lines[i].slice(0, k).trim().toLowerCase()] = lines[i].slice(k + 1).trim()
     }
+    if(headers.host!=='127.0.0.1:'+PORT||!['127.0.0.1','::ffff:127.0.0.1','::1'].includes(socket.remoteAddress))return socket.destroy()
     const pathOnly = target.split('?')[0]
+    if(cap&&pathOnly==='/__volume')return upgrade(socket,headers)
+    try {
+      const js=runtime(pathOnly)
+      if(js!==null){
+        const body=Buffer.from(js,'utf8')
+        const hdr=['HTTP/1.1 200 OK','Content-Type: application/javascript; charset=utf-8','Content-Length: '+body.length,...baseHeaders(),'Connection: close','',''].join('\r\n')
+        socket.write(Buffer.from(hdr));socket.end(method==='HEAD'?Buffer.alloc(0):body);return
+      }
+    }catch(e){console.log(String(e));sendText(socket,method,'500 Internal Server Error','Runtime mismatch');return}
     if (pathOnly === '/__ping') {
-      sendText(socket, method, '200 OK', 'ok')
+      sendText(socket, method, '200 OK', auth.slice(0,12))
       return
     }
     if (pathOnly === '/__stop') {
+      if(headers['x-mt-key']!==auth)return socket.destroy()
       sendText(socket, method, '200 OK', 'stopping')
       try { server.close() } catch (_) {}
       setTimeout(() => process.exit(0), 50)
       return
     }
-    console.log('REQ', method, target)
     handle(socket, method, target, headers)
   })
   socket.on('error', () => {})

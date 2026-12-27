@@ -4,12 +4,12 @@
 
 export const SKILL_NAME = "Microterm in Scripting"
 export const SKILL_DESCRIPTION =
-  "Run commands and exchange files in a persistent ARM64 Debian VM in Scripting, with automatic snapshots and device-backed IPv4 TCP access with Fake-IP compatibility for trusted VPNs."
+  "Run commands and exchange files in a persistent ARM64 Debian or Alpine VM in Scripting, with automatic snapshots and device-backed IPv4 TCP access with Fake-IP compatibility for trusted VPNs."
 
 export function buildSkillInstructions(cliPath: string): string {
   return `# Microterm in Scripting
 
-The installed **Microterm in Scripting** script runs a local AArch64 Debian Linux VM inside Scripting and exposes it as the ScriptSession service \`Microterm in Scripting\`. The VM has its own Linux userland (user \`user\`, passwordless \`sudo -n\`) and a persistent \`/workspace\` shared with the host.
+The installed **Microterm in Scripting** script runs a local AArch64 Debian or Alpine Linux VM inside Scripting and exposes it as the ScriptSession service \`Microterm in Scripting\`. The VM has its own Linux userland (user \`user\`, passwordless \`sudo -n\`) and a persistent \`/workspace\` shared with the host.
 
 Use it for Linux shell work: running commands, installing packages with \`apt-get\`, testing ARM64 binaries, or keeping files in \`/workspace\`.
 

@@ -130,20 +130,21 @@ if (op === 'rm') {
 }
 if (op === 'deleteSnapshots') {
   let snaps = null;
-  try { snaps = await root.getDirectoryHandle('microterm-snapshots') } catch (e) {}
+  try { snaps = await root.getDirectoryHandle(b64==='native'?'microterm-native-snapshots':'microterm-snapshots') } catch (e) {}
   if (!snaps) return 'none';
   const names = [];
-  for await (const n of snaps.keys()) names.push(n);
+  for await (const n of snaps.keys()) if(n===relPath)names.push(n);
   let removed = 0;
   for (const n of names) { if (await rmEntry(snaps, n)) removed++ }
   return 'removed:' + removed;
 }
 if (op === 'hasSnapshots') {
   let snaps = null;
-  try { snaps = await root.getDirectoryHandle('microterm-snapshots') } catch (e) {}
+  try { snaps = await root.getDirectoryHandle(b64==='native'?'microterm-native-snapshots':'microterm-snapshots') } catch (e) {}
   if (!snaps) return '0';
   let count = 0;
   for await (const packName of snaps.keys()) {
+    if(packName!==relPath)continue;
     let pd = null;
     try { pd = await snaps.getDirectoryHandle(packName) } catch (e) {}
     if (!pd) continue;
@@ -153,14 +154,13 @@ if (op === 'hasSnapshots') {
   }
   return String(count);
 }
-if (op === 'reset') {
-  const targets = ['microterm-snapshots', 'microterm-disks', 'microterm-workspace', '.workspace-meta'];
-  const removed = [];
-  for (const t of targets) { if (await rmEntry(root, t)) removed.push(t) }
-  return JSON.stringify(removed);
-}
+if (op === 'reset') throw Error('Global reset disabled for shared workspace');
 if (op === 'clearPackCache') {
-  return (await rmEntry(root, 'microterm-pack-cache')) ? 'ok' : 'none';
+  if(!['alpine-arm64-ios','debian-arm64-ios'].includes(relPath))throw Error('Bad cache scope');
+  let cache;
+  try{cache=await root.getDirectoryHandle('microterm-pack-cache')}catch{return 'none'}
+  const keys=[];for await(const k of cache.keys())if(k.startsWith(relPath+'-'))keys.push(k);
+  for(const k of keys)await rmEntry(cache,k);return 'ok';
 }
 if (op === 'storage') {
   let est = null;
@@ -290,12 +290,12 @@ export async function metaReadText(wv: WebViewController, name: string): Promise
   return b64 ? b64ToText(b64) : ""
 }
 
-export async function deleteSnapshots(wv: WebViewController): Promise<string> {
-  return await sandboxCall(wv, "deleteSnapshots")
+export async function deleteSnapshots(wv: WebViewController, pack="debian-arm64-ios",native=false): Promise<string> {
+  return await sandboxCall(wv, "deleteSnapshots",{relPath:pack,b64:native?"native":"opfs"})
 }
 
-export async function hasSnapshots(wv: WebViewController): Promise<number> {
-  const n = Number(await sandboxCall(wv, "hasSnapshots"))
+export async function hasSnapshots(wv: WebViewController, pack="debian-arm64-ios",native=false): Promise<number> {
+  const n = Number(await sandboxCall(wv, "hasSnapshots",{relPath:pack,b64:native?"native":"opfs"}))
   return Number.isFinite(n) ? n : 0
 }
 
@@ -303,15 +303,15 @@ export async function resetSandbox(wv: WebViewController): Promise<string> {
   return await sandboxCall(wv, "reset")
 }
 
-export async function clearPackCache(wv: WebViewController): Promise<string> {
-  return await sandboxCall(wv, "clearPackCache")
+export async function clearPackCache(wv: WebViewController,pack:string): Promise<string> {
+  return await sandboxCall(wv, "clearPackCache",{relPath:pack})
 }
 
 /**
  * Wrap a user shell script so the launcher can detect completion and read the exit code.
  * The wrapper writes `<runId>.rc` and `<runId>.done` into /workspace/.microterm-sbx.
  */
-export function buildBootScript(userScript: string, runId: string): string {
+export function buildBootScript(userScript: string, runId: string,box=SANDBOX_DIR): string {
   const body = String(userScript || "").replace(/^#![^\n]*\r?\n?/, "")
   return [
     "#!/bin/sh",
@@ -320,9 +320,9 @@ export function buildBootScript(userScript: string, runId: string): string {
     body,
     ")",
     "__sbx_rc=$?",
-    "mkdir -p /workspace/" + SANDBOX_DIR + " 2>/dev/null || true",
-    "printf '%s\\n' \"$__sbx_rc\" > /workspace/" + SANDBOX_DIR + "/" + runId + ".rc 2>/dev/null || true",
-    "printf 'done\\n' > /workspace/" + SANDBOX_DIR + "/" + runId + ".done 2>/dev/null || true",
+    "mkdir -p /workspace/" + box + " 2>/dev/null || true",
+    "printf '%s\\n' \"$__sbx_rc\" > /workspace/" + box + "/" + runId + ".rc 2>/dev/null || true",
+    "printf 'done\\n' > /workspace/" + box + "/" + runId + ".done 2>/dev/null || true",
     "",
   ].join("\n")
 }
