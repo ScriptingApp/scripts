@@ -1,3 +1,4 @@
+import {DaemonUnavailable} from './session'
 import {readExit} from './commandResult'
 import {ExecBudget,BeforeSubmission} from './execBudget'
 import { MirrorError } from './bootstrap'
@@ -784,7 +785,13 @@ async function main() {
           budget.mark('reply')
           return {...r,phasesMs:budget.phases}
         } catch(e) {
-          if(e instanceof BeforeSubmission)return {...budget.expired(e.stage),startupStage}
+          if(e instanceof BeforeSubmission)return {...budget.expired(e.stage),startupStage,daemonProbe:session.daemonStatus()}
+          if(e instanceof DaemonUnavailable){
+            budget.mark('ready')
+            return {state:'not_submitted',submitted:false,commandOk:false,exitCode:-1,output:'',truncated:false,
+              timedOut:e.timedOut,...(e.timedOut?{timeoutStage:'daemon'}:{}),resultError:'daemon_unavailable',
+              daemonProbe:session.daemonStatus(),phasesMs:budget.phases,ms:Date.now()-budget.start,startupStage}
+          }
           throw e
         } finally {
           if (held&&!stealthParked) releaseStealth()

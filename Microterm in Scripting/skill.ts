@@ -23,7 +23,7 @@ The call returns JSON:
 
     {"ok":true,"reply":{"commandId":"c1_1798377175343","state":"completed","commandOk":true,"exitCode":0,"output":"...","truncated":false,"timedOut":false,"ms":123}}
 
-The outer ok only confirms RPC delivery. For exec, require reply.commandOk, state completed, exitCode 0, and any expected application-level evidence. Never treat missing output as proof. With CLI and service versions 4.2.1 or later, state not_submitted means the deadline expired before publishing the command. No guest command was sent. Otherwise an unknown state, result_error, timeout, or transport failure is NOT cancellation. Do not automatically replay a command, especially one that modifies data. If an exec timeout or result error includes a commandId, check for late output on the same running guest:
+The outer ok only confirms RPC delivery. For exec, require reply.commandOk, state completed, exitCode 0, and any expected application-level evidence. Never treat missing output as proof. With CLI and service versions 4.2.1 or later, state not_submitted means no command was published. In 4.2.3 this includes daemon_unavailable: inspect daemonProbe (state, stage, elapsedMs, claimedMs) separately from booted. An ack verifies this session; stale is not proof of failure. A retry is never automatic. No guest command was sent. Otherwise an unknown state, result_error, timeout, or transport failure is NOT cancellation. Do not automatically replay a command, especially one that modifies data. If an exec timeout or result error includes a commandId, check for late output on the same running guest:
 
     scripting-ts run "${cliPath}" --queryparameters '{"command":"commandResult","commandId":"c1_1798377175343"}'
 
@@ -36,7 +36,7 @@ Since 4.2.1 the CLI passes an absolute deadline including queue and startup time
 - \`cwd\`: working directory inside the guest (default \`/workspace\`).
 - \`timeoutMs\`: per-command timeout in ms (default 60000).
 - \`maxOutputChars\`: output is truncated to this length (default 12000, max 1000000 UTF-16 units). For large output, redirect to a file in \`/workspace\` and read it with \`readFile\`.
-- \`callTimeout\`: overall ScriptSession deadline in ms (default 120000, increased for longer commands to timeoutMs + 60000 up to 300000). Use a longer shell deadline than the RPC deadline. If an RPC fails before delivery is confirmed, inspect status and the intended effects before retrying.
+- \`callTimeout\`: overall ScriptSession deadline in ms (default 240000, increased for longer commands to timeoutMs + 60000 up to 300000). Use a longer shell deadline than the RPC deadline. If an RPC fails before delivery is confirmed, inspect status and the intended effects before retrying.
 - \`stealth\`: \`false\` disables the invisible keep-alive window (slower; rarely needed).
 
 \`cmd\` runs with \`/bin/sh\`. Heredocs are unreliable in this guest: write a script with \`writeFile\` and run it with \`sh /workspace/<file>\` instead. \`mv\`/\`rename\` do not work on the shared \`/workspace\` mount; \`cp\` and \`rm\` work.

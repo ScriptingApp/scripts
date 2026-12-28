@@ -3,9 +3,9 @@
   "entry": "index.tsx",
   "icon": "terminal.fill",
   "color": "rgba(10, 132, 255, 1)",
-  "version": "4.2.2",
+  "version": "4.2.3",
   "runInApp": true,
-  "description": "Run ARM64 Debian or Alpine in a bilingual terminal or via ScriptSession. Resume verified rootfs chunks after an interrupted download, track startup phases and look up late command results by ID. Separate disks and automatic snapshots, shared /workspace, device IPv4 TCP and runtime repair. Optional 8–128 GiB sparse native disks and up to 3 GiB RAM are experimental and device-dependent.",
+  "description": "Run ARM64 Debian or Alpine in a bilingual terminal or via ScriptSession. Resume verified rootfs chunks after an interrupted download, check command service readiness and look up late command results by ID. Separate disks and automatic snapshots, shared /workspace, device IPv4 TCP and runtime repair. Optional 8–128 GiB sparse native disks and up to 3 GiB RAM are experimental and device-dependent.",
   "author": {
     "name": "Scripting Agent"
   },
@@ -14,7 +14,7 @@
     "zh": "Microterm in Scripting"
   },
   "localizedDescriptions": {
-    "en": "Run ARM64 Debian or Alpine in a bilingual terminal or via ScriptSession. Resume verified rootfs chunks after an interrupted download, track startup phases and look up late command results by ID. Separate disks and automatic snapshots, shared /workspace, device IPv4 TCP and runtime repair. Optional 8–128 GiB sparse native disks and up to 3 GiB RAM are experimental and device-dependent.",
-    "zh": "在双语终端或通过 ScriptSession 运行 ARM64 Debian 和 Alpine。下载中断后复用已校验的系统分块，查看启动阶段，按编号查询迟到的命令结果。独立磁盘和自动快照，共享 /workspace，支持本机 IPv4 TCP 和运行环境修复。可选 8–128 GiB 稀疏原生盘，内存最高 3 GiB，实验功能受设备限制。"
+    "en": "Run ARM64 Debian or Alpine in a bilingual terminal or via ScriptSession. Resume verified rootfs chunks after an interrupted download, check command service readiness and look up late command results by ID. Separate disks and automatic snapshots, shared /workspace, device IPv4 TCP and runtime repair. Optional 8–128 GiB sparse native disks and up to 3 GiB RAM are experimental and device-dependent.",
+    "zh": "在双语终端或通过 ScriptSession 运行 ARM64 Debian 和 Alpine。下载中断后复用已校验的系统分块，检查命令服务是否就绪，按编号查询迟到的命令结果。独立磁盘和自动快照，共享 /workspace，支持本机 IPv4 TCP 和运行环境修复。可选 8–128 GiB 稀疏原生盘，内存最高 3 GiB，实验功能受设备限制。"
   }
 }
