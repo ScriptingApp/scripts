@@ -2,6 +2,7 @@
 // pre-download, use packs/alpine-arm64-ios.preload/ with the same relative paths.
 declare const fetch: typeof import('scripting').fetch
 
+import {t} from './i18n'
 const PACK = 'alpine-arm64-ios'
 const BASE = 'https://cdn.microterm.dev/packs/alpine-arm64-ios/'
 const VERSION = '20261224204303-d86b003'
@@ -105,7 +106,7 @@ async function download(part: Part): Promise<Data> {
   }
 }
 
-async function stageFile(root: string, stage: string, part: Part): Promise<void> {
+async function stageFile(root: string, stage: string, part: Part, progress:Progress): Promise<void> {
   const source = root + '.preload/' + part.file
   const dest = stage + '/' + part.file
   if (FileManager.existsSync(source)) {
@@ -113,7 +114,18 @@ async function stageFile(root: string, stage: string, part: Part): Promise<void>
     checkSize(part, Number(FileManager.statSync(source).size))
     FileManager.writeAsDataSync(dest, FileManager.readAsDataSync(source))
   } else {
-    FileManager.writeAsDataSync(dest, await download(part))
+    for(let attempt=0;attempt<3;attempt++){
+      let bytes:Data
+      try{bytes=await download(part)}catch(e){
+        const msg=String(e),status=msg.match(/HTTP (\d+)/)
+        if(attempt===2||msg.includes('Unexpected Alpine response URL')||status&&![408,429,500,502,503,504].includes(Number(status[1])))throw e
+        progress(t('fetchingAgain')+' '+(attempt+1)+'/2 · '+part.file)
+        await new Promise<void>(resolve=>setTimeout(()=>resolve(),700*(attempt+1)))
+        continue
+      }
+      FileManager.writeAsDataSync(dest,bytes)
+      return
+    }
   }
 }
 
@@ -132,12 +144,12 @@ async function install(root: string, progress: Progress): Promise<void> {
   FileManager.createDirectorySync(stage, true)
   try {
     progress('Alpine: manifest.json')
-    await stageFile(root, stage, MANIFEST)
+    await stageFile(root, stage, MANIFEST,progress)
     const files = parts(stage)
     FileManager.createDirectorySync(stage + '/' + VERSION, true)
     for (const [i, part] of files.entries()) {
       progress(`Alpine ${i + 1}/${files.length}: ${part.file}`)
-      await stageFile(root, stage, part)
+      await stageFile(root, stage, part,progress)
       verified(stage, part)
     }
     // A different session may have completed while we were downloading.

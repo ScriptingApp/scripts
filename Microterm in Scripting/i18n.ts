@@ -170,6 +170,8 @@ const STRINGS: Record<string, Entry> = {
   mirror_runtime: {"zh": "终端或 Worker 与当前脚本不兼容。", "en": "The terminal or a worker is incompatible with this script."},
   errBootstrapMarker: { zh: "初始化失败：未写入初始化标记", en: "Bootstrap failed: the setup marker was not written" },
   errPageLoad: { zh: "页面加载失败", en: "The page failed to load" },
+  bootFailed: {zh:'启动页面报告错误，请查看终端提示后重试。',en:'Boot failed. Check the terminal error before retrying.'},
+  fetchingAgain: {zh:'正在重试下载',en:'Retrying download'},
   errVmBootTimeout: { zh: "VM 启动超时", en: "The VM did not boot in time" },
   errNoWebView: { zh: "WebView 未创建", en: "No WebView was created" },
   errDaemonNoResponse: { zh: "沙盒守护进程未响应", en: "The sandbox daemon did not respond" },

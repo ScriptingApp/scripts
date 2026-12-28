@@ -49,14 +49,36 @@ function dirName(p: string): string {
   return i <= 0 ? "/" : p.slice(0, i)
 }
 
-async function downloadToFile(url: string, dest: string): Promise<number> {
-  const res = await fetch(url, { headers: { "Accept-Encoding": "gzip", "User-Agent": "Mozilla/5.0" } })
-  if (!res.ok) throw new Error("HTTP " + res.status + " for " + url)
-  const buf = new Uint8Array(await res.arrayBuffer())
-  if (!buf.length) throw new Error("Empty download: " + url)
-  FileManager.createDirectorySync(dirName(dest), true)
-  FileManager.writeAsBytesSync(dest, buf)
-  return buf.length
+async function downloadToFile(url:string,dest:string,progress:(s:string)=>void):Promise<void>{
+  for(let attempt=0;attempt<3;attempt++){
+    let retry=true, data:Data
+    try{
+      const res=await fetch(url,{headers:{'Accept-Encoding':'gzip','User-Agent':'Mozilla/5.0'},timeout:60})
+      if(res.status!==200){
+        retry=[408,429,500,502,503,504].includes(res.status)
+        try{await res.dataStream.getReader().cancel()}catch{}
+        throw Error('HTTP '+res.status)
+      }
+      const reader=res.dataStream.getReader(), parts:Data[]=[]
+      let size=0
+      try{
+        while(true){const {done,value}=await reader.read();if(done)break
+          size+=value.size
+          if(size>16*1048576){retry=false;throw Error('Oversize')}
+          parts.push(value)
+        }
+        if(!size)throw Error('Empty')
+        data=Data.combine(parts)
+      }catch(e){try{await reader.cancel()}catch{};throw e}
+    }catch(e){
+      if(!retry||attempt===2)throw e
+      progress(t('fetchingAgain')+' '+(attempt+1)+'/2 · '+dest.split('/').pop())
+      await new Promise<void>(resolve=>setTimeout(()=>resolve(),700*(attempt+1)))
+      continue
+    }
+    FileManager.writeAsDataSync(dest,data)
+    return
+  }
 }
 
 function requirePatch(ok: boolean, label: string): void {
@@ -134,7 +156,7 @@ async function buildSite(opts: BootstrapOptions, root: string): Promise<Bootstra
       const url=path==='/tinyarm/tinyarm.wasm'||path==='/tinyarm/tinyarm-jit.js'
         ? `https://github.com/${TINYARM_LOCK.repo}/releases/download/${TINYARM_LOCK.tag}/${path.split('/').pop()}`
         : SITE_BASE+path
-      try { await downloadToFile(url,dest) } catch { throw Error(t('runtimeFetchError')+' '+path) }
+      try { await downloadToFile(url,dest,progress) } catch { throw Error(t('runtimeFetchError')+' '+path) }
     }
     if(digest(dest)!==hash)throw Error(t('runtimeHashError')+' '+path)
   }

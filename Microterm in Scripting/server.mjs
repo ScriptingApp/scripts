@@ -10,6 +10,7 @@ const ROOT = String(process.argv[3] || '')
 import {createHash} from 'node:crypto'
 import {openStore} from './nativeStore.cjs'
 import volumeWorker from './nativeWorker.cjs'
+import installPackLoader from './packLoader.cjs'
 const cap=Number(process.argv[4])*1073741824,auth=process.argv[5],budget=Number(process.argv[6]),ram=Number(process.argv[7])
 if(!/^[0-9a-f]{48}$/.test(auth)||!ROOT.endsWith('/site')||!Number.isSafeInteger(cap)||!Number.isSafeInteger(ram))throw Error('invalid server parameters')
 const pack=process.argv[8]||'debian-arm64-ios',alpine=pack==='alpine-arm64-ios'
@@ -55,6 +56,10 @@ function runtime(path,root=ROOT,capacity=cap,memory=ram,os=pack){
  let text=fs.readFileSync(root+path,'utf8')
  function edit(a,b){if(text.indexOf(a)<0||text.indexOf(a)!==text.lastIndexOf(a))throw Error('Incompatible runtime: '+a.slice(0,32));text=text.replace(a,()=>b)}
  if(main){
+   // Show measured transfer progress or elapsed time, never animate towards 96%.
+   edit('let t=/resum|restoring vm snapshot/i.test(o),n=window.setInterval(()=>{m(e=>{let n=t?97:96;return e>=n?e:Math.min(n,e+(t?1:e<82?3:e<91?2:1))})},t?250:600)', 'let n=window.setInterval(()=>{let z=document.querySelector(`.terminal-loading-pct`);if(z&&window.__mtPhase===`running`)z.textContent=Math.max(0,Math.floor((Date.now()-window.__mtPhaseSince)/1000))+`s`},1000)')
+   edit('let t=f7(a,o,i,f.current);', 'let t=f7(a,o,i,f.current);let phase=i?.status===`progress`&&i.totalBytes>0&&i.loadedBytes<i.totalBytes?`pack`:a;if(window.__mtPhase!==phase)window.__mtPhaseSince=Date.now();window.__mtPhase=phase;window.__mtPackBytes=Number(i?.loadedBytes)||0;if(phase===`pack`&&i.detail?.startsWith(`Retry `))t.label=i.detail;')
+   edit('children:`${String(b).padStart(3,` `)}%`','children:i?.status===`progress`&&i.totalBytes>0&&i.loadedBytes<i.totalBytes?Math.floor(100*i.loadedBytes/i.totalBytes)+`%`:a===`running`?Math.max(0,Math.floor((Date.now()-(window.__mtPhaseSince||Date.now()))/1000))+`s`:`…`')
    // Snapshot restore reopens 9p files by name. Never capture a command whose
    // output/script is about to be unlinked by the ScriptSession host.
    edit('requestLiveSnapshot(){if(!this.diskCtrl', 'requestLiveSnapshot(){if(window.__mtCmdCount>0||performance.now()<(window.__mtCmdUntil||0))return;window.__mtSnapBusy=()=>this.snapshotInFlight;if(!this.diskCtrl')
@@ -94,6 +99,7 @@ function runtime(path,root=ROOT,capacity=cap,memory=ram,os=pack){
    }
    if(ram)edit("mtRamMiB:new URLSearchParams(location.search).get('mt_ram')==='2560'?2560:0",'mtRamMiB:'+ram)
  }else{
+   installPackLoader(edit)
    if(cap)edit("getDirectoryHandle('microterm-snapshots',", "getDirectoryHandle('microterm-native-snapshots',")
    if(ram){
      edit('const mtLargeRam = !!message.isIOS && message.mtRamMiB === 2560;', 'const mtLargeRam = !!message.isIOS && message.mtRamMiB >= 512;')
