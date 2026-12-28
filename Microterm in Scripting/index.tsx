@@ -329,6 +329,7 @@ function stopAudioGate(): void {
 // ---------------------------------------------------------------------------
 
 interface ConfigUi {
+  setForwardLabel: (s: string) => void
   setVm: (s: string) => void
   setSkill: (s: string) => void
   setBusy: (s: string) => void
@@ -426,6 +427,11 @@ async function chooseRam(before: ReturnType<typeof resourceSettings>) {
   saveResources(before, { nativeGiB: before.nativeGiB, ramMiB: RAM_OPTIONS[i] }, currentDisk()?.nativeGiB ?? 0)
 }
 
+function forwardDescription(){
+  const info=activeSessionRef?.forwarding
+  return info?`${info.url} → Linux :${info.guestPort}`:''
+}
+
 function ConfigPage() {
   const dismiss = Navigation.useDismiss()
   const [fakeIP, setFakeIP] = useState(fakeIPEnabled())
@@ -440,7 +446,8 @@ function ConfigPage() {
   let settings: ReturnType<typeof resourceSettings> | null = null
   try { settings = resourceSettings() } catch { /* Show the error, never substitute defaults. */ }
 
-  configUi = { setVm, setSkill, setBusy, setMsg }
+  const [forwardLabel,setForwardLabel]=useState(forwardDescription())
+  configUi = { setVm, setSkill, setBusy, setMsg, setForwardLabel }
   dismissConfigUI = dismiss
 
   const run = (label: string, fn: () => Promise<void>) => {
@@ -530,6 +537,20 @@ function ConfigPage() {
           })}><HStack><Text foregroundStyle="label">{t('distroLabel')}</Text><Spacer/><Text>{nextOS?packName(nextOS):t('distroInvalid')}</Text></HStack></Button>
           {settings ? resourceRow(t('dataDisk'), diskLabel(settings.nativeGiB), chooseDisk) : <Text>{t('resourceReadError')}</Text>}
           {settings ? resourceRow(t('ramLabel'), ramLabel(settings.ramMiB), chooseRam) : null}
+        </Section>
+        <Section header={<Text>{t('forwardTitle')}</Text>} footer={<Text>{t('forwardNote')}</Text>}>
+          {forwardLabel?<Text>{forwardLabel}</Text>:null}
+          <Button disabled={Boolean(busy)} title={forwardLabel?t('forwardStop'):t('forwardStart')} action={()=>run(t('forwardTitle'),async()=>{
+            const s=activeSessionRef
+            if(!s?.booted||!s.localNetwork)throw Error(t('forwardNeedVM'))
+            if(forwardLabel!==forwardDescription()){setForwardLabel(forwardDescription());return}
+            if(s.forwarding){s.unforward();setMsg(t('forwardClosed'));return}
+            const guest=await Dialog.prompt({title:t('forwardGuest'),message:t('forwardNote'),keyboardType:'asciiCapableNumberPad',defaultValue:'8000',selectAll:true,confirmLabel:t('resourceNext'),cancelLabel:t('resourceCancel')})
+            if(guest==null)return
+            const local=await Dialog.prompt({title:t('forwardHost'),message:t('forwardRange'),keyboardType:'asciiCapableNumberPad',defaultValue:guest.trim(),selectAll:true,confirmLabel:t('forwardStart'),cancelLabel:t('resourceCancel')})
+            if(local==null)return
+            await s.forward(guest.trim(),local.trim())
+          })}/>
         </Section>
         <Section header={<Text>{t("sectionNetwork")}</Text>} footer={<Text>{t("fakeIPFooter")}</Text>}>
           <Toggle title={t("fakeIPLabel")} value={fakeIP} disabled={Boolean(busy)}
@@ -767,6 +788,10 @@ async function main() {
         lastError=''
         return { ...session.status(), booted, presented: uiPresented }
       }
+      case 'forward':
+        if(stopping||message.host!==undefined||message.address!==undefined)throw Error(t('forwardNeedVM'))
+        return {...await session.forward(message.guestPort,message.localPort)}
+      case 'unforward':return {closed:session.unforward()}
       case "commandResult":
         return {...await session.commandResult(String(message.commandId||''),Number(message.maxOutputChars))}
       case "exec": {
@@ -1162,6 +1187,7 @@ async function main() {
       let exitRequested = false
       const stopSandbox = async (): Promise<void> => {
         exitRequested = true
+        if(keepAlive){try{dismissConfigUI?.()}catch{};await shutdownAll();return}
         parkDisabled = true
         allowPark = false
         try { releaseStealth() } catch (_) {}
@@ -1226,6 +1252,7 @@ async function main() {
         stopSandbox,
       }
 
+      s.onForwardChange=()=>{if(configPresenting)configUi?.setForwardLabel(forwardDescription())}
       const presentConfig = async (): Promise<void> => {
         if (configPresenting) return
         configPresenting = true
@@ -1233,6 +1260,7 @@ async function main() {
           await Navigation.present(<ConfigPage />)
         } finally {
           configPresenting = false
+          configUi=null;dismissConfigUI=null
         }
       }
 

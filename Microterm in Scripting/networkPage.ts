@@ -124,8 +124,14 @@ function makeLAN(reply, stats, config) {
 
   function arp(client, a) {
     if (a.length < 28 || u16(a, 0) !== 1 || u16(a, 2) !== 0x0800 ||
-        a[4] !== 6 || a[5] !== 4 || u16(a, 6) !== 1 || !matches(a, 8, client)) return;
-    if (!matches(a, 24, router) && !matches(a, 24, dns)) return;
+        a[4] !== 6 || a[5] !== 4 || !matches(a, 8, client)) return;
+    if (u16(a, 6) === 2) {
+      if (!config.learn || !matches(a, 14, guest) || !matches(a, 18, mac) || !matches(a, 24, router)) return;
+      config.learn(client);
+      return true; // Reply to the router's own probe, not a request to answer.
+    }
+    if (u16(a, 6) !== 1 || (!matches(a, 24, router) && !matches(a, 24, dns))) return;
+    if (config.learn && matches(a, 14, guest)) config.learn(client);
     const out = ethernet(client, 0x0806, 28);
     const answer = out.subarray(14);
     answer.set(a.subarray(0, 6));
@@ -168,6 +174,7 @@ function makeLAN(reply, stats, config) {
     }
     if (!ended || !type || (type === 1 && renewing)) return;
     if (type === 3 && requested && !matches(requested, 0, guest)) return;
+    if (config.learn) config.learn(client);
 
     const a = new Uint8Array(300);
     a.set([2, 1, 6]);
@@ -279,7 +286,10 @@ function makeLAN(reply, stats, config) {
     const client = frame.subarray(6, 12);
     if ((client[0] & 1) || matches(client, 0, mac) || !client.some(x => x !== 0)) return;
     const etherType = u16(frame, 12);
-    if (etherType === 0x0806) return send('arp', arp(client, frame.subarray(14)));
+    if (etherType === 0x0806) {
+      const result = arp(client, frame.subarray(14));
+      return result === true || send('arp', result);
+    }
     if (etherType !== 0x0800 || frame.length < 34) return;
 
     // Bound UDP to the IPv4 datagram, never to Ethernet padding. No fragments.
@@ -297,6 +307,7 @@ function makeLAN(reply, stats, config) {
       return send('dhcp', dhcp(client, udp.subarray(8)));
     }
     if (fromGuest && sport !== 0 && dport === 53 && matches(ip, 16, dns)) {
+      if (config.learn) config.learn(client);
       return handleDNS(client, sport, udp.subarray(8));
     }
   }
@@ -319,7 +330,13 @@ function makeTCP(reply, stats, call, allowed) {
   // The native bridge is shared even if LocalWire is recreated in the same WebView.
   const slot = Symbol.for('microterm.natIO.tcp.v2')
   const pool = globalThis[slot] || (globalThis[slot] = { serial: 0, active: 0 })
-  let stopped = false, ipID = 0
+  // Host sockets already exist. Keep their IDs and budget separate from NAT opens.
+  const FORWARD_MIN = 1000000000
+  const forwards = pool.forwards || (pool.forwards = new Map())
+  const natIDs = pool.natIDs || (pool.natIDs = new Set())
+  const router = new Uint8Array([192, 168, 128, 1]), guest = new Uint8Array([192, 168, 128, 15])
+  const nic = new Uint8Array([2, 0, 0, 0, 0, 2])
+  let stopped = false, ipID = 0, guestMAC = null, arpAt = 0
   function inc(k) { stats[k] = (stats[k] || 0) + 1 }
   function u16(b, i) { return b[i] * 256 + b[i + 1] }
   function u32(b, i) { return u16(b, i) * 65536 + u16(b, i + 2) }
@@ -337,6 +354,15 @@ function makeTCP(reply, stats, call, allowed) {
     try { return await call(f.id, op, other) } catch { return 'error' }
   }
 
+  function track(addr, key, id, state, ack, win, mss) {
+    const isn = crypto.getRandomValues(new Uint32Array(1))[0]
+    const f = { ...addr, key, id, state, ack, seq: isn, base: isn, win, mss,
+      out: [], activity: Date.now(), backlog: 0, used: 0, pending: new Uint8Array(CAP) }
+    flows.set(key, f)
+    if (id >= FORWARD_MIN) forwards.set(id, f)
+    else { natIDs.add(id); pool.active++ }
+    return f
+  }
   function send(f, flags, data = empty, seq = f.seq) {
     if (stopped) return
     const opt = flags & SYN ? 4 : 0, b = new Uint8Array(54 + opt + data.length)
@@ -357,10 +383,15 @@ function makeTCP(reply, stats, call, allowed) {
   }
   function close(f, abort = false) {
     if (f.dead) return
-    f.dead = true; flows.delete(f.key); pool.active--
+    f.dead = true; flows.delete(f.key)
+    if (f.id >= FORWARD_MIN) forwards.delete(f.id)
+    else { natIDs.delete(f.id); pool.active-- }
     f.out.length = 0; f.buf = f.pending = null
     void io(f, 'drop'); inc('reaped')
-    if (abort) send(f, RST | ACK, empty, f.state === 'opening' ? 0 : f.seq)
+    if (!abort || f.state === 'resolving') return
+    // Cancel a half-open SYN at ISN+1 without inventing a peer ACK number.
+    if (f.state === 'synSent') send(f, RST)
+    else send(f, RST | ACK, empty, f.state === 'opening' ? 0 : f.seq)
   }
   function finish(f) {
     // A guest FIN only shuts down native writes; native EOF only ends guest-bound data.
@@ -397,6 +428,59 @@ function makeTCP(reply, stats, call, allowed) {
     if (r !== 'ok') return fail(f, 'connectError')
     f.state = 'synReceived'; f.activity = Date.now()
     queue(f, SYN | ACK); inc('synAck')
+  }
+
+  // One guest, one shared ARP request per RTO, including after snapshot restore.
+  function probe(now) {
+    if (now < arpAt) return
+    arpAt = now + RTO
+    const b = new Uint8Array(60)
+    b.fill(255, 0, 6); b.set(nic, 6); put(b, 12, 0x0806)
+    b.set([0, 1, 8, 0, 6, 4, 0, 1], 14)
+    b.set(nic, 22); b.set(router, 28); b.set(guest, 38)
+    reply(b); inc('arpProbe')
+  }
+  function startSyn(f) {
+    f.mac = guestMAC; f.state = 'synSent'
+    queue(f, SYN); inc('forwardSyn')
+  }
+  function learn(client) {
+    if (stopped || guestMAC || (client[0] & 1) || !client.some(x => x) ||
+        nic.every((x, i) => x === client[i])) return
+    guestMAC = new Uint8Array(client) // never retain the VM frame
+    for (const f of flows.values()) if (f.state === 'resolving') startSyn(f)
+  }
+  function forward(id, port) {
+    if (stopped || !Number.isSafeInteger(id) || id < FORWARD_MIN || forwards.has(id) ||
+        !Number.isInteger(port) || port < 1 || port > 65535 || forwards.size >= MAX_FLOWS) return false
+    // Keys always describe packets FROM the guest, even for active opens.
+    if (!pool.nextPort) pool.nextPort = 49152 + (crypto.getRandomValues(new Uint16Array(1))[0] & 16383)
+    let key, dport
+    do {
+      dport = pool.nextPort
+      pool.nextPort = dport === 65535 ? 49152 : dport + 1
+      key = port + ':192.168.128.1:' + dport
+    } while (flows.has(key))
+    const addr = { mac: guestMAC, local: guest, remote: router, sport: port, dport }
+    const f = track(addr, key, id, 'resolving', 0, 0, MSS)
+    f.deadline = f.activity + OPEN_LIMIT
+    if (guestMAC) startSyn(f)
+    else probe(f.activity)
+    return true
+  }
+  function unforward(id) {
+    const f = forwards.get(id)
+    if (!f || flows.get(f.key) !== f) return false
+    close(f, true)
+    return true
+  }
+  async function notifyAccepted(f) {
+    const r = await io(f, 'accepted')
+    if (f.dead) return
+    if (r !== 'ok') return fail(f, 'acceptError')
+    f.state = 'up'; f.activity = Date.now()
+    if (f.backlog || f.gotFin) drain(f)
+    pump(f)
   }
 
   // One in-flight write, one bounded staging area. Both count against the advertised window.
@@ -458,10 +542,12 @@ function makeTCP(reply, stats, call, allowed) {
     const now = Date.now()
     for (const f of flows.values()) {
       if ((f.state === 'opening' && now - f.activity >= OPEN_LIMIT) ||
+          (f.state !== 'up' && f.deadline && now >= f.deadline) ||
           ((f.gotFin || f.sentFin) && now - f.activity >= DRAIN_LIMIT) ||
           (f.writing && now - f.writeStart >= WRITE_LIMIT)) {
         fail(f, 'timeout'); continue
       }
+      if (f.state === 'resolving') { probe(now); continue }
       const p = f.out[0]
       if (f.state === 'up' && !f.win) {
         // A lost window update must not deadlock us. Solicit an ACK without consuming credit.
@@ -511,15 +597,22 @@ function makeTCP(reply, stats, call, allowed) {
     if (!mss || !sport || !dport) return inc('invalid')
     // The guest may deliver a partial (even nonzero) checksum before TX offload.
     inc('rxTCP')
+    if (!guestMAC) learn(b.subarray(6, 12))
     const ip = b.subarray(30, 34).join('.'), key = sport + ':' + ip + ':' + dport
     const flags = b[47], seq = u32(b, 38), ack = u32(b, 42), win = u16(b, 48)
     const n = end - start, syn = !!(flags & SYN), fin = !!(flags & FIN)
     const initial = (flags & 0x3f) === SYN && !n // allow ECN negotiation bits
     let f = flows.get(key)
+    if (f && f.state === 'resolving') return
     if (flags & RST) {
       if (!f || syn || fin) return
+      if (f.state === 'synSent') {
+        // No peer ISN yet: only an ACK covering our SYN validates a reset.
+        if ((flags & ACK) && ack === f.seq) { inc('forwardRefused'); close(f) }
+        return
+      }
       if (seq === f.ack && (f.state !== 'synReceived' || !(flags & ACK) || ack === f.seq)) close(f)
-      else if (f.state === 'up' && (diff(seq, f.ack) >>> 0) < CAP - f.backlog) send(f, ACK)
+      else if ((f.state === 'up' || f.state === 'accepting') && (diff(seq, f.ack) >>> 0) < CAP - f.backlog) send(f, ACK)
       return
     }
     if (!f) {
@@ -537,17 +630,21 @@ function makeTCP(reply, stats, call, allowed) {
         }
         inc('refused'); return
       }
-      const isn = crypto.getRandomValues(new Uint32Array(1))[0]
-      f = { ...addr, key, id: ++pool.serial, state: 'opening', ack: (seq + 1) >>> 0,
-        seq: isn, base: isn, win, mss, out: [], activity: Date.now(),
-        backlog: 0, used: 0, pending: new Uint8Array(CAP) }
-      flows.set(key, f); pool.active++; inc('syn'); open(f, ip); return
+      do { pool.serial = pool.serial % (FORWARD_MIN - 1) + 1 } while (natIDs.has(pool.serial))
+      f = track(addr, key, pool.serial, 'opening', (seq + 1) >>> 0, win, mss)
+      inc('syn'); open(f, ip); return
     }
     if (f.state === 'opening') return // no ACK can establish a not-yet-sent SYN
-    if (syn) {
+    const activeHandshake = f.state === 'synSent'
+    if (activeHandshake) {
+      if ((flags & (0x3f & ~PSH)) !== (SYN | ACK) || ack !== f.seq) { inc('badHandshake'); return }
+      f.ack = (seq + 1) >>> 0; f.mss = mss
+      f.state = 'accepting'; f.deadline = Date.now() + OPEN_LIMIT
+      inc('established')
+    } else if (syn) {
       if (initial && f.state === 'synReceived' && ((seq + 1) >>> 0) === f.ack) {
         inc('retransmit'); send(f, SYN | ACK, empty, f.base)
-      } else if (f.state === 'up') send(f, ACK)
+      } else if (f.state === 'up' || f.state === 'accepting') send(f, ACK)
       return
     }
     if (!(flags & ACK)) return
@@ -556,7 +653,7 @@ function makeTCP(reply, stats, call, allowed) {
       f.state = 'up'; inc('established')
     }
     // In-order receiver: duplicate ACK for gaps, retransmissions and keepalive probes.
-    if (seq !== f.ack || (diff(ack, f.base) >>> 0) > diff(f.seq, f.base)) {
+    if ((!activeHandshake && seq !== f.ack) || (diff(ack, f.base) >>> 0) > diff(f.seq, f.base)) {
       inc('outOfOrder'); send(f, ACK); return
     }
     advance(f, ack)
@@ -579,17 +676,26 @@ function makeTCP(reply, stats, call, allowed) {
         f.activity = Date.now()
       }
       send(f, ACK)
-      if (take || acceptFin) drain(f)
+      if (f.state === 'up' && (take || acceptFin)) drain(f)
+    } else if (activeHandshake) send(f, ACK)
+    // SYN+ACK payload and early banners use the normal bounded receive window.
+    // Do not touch the native stream until the host confirms ownership.
+    if (f.state === 'accepting') {
+      if (activeHandshake && !f.dead) void notifyAccepted(f)
+      return
     }
     finish(f); pump(f)
   }
   const timer = setInterval(tick, 100)
-  function reset() { for (const f of Array.from(flows.values())) close(f) }
+  function reset() {
+    guestMAC = null; arpAt = 0
+    for (const f of Array.from(flows.values())) close(f)
+  }
   function stop() {
     if (stopped) return
     stopped = true; clearInterval(timer); reset()
   }
-  return { input, stop, reset }
+  return { input, learn, forward, unforward, stop, reset }
 }
 
 // The patched frontend calls this instead of opening the upstream WebSocket.
@@ -605,11 +711,15 @@ function makeWire(shared) {
     new DataView(pkt.buffer).setUint32(0,frame.length);pkt.set(frame,4)
     queue.push(pkt);pending+=pkt.length;Atomics.store(ctrl,3,1)
   }
+  const tcp=makeTCP(reply,stats,call,(_,port)=>port>=1&&port<=65535)
   const lan=makeLAN(reply,stats,{
+    learn:tcp.learn,
     guest:'192.168.128.15',router:'192.168.128.1',dns:'192.168.128.1',
     lookup:async name=>{const result=await call(0,'dns',{name});if(result==='error')throw Error('lookup');return result}
   })
-  const tcp=makeTCP(reply,stats,call,(_,port)=>port>=1&&port<=65535)
+  // true reserves the flow; 'accepted' signals completion, 'drop' releases it.
+  window.__mtForward=tcp.forward
+  window.__mtUnforward=tcp.unforward
   function send(raw){
     const a=new Uint8Array(raw)
     if(a.length>1048576)throw Error('frame budget')
@@ -639,7 +749,10 @@ function makeWire(shared) {
   }
   function disable(){
     if(done)return
-    done=true;reset();tcp.stop()
+    done=true
+    if(window.__mtForward===tcp.forward)delete window.__mtForward
+    if(window.__mtUnforward===tcp.unforward)delete window.__mtUnforward
+    reset();tcp.stop()
     removeEventListener('offline',reset);removeEventListener('online',reset);removeEventListener('pagehide',disable)
   }
   addEventListener('offline',reset);addEventListener('online',reset);addEventListener('pagehide',disable)

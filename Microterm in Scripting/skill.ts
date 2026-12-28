@@ -4,7 +4,7 @@
 
 export const SKILL_NAME = "Microterm in Scripting"
 export const SKILL_DESCRIPTION =
-  "Run commands and exchange files in a persistent ARM64 Debian or Alpine VM in Scripting, with automatic snapshots and device-backed IPv4 TCP access with Fake-IP compatibility for trusted VPNs."
+  "Run commands and exchange files in a persistent ARM64 Debian or Alpine VM in Scripting, with automatic snapshots, optional loopback port forwarding and device-backed IPv4 TCP access with Fake-IP compatibility for trusted VPNs."
 
 export function buildSkillInstructions(cliPath: string): string {
   return `# Microterm in Scripting
@@ -28,6 +28,16 @@ The outer ok only confirms RPC delivery. For exec, require reply.commandOk, stat
     scripting-ts run "${cliPath}" --queryparameters '{"command":"commandResult","commandId":"c1_1798377175343"}'
 
 This is a read-only lookup of retained files, not job history. Normally delivered results are cleaned up. Missing files leave the outcome unknown. Late commands can delay automatic snapshots while waiting for a valid exit record. If snapshotGuardUnavailable is true, protection could not be established. An outer RPC timeout may not provide an ID.
+
+## Preview a guest web service (4.4)
+
+Only enable forwarding when requested. Start the VM with networking enabled and wait for booted=true first. Confirm that the guest server is listening on 0.0.0.0 or 192.168.128.15, not guest localhost. Serve only the intended content, never secrets, unauthenticated admin tools or a private working directory. Other apps and websites on this device may be able to reach the listener.
+
+    scripting-ts run "${cliPath}" --queryparameters '{"command":"forward","guestPort":8000,"localPort":18000}'
+    scripting-ts run "${cliPath}" --queryparameters '{"command":"status"}'
+    scripting-ts run "${cliPath}" --queryparameters '{"command":"unforward"}'
+
+One mapping at a time, TCP only. Both ports must be integers 1024–65535. The local port defaults to the guest port; the VM management port and 18920 are reserved locally. A returned URL means that 127.0.0.1 is bound, not that the guest is ready. Check the expected response before reporting success. Inspect reply.forwarding on status after an ambiguous result. Stop the mapping when finished unless asked to keep it open. Network reset and shutdown clear it. Snapshots do not restore host listeners or connections.
 
 In 4.3, Backup & Restore is an offline settings action, not an RPC. Save work, sync Linux, stop the sandbox and reopen settings. Keep the entire unencrypted .mtb directory private. Only import trusted backups. Existing persistent disks, the shared workspace (excluding command queues), distro and resource settings are included, not RAM snapshots, temporary filesystems, mirror-only edits or runtime downloads. Restoring stages a separate data set; it does not merge files. Confirm the volume list before switching. Do not retry old commands or assume a previous result ID belongs to a newly selected data set.\n\nIn 4.2.2, status exposes bootPhase and bootElapsedMs for the page readiness wait. A ready page is not a daemon receipt. OPFS rootfs downloads can reuse complete verified chunks after interruption. Default startup waits can extend on transfer progress, but this does not extend the caller's deadline. Never clear a disk or snapshot to retry a download.
 
@@ -67,7 +77,7 @@ Since 4.2.1 the CLI passes an absolute deadline including queue and startup time
 - Replies travel as JSON strings and ScriptSession payloads are capped at 64 KiB: keep each reply small.
 - First install downloads the site and a pinned TinyArm pair. Start interactively to grant permissions (including C runtime for DNS). Older mirrors require an explicit reinstall after stopping and backing up. Never reset or reinstall on the user's behalf without approval.
 - Later calls reuse the service. A compatible automatic snapshot can resume in seconds. Changes to the data disk trigger saves after a quiet interval; a snapshot is not a backup. Reconnect TCP sessions after restore. Do not automatically replay a command that timed out.
-- By default guest TCP uses the device network, with public IPv4 and short-lived DNS mappings for 198.18.0.0/15 on a matching tunnel. Fake-IP compatibility is on by default. Use only with a trusted VPN; turn it off under Network and restart the sandbox for public IPv4 only. No direct LAN, inbound forwarding, general UDP, IPv6, or relay fallback. The launch parameter network=off disables guest networking.
+- By default guest TCP uses the device network, with public IPv4 and short-lived DNS mappings for 198.18.0.0/15 on a matching tunnel. Fake-IP compatibility is on by default. Use only with a trusted VPN; turn it off under Network and restart the sandbox for public IPv4 only. No direct LAN access or LAN listeners, general UDP, IPv6, or relay fallback. The launch parameter network=off disables guest networking.
 - Everything the VM writes outside \`/workspace\` lives in the VM disk image; \`/workspace\` is the shared bridge for files you read and write from here.
 - The first use may show permission prompts (script session call, file access). Allow once.
 - If a call returns \`{"ok":false,"code":"SCRIPT_SESSION_START_FAILED",...}\`, open the Microterm in Scripting script once in the app, then retry.

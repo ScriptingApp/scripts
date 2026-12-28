@@ -279,6 +279,7 @@ export class MicrotermSession {
   private clockTimer: any = null
   private seq = 0
   private stopped = false
+  onForwardChange?: () => void
   private onPageHide?: () => void
 
   constructor(opts: SessionOptions = {}) {
@@ -464,7 +465,7 @@ export class MicrotermSession {
     await wv.addUserScript({source:`window.__mtSelectOS=async os=>{if(window.__mtPicking)return;window.__mtPicking=true;const p=document.createElement('div');p.id='mtPackProgress';p.style.cssText='position:fixed;top:15%;left:5%;max-width:90%;z-index:2147483647;background:#161922;color:white;padding:12px;border-radius:10px;overflow-wrap:anywhere';p.textContent='Linux · '+os;document.body.append(p);try{const r=await window.webkit.messageHandlers.mtSelectOS.postMessage(os);if(r)alert(r)}catch(e){alert(String(e))}finally{p.remove();window.__mtPicking=false}}`,injectionTime:'documentStart',forMainFrameOnly:true})
     if(this.nativeGiB)await wv.addUserScript({source:`if(location.origin===${JSON.stringify(this.httpBase)}&&location.pathname==='/')window.__mtNativeKey=${JSON.stringify(this.serverKey)}`,injectionTime:'documentStart',forMainFrameOnly:true})
     if (this.localNetwork) {
-      const bridge = await attachLocalNetwork(wv, this.httpBase, this.fakeIP)
+      const bridge = await attachLocalNetwork(wv, this.httpBase, this.fakeIP,()=>this.onForwardChange?.())
       if (this.stopped) { bridge.shutdown(); throw Error('Session stopped') }
       this.localBridge?.shutdown()
       this.localBridge = bridge
@@ -836,6 +837,13 @@ export class MicrotermSession {
     return { ...result, ms: Date.now() - t0 }
   }
 
+  forward(guestPort:unknown,localPort?:unknown){
+    if(!this.booted||this.stopped||!this.localNetwork||!this.localBridge||!this.wv)throw Error(t('forwardNeedVM'))
+    return this.localBridge.forwarding.start(guestPort,localPort)
+  }
+  unforward(){return this.localBridge?.forwarding.stop()??false}
+  get forwarding(){return this.localBridge?.forwarding.status()??null}
+
   async commandResult(id:string,maxChars?:number):Promise<ExecResult>{
     checkId(id)
     const start=Date.now(),wv=this.wv
@@ -895,6 +903,7 @@ export class MicrotermSession {
       guardedResume: this.guardedResume,
       bootMode: this.bootMode,
       disk: this.diskInfo,
+      forwarding:this.forwarding,
       networkStats: this.localBridge ? {...this.localBridge.stats} : null,
       os: Device.systemVersion,
     }
