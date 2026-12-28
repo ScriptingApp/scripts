@@ -1,3 +1,4 @@
+import {current} from './generation'
 // Bridge between Scripting and the Microterm sandbox.
 // All helpers require a WebViewController on the sandbox origin (http://127.0.0.1:<port>).
 // The guest's /workspace is backed by the OPFS directory `microterm-workspace`.
@@ -5,7 +6,8 @@
 export const SANDBOX_DIR = ".microterm-sbx"
 
 const BRIDGE_JS = `
-const root = await navigator.storage.getDirectory();
+const top = await navigator.storage.getDirectory();
+const root = generation && op !== 'clearPackCache' ? await top.getDirectoryHandle(generation) : top;
 const WS = 'microterm-workspace';
 function b64ToBytes(b64) {
   const bin = atob(b64);
@@ -318,6 +320,7 @@ export interface SandboxCallArgs {
 
 export async function sandboxCall(wv: WebViewController, op: string, args: SandboxCallArgs = {}): Promise<string> {
   return String(await wv.callAsyncJavaScript(BRIDGE_JS, {
+    generation:current(),
     op,
     relPath: args.relPath || "",
     deadlineAt: args.deadlineAt || 0,

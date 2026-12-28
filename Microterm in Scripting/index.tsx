@@ -36,6 +36,7 @@ import {
 } from "./session"
 import { SKILL_NAME, SKILL_DESCRIPTION, buildSkillInstructions } from "./skill"
 import { t } from "./i18n"
+import { backupUI, type BackupMode } from './backup'
 import { RAM_OPTIONS, nativeFloor, resourceSettings, saveResources, validNativeSize } from "./resources"
 import {
   WORKSPACE_MIRROR_DIR,
@@ -338,6 +339,7 @@ let configUi: ConfigUi | null = null
 let dismissConfigUI: (() => void) | null = null
 let configActions: {
   maintain: () => Promise<void>
+  backup: (mode:BackupMode) => Promise<void>
   refresh: () => Promise<void>
   installSkill: () => Promise<void>
   removeSkill: () => Promise<void>
@@ -355,7 +357,7 @@ function WorkspaceBrowserPage() {
     <NavigationStack>
       <DirectoryBrowserView
         title="/workspace"
-        directoryPath={WORKSPACE_MIRROR_DIR}
+        directoryPath={WORKSPACE_MIRROR_DIR()}
         onFilesChanged={() => { workspaceBrowserPush?.() }}
         toolbar={{
           confirmationAction: <Button title={t("done")} action={() => dismiss()} />,
@@ -513,6 +515,11 @@ function ConfigPage() {
             disabled={Boolean(busy)}
             action={() => run(t("busyStopSandbox"), () => configActions!.stopSandbox())}
           />
+        </Section>
+        <Section header={<Text>{t('backupTitle')}</Text>} footer={<Text>{t('backupNote')}</Text>}>
+          <Button disabled={Boolean(busy)} title={t('backupExport')} systemImage="square.and.arrow.up" action={()=>run(t('backupExport'),()=>configActions!.backup('export'))} />
+          <Button disabled={Boolean(busy)} title={t('backupRestore')} systemImage="square.and.arrow.down" action={()=>run(t('backupRestore'),()=>configActions!.backup('restore'))} />
+          <Button disabled={Boolean(busy)} title={t('backupBack')} systemImage="arrow.uturn.backward" action={()=>run(t('backupBack'),()=>configActions!.backup('rollback'))} />
         </Section>
         <Section header={<Text>{t('sectionResources')}</Text>} footer={<Text>{t('resourceNote')}</Text>}>
           <Button disabled={Boolean(busy)} action={()=>run(t('distroLabel'),async()=>{
@@ -1213,6 +1220,7 @@ async function main() {
         installSkill,
         removeSkill,
         maintain,
+        backup:mode=>backupUI(s,mode),
         openTerminal:()=>launch(openTerminal),
         browseWorkspace:()=>launch(browseWorkspace),
         stopSandbox,

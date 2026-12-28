@@ -15,7 +15,15 @@ const cap=Number(process.argv[4])*1073741824,auth=process.argv[5],budget=Number(
 if(!/^[0-9a-f]{48}$/.test(auth)||!ROOT.endsWith('/site')||!Number.isSafeInteger(cap)||!Number.isSafeInteger(ram))throw Error('invalid server parameters')
 const pack=process.argv[8]||'debian-arm64-ios',alpine=pack==='alpine-arm64-ios'
 if(!alpine&&pack!=='debian-arm64-ios')throw Error('Unknown OS')
-const volumePath=ROOT.slice(0,-5)+(alpine?'/native-alpine-v1':'/native-v1')
+const generation=process.argv[10]||''
+if(generation&&!/^mt-data-[a-f0-9]{32}$/.test(generation))throw Error('Generation')
+const dataRoot=ROOT.slice(0,-5)+(generation?'/'+generation:'')
+if(generation){
+ const record=JSON.parse(fs.readFileSync(dataRoot+'/restored.json','utf8'))
+ if(record.generation!==generation||!Array.isArray(record.disks))throw Error('Incomplete restore')
+ for(const [n] of record.disks)if(['native-v1','native-alpine-v1'].includes(n)&&!fs.lstatSync(dataRoot+'/'+n).isDirectory())throw Error('Missing restored disk')
+}
+const volumePath=dataRoot+(alpine?'/native-alpine-v1':'/native-v1')
 let alpineFiles
 function encoded(path,size){
  if(!path.startsWith('/packs/alpine-arm64-ios/'))return path.startsWith(BR_PREFIX)&&!path.endsWith('/manifest.json')
@@ -44,6 +52,24 @@ function upgrade(s,h){
  }
  }catch(e){console.log('disk stopped',String(e));s.destroy()}})
 }
+const wsWorker='/assets/workspace-fs-worker-CjeLn4MV.js'
+// Scope only user data. The pack cache and exclusive writer lock remain global.
+function scope(text,path){
+ if(!generation)return text
+ const child='.then(d=>d.getDirectoryHandle('+JSON.stringify(generation)+'))'
+ function change(a,b){if(text.split(a).length!==2)throw Error('Storage runtime mismatch: '+path);text=text.replace(a,()=>b)}
+ if(path===wsWorker)change('s=navigator.storage.getDirectory()','s=navigator.storage.getDirectory()'+child)
+ else if(path.startsWith('/assets/main-')){
+   const start='navigator.storage.getDirectory(),n;try{n=await t.getDirectoryHandle(`microterm-disks`)'
+   change(start,start.replace('getDirectory()','getDirectory()'+child))
+ }else{
+   const disk=path==='/tinyarm/opfs-disk-worker.js'
+   const anchor='self.navigator.storage.getDirectory();'
+   const targets=disk?['disksRoot','snapsRoot']:['snapsRoot']
+   for(const key of targets){const a=anchor+'\n'+(key==='disksRoot'?'  ':'    ')+'const '+key+' =';change(a,a.replace('getDirectory()','getDirectory()'+child))}
+ }
+ return text
+}
 function runtime(path,root=ROOT,capacity=cap,memory=ram,os=pack){
  const cap=capacity,ram=memory,pack=os,alpine=os==='alpine-arm64-ios'
  if(cap&&path==='/tinyarm/opfs-disk-worker.js'){
@@ -52,6 +78,7 @@ function runtime(path,root=ROOT,capacity=cap,memory=ram,os=pack){
    return volumeWorker.replace(anchor,"m.packId!=='"+pack+"'")
  }
  const main=/^\/assets\/main-[a-zA-Z0-9_-]+\.js$/.test(path)
+ if(generation&&(path===wsWorker||path==='/tinyarm/opfs-disk-worker.js'))return scope(fs.readFileSync(root+path,'utf8'),path)
  if(!main&&path!=='/tinyarm/microterm-worker.js')return null
  let text=fs.readFileSync(root+path,'utf8')
  function edit(a,b){if(text.indexOf(a)<0||text.indexOf(a)!==text.lastIndexOf(a))throw Error('Incompatible runtime: '+a.slice(0,32));text=text.replace(a,()=>b)}
@@ -106,7 +133,7 @@ function runtime(path,root=ROOT,capacity=cap,memory=ram,os=pack){
      edit('if (mtLargeRam && grantedWasmMiB >= 3072) return 2560;',`if(grantedWasmMiB >= ${ram} + ${ram<=384?128:512})return ${ram};`)
    }
  }
- return text
+ return scope(text,path)
 }
 // The server holds the origin before the first rename. Do not expose an
 // incomplete site or accept volume connections until the owner releases it.
@@ -124,7 +151,7 @@ function preflight(root,full){
      ['debian-arm64-ios',8589934592,2560],['alpine-arm64-ios',8589934592,3072]]:[[pack,cap,ram]]
  prepared.clear()
  for(const [os,size,mem] of profiles){
-   for(const path of [main,'/tinyarm/microterm-worker.js','/tinyarm/opfs-disk-worker.js']){
+   for(const path of [main,'/tinyarm/microterm-worker.js','/tinyarm/opfs-disk-worker.js',...(generation?[wsWorker]:[])]){
      const text=runtime(path,root,size,mem,os)??fs.readFileSync(root+path,'utf8')
      compile(text)
      if(!full)prepared.set(path,text)

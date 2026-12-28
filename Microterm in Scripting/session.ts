@@ -1,3 +1,4 @@
+import {assertActive,current,directory,checkGeneration} from './generation'
 import {BeforeSubmission,ExecBudget} from './execBudget'
 import {readReceipt,unknown,checkId,type CommandReceipt} from './commandResult'
 import { DEBIAN,ALPINE,choosePack,selectedPack } from './distro'
@@ -302,11 +303,12 @@ export class MicrotermSession {
     FileManager.writeAsStringSync(SITE_ROOT + "/sandbox.html", SANDBOX_HTML)
   }
 
+  private generation=''
   private async ensureServer(): Promise<void> {
     if (this.serverJob) return
     this.serverKey=Array.from(crypto.getRandomValues(new Uint8Array(24)),v=>v.toString(16).padStart(2,'0')).join('')
     const budget=Math.floor((this.deviceMiB-1536)*1048576)
-    this.serverJob = await Node.start("server.mjs", { args: [String(this.port), SITE_ROOT,String(this.nativeGiB),this.serverKey,String(budget),String(this.selectedRam),this.packId,String(DEFAULT_PORT)] })
+    this.serverJob = await Node.start("server.mjs", { args: [String(this.port), SITE_ROOT,String(this.nativeGiB),this.serverKey,String(budget),String(this.selectedRam),this.packId,String(DEFAULT_PORT),this.generation] })
     let ready = false
     for (let i = 0; i < 80 && !ready; i++) {
       try { ready = (await (await fetch(this.httpBase + "/__ping")).text())===this.serverKey.slice(0,12) } catch (_) {}
@@ -314,6 +316,7 @@ export class MicrotermSession {
     }
     if (!ready || this.stopped) throw new Error(t('runtimeBusy'))
     this.ownsServer=true
+    assertActive(this.generation)
   }
 
   private ownsServer=false
@@ -357,6 +360,7 @@ export class MicrotermSession {
     if(this.stopped||this.startPromise||this.maintaining||this.serverJob||this.wv)throw Error(t('runtimeBusy'))
     this.maintaining=true
     try{
+      this.generation=current()
       this.deviceMiB=await freeMiB()
       await this.ensureServer()
       recoverBootstrap(SITE_ROOT)
@@ -382,6 +386,12 @@ export class MicrotermSession {
       this.issue=null
       return t('runtimeDone')
     }finally{await this.releaseResources();this.maintaining=false}
+  }
+
+  async offline<T>(fn:()=>Promise<T>){
+    if(this.port!==DEFAULT_PORT||this.stopped||this.startPromise||this.maintaining||this.serverJob||this.wv)throw Error(t('backupBusy'))
+    this.maintaining=true
+    try{return await fn()}finally{this.maintaining=false}
   }
 
   get repairing(){return this.maintaining}
@@ -504,7 +514,9 @@ export class MicrotermSession {
     const reinit=this.reinit||opts.reinit===true
     if(opts.reset)throw Error('Shared workspace reset is disabled')
     this.box=SANDBOX_DIR
-    const profile = DATA_ROOT + '/device.json'
+    this.generation=current()
+    if(this.generation&&this.port!==DEFAULT_PORT)throw Error(t('backupState'))
+    const profile = directory(DATA_ROOT,this.generation) + '/device.json'
     this.fakeIP = this.localNetwork && fakeIPEnabled()
     this.packId=this.forcedPack||selectedPack()
     if(this.packId!==ALPINE&&this.packId!==DEBIAN)throw Error(t('distroInvalid'))
@@ -538,10 +550,11 @@ export class MicrotermSession {
       await ensureAlpine(SITE_ROOT,m=>this.onProgress?.(m))
     }
     // Keep caller boot policy. The patched worker independently checks snapshot identity.
-    const prepNeeded = Boolean(opts.fresh || opts.clearPack || (opts.files && Object.keys(opts.files).length > 0))
+    const prepNeeded = Boolean(this.generation || opts.fresh || opts.clearPack || (opts.files && Object.keys(opts.files).length > 0))
     if (prepNeeded) {
       step = "prep"
       if (!await wv.loadURL(this.httpBase + "/sandbox.html"))throw Error(t("errPageLoad"))
+      await checkGeneration(wv,DATA_ROOT,this.generation)
       if (!this.skipSnapshots && opts.fresh===true) await deleteSnapshots(wv,this.packId,this.nativeGiB>0)
       if (opts.clearPack) await clearPackCache(wv,this.packId)
       if (opts.files) await wsWriteMany(wv, opts.files)
