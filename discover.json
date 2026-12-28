@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "version": 40,
-  "generatedAt": "2026-12-28T00:55:58Z",
+  "version": 41,
+  "generatedAt": "2026-12-28T07:57:56Z",
   "topic": "scripting-script",
   "source": "https://github.com/topics/scripting-script",
   "name": "Scripting App Unofficial Scripts",
@@ -181,7 +181,7 @@
       "releasePublishedAt": "2026-12-26T15:11:54Z",
       "downloadUrl": "https://github.com/StarYunLee/Scripting/releases/download/github-stars-v26.1226.1/GitHub-Stars.scripting",
       "packageSize": 953763,
-      "downloadCount": 6,
+      "downloadCount": 7,
       "releaseAssetId": 947079007,
       "packageSha256": "3580433366e79718bf2878cbef8cc1d19cd322420106c388755b839382c52ca7"
     },
@@ -264,7 +264,7 @@
       "releasePublishedAt": "2026-12-26T15:11:51Z",
       "downloadUrl": "https://github.com/StarYunLee/Scripting/releases/download/icon-library-v26.1226.1/Icon-Library.scripting",
       "packageSize": 1173324,
-      "downloadCount": 4,
+      "downloadCount": 5,
       "releaseAssetId": 947078153,
       "packageSha256": "35eb316c7b84aa4f7d35a3cbd602fa92e98096dbe244eedfb414a3f67c78af97"
     },
@@ -435,7 +435,7 @@
       "releasePublishedAt": "2026-12-19T13:42:51Z",
       "downloadUrl": "https://github.com/BlackCCCat/Scripting-Scripts/releases/download/latest/AI-Dashboard.scripting",
       "packageSize": 1001919,
-      "downloadCount": 1203,
+      "downloadCount": 1379,
       "releaseAssetId": 920673112,
       "packageSha256": "9f37ccc81c8b2f54bf02c7b3f7b25f25b441039d0eb3f3d1a7ce3b847bf80b95"
     },
@@ -520,7 +520,7 @@
       "releasePublishedAt": "2026-12-19T13:42:51Z",
       "downloadUrl": "https://github.com/BlackCCCat/Scripting-Scripts/releases/download/latest/AudioVolume.scripting",
       "packageSize": 61193,
-      "downloadCount": 8,
+      "downloadCount": 11,
       "releaseAssetId": 950178118,
       "packageSha256": "acc3912502bde42a210b1e711b2f85fceae47c94d82823813de6a328358da387"
     },
@@ -597,7 +597,7 @@
       "releasePublishedAt": "2026-12-19T13:42:51Z",
       "downloadUrl": "https://github.com/BlackCCCat/Scripting-Scripts/releases/download/latest/Awake.scripting",
       "packageSize": 61776,
-      "downloadCount": 157,
+      "downloadCount": 165,
       "releaseAssetId": 908956119,
       "packageSha256": "f0140f96ec01a8b60192b3a07c12312b02252312b3489aef21ca15741c28a6f7"
     },
@@ -946,7 +946,7 @@
       "releasePublishedAt": "2026-12-19T13:42:51Z",
       "downloadUrl": "https://github.com/BlackCCCat/Scripting-Scripts/releases/download/latest/Device-Toolbox.scripting",
       "packageSize": 468687,
-      "downloadCount": 277,
+      "downloadCount": 291,
       "releaseAssetId": 908956181,
       "packageSha256": "a44af6f8d2e93a23a68585510f38942ed539c9b2971d52587fd1dba1a7643ee8"
     },
@@ -1037,7 +1037,7 @@
       "releasePublishedAt": "2026-12-19T13:42:51Z",
       "downloadUrl": "https://github.com/BlackCCCat/Scripting-Scripts/releases/download/latest/FileStore.scripting",
       "packageSize": 192190,
-      "downloadCount": 176,
+      "downloadCount": 189,
       "releaseAssetId": 908956183,
       "packageSha256": "7af5995d8458243680a5a7c75953489d2cc79db0399d466f7377d9e73afa713b"
     },
@@ -1111,7 +1111,7 @@
       "releasePublishedAt": "2026-12-19T13:42:51Z",
       "downloadUrl": "https://github.com/BlackCCCat/Scripting-Scripts/releases/download/latest/Fonts-Installer.scripting",
       "packageSize": 992251,
-      "downloadCount": 1187,
+      "downloadCount": 1349,
       "releaseAssetId": 908956187,
       "packageSha256": "018282f80b47c4f09f7903cfdf2138b93b7dc0b4a73243cec3ef4322d2a3e5b3"
     },
@@ -1185,7 +1185,7 @@
       "releasePublishedAt": "2026-12-19T13:42:51Z",
       "downloadUrl": "https://github.com/BlackCCCat/Scripting-Scripts/releases/download/latest/Gas-Info.scripting",
       "packageSize": 49504,
-      "downloadCount": 136,
+      "downloadCount": 142,
       "releaseAssetId": 908956186,
       "packageSha256": "44d1df75900a9d58249d57e718ad82078ee5241509d765cd2f9dabb258d4e9d4"
     },
@@ -1286,7 +1286,7 @@
       "releasePublishedAt": "2026-12-19T13:42:51Z",
       "downloadUrl": "https://github.com/BlackCCCat/Scripting-Scripts/releases/download/latest/Loopback.scripting",
       "packageSize": 382308,
-      "downloadCount": 50,
+      "downloadCount": 59,
       "releaseAssetId": 944298780,
       "packageSha256": "85b9b82294cca5096cc9b5b407cdcfacbc7a9b455639d7cc891e17af30c7b1f3"
     },
@@ -1373,7 +1373,7 @@
       "releasePublishedAt": "2026-12-19T13:42:51Z",
       "downloadUrl": "https://github.com/BlackCCCat/Scripting-Scripts/releases/download/latest/Media-Downloader.scripting",
       "packageSize": 67667,
-      "downloadCount": 116,
+      "downloadCount": 121,
       "releaseAssetId": 918765469,
       "packageSha256": "d2a5ecdc6599a9c311f8970e8520c7bfbe5ff90cb15ca7263bf908962ba0d96f"
     },
@@ -1532,7 +1532,7 @@
       "releasePublishedAt": "2026-12-19T13:42:51Z",
       "downloadUrl": "https://github.com/BlackCCCat/Scripting-Scripts/releases/download/latest/Package-Helper.scripting",
       "packageSize": 27588,
-      "downloadCount": 1144,
+      "downloadCount": 1306,
       "releaseAssetId": 908956235,
       "packageSha256": "6589b5ee664807304bf323dbaef2b784e5f5768742207a71faa8b83c248381ed"
     },
@@ -1686,7 +1686,7 @@
       "releasePublishedAt": "2026-12-19T13:42:51Z",
       "downloadUrl": "https://github.com/BlackCCCat/Scripting-Scripts/releases/download/latest/PDFHelper.scripting",
       "packageSize": 30697,
-      "downloadCount": 78,
+      "downloadCount": 81,
       "releaseAssetId": 908956233,
       "packageSha256": "7253e806e84cd004f2372d7a09e07c5a9e33fcb475684fd84b50b26648007a58"
     },
@@ -1913,7 +1913,7 @@
       "releasePublishedAt": "2026-12-19T13:42:51Z",
       "downloadUrl": "https://github.com/BlackCCCat/Scripting-Scripts/releases/download/latest/Rime-Wanxiang-Updater.scripting",
       "packageSize": 72708,
-      "downloadCount": 70,
+      "downloadCount": 72,
       "releaseAssetId": 908956284,
       "packageSha256": "8baa819856ca7f2709d7d814c146901fd9ded8f752b4c677cf2d91861f3f4a14"
     },
@@ -1988,7 +1988,7 @@
       "releasePublishedAt": "2026-12-19T13:42:51Z",
       "downloadUrl": "https://github.com/BlackCCCat/Scripting-Scripts/releases/download/latest/Scripting-Rime-Keyboard.scripting",
       "packageSize": 107421,
-      "downloadCount": 1144,
+      "downloadCount": 1303,
       "releaseAssetId": 908956286,
       "packageSha256": "2328db313bb983eaca5df5e2a4bf055646e6748aa0cd5a11592ab2c4342784ff"
     },
@@ -2301,7 +2301,7 @@
       "releasePublishedAt": "2026-12-19T13:42:51Z",
       "downloadUrl": "https://github.com/BlackCCCat/Scripting-Scripts/releases/download/latest/SysInfo.scripting",
       "packageSize": 34614,
-      "downloadCount": 108,
+      "downloadCount": 116,
       "releaseAssetId": 908956316,
       "packageSha256": "9203562d688b88bd1c9d3947143f29deb619dc098e3fec0d93e24b5911722b32"
     },
@@ -2383,7 +2383,7 @@
       "releasePublishedAt": "2026-12-19T13:42:51Z",
       "downloadUrl": "https://github.com/BlackCCCat/Scripting-Scripts/releases/download/latest/TG-Stickers-Keyboard.scripting",
       "packageSize": 26120,
-      "downloadCount": 70,
+      "downloadCount": 72,
       "releaseAssetId": 908956315,
       "packageSha256": "6d6c959728b492e8e61798b0523ac26e0e333ef90475666e63a293c4ecfc3af3"
     },
@@ -2467,7 +2467,7 @@
       "releasePublishedAt": "2026-12-19T13:42:51Z",
       "downloadUrl": "https://github.com/BlackCCCat/Scripting-Scripts/releases/download/latest/Translator.scripting",
       "packageSize": 285160,
-      "downloadCount": 28,
+      "downloadCount": 30,
       "releaseAssetId": 941108516,
       "packageSha256": "ba08ffc76c32f8b3da394427782d33de15dc3d19f1dee0768373dd69cdc60703"
     },
@@ -2568,7 +2568,7 @@
       "releasePublishedAt": "2026-12-19T13:42:51Z",
       "downloadUrl": "https://github.com/BlackCCCat/Scripting-Scripts/releases/download/latest/WLOC.scripting",
       "packageSize": 139011,
-      "downloadCount": 93,
+      "downloadCount": 102,
       "releaseAssetId": 926995588,
       "packageSha256": "f5b1a9e95d894497256bdbcb4b9d571f7a3e14ba3fd032dfa8a3a15b2c1bcffa"
     },
@@ -2644,7 +2644,7 @@
       "releasePublishedAt": "2026-12-19T13:42:51Z",
       "downloadUrl": "https://github.com/BlackCCCat/Scripting-Scripts/releases/download/latest/Workbuddy2API.scripting",
       "packageSize": 131433,
-      "downloadCount": 169,
+      "downloadCount": 181,
       "releaseAssetId": 908956363,
       "packageSha256": "a032ffdaede74016bd10f77dc9ddf9d5566f3a3a31dc1c33034adb66cdd5a5c2"
     },
@@ -2723,7 +2723,7 @@
       "releasePublishedAt": "2026-12-19T13:42:51Z",
       "downloadUrl": "https://github.com/BlackCCCat/Scripting-Scripts/releases/download/latest/ZDict.scripting",
       "packageSize": 23453,
-      "downloadCount": 103,
+      "downloadCount": 108,
       "releaseAssetId": 908956362,
       "packageSha256": "f4d2e03d36fdb424df84aa746332f6382b7674308ae0b83eb1efb5ef17dfc7d3"
     },
@@ -7294,7 +7294,7 @@
       "releasePublishedAt": "2026-12-24T13:33:25Z",
       "downloadUrl": "https://github.com/worldhellotravel1999-hue/Scripting/releases/download/latest/report-ip.scripting",
       "packageSize": 197453,
-      "downloadCount": 2,
+      "downloadCount": 3,
       "releaseAssetId": 934921096,
       "packageSha256": "7306e4ff4fa9dff928b4c7d467f88195f83c87b6ac0e9f97d8cb6f2bc7607901"
     },
@@ -7708,16 +7708,6 @@
       "hasChangelog": false,
       "status": "ok",
       "commitSha": "230ce69b7e36b4c038dc4a1720a6e0711d009252",
-      "repoStars": 4,
-      "repoForks": 0,
-      "repoDescription": "",
-      "repoTopics": [
-        "scripting-script"
-      ],
-      "repoArchived": false,
-      "repoCreatedAt": "2026-12-04T15:58:40Z",
-      "repoPushedAt": "2026-12-28T00:25:33Z",
-      "ownerAvatarUrl": "https://avatars.githubusercontent.com/u/105152200?v=4",
       "versionUpdatedAt": "2026-12-26T07:12:07Z",
       "previousVersion": "1.4.2",
       "metadataUpdatedAt": "2026-12-26T07:12:07Z",
@@ -7729,6 +7719,16 @@
       "lastCommitUrl": "https://github.com/KyleNiu0x00/Scripting/commit/1a593dade4464e21c37e5fe63c88e4bb50fcfc5d",
       "updatedAtSource": "commit",
       "installMethod": "release",
+      "repoStars": 4,
+      "repoForks": 0,
+      "repoDescription": "",
+      "repoTopics": [
+        "scripting-script"
+      ],
+      "repoArchived": false,
+      "repoCreatedAt": "2026-12-04T15:58:40Z",
+      "repoPushedAt": "2026-12-28T00:25:33Z",
+      "ownerAvatarUrl": "https://avatars.githubusercontent.com/u/105152200?v=4",
       "releaseTag": "scripts-52194756045-1",
       "releasePublishedAt": "2026-12-28T00:25:30Z",
       "downloadUrl": "https://github.com/KyleNiu0x00/Scripting/releases/download/scripts-52194756045-1/little-decision.scripting",
@@ -7795,16 +7795,6 @@
       "hasChangelog": false,
       "status": "ok",
       "commitSha": "230ce69b7e36b4c038dc4a1720a6e0711d009252",
-      "repoStars": 4,
-      "repoForks": 0,
-      "repoDescription": "",
-      "repoTopics": [
-        "scripting-script"
-      ],
-      "repoArchived": false,
-      "repoCreatedAt": "2026-12-04T15:58:40Z",
-      "repoPushedAt": "2026-12-28T00:25:33Z",
-      "ownerAvatarUrl": "https://avatars.githubusercontent.com/u/105152200?v=4",
       "versionUpdatedAt": "2026-12-27T16:34:09Z",
       "previousVersion": "1.5.6",
       "metadataUpdatedAt": "2026-12-26T07:12:07Z",
@@ -7816,11 +7806,21 @@
       "lastCommitUrl": "https://github.com/KyleNiu0x00/Scripting/commit/7a98a013577339e9c7e6d96ed189a7d887281eda",
       "updatedAtSource": "commit",
       "installMethod": "release",
+      "repoStars": 4,
+      "repoForks": 0,
+      "repoDescription": "",
+      "repoTopics": [
+        "scripting-script"
+      ],
+      "repoArchived": false,
+      "repoCreatedAt": "2026-12-04T15:58:40Z",
+      "repoPushedAt": "2026-12-28T00:25:33Z",
+      "ownerAvatarUrl": "https://avatars.githubusercontent.com/u/105152200?v=4",
       "releaseTag": "scripts-52194756045-1",
       "releasePublishedAt": "2026-12-28T00:25:30Z",
       "downloadUrl": "https://github.com/KyleNiu0x00/Scripting/releases/download/scripts-52194756045-1/little-games.scripting",
       "packageSize": 144736,
-      "downloadCount": 2,
+      "downloadCount": 7,
       "releaseAssetId": 955238281,
       "packageSha256": "51a67afbc98d5cf87cfe78c270f1faffb915671e81bc49e2d2692ca0924f6a35"
     },
@@ -7880,6 +7880,15 @@
       "hasChangelog": false,
       "status": "ok",
       "commitSha": "230ce69b7e36b4c038dc4a1720a6e0711d009252",
+      "metadataUpdatedAt": "2026-12-27T02:28:06Z",
+      "changeType": "new",
+      "changeDetectedAt": "2026-12-27T02:28:06Z",
+      "changes": {},
+      "lastCommitSha": "cb4d579d1cb69b1d315bce081234ab77b62fa675",
+      "lastCommitMessage": "月湾淘金 2.0.2：新增发布（Moon Bay Gold Game，slug moon-bay-gold-game）",
+      "lastCommitUrl": "https://github.com/KyleNiu0x00/Scripting/commit/cb4d579d1cb69b1d315bce081234ab77b62fa675",
+      "updatedAtSource": "commit",
+      "installMethod": "release",
       "repoStars": 4,
       "repoForks": 0,
       "repoDescription": "",
@@ -7890,15 +7899,6 @@
       "repoCreatedAt": "2026-12-04T15:58:40Z",
       "repoPushedAt": "2026-12-28T00:25:33Z",
       "ownerAvatarUrl": "https://avatars.githubusercontent.com/u/105152200?v=4",
-      "metadataUpdatedAt": "2026-12-27T02:28:06Z",
-      "changeType": "new",
-      "changeDetectedAt": "2026-12-27T02:28:06Z",
-      "changes": {},
-      "lastCommitSha": "cb4d579d1cb69b1d315bce081234ab77b62fa675",
-      "lastCommitMessage": "月湾淘金 2.0.2：新增发布（Moon Bay Gold Game，slug moon-bay-gold-game）",
-      "lastCommitUrl": "https://github.com/KyleNiu0x00/Scripting/commit/cb4d579d1cb69b1d315bce081234ab77b62fa675",
-      "updatedAtSource": "commit",
-      "installMethod": "release",
       "releaseTag": "scripts-52194756045-1",
       "releasePublishedAt": "2026-12-28T00:25:30Z",
       "downloadUrl": "https://github.com/KyleNiu0x00/Scripting/releases/download/scripts-52194756045-1/moon-bay-gold-game.scripting",
@@ -8040,6 +8040,15 @@
       "hasChangelog": false,
       "status": "ok",
       "commitSha": "230ce69b7e36b4c038dc4a1720a6e0711d009252",
+      "metadataUpdatedAt": "2026-12-24T15:04:29Z",
+      "changeType": "content",
+      "changeDetectedAt": "2026-12-24T15:04:29Z",
+      "changes": {},
+      "lastCommitSha": "ea152f4ddef4e6fccb61a7215bf7ae30434518a2",
+      "lastCommitMessage": "fix: pure GPL-3.0 LICENSE text for GitHub license detection",
+      "lastCommitUrl": "https://github.com/KyleNiu0x00/Scripting/commit/ea152f4ddef4e6fccb61a7215bf7ae30434518a2",
+      "updatedAtSource": "commit",
+      "installMethod": "release",
       "repoStars": 4,
       "repoForks": 0,
       "repoDescription": "",
@@ -8050,15 +8059,6 @@
       "repoCreatedAt": "2026-12-04T15:58:40Z",
       "repoPushedAt": "2026-12-28T00:25:33Z",
       "ownerAvatarUrl": "https://avatars.githubusercontent.com/u/105152200?v=4",
-      "metadataUpdatedAt": "2026-12-24T15:04:29Z",
-      "changeType": "content",
-      "changeDetectedAt": "2026-12-24T15:04:29Z",
-      "changes": {},
-      "lastCommitSha": "ea152f4ddef4e6fccb61a7215bf7ae30434518a2",
-      "lastCommitMessage": "fix: pure GPL-3.0 LICENSE text for GitHub license detection",
-      "lastCommitUrl": "https://github.com/KyleNiu0x00/Scripting/commit/ea152f4ddef4e6fccb61a7215bf7ae30434518a2",
-      "updatedAtSource": "commit",
-      "installMethod": "release",
       "releaseTag": "scripts-52194756045-1",
       "releasePublishedAt": "2026-12-28T00:25:30Z",
       "downloadUrl": "https://github.com/KyleNiu0x00/Scripting/releases/download/scripts-52194756045-1/shift-calendar.scripting",
@@ -8193,16 +8193,6 @@
       "hasChangelog": false,
       "status": "ok",
       "commitSha": "230ce69b7e36b4c038dc4a1720a6e0711d009252",
-      "repoStars": 4,
-      "repoForks": 0,
-      "repoDescription": "",
-      "repoTopics": [
-        "scripting-script"
-      ],
-      "repoArchived": false,
-      "repoCreatedAt": "2026-12-04T15:58:40Z",
-      "repoPushedAt": "2026-12-28T00:25:33Z",
-      "ownerAvatarUrl": "https://avatars.githubusercontent.com/u/105152200?v=4",
       "versionUpdatedAt": "2026-12-28T00:55:58Z",
       "previousVersion": "1.4.0",
       "metadataUpdatedAt": "2026-12-24T15:04:29Z",
@@ -8214,11 +8204,21 @@
       "lastCommitMessage": "天气日程小组件数据版 1.4.1：回滚和风 v1 迁移，恢复 1.3.9 行为（v7 接口）",
       "lastCommitUrl": "https://github.com/KyleNiu0x00/Scripting/commit/230ce69b7e36b4c038dc4a1720a6e0711d009252",
       "installMethod": "release",
+      "repoStars": 4,
+      "repoForks": 0,
+      "repoDescription": "",
+      "repoTopics": [
+        "scripting-script"
+      ],
+      "repoArchived": false,
+      "repoCreatedAt": "2026-12-04T15:58:40Z",
+      "repoPushedAt": "2026-12-28T00:25:33Z",
+      "ownerAvatarUrl": "https://avatars.githubusercontent.com/u/105152200?v=4",
       "releaseTag": "scripts-52194756045-1",
       "releasePublishedAt": "2026-12-28T00:25:30Z",
       "downloadUrl": "https://github.com/KyleNiu0x00/Scripting/releases/download/scripts-52194756045-1/weather-calendar-data.scripting",
       "packageSize": 38955,
-      "downloadCount": 4,
+      "downloadCount": 17,
       "releaseAssetId": 955238274,
       "packageSha256": "24a27dcee93800427ef3566d77d115002976cf082a22e3cf58ad196c9a1ac595"
     },
@@ -8367,7 +8367,7 @@
       "releasePublishedAt": "2026-12-24T15:52:15Z",
       "downloadUrl": "https://github.com/dookcss/scripting/releases/download/scripts-51618843176-1/cloudflare.scripting",
       "packageSize": 298808,
-      "downloadCount": 30,
+      "downloadCount": 37,
       "releaseAssetId": 935370109,
       "packageSha256": "9f4f67cfeee0a31466937557d6961f69a8563683f4ff80f7a344d96a75f58b85"
     },
@@ -8551,7 +8551,7 @@
       "releasePublishedAt": "2026-12-24T15:52:15Z",
       "downloadUrl": "https://github.com/dookcss/scripting/releases/download/scripts-51618843176-1/kuw.scripting",
       "packageSize": 152082,
-      "downloadCount": 16,
+      "downloadCount": 20,
       "releaseAssetId": 935370106,
       "packageSha256": "1fcdc9197148a9ccecc12b3d3263fd6ef21099389c1a605a0aebc5b87559d19f"
     },
@@ -8630,7 +8630,7 @@
       "releasePublishedAt": "2026-12-24T15:52:15Z",
       "downloadUrl": "https://github.com/dookcss/scripting/releases/download/scripts-51618843176-1/posthouse.scripting",
       "packageSize": 204399,
-      "downloadCount": 5,
+      "downloadCount": 6,
       "releaseAssetId": 935370102,
       "packageSha256": "c2c3f20713466338f1ca777f9cd5ceeefbd4cc8de359d43185b41497f262221f"
     },
@@ -9656,7 +9656,7 @@
       "releasePublishedAt": "2026-12-27T04:19:10Z",
       "downloadUrl": "https://github.com/unmime/scripting-ip-status/releases/download/v1.1.1/ip-status-v1.1.1.scripting",
       "packageSize": 44881,
-      "downloadCount": 9,
+      "downloadCount": 18,
       "releaseAssetId": 950259187,
       "packageSha256": "00cf6d8697b86f5845594bad7cd5c7f8fa36c6b3ca5b7ddb091a25008d6b0295",
       "releaseNotes": "## 下载与导入\n\n在下方 Assets 下载 **ip-status-v1.1.1.scripting**。在 iPhone 的「文件」App 中长按下载的文件，选择「打开方式」→「Scripting」，确认导入后运行「IP 状态」。无需解压。\n\n## 本次更新\n\n- 优先使用主站探测 IPv4，主站响应慢或失败时再启用备用站。\n- 复用评分缓存时重新确认 IPv4 和 IPv6，避免显示已失效的地址。\n- 按出口地址匹配风险分和归属信息，避免混用不同 IP 的结果。\n- 区分部分数据源可用、仅获取出口和使用缓存等状态，减少连续刷新时旧结果覆盖新结果的情况。"
@@ -10011,7 +10011,17 @@
       "changelogUrl": "https://github.com/Yswag/Scripting/blob/main/amrip/changelog.md",
       "changelog": "# Changelog\n\n## 0.2.0 — 2026-12-27\n\n- 瀏覽與搜尋：首頁提供最新發行、為你推薦與排行榜，一屏一張、畫面隨封面換色，可切換瀏覽區域；搜尋邊打邊出結果，也能貼上 Apple Music 連結或 ISRC。\n- 資料庫與藝人頁：帳號的播放清單、專輯與歌曲一覽，藝人頁列出作品分類；大型播放清單先顯示前 100 首再續載。\n- 專輯與播放清單：曲目分開標示 Atmos、無損與 Hi-Res 音質，多碟專輯依 CD 分段、曲號每張從 1 開始，可選取指定曲目下載。\n- 播放：點歌曲用系統的「音樂」播放，播放中列固定顯示在分頁列上方；無法播放時提示檢查帳號訂閱，也可以在設定關閉播放。\n- 下載：支援無損 ALAC、Atmos、AAC 256 kbps 與 128 kbps，可設定同時下載數與「每次都問」；已存在的檔案略過，可中途取消與重試；解密與無損修復在 Worker 執行，下載不卡介面。\n- 已下載：下載頁列出已下載的歌曲，可搜尋、排序、播放、分享、重新下載與刪除，顯示實際音訊格式，支援選取模式批次操作，重開 App 後仍保留。\n- 標籤與歌詞：寫入封面、完整曲目資訊與歌詞；歌詞可另存 LRC、SRT、TTML 或純文字檔，嵌入格式可選。\n- 裝置註冊：改用本機計算，移除內嵌的 wasm 模擬器；已登入的帳號不受影響，首次使用時會自動更新裝置資料。\n- 語",
       "status": "ok",
-      "commitSha": "bc4bfdab0f69f162e02b8024c3da4f940cd76dc2",
+      "commitSha": "a3e94f0d04739bf3aeb78fe43f8a89ee3a96ca98",
+      "repoStars": 0,
+      "repoForks": 1,
+      "repoDescription": "給 Scripting 使用的腳本集合",
+      "repoTopics": [
+        "scripting-script"
+      ],
+      "repoArchived": false,
+      "repoCreatedAt": "2026-10-18T10:48:33Z",
+      "repoPushedAt": "2026-12-28T05:53:14Z",
+      "ownerAvatarUrl": "https://avatars.githubusercontent.com/u/91155348?v=4",
       "versionUpdatedAt": "2026-12-27T16:34:09Z",
       "previousVersion": "0.1.0",
       "metadataUpdatedAt": "2026-12-27T09:22:06Z",
@@ -10022,17 +10032,7 @@
       "lastCommitMessage": "chore: sync script library (dist@3f25aa0a0ccd)",
       "lastCommitUrl": "https://github.com/Yswag/Scripting/commit/c48fd783a2a05bba734f8b0550f36e95af3a236b",
       "updatedAtSource": "commit",
-      "installMethod": "directory",
-      "repoStars": 0,
-      "repoForks": 0,
-      "repoDescription": "給 Scripting 使用的腳本集合",
-      "repoTopics": [
-        "scripting-script"
-      ],
-      "repoArchived": false,
-      "repoCreatedAt": "2026-10-18T10:48:33Z",
-      "repoPushedAt": "2026-12-27T18:36:38Z",
-      "ownerAvatarUrl": "https://avatars.githubusercontent.com/u/91155348?v=4"
+      "installMethod": "directory"
     },
     {
       "slug": "asmr-one-scripting",
@@ -10041,8 +10041,8 @@
         "zh": "ASMR One"
       },
       "summary": {
-        "en": "An asmr.one client: streaming and offline downloads, subtitles, sleep timer, playback speed, listening stats, custom themes, WebDAV sync and update checks. Runs on iPhone, iPad and macOS.",
-        "zh": "asmr.one 客户端：串流与离线下载、字幕、睡眠定时与倍速、口味统计、自定义主题色、WebDAV 同步、启动检查更新；支持 macOS 桌面"
+        "en": "An asmr.one client with interactive home-screen widgets, streaming and offline downloads, subtitles, sleep timer, playback speed, listening stats, custom themes, WebDAV sync and update checks. Runs on iPhone, iPad and macOS.",
+        "zh": "asmr.one 客户端：桌面交互小组件、串流与离线下载、字幕、睡眠定时与倍速、口味统计、自定义主题色、WebDAV 同步、启动检查更新；支持 macOS 桌面"
       },
       "icon": {
         "symbol": "headphones",
@@ -10052,25 +10052,28 @@
         "name": "Mayntya",
         "github": "Mayntya"
       },
-      "version": "2.4.2",
+      "version": "2.5.0",
       "path": ".",
       "repo": "Mayntya/asmr-one-scripting",
       "ref": "main",
-      "sha256": "153d533c1d079f04008d97c885efdd1463e0cef7207a3448e5db64a11f66434d",
-      "capabilities": [],
+      "sha256": "d0b154d27d0b4f69a298d95d0d3946d5182f26e5d66863fbdcfe50ea54d00e03",
+      "capabilities": [
+        "widget",
+        "app_intents"
+      ],
       "permissions": [],
       "tags": [],
       "license": "MIT",
       "trust": "unverified",
       "addedAt": "2026-12-21T17:09:02Z",
-      "updatedAt": "2026-12-22T15:23:29Z",
+      "updatedAt": "2026-12-28T06:07:00Z",
       "sourceUrl": "https://github.com/Mayntya/asmr-one-scripting",
       "repoId": 1428382172,
       "id": "github:1428382172:asmr-one-scripting",
-      "sourceSize": 384581,
-      "fileCount": 50,
+      "sourceSize": 423013,
+      "fileCount": 53,
       "versionSource": "declared",
-      "codeSha256": "078211b2c105ab850f375e536a3030fa699cf6103df9a6e624d8468d20e337a6",
+      "codeSha256": "fd9a0ea481926dd0dc417844b6be953b919a68b6b2bd305a0b4c897d3e16506b",
       "languages": [
         "en",
         "zh"
@@ -10079,18 +10082,7 @@
       "readmeUrl": "https://github.com/Mayntya/asmr-one-scripting/blob/main/README.md",
       "hasChangelog": false,
       "status": "ok",
-      "commitSha": "24e6a6ac07084ec14532b39f7ccfadb9d27618c2",
-      "versionUpdatedAt": "2026-12-22T20:31:26Z",
-      "previousVersion": "2.4.1",
-      "metadataUpdatedAt": "2026-12-21T17:09:02Z",
-      "changeType": "patch",
-      "changeDetectedAt": "2026-12-22T20:31:26Z",
-      "changes": {},
-      "updatedAtSource": "commit",
-      "lastCommitSha": "24e6a6ac07084ec14532b39f7ccfadb9d27618c2",
-      "lastCommitMessage": "release: v2.4.2 (version.json)",
-      "lastCommitUrl": "https://github.com/Mayntya/asmr-one-scripting/commit/24e6a6ac07084ec14532b39f7ccfadb9d27618c2",
-      "installMethod": "release",
+      "commitSha": "ce43f9f2d5f1689cc0684ea152abd75b171209d4",
       "repoStars": 0,
       "repoForks": 0,
       "repoDescription": "ASMR One: an asmr.one client written with Scripting (TypeScript, iOS)",
@@ -10101,16 +10093,41 @@
       ],
       "repoArchived": false,
       "repoCreatedAt": "2026-10-21T12:52:59Z",
-      "repoPushedAt": "2026-12-22T15:23:59Z",
+      "repoPushedAt": "2026-12-28T06:07:29Z",
       "ownerAvatarUrl": "https://avatars.githubusercontent.com/u/102852081?v=4",
-      "releaseTag": "v2.4.2",
-      "releasePublishedAt": "2026-12-22T15:24:00Z",
-      "downloadUrl": "https://github.com/Mayntya/asmr-one-scripting/releases/download/v2.4.2/ASMR-One.scripting",
-      "packageSize": 131376,
-      "downloadCount": 1904,
-      "releaseAssetId": 922351320,
-      "packageSha256": "8e4675a23361d7ba6d597d2c4e849d12fe05fd5cff74ddbaf90c2f9c751e67f5",
-      "releaseNotes": "## v2.4.2 · Mac 修复\n\n- **重新进入脚本后可接着上次的曲目**：Mac 版 Scripting 的脚本默认没有文件权限，之前的会话/收藏/历史/断点写文件全部被静默吞掉。现在写文件失败会自动回退到本地 Storage，读时先文件后兜底；以后在「设置 → 脚本权限」里允许了，会写回文件并自动清掉兜底\n- **详情页封面不再被裁成横条**：Mac 窗口下封面改为固定 4:3（460×345）靠左显示，不再按满宽 + 固定高 258 拉伸裁切；iPhone 不变\n- 「我的」页底部新增文件权限提示（开了文件权限后离线下载 / Wiki 缓存才可用）"
+      "versionUpdatedAt": "2026-12-28T07:57:56Z",
+      "previousVersion": "2.4.2",
+      "metadataUpdatedAt": "2026-12-28T07:57:56Z",
+      "changeType": "minor",
+      "changeDetectedAt": "2026-12-28T07:57:56Z",
+      "changes": {
+        "capabilitiesAdded": [
+          "app_intents",
+          "widget"
+        ],
+        "capabilitiesRemoved": []
+      },
+      "updatedAtSource": "commit",
+      "accessChangedAt": "2026-12-28T07:57:56Z",
+      "accessChanges": {
+        "capabilitiesAdded": [
+          "app_intents",
+          "widget"
+        ],
+        "capabilitiesRemoved": []
+      },
+      "lastCommitSha": "ce43f9f2d5f1689cc0684ea152abd75b171209d4",
+      "lastCommitMessage": "feat: iOS 桌面交互小组件 + 全面优化与 UI 精修 v2.5.0",
+      "lastCommitUrl": "https://github.com/Mayntya/asmr-one-scripting/commit/ce43f9f2d5f1689cc0684ea152abd75b171209d4",
+      "installMethod": "release",
+      "releaseTag": "v2.5.0",
+      "releasePublishedAt": "2026-12-28T06:07:29Z",
+      "downloadUrl": "https://github.com/Mayntya/asmr-one-scripting/releases/download/v2.5.0/ASMR-One.scripting",
+      "packageSize": 142160,
+      "downloadCount": 54,
+      "releaseAssetId": 956581061,
+      "packageSha256": "4b43445d8581fb7f31eb3bf741fa72ba756ddb526129d32ca209b233c9538739",
+      "releaseNotes": "## v2.5.0 · iOS 桌面交互小组件\n\n### ✨ 新增\n- **iOS 桌面小组件**（`widget.tsx` + `app_intents.tsx` + `lib/widgetbridge.ts`）\n  - 小 / 中 / 大号三种尺寸，整体就是正在播放的作品封面，底部配进度条和上一首 / 播放暂停 / 下一首控件\n  - 封面自动落盘到 App Group 高清缓存，主题色跟随外观设置；点击封面直接回到 App\n  - 桌面按钮走 `AudioPlaybackIntent`，操作零延迟响应\n\n### 🐞 修复\n- 离线下载完成时错误挂到看门狗 Promise 上，导致延迟 2 分钟入库 / 重复释放并发槽\n- 退出或切换账号时未清空云端收藏夹 ID 缓存；登录与收藏推送补齐超时和四网关故障转移\n- 锁屏 Now Playing 倍速进度写死 1×，1.25× / 1.5× 时进度对不上\n- 云端收藏同步忽略本地删除墓碑，已取消的收藏会被云端重新拉回\n- 退出前未 flush 收听统计与续播进度\n\n### ⚡ 优化\n- 作品浏览缓存独立落盘为 `asmr-works-cache.json`，播放中保存进度不再序列化整包\n- `MiniPlayer` 仅当前激活 Tab 订阅播放器状态，减少每秒重绘\n- Discover / WorkDetail 派生数据加 `use"
     },
     {
       "slug": "cia-dropper",
@@ -10172,7 +10189,17 @@
       "readmeUrl": "https://github.com/Yswag/Scripting/blob/main/cia-dropper/README.md",
       "hasChangelog": false,
       "status": "ok",
-      "commitSha": "bc4bfdab0f69f162e02b8024c3da4f940cd76dc2",
+      "commitSha": "a3e94f0d04739bf3aeb78fe43f8a89ee3a96ca98",
+      "repoStars": 0,
+      "repoForks": 1,
+      "repoDescription": "給 Scripting 使用的腳本集合",
+      "repoTopics": [
+        "scripting-script"
+      ],
+      "repoArchived": false,
+      "repoCreatedAt": "2026-10-18T10:48:33Z",
+      "repoPushedAt": "2026-12-28T05:53:14Z",
+      "ownerAvatarUrl": "https://avatars.githubusercontent.com/u/91155348?v=4",
       "metadataUpdatedAt": "2026-12-20T17:42:23Z",
       "changeType": "new",
       "changeDetectedAt": "2026-12-20T17:42:23Z",
@@ -10181,17 +10208,7 @@
       "lastCommitMessage": "feat: publish script library on main synced from dist",
       "lastCommitUrl": "https://github.com/Yswag/Scripting/commit/ba1a8355c16153334a25e5f9e040ca41af4eb3d2",
       "updatedAtSource": "commit",
-      "installMethod": "directory",
-      "repoStars": 0,
-      "repoForks": 0,
-      "repoDescription": "給 Scripting 使用的腳本集合",
-      "repoTopics": [
-        "scripting-script"
-      ],
-      "repoArchived": false,
-      "repoCreatedAt": "2026-10-18T10:48:33Z",
-      "repoPushedAt": "2026-12-27T18:36:38Z",
-      "ownerAvatarUrl": "https://avatars.githubusercontent.com/u/91155348?v=4"
+      "installMethod": "directory"
     },
     {
       "slug": "clear-sudoku-9",
@@ -10241,7 +10258,17 @@
       "hasReadme": false,
       "hasChangelog": false,
       "status": "ok",
-      "commitSha": "0274b76fa587aa660c5fec762efb394b2a44aa99",
+      "commitSha": "9a51f53ac08d37c76b51032fb0ec85a5248ef800",
+      "repoStars": 0,
+      "repoForks": 0,
+      "repoDescription": "我的 Scripting App 脚本合集：NBA 赛程、球员评分与多尺寸桌面组件。",
+      "repoTopics": [
+        "scripting-script"
+      ],
+      "repoArchived": false,
+      "repoCreatedAt": "2026-10-19T05:04:05Z",
+      "repoPushedAt": "2026-12-28T02:17:23Z",
+      "ownerAvatarUrl": "https://avatars.githubusercontent.com/u/139056833?v=4",
       "metadataUpdatedAt": "2026-12-24T15:04:29Z",
       "changeType": "new",
       "changeDetectedAt": "2026-12-24T15:04:29Z",
@@ -10251,16 +10278,6 @@
       "lastCommitUrl": "https://github.com/Maqiaogongmin/Scripting/commit/9b270557f2939d884118e27387d3e2fbe2f63f54",
       "updatedAtSource": "commit",
       "installMethod": "release",
-      "repoStars": 0,
-      "repoForks": 0,
-      "repoDescription": "我的 Scripting App 脚本合集：NBA 赛程、球员评分与多尺寸桌面组件。",
-      "repoTopics": [
-        "scripting-script"
-      ],
-      "repoArchived": false,
-      "repoCreatedAt": "2026-10-19T05:04:05Z",
-      "repoPushedAt": "2026-12-27T06:56:11Z",
-      "ownerAvatarUrl": "https://avatars.githubusercontent.com/u/139056833?v=4",
       "releaseTag": "scripts-2026-12-26",
       "releasePublishedAt": "2026-12-26T04:58:25Z",
       "downloadUrl": "https://github.com/Maqiaogongmin/Scripting/releases/download/scripts-2026-12-26/Clear-Sudoku-9.zip",
@@ -10310,7 +10327,17 @@
       "readmeUrl": "https://github.com/Maqiaogongmin/Scripting/blob/main/scripts/Delta-GBA/README.md",
       "hasChangelog": false,
       "status": "ok",
-      "commitSha": "0274b76fa587aa660c5fec762efb394b2a44aa99",
+      "commitSha": "9a51f53ac08d37c76b51032fb0ec85a5248ef800",
+      "repoStars": 0,
+      "repoForks": 0,
+      "repoDescription": "我的 Scripting App 脚本合集：NBA 赛程、球员评分与多尺寸桌面组件。",
+      "repoTopics": [
+        "scripting-script"
+      ],
+      "repoArchived": false,
+      "repoCreatedAt": "2026-10-19T05:04:05Z",
+      "repoPushedAt": "2026-12-28T02:17:23Z",
+      "ownerAvatarUrl": "https://avatars.githubusercontent.com/u/139056833?v=4",
       "metadataUpdatedAt": "2026-12-24T15:04:29Z",
       "changeType": "content",
       "changeDetectedAt": "2026-12-26T07:12:07Z",
@@ -10320,16 +10347,6 @@
       "lastCommitUrl": "https://github.com/Maqiaogongmin/Scripting/commit/d85303b4ee1b1545e383764a41e2dacbff72e7d3",
       "updatedAtSource": "commit",
       "installMethod": "release",
-      "repoStars": 0,
-      "repoForks": 0,
-      "repoDescription": "我的 Scripting App 脚本合集：NBA 赛程、球员评分与多尺寸桌面组件。",
-      "repoTopics": [
-        "scripting-script"
-      ],
-      "repoArchived": false,
-      "repoCreatedAt": "2026-10-19T05:04:05Z",
-      "repoPushedAt": "2026-12-27T06:56:11Z",
-      "ownerAvatarUrl": "https://avatars.githubusercontent.com/u/139056833?v=4",
       "releaseTag": "scripts-2026-12-26",
       "releasePublishedAt": "2026-12-26T04:58:25Z",
       "downloadUrl": "https://github.com/Maqiaogongmin/Scripting/releases/download/scripts-2026-12-26/Delta-GBA.zip",
@@ -10380,7 +10397,17 @@
       "hasReadme": false,
       "hasChangelog": false,
       "status": "ok",
-      "commitSha": "0274b76fa587aa660c5fec762efb394b2a44aa99",
+      "commitSha": "9a51f53ac08d37c76b51032fb0ec85a5248ef800",
+      "repoStars": 0,
+      "repoForks": 0,
+      "repoDescription": "我的 Scripting App 脚本合集：NBA 赛程、球员评分与多尺寸桌面组件。",
+      "repoTopics": [
+        "scripting-script"
+      ],
+      "repoArchived": false,
+      "repoCreatedAt": "2026-10-19T05:04:05Z",
+      "repoPushedAt": "2026-12-28T02:17:23Z",
+      "ownerAvatarUrl": "https://avatars.githubusercontent.com/u/139056833?v=4",
       "metadataUpdatedAt": "2026-12-24T15:04:29Z",
       "changeType": "new",
       "changeDetectedAt": "2026-12-24T15:04:29Z",
@@ -10390,16 +10417,6 @@
       "lastCommitUrl": "https://github.com/Maqiaogongmin/Scripting/commit/fd080fd8851350b4a880eb4b00432dcbbd70795c",
       "updatedAtSource": "commit",
       "installMethod": "release",
-      "repoStars": 0,
-      "repoForks": 0,
-      "repoDescription": "我的 Scripting App 脚本合集：NBA 赛程、球员评分与多尺寸桌面组件。",
-      "repoTopics": [
-        "scripting-script"
-      ],
-      "repoArchived": false,
-      "repoCreatedAt": "2026-10-19T05:04:05Z",
-      "repoPushedAt": "2026-12-27T06:56:11Z",
-      "ownerAvatarUrl": "https://avatars.githubusercontent.com/u/139056833?v=4",
       "releaseTag": "scripts-2026-12-26",
       "releasePublishedAt": "2026-12-26T04:58:25Z",
       "downloadUrl": "https://github.com/Maqiaogongmin/Scripting/releases/download/scripts-2026-12-26/Douban-Media.zip",
@@ -10456,7 +10473,17 @@
       "hasReadme": false,
       "hasChangelog": false,
       "status": "ok",
-      "commitSha": "bc4bfdab0f69f162e02b8024c3da4f940cd76dc2",
+      "commitSha": "a3e94f0d04739bf3aeb78fe43f8a89ee3a96ca98",
+      "repoStars": 0,
+      "repoForks": 1,
+      "repoDescription": "給 Scripting 使用的腳本集合",
+      "repoTopics": [
+        "scripting-script"
+      ],
+      "repoArchived": false,
+      "repoCreatedAt": "2026-10-18T10:48:33Z",
+      "repoPushedAt": "2026-12-28T05:53:14Z",
+      "ownerAvatarUrl": "https://avatars.githubusercontent.com/u/91155348?v=4",
       "metadataUpdatedAt": "2026-12-20T17:42:23Z",
       "changeType": "new",
       "changeDetectedAt": "2026-12-20T17:42:23Z",
@@ -10465,17 +10492,7 @@
       "lastCommitMessage": "feat: publish script library on main synced from dist",
       "lastCommitUrl": "https://github.com/Yswag/Scripting/commit/ba1a8355c16153334a25e5f9e040ca41af4eb3d2",
       "updatedAtSource": "commit",
-      "installMethod": "directory",
-      "repoStars": 0,
-      "repoForks": 0,
-      "repoDescription": "給 Scripting 使用的腳本集合",
-      "repoTopics": [
-        "scripting-script"
-      ],
-      "repoArchived": false,
-      "repoCreatedAt": "2026-10-18T10:48:33Z",
-      "repoPushedAt": "2026-12-27T18:36:38Z",
-      "ownerAvatarUrl": "https://avatars.githubusercontent.com/u/91155348?v=4"
+      "installMethod": "directory"
     },
     {
       "slug": "family-device-dashboard",
@@ -10614,6 +10631,15 @@
       "hasChangelog": false,
       "status": "ok",
       "commitSha": "eeb12867fa79ff756fbaa888a35f299c4cc7aa73",
+      "metadataUpdatedAt": "2026-12-24T15:04:29Z",
+      "changeType": "content",
+      "changeDetectedAt": "2026-12-27T09:22:06Z",
+      "changes": {},
+      "lastCommitSha": "22d602afdea3d79bf0f6da62371e79e77cb5bd55",
+      "lastCommitMessage": "README: fix GoodWidget row, add preview column",
+      "lastCommitUrl": "https://github.com/xiaowen13d/scripting/commit/22d602afdea3d79bf0f6da62371e79e77cb5bd55",
+      "updatedAtSource": "commit",
+      "installMethod": "directory",
       "repoStars": 0,
       "repoForks": 0,
       "repoDescription": "",
@@ -10623,16 +10649,7 @@
       "repoArchived": false,
       "repoCreatedAt": "2026-12-23T10:06:27Z",
       "repoPushedAt": "2026-12-28T00:01:42Z",
-      "ownerAvatarUrl": "https://avatars.githubusercontent.com/u/127399563?v=4",
-      "metadataUpdatedAt": "2026-12-24T15:04:29Z",
-      "changeType": "content",
-      "changeDetectedAt": "2026-12-27T09:22:06Z",
-      "changes": {},
-      "lastCommitSha": "22d602afdea3d79bf0f6da62371e79e77cb5bd55",
-      "lastCommitMessage": "README: fix GoodWidget row, add preview column",
-      "lastCommitUrl": "https://github.com/xiaowen13d/scripting/commit/22d602afdea3d79bf0f6da62371e79e77cb5bd55",
-      "updatedAtSource": "commit",
-      "installMethod": "directory"
+      "ownerAvatarUrl": "https://avatars.githubusercontent.com/u/127399563?v=4"
     },
     {
       "slug": "good-widget",
@@ -10687,16 +10704,6 @@
       "hasChangelog": false,
       "status": "ok",
       "commitSha": "eeb12867fa79ff756fbaa888a35f299c4cc7aa73",
-      "repoStars": 0,
-      "repoForks": 0,
-      "repoDescription": "",
-      "repoTopics": [
-        "scripting-script"
-      ],
-      "repoArchived": false,
-      "repoCreatedAt": "2026-12-23T10:06:27Z",
-      "repoPushedAt": "2026-12-28T00:01:42Z",
-      "ownerAvatarUrl": "https://avatars.githubusercontent.com/u/127399563?v=4",
       "versionUpdatedAt": "2026-12-28T00:55:58Z",
       "previousVersion": "1.4.8",
       "metadataUpdatedAt": "2026-12-27T02:28:06Z",
@@ -10707,7 +10714,17 @@
       "lastCommitSha": "eeb12867fa79ff756fbaa888a35f299c4cc7aa73",
       "lastCommitMessage": "GoodWidget 1.4.10: earbud scan timeout and named-only connect",
       "lastCommitUrl": "https://github.com/xiaowen13d/scripting/commit/eeb12867fa79ff756fbaa888a35f299c4cc7aa73",
-      "installMethod": "directory"
+      "installMethod": "directory",
+      "repoStars": 0,
+      "repoForks": 0,
+      "repoDescription": "",
+      "repoTopics": [
+        "scripting-script"
+      ],
+      "repoArchived": false,
+      "repoCreatedAt": "2026-12-23T10:06:27Z",
+      "repoPushedAt": "2026-12-28T00:01:42Z",
+      "ownerAvatarUrl": "https://avatars.githubusercontent.com/u/127399563?v=4"
     },
     {
       "slug": "guyso",
@@ -10757,7 +10774,17 @@
       "hasReadme": false,
       "hasChangelog": false,
       "status": "ok",
-      "commitSha": "bc4bfdab0f69f162e02b8024c3da4f940cd76dc2",
+      "commitSha": "a3e94f0d04739bf3aeb78fe43f8a89ee3a96ca98",
+      "repoStars": 0,
+      "repoForks": 1,
+      "repoDescription": "給 Scripting 使用的腳本集合",
+      "repoTopics": [
+        "scripting-script"
+      ],
+      "repoArchived": false,
+      "repoCreatedAt": "2026-10-18T10:48:33Z",
+      "repoPushedAt": "2026-12-28T05:53:14Z",
+      "ownerAvatarUrl": "https://avatars.githubusercontent.com/u/91155348?v=4",
       "versionUpdatedAt": "2026-12-21T23:47:40Z",
       "previousVersion": "1.0.0",
       "metadataUpdatedAt": "2026-12-21T23:47:40Z",
@@ -10768,17 +10795,7 @@
       "lastCommitMessage": "chore: sync script library (dist@d4d41455a399)",
       "lastCommitUrl": "https://github.com/Yswag/Scripting/commit/09cd9a70551cbb6163573452aecf674066513dc9",
       "updatedAtSource": "commit",
-      "installMethod": "directory",
-      "repoStars": 0,
-      "repoForks": 0,
-      "repoDescription": "給 Scripting 使用的腳本集合",
-      "repoTopics": [
-        "scripting-script"
-      ],
-      "repoArchived": false,
-      "repoCreatedAt": "2026-10-18T10:48:33Z",
-      "repoPushedAt": "2026-12-27T18:36:38Z",
-      "ownerAvatarUrl": "https://avatars.githubusercontent.com/u/91155348?v=4"
+      "installMethod": "directory"
     },
     {
       "slug": "hamletroyophelia-vtuber-music",
@@ -11211,7 +11228,17 @@
       "readmeUrl": "https://github.com/Maqiaogongmin/Scripting/blob/main/scripts/NBA-Glass/README.md",
       "hasChangelog": false,
       "status": "ok",
-      "commitSha": "0274b76fa587aa660c5fec762efb394b2a44aa99",
+      "commitSha": "9a51f53ac08d37c76b51032fb0ec85a5248ef800",
+      "repoStars": 0,
+      "repoForks": 0,
+      "repoDescription": "我的 Scripting App 脚本合集：NBA 赛程、球员评分与多尺寸桌面组件。",
+      "repoTopics": [
+        "scripting-script"
+      ],
+      "repoArchived": false,
+      "repoCreatedAt": "2026-10-19T05:04:05Z",
+      "repoPushedAt": "2026-12-28T02:17:23Z",
+      "ownerAvatarUrl": "https://avatars.githubusercontent.com/u/139056833?v=4",
       "metadataUpdatedAt": "2026-12-24T15:04:29Z",
       "changeType": "new",
       "changeDetectedAt": "2026-12-24T15:04:29Z",
@@ -11221,16 +11248,6 @@
       "lastCommitUrl": "https://github.com/Maqiaogongmin/Scripting/commit/19fbb63104a7c3eeadf702b8b792bd22d8cb0bc6",
       "updatedAtSource": "commit",
       "installMethod": "release",
-      "repoStars": 0,
-      "repoForks": 0,
-      "repoDescription": "我的 Scripting App 脚本合集：NBA 赛程、球员评分与多尺寸桌面组件。",
-      "repoTopics": [
-        "scripting-script"
-      ],
-      "repoArchived": false,
-      "repoCreatedAt": "2026-10-19T05:04:05Z",
-      "repoPushedAt": "2026-12-27T06:56:11Z",
-      "ownerAvatarUrl": "https://avatars.githubusercontent.com/u/139056833?v=4",
       "releaseTag": "scripts-2026-12-26",
       "releasePublishedAt": "2026-12-26T04:58:25Z",
       "downloadUrl": "https://github.com/Maqiaogongmin/Scripting/releases/download/scripts-2026-12-26/NBA-Glass.zip",
@@ -11278,7 +11295,17 @@
       "hasReadme": false,
       "hasChangelog": false,
       "status": "ok",
-      "commitSha": "bc4bfdab0f69f162e02b8024c3da4f940cd76dc2",
+      "commitSha": "a3e94f0d04739bf3aeb78fe43f8a89ee3a96ca98",
+      "repoStars": 0,
+      "repoForks": 1,
+      "repoDescription": "給 Scripting 使用的腳本集合",
+      "repoTopics": [
+        "scripting-script"
+      ],
+      "repoArchived": false,
+      "repoCreatedAt": "2026-10-18T10:48:33Z",
+      "repoPushedAt": "2026-12-28T05:53:14Z",
+      "ownerAvatarUrl": "https://avatars.githubusercontent.com/u/91155348?v=4",
       "metadataUpdatedAt": "2026-12-20T17:42:23Z",
       "changeType": "new",
       "changeDetectedAt": "2026-12-20T17:42:23Z",
@@ -11287,17 +11314,7 @@
       "lastCommitMessage": "feat: publish script library on main synced from dist",
       "lastCommitUrl": "https://github.com/Yswag/Scripting/commit/ba1a8355c16153334a25e5f9e040ca41af4eb3d2",
       "updatedAtSource": "commit",
-      "installMethod": "directory",
-      "repoStars": 0,
-      "repoForks": 0,
-      "repoDescription": "給 Scripting 使用的腳本集合",
-      "repoTopics": [
-        "scripting-script"
-      ],
-      "repoArchived": false,
-      "repoCreatedAt": "2026-10-18T10:48:33Z",
-      "repoPushedAt": "2026-12-27T18:36:38Z",
-      "ownerAvatarUrl": "https://avatars.githubusercontent.com/u/91155348?v=4"
+      "installMethod": "directory"
     },
     {
       "slug": "save-it",
@@ -11348,7 +11365,17 @@
       "readmeUrl": "https://github.com/Yswag/Scripting/blob/main/save-it/README.md",
       "hasChangelog": false,
       "status": "ok",
-      "commitSha": "bc4bfdab0f69f162e02b8024c3da4f940cd76dc2",
+      "commitSha": "a3e94f0d04739bf3aeb78fe43f8a89ee3a96ca98",
+      "repoStars": 0,
+      "repoForks": 1,
+      "repoDescription": "給 Scripting 使用的腳本集合",
+      "repoTopics": [
+        "scripting-script"
+      ],
+      "repoArchived": false,
+      "repoCreatedAt": "2026-10-18T10:48:33Z",
+      "repoPushedAt": "2026-12-28T05:53:14Z",
+      "ownerAvatarUrl": "https://avatars.githubusercontent.com/u/91155348?v=4",
       "metadataUpdatedAt": "2026-12-21T17:09:02Z",
       "changeType": "new",
       "changeDetectedAt": "2026-12-21T17:09:02Z",
@@ -11357,17 +11384,7 @@
       "lastCommitMessage": "chore: sync script library (dist@e3ec8b7a3914)",
       "lastCommitUrl": "https://github.com/Yswag/Scripting/commit/9beaae9e9cd34b66071e71c04ac3eb6109fa5faa",
       "updatedAtSource": "commit",
-      "installMethod": "directory",
-      "repoStars": 0,
-      "repoForks": 0,
-      "repoDescription": "給 Scripting 使用的腳本集合",
-      "repoTopics": [
-        "scripting-script"
-      ],
-      "repoArchived": false,
-      "repoCreatedAt": "2026-10-18T10:48:33Z",
-      "repoPushedAt": "2026-12-27T18:36:38Z",
-      "ownerAvatarUrl": "https://avatars.githubusercontent.com/u/91155348?v=4"
+      "installMethod": "directory"
     },
     {
       "slug": "sideinstaller",
@@ -11384,11 +11401,11 @@
         "name": "Yswag",
         "github": "Yswag"
       },
-      "version": "0.5.3",
+      "version": "0.5.4",
       "path": "sideinstaller",
       "repo": "Yswag/Scripting",
       "ref": "main",
-      "sha256": "44ec951be5c23a8d9df2dcb18d5dde6517e41482c499572bd256cc2d1ab9ba59",
+      "sha256": "72227ff18c4367027f98471d7670b33bdba10e1db5ac6ed452797095a59c47b2",
       "capabilities": [
         "live_activity",
         "intent"
@@ -11401,41 +11418,41 @@
       "license": "MIT",
       "trust": "unverified",
       "addedAt": "2026-12-20T17:42:23Z",
-      "updatedAt": "2026-12-27T18:36:36Z",
+      "updatedAt": "2026-12-28T05:53:13Z",
       "sourceUrl": "https://github.com/Yswag/Scripting/tree/main/sideinstaller",
       "repoId": 1424266276,
       "id": "github:1424266276:sideinstaller",
-      "sourceSize": 1656906,
-      "fileCount": 190,
+      "sourceSize": 1675289,
+      "fileCount": 193,
       "versionSource": "declared",
-      "codeSha256": "fc7bbc77f0bf38b8791ca0d3b271037bf8d31a69901aa7c110a9280a3b250269",
+      "codeSha256": "c2b5c822a529a46885d1d52ad626803f083a0d3ef9d8eff92104869a7befa178",
       "hasReadme": false,
       "hasChangelog": true,
       "changelogUrl": "https://github.com/Yswag/Scripting/blob/main/sideinstaller/changelog.md",
-      "changelog": "# Changelog\n\n## 0.5.3 — 2026-12-28\n\n- 登入改用內建的本機 Anisette 身分（Mac 裝置），不再載入 WebView 腳本，舊版本機身分會自動重建並需重新登入一次。\n\n## 0.5.2 — 2026-12-25\n\n- 加快小檔案很多的 App（例如 YouTube）的安裝：改為邊上傳邊安裝，中斷時會自動改用原本的方式重試，不必重新簽名。\n- 以新方式安裝時，上傳一開始主畫面就會顯示 App 的圖示，也可以在主畫面暫停、繼續或取消。\n- 安裝前會檢查手機上是否已有不同簽名的同一個 App（例如 App Store 版），確認後才移除並安裝；移除會刪除該 App 的資料。\n\n## 0.5.1 — 2026-12-24\n\n- Lockdownd 直連模式的上傳速度提升到原本的約 3 倍，壓縮過的檔案也會邊解壓邊上傳。\n- 加快大型 App 的解壓與簽名：由 Xcode 簽名的 App 只解壓需要改寫的檔案，大型執行檔的簽名時間縮短約一半。\n- 修正含大型執行檔的 App 可能無法簽名的問題，單一執行檔上限提高到 4 GB。\n- 使用自訂 `.p12` 憑證簽名時會保留小工具等 App 擴充功能；先前安裝的 App 需重新安裝才會出現。\n- 使用自訂憑證時不再顯示沒有作用的「申請更多記憶體」開關。\n- 修正上傳速度一開始顯示偏低、之後才慢慢爬升的",
+      "changelog": "# Changelog\n\n## 0.5.4 — 2026-12-28\n\n- 修正刷新顯示成功，App 卻「已無法使用」：缺少的權限會自動補回，補不回就顯示失敗與原因。\n- App 到期前 48 小時會通知，刷新成功後自動延後。\n- 刷新失敗的原因會留在 App 列表，直到刷新或重裝成功。\n- 捷徑會列出成功數量與每個 App 的失敗原因。\n- 手機上已移除的 App 會自動移出清單，刷新後也會清除舊描述檔。\n- 修正連線出錯時可能誤報憑證已撤銷。\n\n## 0.5.3 — 2026-12-28\n\n- 登入改用內建的本機 Anisette 身分（Mac 裝置），不再載入 WebView 腳本，舊版本機身分會自動重建並需重新登入一次。\n\n## 0.5.2 — 2026-12-25\n\n- 加快小檔案很多的 App（例如 YouTube）的安裝：改為邊上傳邊安裝，中斷時會自動改用原本的方式重試，不必重新簽名。\n- 以新方式安裝時，上傳一開始主畫面就會顯示 App 的圖示，也可以在主畫面暫停、繼續或取消。\n- 安裝前會檢查手機上是否已有不同簽名的同一個 App（例如 App Store 版），確認後才移除並安裝；移除會刪除該 App 的資料。\n\n## 0.5.1 — 2026-12-24\n\n- Lockdownd 直連模式的上傳速度提升到原本的約 3 倍，壓縮過的檔案也會邊解壓邊上傳。\n- 加",
       "status": "ok",
-      "commitSha": "bc4bfdab0f69f162e02b8024c3da4f940cd76dc2",
-      "versionUpdatedAt": "2026-12-27T20:58:29Z",
-      "previousVersion": "0.5.2",
-      "metadataUpdatedAt": "2026-12-20T17:42:23Z",
-      "changeType": "patch",
-      "changeDetectedAt": "2026-12-27T20:58:29Z",
-      "changes": {},
-      "updatedAtSource": "commit",
-      "lastCommitSha": "bc4bfdab0f69f162e02b8024c3da4f940cd76dc2",
-      "lastCommitMessage": "chore: sync script library (dist@2bff4d0acda5)",
-      "lastCommitUrl": "https://github.com/Yswag/Scripting/commit/bc4bfdab0f69f162e02b8024c3da4f940cd76dc2",
-      "installMethod": "directory",
+      "commitSha": "a3e94f0d04739bf3aeb78fe43f8a89ee3a96ca98",
       "repoStars": 0,
-      "repoForks": 0,
+      "repoForks": 1,
       "repoDescription": "給 Scripting 使用的腳本集合",
       "repoTopics": [
         "scripting-script"
       ],
       "repoArchived": false,
       "repoCreatedAt": "2026-10-18T10:48:33Z",
-      "repoPushedAt": "2026-12-27T18:36:38Z",
-      "ownerAvatarUrl": "https://avatars.githubusercontent.com/u/91155348?v=4"
+      "repoPushedAt": "2026-12-28T05:53:14Z",
+      "ownerAvatarUrl": "https://avatars.githubusercontent.com/u/91155348?v=4",
+      "versionUpdatedAt": "2026-12-28T07:57:56Z",
+      "previousVersion": "0.5.3",
+      "metadataUpdatedAt": "2026-12-20T17:42:23Z",
+      "changeType": "patch",
+      "changeDetectedAt": "2026-12-28T07:57:56Z",
+      "changes": {},
+      "updatedAtSource": "commit",
+      "lastCommitSha": "a3e94f0d04739bf3aeb78fe43f8a89ee3a96ca98",
+      "lastCommitMessage": "chore: sync script library (dist@cbeec3c807ca)",
+      "lastCommitUrl": "https://github.com/Yswag/Scripting/commit/a3e94f0d04739bf3aeb78fe43f8a89ee3a96ca98",
+      "installMethod": "directory"
     },
     {
       "slug": "sngxgba",
@@ -11540,7 +11557,17 @@
       "hasReadme": false,
       "hasChangelog": false,
       "status": "ok",
-      "commitSha": "0274b76fa587aa660c5fec762efb394b2a44aa99",
+      "commitSha": "9a51f53ac08d37c76b51032fb0ec85a5248ef800",
+      "repoStars": 0,
+      "repoForks": 0,
+      "repoDescription": "我的 Scripting App 脚本合集：NBA 赛程、球员评分与多尺寸桌面组件。",
+      "repoTopics": [
+        "scripting-script"
+      ],
+      "repoArchived": false,
+      "repoCreatedAt": "2026-10-19T05:04:05Z",
+      "repoPushedAt": "2026-12-28T02:17:23Z",
+      "ownerAvatarUrl": "https://avatars.githubusercontent.com/u/139056833?v=4",
       "metadataUpdatedAt": "2026-12-24T15:04:29Z",
       "changeType": "new",
       "changeDetectedAt": "2026-12-24T15:04:29Z",
@@ -11550,16 +11577,6 @@
       "lastCommitUrl": "https://github.com/Maqiaogongmin/Scripting/commit/bc0985637c4d4b1d3dd3b933fc9410519fc8115e",
       "updatedAtSource": "commit",
       "installMethod": "release",
-      "repoStars": 0,
-      "repoForks": 0,
-      "repoDescription": "我的 Scripting App 脚本合集：NBA 赛程、球员评分与多尺寸桌面组件。",
-      "repoTopics": [
-        "scripting-script"
-      ],
-      "repoArchived": false,
-      "repoCreatedAt": "2026-10-19T05:04:05Z",
-      "repoPushedAt": "2026-12-27T06:56:11Z",
-      "ownerAvatarUrl": "https://avatars.githubusercontent.com/u/139056833?v=4",
       "releaseTag": "scripts-2026-12-26",
       "releasePublishedAt": "2026-12-26T04:58:25Z",
       "downloadUrl": "https://github.com/Maqiaogongmin/Scripting/releases/download/scripts-2026-12-26/Tank-Defense-HD.zip",
@@ -11700,7 +11717,17 @@
       "changelogUrl": "https://github.com/Yswag/Scripting/blob/main/vesper/changelog.md",
       "changelog": "# Changelog\n\n## 1.6.0 — 2026-12-21\n\n- 實驗性支援 Mihon 擴充（Pro）：加入 Mihon 倉庫、安裝與更新擴充，多語言擴充可逐語言開關子源；瀏覽、聚合搜尋、詳情、閱讀、換源、源端篩選、源設定（含擴充自己的登入對話框）、Cloudflare 自動過盾；登入狀態重開後保留。\n- Mihon 源可以在網頁開啟源首頁，網頁上的登入與過盾會帶回擴充；選單有重新整理、分享、用 Safari 開啟與清除 Cookie。\n- 一話部分頁面已快取時，直接用裝置上的頁面清單開章，背景再向源更新。\n- 縮短啟動時間：各分頁、設定子頁與超分引擎改為用到時才載入。\n- 返回探索頁時保留原本的畫面與捲動位置。\n- 修正 AVIF、HEIC 圖片的頁面每次都重新下載。\n- 修正部分 Aidoku 源收不到多筆 Cookie，造成登入失效。\n\n## 1.5.9 — 2026-11-25\n\n- 修正開著超分長時間閱讀後閃退。\n- 剩餘記憶體不足時，該頁改顯示原圖。\n\n## 1.5.8 — 2026-11-15\n\n- 書架上書名相同的收藏在封面標示來源；篩選選單新增「來源」。\n- 超分改用 Core ML 執行。\n- 改善畫廊模式翻到還沒看過的頁時的動畫卡頓。\n- 整話都已快取時，重開那一話不再向源請求頁面清單。\n- 同一部作品的詳情短時間內不重抓。\n- Aidoku 源：",
       "status": "ok",
-      "commitSha": "bc4bfdab0f69f162e02b8024c3da4f940cd76dc2",
+      "commitSha": "a3e94f0d04739bf3aeb78fe43f8a89ee3a96ca98",
+      "repoStars": 0,
+      "repoForks": 1,
+      "repoDescription": "給 Scripting 使用的腳本集合",
+      "repoTopics": [
+        "scripting-script"
+      ],
+      "repoArchived": false,
+      "repoCreatedAt": "2026-10-18T10:48:33Z",
+      "repoPushedAt": "2026-12-28T05:53:14Z",
+      "ownerAvatarUrl": "https://avatars.githubusercontent.com/u/91155348?v=4",
       "metadataUpdatedAt": "2026-12-20T21:28:45Z",
       "changeType": "new",
       "changeDetectedAt": "2026-12-20T21:28:45Z",
@@ -11709,17 +11736,7 @@
       "lastCommitMessage": "chore: sync script library (dist@969240a8d2fd)",
       "lastCommitUrl": "https://github.com/Yswag/Scripting/commit/4aa4102368067f09c8e71a8ed74ee5ebae621db3",
       "updatedAtSource": "commit",
-      "installMethod": "directory",
-      "repoStars": 0,
-      "repoForks": 0,
-      "repoDescription": "給 Scripting 使用的腳本集合",
-      "repoTopics": [
-        "scripting-script"
-      ],
-      "repoArchived": false,
-      "repoCreatedAt": "2026-10-18T10:48:33Z",
-      "repoPushedAt": "2026-12-27T18:36:38Z",
-      "ownerAvatarUrl": "https://avatars.githubusercontent.com/u/91155348?v=4"
+      "installMethod": "directory"
     },
     {
       "slug": "weather-widget",
@@ -11777,16 +11794,6 @@
       "hasChangelog": false,
       "status": "ok",
       "commitSha": "eeb12867fa79ff756fbaa888a35f299c4cc7aa73",
-      "repoStars": 0,
-      "repoForks": 0,
-      "repoDescription": "",
-      "repoTopics": [
-        "scripting-script"
-      ],
-      "repoArchived": false,
-      "repoCreatedAt": "2026-12-23T10:06:27Z",
-      "repoPushedAt": "2026-12-28T00:01:42Z",
-      "ownerAvatarUrl": "https://avatars.githubusercontent.com/u/127399563?v=4",
       "versionUpdatedAt": "2026-12-26T07:12:07Z",
       "previousVersion": "1.7.0",
       "metadataUpdatedAt": "2026-12-26T07:12:07Z",
@@ -11797,7 +11804,17 @@
       "lastCommitMessage": "README: fix GoodWidget row, add preview column",
       "lastCommitUrl": "https://github.com/xiaowen13d/scripting/commit/22d602afdea3d79bf0f6da62371e79e77cb5bd55",
       "updatedAtSource": "commit",
-      "installMethod": "directory"
+      "installMethod": "directory",
+      "repoStars": 0,
+      "repoForks": 0,
+      "repoDescription": "",
+      "repoTopics": [
+        "scripting-script"
+      ],
+      "repoArchived": false,
+      "repoCreatedAt": "2026-12-23T10:06:27Z",
+      "repoPushedAt": "2026-12-28T00:01:42Z",
+      "ownerAvatarUrl": "https://avatars.githubusercontent.com/u/127399563?v=4"
     },
     {
       "slug": "xuipulse",
@@ -11855,16 +11872,6 @@
       "hasChangelog": false,
       "status": "ok",
       "commitSha": "eeb12867fa79ff756fbaa888a35f299c4cc7aa73",
-      "repoStars": 0,
-      "repoForks": 0,
-      "repoDescription": "",
-      "repoTopics": [
-        "scripting-script"
-      ],
-      "repoArchived": false,
-      "repoCreatedAt": "2026-12-23T10:06:27Z",
-      "repoPushedAt": "2026-12-28T00:01:42Z",
-      "ownerAvatarUrl": "https://avatars.githubusercontent.com/u/127399563?v=4",
       "versionUpdatedAt": "2026-12-26T07:12:07Z",
       "previousVersion": "2.7.4",
       "metadataUpdatedAt": "2026-12-26T07:12:07Z",
@@ -11875,7 +11882,17 @@
       "lastCommitMessage": "README: fix GoodWidget row, add preview column",
       "lastCommitUrl": "https://github.com/xiaowen13d/scripting/commit/22d602afdea3d79bf0f6da62371e79e77cb5bd55",
       "updatedAtSource": "commit",
-      "installMethod": "directory"
+      "installMethod": "directory",
+      "repoStars": 0,
+      "repoForks": 0,
+      "repoDescription": "",
+      "repoTopics": [
+        "scripting-script"
+      ],
+      "repoArchived": false,
+      "repoCreatedAt": "2026-12-23T10:06:27Z",
+      "repoPushedAt": "2026-12-28T00:01:42Z",
+      "ownerAvatarUrl": "https://avatars.githubusercontent.com/u/127399563?v=4"
     },
     {
       "slug": "yobi",
@@ -11929,7 +11946,17 @@
       "changelogUrl": "https://github.com/Yswag/Scripting/blob/main/yobi/changelog.md",
       "changelog": "# Changelog\n\n## 1.0.2 — 2026-12-23\n\n- YouTube 影片有多條音軌時，預設播放原聲，並可在畫質面板切換音軌。\n- 修正 YouTube 部分影片會播到自動配音。\n- 修正 YouTube HLS 1440p 以上從頭播放時卡在載入。\n- 修正緩衝時連續切換畫質後影片變成暫停。\n\n## 1.0.1 — 2026-12-23\n\n- 修正 BiliBili 與 YouTube（SABR）影片拖動進度後可能一直轉圈。\n- 修正 YouTube 更換播放器後 SABR 無法載入。\n- BiliBili 長片拖到後段不再越來越慢。\n- YouTube 串流引擎的「自動」改為 SABR 優先，無法使用時改走 HLS；SABR 支援 4K HDR。\n- 控制列新增子母畫面按鈕。\n- 移除播放後端設定，改由片源自動決定。\n\n## 1.0.0 — 2026-12-20\n\n- 雙平台聚合瀏覽：支援 YouTube 與 BiliBili 首頁推薦（含繼續觀看）、訂閱動態、媒體庫與獨立搜尋分頁，首頁與搜尋支援捲動翻頁及混合來源標示；可直接貼上 YouTube 連結、BiliBili BV／AV 號或短網址開片。\n- YouTube 串流與直播：最高支援 4K 畫質播放與即時跳轉，設定頁可切換串流引擎；支援 YouTube 直播、即時觀看人數、可倒轉進度條與回到直播，以",
       "status": "ok",
-      "commitSha": "bc4bfdab0f69f162e02b8024c3da4f940cd76dc2",
+      "commitSha": "a3e94f0d04739bf3aeb78fe43f8a89ee3a96ca98",
+      "repoStars": 0,
+      "repoForks": 1,
+      "repoDescription": "給 Scripting 使用的腳本集合",
+      "repoTopics": [
+        "scripting-script"
+      ],
+      "repoArchived": false,
+      "repoCreatedAt": "2026-10-18T10:48:33Z",
+      "repoPushedAt": "2026-12-28T05:53:14Z",
+      "ownerAvatarUrl": "https://avatars.githubusercontent.com/u/91155348?v=4",
       "versionUpdatedAt": "2026-12-22T20:31:26Z",
       "previousVersion": "1.0.0",
       "metadataUpdatedAt": "2026-12-20T21:28:45Z",
@@ -11940,17 +11967,7 @@
       "lastCommitMessage": "chore: sync script library (dist@871579ed2f80)",
       "lastCommitUrl": "https://github.com/Yswag/Scripting/commit/7d15923f4103383e49acad6c2eb6ed36f7094f89",
       "updatedAtSource": "commit",
-      "installMethod": "directory",
-      "repoStars": 0,
-      "repoForks": 0,
-      "repoDescription": "給 Scripting 使用的腳本集合",
-      "repoTopics": [
-        "scripting-script"
-      ],
-      "repoArchived": false,
-      "repoCreatedAt": "2026-10-18T10:48:33Z",
-      "repoPushedAt": "2026-12-27T18:36:38Z",
-      "ownerAvatarUrl": "https://avatars.githubusercontent.com/u/91155348?v=4"
+      "installMethod": "directory"
     }
   ]
 }
