@@ -1,11 +1,11 @@
 import {
-  EmptyView, GeometryReader, LazyVGrid, LazyVStack, Rectangle, VStack,
+  LazyVGrid, LazyVStack, Rectangle, VStack,
   useEffect, useMemo, useState, type GridItem,
 } from "scripting";
 import { entryKey, type Order } from "../catalog";
 import type { Lang } from "../i18n";
 import type { RegistryEntry } from "../registry";
-import { columnSpacing, createGridWindow, rowsPerPage, rowSpacing } from "./gridWindow";
+import { columnSpacing, createGridWindow, gridPageHeight, rowsPerPage, rowSpacing } from "./gridWindow";
 import { MacScriptRow } from "./Cards";
 
 export type GridProps = {
@@ -14,8 +14,6 @@ export type GridProps = {
   lang: Lang;
   onOpen: (entry: RegistryEntry) => void;
 };
-
-const estimatedRowHeight = 87;
 
 type PageProps = GridProps & {
   index: number;
@@ -26,16 +24,13 @@ type PageProps = GridProps & {
 function GridPage({ entries, lang, order, onOpen, index, layout, pages }: PageProps) {
   const columns = layout.length;
   const [active, setActive] = useState(() => pages.active(index));
-  const measurement = useMemo(() => ({ height: 0 }), [entries, columns, order, lang]);
   useEffect(() => pages.subscribe(index, active, setActive), [pages, index]);
 
   const pageSize = rowsPerPage * columns;
   const start = index * pageSize;
   const end = Math.min(start + pageSize, entries.length);
-  const rows = Math.ceil((end - start) / columns);
-  const estimate = rows * (estimatedRowHeight + rowSpacing) - rowSpacing;
   const cards = useMemo(() => active ? entries.slice(start, end).map(entry => (
-    <MacScriptRow key={entryKey(entry)} entry={entry} order={order} lang={lang} onOpen={onOpen} />
+    <MacScriptRow key={entryKey(entry)} homeTab entry={entry} order={order} lang={lang} onOpen={onOpen} />
   )) : null, [active, entries, start, end, order, lang, onOpen]);
 
   return (
@@ -45,23 +40,11 @@ function GridPage({ entries, lang, order, onOpen, index, layout, pages }: PagePr
       onDisappear={() => pages.update(index, false)}
     >
       {cards ? (
-        <LazyVGrid
-          columns={layout}
-          spacing={rowSpacing}
-          background={
-            <GeometryReader allowsHitTesting={false}>
-              {({ size }) => {
-                // Retain only the measured height once cards leave the window.
-                if (size.height > 0) measurement.height = size.height;
-                return <EmptyView />;
-              }}
-            </GeometryReader>
-          }
-        >
+        <LazyVGrid columns={layout} spacing={rowSpacing}>
           {cards}
         </LazyVGrid>
       ) : (
-        <Rectangle fill="clear" frame={{ height: measurement.height || estimate }}
+        <Rectangle fill="clear" frame={{ height: gridPageHeight(end - start, columns) }}
           accessibilityHidden allowsHitTesting={false} />
       )}
     </VStack>
