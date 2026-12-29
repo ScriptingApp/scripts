@@ -19,6 +19,17 @@ interface Entry {
 }
 
 const STRINGS: Record<string, Entry> = {
+  forwardTitle:{zh:'本机端口转发',en:'Local port forwarding'},
+  forwardNote:{zh:'仅限本机。Linux 服务须监听 0.0.0.0 或 192.168.128.15。其他本机应用也可连接，勿转发敏感服务。停机后自动关闭。',en:'This device only. Bind the Linux service to 0.0.0.0 or 192.168.128.15. Other local apps can connect. Do not forward sensitive services. Stops with the VM.'},
+  forwardGuest:{zh:'Linux 服务端口',en:'Linux service port'},
+  forwardHost:{zh:'本机 127.0.0.1 端口',en:'Local 127.0.0.1 port'},
+  forwardStart:{zh:'开启转发',en:'Start forwarding'},
+  forwardStop:{zh:'关闭端口转发',en:'Stop forwarding'},
+  forwardRange:{zh:'请输入 1024–65535 之间的整数端口。',en:'Enter an integer port from 1024 to 65535.'},
+  forwardNeedVM:{zh:'请先启动已启用网络的 Linux，并等到启动完成。',en:'Start Linux with networking enabled and wait until ready.'},
+  forwardReserved:{zh:'本机端口被占用或保留，请换一个端口。',en:'Local port is reserved or in use. Select a different port.'},
+  forwardClosed:{zh:'端口转发已关闭。',en:'Port forwarding is closed.'},
+  forwardBusy:{zh:'请先关闭当前转发。',en:'Stop the existing forward first.'},
   backupTitle:{zh:'备份与恢复',en:'Backup & Restore'},
   backupExport:{zh:'导出备份',en:'Export backup'},
   backupRestore:{zh:'从备份恢复',en:'Restore from backup'},

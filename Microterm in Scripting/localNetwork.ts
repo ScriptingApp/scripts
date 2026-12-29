@@ -4,9 +4,10 @@ import {makeGrants,matchesSocket} from './fakeIP'
 import {fakeRange,makeResolver,publicIPv4} from './networkDNS'
 import {networkPage} from './networkPage'
 
-// No listener. Each VM controller has its own bounded socket pool. Only messages
+import {makeForward,INBOUND} from './forward'
+// No listener until explicitly enabled. Each VM controller has its own bounded socket pool. Only messages
 // from the selected origin's main VM document may create or access sockets.
-export async function attachLocalNetwork(w:WebViewController,origin:string,fakeIP=false){
+export async function attachLocalNetwork(w:WebViewController,origin:string,fakeIP=false,onForwardChange?:()=>void){
   const lookup=await makeResolver(fakeIP)
   let grants:ReturnType<typeof makeGrants>|undefined
   if(fakeIP)try{grants=makeGrants(lookup)}catch{} // optional; public traffic still works
@@ -15,13 +16,15 @@ export async function attachLocalNetwork(w:WebViewController,origin:string,fakeI
   const answers=new Map<string,{ip:string,at:number}>()
   const flows=new Map<number,any>()
   let stopped=false,high=0,epoch=0,quota=48,timestamp=Date.now()
+  const forwarding=makeForward(w,origin,flows,dispose,onForwardChange)
   function dispose(id:number){
     const f=flows.get(id);if(!f)return
     flows.delete(id);stats.closed++
+    if(f.inbound)forwarding.forget(id)
     clearTimeout(f.connectTimer);f.done?.('error');f.writable?.('error');f.wake?.();f.socket.destroy()
   }
-  function reset(){epoch++;grants?.clear();answers.clear();stats.resets++;for(const id of Array.from(flows.keys()))dispose(id)}
-  function shutdown(){if(!stopped){stopped=true;reset()}}
+  function reset(){forwarding.stop();epoch++;grants?.clear();answers.clear();stats.resets++;for(const id of Array.from(flows.keys()))dispose(id)}
+  function shutdown(){if(!stopped){stopped=true;forwarding.shutdown();reset()}}
   const root=origin+'/'
   function valid(url:string|null){return !!url && url.split(/[?#]/,1)[0]===root && /[?&]mt_nat=1(?:&|#|$)/.test(url.split('#')[0])}
   await w.addScriptMessageHandler('mtLocalIO',async(m:any,info)=>{
@@ -60,7 +63,7 @@ export async function attachLocalNetwork(w:WebViewController,origin:string,fakeI
         finally{stats.dnsMaxMs=Math.max(stats.dnsMaxMs,Date.now()-now)}
       }
       if(m.op==='open'){
-        if(id<=high||flows.size>=12||!Number.isInteger(m.port)||m.port<1||m.port>65535){stats.denied++;return 'error'}
+        if(id<=high||id>=INBOUND||flows.size>=12||!Number.isInteger(m.port)||m.port<1||m.port>65535){stats.denied++;return 'error'}
         high=id
         const gen=epoch,normal=publicIPv4(m.ip)
         const grant=(!normal&&grants&&fakeRange(m.ip))?await grants.authorize(m.ip,m.port):null
@@ -94,6 +97,7 @@ export async function attachLocalNetwork(w:WebViewController,origin:string,fakeI
       }
       const f=flows.get(id);if(!f)return 'error'
       if(m.op==='drop'){dispose(id);return 'ok'}
+      if(f.inbound&&m.op==='accepted'&&!f.ready){clearTimeout(f.connectTimer);f.ready=true;return 'ok'}
       if(!f.ready)return 'error'
       if(f.grant&&!grants?.same(f.grant,f.port)){dispose(id);return 'error'}
       if(m.op==='fin'&&!f.fin){f.fin=true;f.socket.end();return 'ok'}
@@ -113,5 +117,5 @@ export async function attachLocalNetwork(w:WebViewController,origin:string,fakeI
     return 'error'
   },{includeFrameInfo:true})
   await w.addUserScript({source:`(()=>{if(location.origin!==${JSON.stringify(origin)}||location.pathname!=='/'||new URLSearchParams(location.search).get('mt_nat')!=='1')return;\n${networkPage}\nwindow.__mtLocalWire=makeWire})()`,injectionTime:'documentStart',forMainFrameOnly:true})
-  return {shutdown,stats}
+  return {shutdown,stats,forwarding}
 }
