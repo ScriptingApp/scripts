@@ -8,13 +8,13 @@ import native from './archiveNative.cjs'
 import transfer from './archivePage.cjs'
 const {need,verify,reader,writer}=archive
 const {port,key,mode,base,file,config,budget,stage}=JSON.parse(process.argv[2])
-need(Number.isInteger(port)&&port>1024&&port<65536&&/^[0-9a-f]{48}$/.test(key)&&['restore','export'].includes(mode))
+need(Number.isInteger(port)&&port>1024&&port<65536&&/^[0-9a-f]{48}$/.test(key)&&['restore','export','workspace'].includes(mode))
 const host='127.0.0.1:'+port,origin='http://'+host
 const sha=b=>createHash('sha256').update(b).digest('hex')
 let seq=0,w,r,first,info,extracted,failed=false,complete=false
 const checks=[]
 function operation(op,b){
-  need(!failed&&!complete,'closed')
+  need(mode!=='workspace'&&!failed&&!complete,'closed')
   if(mode==='export'){
     if(op==='start'&&!w){
       const inventory=JSON.parse(b.toString('utf8'))
@@ -85,4 +85,4 @@ const server=net.createServer(s=>{
     }
   })
 })
-server.on('error',()=>process.exit(1));server.listen(port)
+server.on('error',()=>process.exit(1));server.listen({host:'127.0.0.1',port})

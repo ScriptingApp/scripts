@@ -3,9 +3,9 @@
   "entry": "index.tsx",
   "icon": "terminal.fill",
   "color": "rgba(10, 132, 255, 1)",
-  "version": "4.4.0",
+  "version": "4.5.0",
   "runInApp": true,
-  "description": "Run ARM64 Debian or Alpine in a bilingual terminal or via ScriptSession. Preview a Linux web service on this device with optional loopback port forwarding. Back up persistent disks and the shared workspace while stopped, verify and restore to a separate data set, or switch back. Separate disks and automatic snapshots, shared /workspace, device IPv4 TCP and runtime repair. Optional 8–128 GiB sparse native disks and up to 3 GiB RAM are experimental and device-dependent.",
+  "description": "Run ARM64 Debian or Alpine in a bilingual terminal or via ScriptSession. Keep /workspace in OPFS or copy it to App Group or iCloud for direct file access. Native workspaces cold boot; iCloud handoff is experimental and requires one writer at a time. System disks stay local. Includes offline backup and restore, loopback TCP forwarding and runtime repair. Optional 8–128 GiB sparse disks and up to 3 GiB RAM are experimental and device-dependent.",
   "author": {
     "name": "Scripting Agent"
   },
@@ -14,7 +14,7 @@
     "zh": "Microterm in Scripting"
   },
   "localizedDescriptions": {
-    "en": "Run ARM64 Debian or Alpine in a bilingual terminal or via ScriptSession. Preview a Linux web service on this device with optional loopback port forwarding. Back up persistent disks and the shared workspace while stopped, verify and restore to a separate data set, or switch back. Separate disks and automatic snapshots, shared /workspace, device IPv4 TCP and runtime repair. Optional 8–128 GiB sparse native disks and up to 3 GiB RAM are experimental and device-dependent.",
-    "zh": "在双语终端或通过 ScriptSession 运行 ARM64 Debian 和 Alpine。可开启本机端口转发，在浏览器中预览 Linux Web 服务。停机时备份持久数据盘和工作区，校验后恢复为独立数据集，可切回上一套数据。独立磁盘和自动快照，共享 /workspace，支持本机 IPv4 TCP 和运行环境修复。可选 8–128 GiB 稀疏原生盘，内存最高 3 GiB，实验功能受设备限制。"
+    "en": "Run ARM64 Debian or Alpine in a bilingual terminal or via ScriptSession. Keep /workspace in OPFS or copy it to App Group or iCloud for direct file access. Native workspaces cold boot; iCloud handoff is experimental and requires one writer at a time. System disks stay local. Includes offline backup and restore, loopback TCP forwarding and runtime repair. Optional 8–128 GiB sparse disks and up to 3 GiB RAM are experimental and device-dependent.",
+    "zh": "在双语终端或通过 ScriptSession 运行 ARM64 Debian 和 Alpine。可保留 OPFS，或将 /workspace 复制到 App Group、iCloud 直接读写。原生工作区采用冷启动；iCloud 交接为实验功能，同一时间只允许一台设备写入。系统盘保留在本机。支持停机备份与恢复、本机端口转发和运行环境修复。可选 8–128 GiB 稀疏盘、最高 3 GiB 内存，实验功能受设备限制。"
   }
 }

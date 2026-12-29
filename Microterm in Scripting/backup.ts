@@ -1,4 +1,7 @@
 import {Script} from 'scripting'
+import {archiveWorkspace} from './workspaceArchive'
+import {transferPage} from './workspaceTransfer'
+import {workspaceLocation} from './workspaceLocation'
 import {freeMiB} from './diskSpace'
 import {selection,directory,assertActive,checkGeneration,prepareSettings,switchData} from './generation'
 import {resourceSettings} from './resources'
@@ -36,6 +39,8 @@ export async function transferData(mode:BackupMode,file:string,confirm:(summary:
   const opts={port,key,base,mode:mode==='export'?'export':'restore',file,config:mode==='export'?config(base):null,budget:mode==='rollback'?0:await budget(),stage}
   const w=new WebViewController()
   let job:NodeJob|undefined
+  const selected=workspaceLocation(DATA_ROOT,mode==='rollback'?target:source)
+  let mount:Awaited<ReturnType<typeof selected.open>>
   try{
     job=await Node.start('maintenance.mjs',{args:[JSON.stringify(opts)]})
     let ready=false
@@ -45,15 +50,20 @@ export async function transferData(mode:BackupMode,file:string,confirm:(summary:
     }
     if(!ready)throw Error(t('backupBusy'))
     assertActive(source)
+    // Only resolve the selected tree after taking the same lock as the VM.
+    mount=mode==='restore'?undefined:await selected.open()
+    const prepare=mount&&mode==='export'?await archiveWorkspace(w,origin,source,mount.slot,mount.io):null
     needed(await w.loadURL(origin+'/maintenance'))
     needed(await w.callAsyncJavaScript(`return location.href===expected&&crossOriginIsolated&&typeof window.backup==='function'?'ready':'error'`,{expected:origin+'/maintenance'})==='ready')
     if(mode==='rollback'){
       await checkGeneration(w,DATA_ROOT,target)
       if(!await confirm(t('backupBackNote')))return null
+      if(mount){await mount.io.call({op:'stat',path:''});await transferPage(w,target).side(mount.slot)}
       switchData(before,target);return t('backupSwitched')
     }
     if(mode==='export')await checkGeneration(w,DATA_ROOT,source)
-    const raw=await w.callAsyncJavaScript(`return JSON.stringify(await window.backup(key,mode,source,target))`,{key,mode,source,target})
+    const side=prepare?await prepare():null
+    const raw=await w.callAsyncJavaScript(`return JSON.stringify(await window.backup(key,mode,source,target,side))`,{key,mode,source,target,side})
     const info:Report=JSON.parse(String(raw))
     needed(info&&Array.isArray(info.disks)&&info.disks.length&&/^[0-9a-f]{64}$/.test(info.id))
     const summary=describe(info)
@@ -65,7 +75,7 @@ export async function transferData(mode:BackupMode,file:string,confirm:(summary:
     prepareSettings(target,info.config)
     switchData(before,target)
     return t('backupSwitched')
-  }finally{w.dispose();if(job)await job.stop()}
+  }finally{mount?.io.close();w.dispose();if(job)await job.stop()}
 }
 // A directory is intentional: Scripting's Node file descriptors buffer the
 // complete open file. Copy only fixed-size numbered parts, footer part last.

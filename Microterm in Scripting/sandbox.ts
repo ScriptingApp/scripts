@@ -242,7 +242,8 @@ if (op === 'rm') {
 }
 if (op === 'deleteSnapshots') {
   let snaps = null;
-  try { snaps = await root.getDirectoryHandle(b64==='native'?'microterm-native-snapshots':'microterm-snapshots') } catch (e) {}
+  if(!/^(native|opfs)(-ws[1-9][0-9]{0,15})?$/.test(b64))throw Error('Snapshot scope');
+  try { snaps = await root.getDirectoryHandle(b64.replace(/^native/,'microterm-native-snapshots').replace(/^opfs/,'microterm-snapshots')) } catch (e) {if(e.name!=='NotFoundError')throw e}
   if (!snaps) return 'none';
   const names = [];
   for await (const n of snaps.keys()) if(n===relPath)names.push(n);
@@ -252,7 +253,8 @@ if (op === 'deleteSnapshots') {
 }
 if (op === 'hasSnapshots') {
   let snaps = null;
-  try { snaps = await root.getDirectoryHandle(b64==='native'?'microterm-native-snapshots':'microterm-snapshots') } catch (e) {}
+  if(!/^(native|opfs)(-ws[1-9][0-9]{0,15})?$/.test(b64))throw Error('Snapshot scope');
+  try { snaps = await root.getDirectoryHandle(b64.replace(/^native/,'microterm-native-snapshots').replace(/^opfs/,'microterm-snapshots')) } catch (e) {if(e.name!=='NotFoundError')throw e}
   if (!snaps) return '0';
   let count = 0;
   for await (const packName of snaps.keys()) {
@@ -405,12 +407,12 @@ export async function metaReadText(wv: WebViewController, name: string): Promise
   return b64 ? b64ToText(b64) : ""
 }
 
-export async function deleteSnapshots(wv: WebViewController, pack="debian-arm64-ios",native=false): Promise<string> {
-  return await sandboxCall(wv, "deleteSnapshots",{relPath:pack,b64:native?"native":"opfs"})
+export async function deleteSnapshots(wv: WebViewController, pack="debian-arm64-ios",native=false,revision=0): Promise<string> {
+  return await sandboxCall(wv, "deleteSnapshots",{relPath:pack,b64:(native?'native':'opfs')+(revision?'-ws'+revision:'')})
 }
 
-export async function hasSnapshots(wv: WebViewController, pack="debian-arm64-ios",native=false): Promise<number> {
-  const n = Number(await sandboxCall(wv, "hasSnapshots",{relPath:pack,b64:native?"native":"opfs"}))
+export async function hasSnapshots(wv: WebViewController, pack="debian-arm64-ios",native=false,revision=0): Promise<number> {
+  const n = Number(await sandboxCall(wv, "hasSnapshots",{relPath:pack,b64:(native?'native':'opfs')+(revision?'-ws'+revision:'')}))
   return Number.isFinite(n) ? n : 0
 }
 

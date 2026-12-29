@@ -1,4 +1,8 @@
+import {workspaceFiles} from './workspaceFiles'
+import {mountWorkspace} from './workspaceBridge'
+import type {nativeIO} from './workspaceIO'
 import {assertActive,current,directory,checkGeneration} from './generation'
+import {workspaceLocation} from './workspaceLocation'
 import {BeforeSubmission,ExecBudget} from './execBudget'
 import {readReceipt,unknown,checkId,type CommandReceipt} from './commandResult'
 import { DEBIAN,ALPINE,choosePack,selectedPack } from './distro'
@@ -193,7 +197,11 @@ export function osNeedsTailCallWorkaround(): boolean {
   return major === 27 && minor < 3
 }
 
+type MountedWorkspace={slot:string;generation:string;io:Awaited<ReturnType<typeof nativeIO>>}
 export interface SessionOptions {
+  /** Internal host capability only; never constructed from a ScriptSession message. */
+  workspace?: MountedWorkspace
+  useWorkspaceSelection?: boolean
   port?: number
   ephemeral?: boolean
   packId?: string
@@ -282,7 +290,22 @@ export class MicrotermSession {
   onForwardChange?: () => void
   private onPageHide?: () => void
 
+  private workspace?:MountedWorkspace
+  private nativeFiles?:ReturnType<typeof workspaceFiles>
+  private readonly selected?:{generation:string;revision:number;native:boolean;backend:'app'|'icloud'|'opfs';epoch?:number}
+  get nativeWorkspace(){return !!this.workspace||!!this.selected?.native}
   constructor(opts: SessionOptions = {}) {
+    if(opts.useWorkspaceSelection){
+      if(opts.workspace)throw Error('Workspace identity')
+      const generation=current(),v=workspaceLocation(DATA_ROOT,generation).state()
+      this.selected={generation,revision:v.revision,native:v.active.kind!=='opfs',backend:v.active.kind,epoch:v.active.kind==='icloud'?v.active.epoch:undefined}
+    }
+    if(opts.workspace){
+      const ws=opts.workspace
+      if(!/^mtws-[a-f0-9]{32}-[0-9]{1,10}$/.test(ws.slot)||opts.ephemeral||ws.generation!==current())throw Error('Workspace identity')
+      this.workspace=ws
+      this.nativeFiles=workspaceFiles(ws.io,()=>!this.stopped&&ws.generation===current())
+    }
     this.port = Number(opts.port || DEFAULT_PORT)
     this.httpBase = "http://127.0.0.1:" + this.port
     this.ephemeral = Boolean(opts.ephemeral)
@@ -292,7 +315,7 @@ export class MicrotermSession {
     this.reinit = opts.reinit === true
     this.localNetwork = opts.localNetwork !== false
     this.ramMiB = opts.ramMiB
-    this.disableSnapshots=opts.disableSnapshots===true
+    this.disableSnapshots=this.nativeWorkspace||opts.disableSnapshots===true
     this.guardedResume = opts.guardedResume === true&&!this.disableSnapshots
     this.onProgress = opts.onProgress
     this.onPageHide = opts.onPageHide
@@ -309,7 +332,20 @@ export class MicrotermSession {
     if (this.serverJob) return
     this.serverKey=Array.from(crypto.getRandomValues(new Uint8Array(24)),v=>v.toString(16).padStart(2,'0')).join('')
     const budget=Math.floor((this.deviceMiB-1536)*1048576)
-    this.serverJob = await Node.start("server.mjs", { args: [String(this.port), SITE_ROOT,String(this.nativeGiB),this.serverKey,String(budget),String(this.selectedRam),this.packId,String(DEFAULT_PORT),this.generation] })
+    if(this.selected){
+      const store=workspaceLocation(DATA_ROOT,this.generation)
+      if(this.generation!==this.selected.generation||this.selected.revision!==store.state().revision)throw Error('Workspace changed; reopen Microterm')
+      if(this.selected.native&&!this.workspace){
+        if(this.ephemeral||this.port!==DEFAULT_PORT)throw Error('Native workspace requires a persistent session on the default port')
+        const ws=await store.open();if(!ws)throw Error('Workspace unavailable')
+        this.workspace=ws;this.nativeFiles=workspaceFiles(ws.io,()=>!this.stopped&&ws.generation===current())
+      }
+    }
+    if(this.workspace){
+      if(this.generation!==this.workspace.generation)throw Error('Workspace generation changed')
+      await this.workspace.io.call({op:'stat',path:''})
+    }
+    this.serverJob = await Node.start("server.mjs", { args: [String(this.port), SITE_ROOT,String(this.nativeGiB),this.serverKey,String(budget),String(this.selectedRam),this.packId,String(DEFAULT_PORT),this.generation,this.workspace?.slot||'',String(this.selected?.revision??0)] })
     let ready = false
     for (let i = 0; i < 80 && !ready; i++) {
       try { ready = (await (await fetch(this.httpBase + "/__ping")).text())===this.serverKey.slice(0,12) } catch (_) {}
@@ -318,6 +354,9 @@ export class MicrotermSession {
     if (!ready || this.stopped) throw new Error(t('runtimeBusy'))
     this.ownsServer=true
     assertActive(this.generation)
+    // A maintenance session could have completed while we were waiting for the port.
+    if(this.selected&&workspaceLocation(DATA_ROOT,this.generation).state().revision!==this.selected.revision)throw Error('Workspace changed; reopen Microterm')
+    if(this.workspace)await this.workspace.io.call({op:'stat',path:''})
   }
 
   private ownsServer=false
@@ -463,6 +502,7 @@ export class MicrotermSession {
       try {return await choosePack(SITE_ROOT,msg==='alpine'?ALPINE:DEBIAN,m=>{this.onProgress?.(m);void wv.callAsyncJavaScript("const p=document.getElementById('mtPackProgress');if(p)p.textContent=msg",{msg:m}).catch(()=>{})})?t('distroSaved'):''}catch(e){return String(e)}
     },{includeFrameInfo:true})
     await wv.addUserScript({source:`window.__mtSelectOS=async os=>{if(window.__mtPicking)return;window.__mtPicking=true;const p=document.createElement('div');p.id='mtPackProgress';p.style.cssText='position:fixed;top:15%;left:5%;max-width:90%;z-index:2147483647;background:#161922;color:white;padding:12px;border-radius:10px;overflow-wrap:anywhere';p.textContent='Linux · '+os;document.body.append(p);try{const r=await window.webkit.messageHandlers.mtSelectOS.postMessage(os);if(r)alert(r)}catch(e){alert(String(e))}finally{p.remove();window.__mtPicking=false}}`,injectionTime:'documentStart',forMainFrameOnly:true})
+    if(this.workspace)await mountWorkspace(wv,this.httpBase,this.workspace.io,()=>!this.stopped&&this.wv===wv&&this.generation===current())
     if(this.nativeGiB)await wv.addUserScript({source:`if(location.origin===${JSON.stringify(this.httpBase)}&&location.pathname==='/')window.__mtNativeKey=${JSON.stringify(this.serverKey)}`,injectionTime:'documentStart',forMainFrameOnly:true})
     if (this.localNetwork) {
       const bridge = await attachLocalNetwork(wv, this.httpBase, this.fakeIP,()=>this.onForwardChange?.())
@@ -551,14 +591,19 @@ export class MicrotermSession {
       await ensureAlpine(SITE_ROOT,m=>this.onProgress?.(m))
     }
     // Keep caller boot policy. The patched worker independently checks snapshot identity.
-    const prepNeeded = Boolean(this.generation || opts.fresh || opts.clearPack || (opts.files && Object.keys(opts.files).length > 0))
+    const prepNeeded = Boolean(this.workspace || this.generation || opts.fresh || opts.clearPack || (opts.files && Object.keys(opts.files).length > 0))
     if (prepNeeded) {
       step = "prep"
       if (!await wv.loadURL(this.httpBase + "/sandbox.html"))throw Error(t("errPageLoad"))
       await checkGeneration(wv,DATA_ROOT,this.generation)
-      if (!this.skipSnapshots && opts.fresh===true) await deleteSnapshots(wv,this.packId,this.nativeGiB>0)
+      if (!this.skipSnapshots && opts.fresh===true) await deleteSnapshots(wv,this.packId,this.nativeGiB>0,this.selected?.revision??0)
       if (opts.clearPack) await clearPackCache(wv,this.packId)
-      if (opts.files) await wsWriteMany(wv, opts.files)
+      if(this.workspace){
+        const ok=await wv.callAsyncJavaScript(`const top=await navigator.storage.getDirectory();const root=generation?await top.getDirectoryHandle(generation):top;const dir=await root.getDirectoryHandle(slot);for(const key of ['metadata.json','symlinks.json']){const f=await (await dir.getFileHandle(key)).getFile();const v=JSON.parse(await f.text());if(!v||typeof v!=='object'||Array.isArray(v))return false}return true`,{generation:this.generation,slot:this.workspace.slot})
+        if(!ok)throw Error('Workspace metadata missing')
+      }
+      if(opts.files&&this.nativeFiles){for(const [path,text] of Object.entries(opts.files))await this.nativeFiles.write(path,String(text))}
+      else if (opts.files) await wsWriteMany(wv, opts.files)
     }
 
     const bootScript = opts.bootScript && opts.bootScript.length > 0
@@ -808,6 +853,13 @@ export class MicrotermSession {
     if(!Number.isFinite(timeoutMs))throw Error('Invalid command deadline')
     const budget=opts.budget
     budget?.check('hostTime');budget?.mark('hostTime')
+    if(this.workspace){
+      assertActive(this.generation)
+      await this.workspace.io.call({op:'stat',path:'',until:budget?.until})
+      assertActive(this.generation)
+      if(this.stopped||this.wv!==wv)throw new BeforeSubmission('publish')
+      budget?.check('publish')
+    }
     const relPath=this.box+'/inbox/'+id+'.cmd'
     let published:string
     try{published=await sandboxCall(wv,'publishCommand',{relPath,b64:textToB64(script),deadlineAt:budget?.until})}
@@ -854,6 +906,7 @@ export class MicrotermSession {
 
   async writeFile(relPath: string, data: string, encoding: "text" | "base64" = "text"): Promise<number> {
     const wv = await this.ensurePage()
+    if(this.nativeFiles)return this.nativeFiles.write(relPath,data,encoding)
     const b64 = encoding === "base64" ? String(data || "") : textToB64(String(data || ""))
     await sandboxCall(wv, "write", { relPath, b64 })
     return b64.length
@@ -861,6 +914,7 @@ export class MicrotermSession {
 
   async readFile(relPath: string, opts: { encoding?: "text" | "base64"; maxChars?: number } = {}): Promise<{ data: string; truncated: boolean }> {
     const wv = await this.ensurePage()
+    if(this.nativeFiles)return this.nativeFiles.read(relPath,opts)
     const b64 = await wsReadB64(wv, relPath)
     let data = opts.encoding === "base64" ? b64 : b64ToText(b64)
     const maxChars = Number(opts.maxChars || 20000)
@@ -874,6 +928,7 @@ export class MicrotermSession {
 
   async list(indexPath = "", depthLimit = 2): Promise<{ path: string; dir: boolean; size?: number; mtime?: number }[]> {
     const wv = await this.ensurePage()
+    if(this.nativeFiles)return this.nativeFiles.list(indexPath,depthLimit)
     const entries = await wsList(wv, depthLimit)
     const prefix = String(indexPath || "").replace(/^\/+|\/+$/g, "")
     if (!prefix) return entries
@@ -882,6 +937,7 @@ export class MicrotermSession {
 
   async remove(relPath: string): Promise<string> {
     const wv = await this.ensurePage()
+    if(this.nativeFiles)return this.nativeFiles.remove(relPath)
     return await wsDelete(wv, relPath)
   }
 
@@ -901,6 +957,7 @@ export class MicrotermSession {
       fakeIP: this.localNetwork && this.fakeIP,
       requestedRamMiB: this.selectedRam || null,
       guardedResume: this.guardedResume,
+      workspace:{backend:this.selected?.backend??(this.workspace?'native':'opfs'),revision:this.selected?.revision??0,epoch:this.selected?.epoch,mirror:!this.nativeWorkspace,coldOnly:this.disableSnapshots},
       bootMode: this.bootMode,
       disk: this.diskInfo,
       forwarding:this.forwarding,
@@ -915,12 +972,15 @@ export class MicrotermSession {
     await this.releaseResources()
   }
 
+  diskCloseState='not-mounted'
   private cleaning: Promise<void> | null=null
   private releaseResources():Promise<void>{
     if(!this.cleaning)this.cleaning=this.cleanup().finally(()=>{this.cleaning=null})
     return this.cleaning
   }
   private async cleanup(){
+    this.workspace?.io.close()
+    if(this.selected){this.workspace=undefined;this.nativeFiles=undefined}
     this.releasePending()
     this.stopClockTimer()
     // dispose() alone may leave a live page writing snapshots after shutdown.
@@ -928,6 +988,11 @@ export class MicrotermSession {
     this.localBridge?.shutdown()
     this.localBridge = null
     if (this.wv && this.serverJob) {
+      try {
+        this.diskCloseState=String(await Promise.race([
+          this.wv.callAsyncJavaScript(`return window.__mtFinishDisk?await window.__mtFinishDisk():'not-mounted'`),
+          sleep(9000).then(()=>'unknown')]))
+      }catch{this.diskCloseState='unknown'}
       try { await Promise.race([this.wv.loadURL(this.httpBase + '/sandbox.html'), sleep(2000)]) } catch (_) {}
     }
     if (this.ownsServer&&this.serverJob) try { await Promise.race([fetch(this.httpBase + "/__stop",{headers:{"X-Mt-Key":this.serverKey}}), sleep(800)]) } catch (_) {}

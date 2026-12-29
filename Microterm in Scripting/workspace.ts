@@ -51,7 +51,7 @@ interface LocalEntry { path: string; size: number; mtime: number }
 function listLocalFiles(dir: string, prefix = ""): LocalEntry[] {
   const out: LocalEntry[] = []
   let names: string[] = []
-  try { names = FileManager.readDirectorySync(dir) } catch (_) { return out }
+  names = FileManager.readDirectorySync(dir)
   for (const raw of names) {
     const name = raw.split("/").pop() || raw
     if (!name || name === ".DS_Store") continue
@@ -64,7 +64,8 @@ function listLocalFiles(dir: string, prefix = ""): LocalEntry[] {
         const st = FileManager.statSync(full)
         out.push({ path: rel, size: Number(st.size) || 0, mtime: Number(st.modificationDate) || 0 })
       }
-    } catch (_) {}
+      else throw Error('Workspace entry unavailable')
+    } catch (error) { throw error }
   }
   return out
 }
@@ -123,7 +124,7 @@ export async function pushMirrorToWorkspace(session: MicrotermSession): Promise<
   const localSet: Record<string, boolean> = {}
   for (const lf of local) localSet[lf.path] = true
 
-  let uploaded = 0
+  let uploaded = 0,failed=false
   for (const lf of local) {
     const prev = manifest[lf.path]
     if (prev && prev.size === lf.size && prev.mtime === lf.mtime) continue
@@ -132,13 +133,14 @@ export async function pushMirrorToWorkspace(session: MicrotermSession): Promise<
       await session.writeFile(lf.path, bytesToB64(bytes), "base64")
       uploaded += 1
       manifest[lf.path] = { size: lf.size, mtime: lf.mtime }
-    } catch (_) {}
+    } catch (_) { failed=true }
   }
+  if(failed)throw Error('Workspace upload incomplete')
 
   let deleted = 0
   for (const p of Object.keys(manifest)) {
     if (!localSet[p]) {
-      try { await session.remove(p) } catch (_) {}
+      await session.remove(p)
       delete manifest[p]
       deleted += 1
     }

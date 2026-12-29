@@ -1,6 +1,7 @@
 // Runs only in a blank, same-origin maintenance page, not in the VM.
 // Serialized with toString(): keep all browser helpers inside transfer().
-async function transfer(key,mode,source,target){
+async function transfer(key,mode,source,target,side){
+  if(side&&mode!=='export')throw Error('Native workspace is export only')
   if(!crossOriginIsolated||location.hostname!=='127.0.0.1'||location.pathname!=='/maintenance')throw Error('origin')
   const generation=s=>typeof s==='string'&&/^mt-data-[a-f0-9]{32}$/.test(s)
   if(source==null)source=''
@@ -22,11 +23,37 @@ async function transfer(key,mode,source,target){
   const slots=['meta.json','meta.alt.json']
   const exact=(handle,name)=>{if(handle.name!==name)throw Error('OPFS alias');return handle}
   const directory=async(d,name)=>exact(await d.getDirectoryHandle(name),name)
+  // Present native files under the original logical paths. Never fall back to old OPFS data.
+  async function readHost(q){const reply=await window.webkit.messageHandlers.mtArchiveRead.postMessage(JSON.stringify(q));if(!reply)throw Error('Workspace unavailable');return JSON.parse(reply)}
+  const folder=(name,entries)=>({kind:'directory',name,entries})
+  const small=(name,text)=>{if(typeof text!=='string')throw Error('Missing portable metadata');return {name,kind:'file',getFile:async()=>new File([text],name,{lastModified:1})}}
+  function nativeDir(name,path){return folder(name,async function*(){
+    let start=0,stamp=''
+    for(;;){const page=await readHost({op:'list',path,start,stamp});stamp=page.stamp
+      for(const [n,s] of page.entries){
+        if(n.startsWith('.mt-write-'))throw Error('Unfinished workspace write')
+        const rel=path?path+'/'+n:n
+        if(s.kind==='directory')yield [n,nativeDir(n,rel)]
+        else yield [n,{kind:'file',name:n,async getFile(){
+          const q={path:rel,id:s.id,expectedMtime:s.mtime};const st=await readHost({...q,op:'stat'});if(st.size!==s.size)throw Error('Workspace changed')
+          return {size:s.size,lastModified:s.id+':'+s.mtime,slice(i,end){return {async arrayBuffer(){const b=new Uint8Array(Math.min(end,s.size)-i);let pos=0
+            while(pos<b.length){const size=Math.min(32768,b.length-pos),part=await readHost({...q,op:'read',at:i+pos,size}),bin=atob(part.data);if(bin.length!==size)throw Error('Short workspace read');for(let a=0;a<size;a++)b[pos+a]=bin.charCodeAt(a);pos+=size}return b.buffer}}}}
+        }}]
+      }
+      if(!page.more)break;if(!page.entries.length)throw Error('Workspace page stalled');start+=page.entries.length
+    }
+    if(!path)yield ['.tinyarm-9p-meta',folder('.tinyarm-9p-meta',async function*(){yield ['workspace-mode-v1.txt',small('workspace-mode-v1.txt',side.modes)]})]
+  })}
+  function combined(d){return folder('',async function*(){
+    for await(const [n,h] of d.entries())if(n!=='microterm-workspace'&&n!=='.workspace-meta')yield[n,h]
+    yield ['microterm-workspace',nativeDir('microterm-workspace','')]
+    yield ['.workspace-meta',folder('.workspace-meta',async function*(){yield ['metadata.json',small('metadata.json',side.metadata)];yield ['symlinks.json',small('symlinks.json',side.links)]})]
+  })}
   async function walk(d,p,visit,exporting){
     for await(const [name,f] of d.entries()){
       if(!p&&!roots.includes(name)){
         // Only the legacy origin root also contains runtime files and other generations.
-        if(exporting&&(!source||f.kind==='directory'&&['microterm-native-snapshots','microterm-snapshots'].includes(name)))continue
+        if(exporting&&(!source||f.kind==='directory'&&(/^microterm-(native-)?snapshots(-ws[1-9][0-9]{0,15})?$/.test(name)||/^mtws-[a-f0-9]{32}-[0-9]{1,10}$/.test(name))))continue
         throw Error('unexpected generation entry')
       }
       if(exporting&&p==='microterm-workspace'&&reserved.includes(name))continue
@@ -53,7 +80,7 @@ async function transfer(key,mode,source,target){
       const current=source?await directory(top,source):top
       if(root.isSameEntry&&!await root.isSameEntry(current))throw Error('source replaced')
       let count=0,bytes=0,chars=0
-      await walk(current,'',async(path,parent,name,f)=>{
+      await walk(side?combined(current):current,'',async(path,parent,name,f)=>{
         const dir=f.kind==='directory',journal=disks.includes(parent)&&slots.includes(name)
         const file=dir?null:await f.getFile(),n=dir?-1:file.size
         chars+=path.length;bytes+=dir?0:n

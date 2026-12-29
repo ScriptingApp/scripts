@@ -1,4 +1,7 @@
+import {SettingsView,type SettingAction} from './settingsView'
 import {DaemonUnavailable} from './session'
+import {browseNative,storageUI} from './workspaceSettings'
+import {current} from './generation'
 import {readExit} from './commandResult'
 import {ExecBudget,BeforeSubmission} from './execBudget'
 import { MirrorError } from './bootstrap'
@@ -8,13 +11,8 @@ import {
   Navigation,
   WebView,
   NavigationStack,
-  List,
-  Section,
   Button,
-  Toggle,
   Text,
-  HStack,
-  Spacer,
   useState,
   DirectoryBrowserView,
 } from "scripting"
@@ -53,6 +51,7 @@ let uiPresented = false
 let uiPromise: Promise<void> | null = null
 
 // Module-level handles used by the "park the WebView offscreen" logic below.
+let editingWorkspace=false
 let activeSessionRef: MicrotermSession | null = null
 let allowPark = false
 let parkDisabled = false
@@ -346,6 +345,7 @@ let configActions: {
   removeSkill: () => Promise<void>
   openTerminal: () => Promise<void>
   browseWorkspace: () => Promise<void>
+  storage: () => Promise<void>
   stopSandbox: () => Promise<void>
 } | null = null
 
@@ -441,6 +441,8 @@ function ConfigPage() {
   const [msg, setMsg] = useState<string>("")
 
   const disk = currentDisk()
+  const ws=activeSessionRef?.status().workspace
+  const wsName=ws?.backend==='icloud'?'iCloud':ws?.backend==='app'?'App Group':'OPFS'
   let nextOS=''
   try{nextOS=selectedPack()}catch{}
   let settings: ReturnType<typeof resourceSettings> | null = null
@@ -462,137 +464,55 @@ function ConfigPage() {
     }).finally(()=>setBusy(''))
   }
 
-  const resourceRow = (title: string, value: string, choose: typeof chooseDisk) => (
-    <Button disabled={Boolean(busy)} action={() => run(title, async () => {
-      try { if (settings) await choose(settings) }
-      catch (e) { await Dialog.alert({ message: e instanceof Error ? e.message : String(e), buttonLabel: t('done') }) }
-    })}>
-      <HStack>
-        <Text foregroundStyle="label">{title}</Text>
-        <Spacer />
-        <Text>{value}</Text>
-      </HStack>
-    </Button>
-  )
-
-  return (
-    <NavigationStack>
-      <List
-        navigationTitle="Microterm in Scripting"
-        navigationBarTitleDisplayMode="inline"
-        toolbar={{
-          confirmationAction: <Button title={t("done")} action={() => dismiss()} />,
-        }}
-        onAppear={() => { dbg("config appear"); void configActions?.refresh() }}
-      >
-        <Section
-          header={<Text>{t("sectionSandbox")}</Text>}
-          footer={<Text>{t("sandboxFooter")}</Text>}
-        >
-          <HStack>
-            <Text>{t("vmLabel")}</Text>
-            <Spacer />
-            <Text>{vm}</Text>
-          </HStack>
-          {disk ? (
-            <HStack>
-              <Text>{t('currentDisk')}</Text>
-              <Spacer />
-              <Text>{disk.label}</Text>
-            </HStack>
-          ) : null}
-          <Button
-            title={t("openTerminal")}
-            systemImage="terminal"
-            disabled={Boolean(busy) || (!settings && !activeSessionRef?.wv)}
-            action={() => run(t("busyOpenTerminal"), () => configActions!.openTerminal())}
-          />
-          <Button
-            title={t("browseWorkspace")}
-            systemImage="folder"
-            disabled={Boolean(busy)}
-            action={() => run(t("busySyncFiles"), () => configActions!.browseWorkspace())}
-          />
-          <Button title={t('runtimeAction')} systemImage="wrench.and.screwdriver"
-            disabled={Boolean(busy)}
-            action={()=>run(t('runtimeCheck'),()=>configActions!.maintain())} />
-          <Button
-            title={t("stopSandbox")}
-            role="destructive"
-            disabled={Boolean(busy)}
-            action={() => run(t("busyStopSandbox"), () => configActions!.stopSandbox())}
-          />
-        </Section>
-        <Section header={<Text>{t('backupTitle')}</Text>} footer={<Text>{t('backupNote')}</Text>}>
-          <Button disabled={Boolean(busy)} title={t('backupExport')} systemImage="square.and.arrow.up" action={()=>run(t('backupExport'),()=>configActions!.backup('export'))} />
-          <Button disabled={Boolean(busy)} title={t('backupRestore')} systemImage="square.and.arrow.down" action={()=>run(t('backupRestore'),()=>configActions!.backup('restore'))} />
-          <Button disabled={Boolean(busy)} title={t('backupBack')} systemImage="arrow.uturn.backward" action={()=>run(t('backupBack'),()=>configActions!.backup('rollback'))} />
-        </Section>
-        <Section header={<Text>{t('sectionResources')}</Text>} footer={<Text>{t('resourceNote')}</Text>}>
-          <Button disabled={Boolean(busy)} action={()=>run(t('distroLabel'),async()=>{
-            const pick=await Dialog.actionSheet({title:t('distroLabel'),message:t('distroNote'),actions:[{label:packName(DEBIAN)},{label:packName(ALPINE)}]})
-            if(pick!==0&&pick!==1)return
-            const target=pick===1?ALPINE:DEBIAN
-            if(target!==nextOS&&await choosePack(SITE_ROOT,target,setMsg))setMsg(t('distroSaved'))
-          })}><HStack><Text foregroundStyle="label">{t('distroLabel')}</Text><Spacer/><Text>{nextOS?packName(nextOS):t('distroInvalid')}</Text></HStack></Button>
-          {settings ? resourceRow(t('dataDisk'), diskLabel(settings.nativeGiB), chooseDisk) : <Text>{t('resourceReadError')}</Text>}
-          {settings ? resourceRow(t('ramLabel'), ramLabel(settings.ramMiB), chooseRam) : null}
-        </Section>
-        <Section header={<Text>{t('forwardTitle')}</Text>} footer={<Text>{t('forwardNote')}</Text>}>
-          {forwardLabel?<Text>{forwardLabel}</Text>:null}
-          <Button disabled={Boolean(busy)} title={forwardLabel?t('forwardStop'):t('forwardStart')} action={()=>run(t('forwardTitle'),async()=>{
-            const s=activeSessionRef
-            if(!s?.booted||!s.localNetwork)throw Error(t('forwardNeedVM'))
-            if(forwardLabel!==forwardDescription()){setForwardLabel(forwardDescription());return}
-            if(s.forwarding){s.unforward();setMsg(t('forwardClosed'));return}
-            const guest=await Dialog.prompt({title:t('forwardGuest'),message:t('forwardNote'),keyboardType:'asciiCapableNumberPad',defaultValue:'8000',selectAll:true,confirmLabel:t('resourceNext'),cancelLabel:t('resourceCancel')})
-            if(guest==null)return
-            const local=await Dialog.prompt({title:t('forwardHost'),message:t('forwardRange'),keyboardType:'asciiCapableNumberPad',defaultValue:guest.trim(),selectAll:true,confirmLabel:t('forwardStart'),cancelLabel:t('resourceCancel')})
-            if(local==null)return
-            await s.forward(guest.trim(),local.trim())
-          })}/>
-        </Section>
-        <Section header={<Text>{t("sectionNetwork")}</Text>} footer={<Text>{t("fakeIPFooter")}</Text>}>
-          <Toggle title={t("fakeIPLabel")} value={fakeIP} disabled={Boolean(busy)}
-            onChanged={value => {
-              if (!setFakeIPEnabled(value)) { setMsg(t("fakeIPError")); return }
-              setFakeIP(value)
-              setMsg("")
-            }} />
-        </Section>
-        <Section
-          header={<Text>{t("sectionSkill")}</Text>}
-          footer={<Text>{t("skillFooter")}</Text>}
-        >
-          <HStack>
-            <Text>{t("skillLabel")}</Text>
-            <Spacer />
-            <Text>{skill}</Text>
-          </HStack>
-          <Button
-            title={t("addSkill")}
-            systemImage="square.and.arrow.down"
-            disabled={Boolean(busy)}
-            action={() => run(t("busyAddSkill"), () => configActions!.installSkill())}
-          />
-          <Button
-            title={t("removeSkill")}
-            role="destructive"
-            disabled={Boolean(busy)}
-            action={() => run(t("busyRemoveSkill"), () => configActions!.removeSkill())}
-          />
-        </Section>
-        {busy || msg
-          ? (
-            <Section>
-              {busy ? <Text>{busy}…</Text> : null}
-              {msg ? <Text>{msg}</Text> : null}
-            </Section>
-          )
-          : null}
-      </List>
-    </NavigationStack>
-  )
+  const running=Boolean(activeSessionRef?.wv||activeSessionRef?.serverJob)
+  const installed=skill===t('skillStateInstalled')||skill===t('skillStateInstalledRename',{name:SKILL_NAME})
+  const next=nextOS?packName(nextOS):t('distroInvalid')
+  const actual=activeSessionRef?.status().packId
+  const select=(id:SettingAction)=>{
+    const actions=configActions
+    if(!actions||busy)return
+    switch(id){
+      case 'terminal':return run(t('busyOpenTerminal'),actions.openTerminal)
+      case 'storage':return run(t('workspaceStorage'),actions.storage)
+      case 'files':return run(t(ws?.mirror===false?'workspacePreview':'busySyncFiles'),actions.browseWorkspace)
+      case 'repair':return run(t('runtimeCheck'),actions.maintain)
+      case 'stop':return run(t('busyStopSandbox'),async()=>{
+        if(running&&await Dialog.confirm({title:t('stopSandbox'),message:t('uiConfirmStop'),cancelLabel:t('resourceCancel'),confirmLabel:t('stopSandbox')}))await actions.stopSandbox()
+      })
+      case 'install':return run(t('busyAddSkill'),actions.installSkill)
+      case 'remove':return run(t('busyRemoveSkill'),async()=>{
+        if(installed&&await Dialog.confirm({title:t('removeSkill'),message:t('uiConfirmRemove'),cancelLabel:t('resourceCancel'),confirmLabel:t('removeSkill')}))await actions.removeSkill()
+      })
+      case 'export':case 'restore':case 'rollback':return run(t(id==='export'?'backupExport':id==='restore'?'backupRestore':'backupBack'),()=>actions.backup(id))
+      case 'disk':return run(t('dataDisk'),async()=>{if(settings)await chooseDisk(settings)})
+      case 'ram':return run(t('ramLabel'),async()=>{if(settings)await chooseRam(settings)})
+      case 'distro':return run(t('distroLabel'),async()=>{
+        const pick=await Dialog.actionSheet({title:t('distroLabel'),message:t('distroNote'),actions:[{label:packName(DEBIAN)},{label:packName(ALPINE)}]})
+        if(pick!==0&&pick!==1)return
+        const target=pick===1?ALPINE:DEBIAN
+        if(target!==nextOS&&await choosePack(SITE_ROOT,target,setMsg))setMsg(t('distroSaved'))
+      })
+      case 'forward':return run(t('forwardTitle'),async()=>{
+        const s=activeSessionRef
+        if(!s?.booted||!s.localNetwork)throw Error(t('forwardNeedVM'))
+        if(forwardLabel!==forwardDescription()){setForwardLabel(forwardDescription());return}
+        if(s.forwarding){s.unforward();setMsg(t('forwardClosed'));return}
+        const guest=await Dialog.prompt({title:t('forwardGuest'),message:t('forwardNote'),keyboardType:'asciiCapableNumberPad',defaultValue:'8000',selectAll:true,confirmLabel:t('resourceNext'),cancelLabel:t('resourceCancel')})
+        if(guest==null)return
+        const local=await Dialog.prompt({title:t('forwardHost'),message:t('forwardRange'),keyboardType:'asciiCapableNumberPad',defaultValue:guest.trim(),selectAll:true,confirmLabel:t('forwardStart'),cancelLabel:t('resourceCancel')})
+        if(local==null)return
+        await s.forward(guest.trim(),local.trim())
+      })
+    }
+  }
+  return <SettingsView os={running&&actual?packName(actual):next} next={next} vm={vm} running={running}
+    ready={!!activeSessionRef?.booted} currentDisk={disk?.label} workspace={wsName} native={ws?.mirror===false}
+    cold={!!ws?.coldOnly} disk={settings?diskLabel(settings.nativeGiB):undefined} memory={settings?ramLabel(settings.ramMiB):undefined}
+    forwarding={forwardLabel} fake={fakeIP} skill={skill} installed={installed}
+    managed={skill===t('skillStateUnavailable')||skill===t('skillStatePackage')||skill===t('skillChecking')}
+    busy={busy} notice={msg} onSelect={select} onClose={()=>dismiss()}
+    onAppear={()=>{dbg('config appear');void configActions?.refresh()}}
+    onFake={value=>{if(!setFakeIPEnabled(value)){setMsg(t('fakeIPError'));return}setFakeIP(value);setMsg('')}}/>
 }
 
 function normalizeFiles(raw: any): Record<string, string> | null {
@@ -704,7 +624,7 @@ async function syncAgentSkill(cliPath: string): Promise<string> {
 
 async function main() {
   const params = (Script.queryParameters || {}) as Record<string, any>
-  if (params.__ping) { Script.exit("pong") }
+  if (params.__ping) { Script.exit("pong");return }
   if (params.skillSync) {
     try {
       const cliPath = String(Script.directory || (FileManager.scriptsDirectory + "/Microterm in Scripting")).replace(/\/+$/, "") + "/mt_call.tsx"
@@ -712,6 +632,7 @@ async function main() {
     } catch (e: any) {
       Script.exit(JSON.stringify({ ok: false, error: String((e && e.message) || e) }))
     }
+    return
   }
   dbg("main start source=" + String((Script.invocation as any)?.source) + " headlessParam=" + String(params.headless))
   const source = String((Script.invocation as any)?.source || "other")
@@ -747,6 +668,7 @@ async function main() {
   }
   let session: MicrotermSession | null = null
   let stopping = false
+  let openSettings:(()=>Promise<void>)|undefined
   let lastError = ""
   let bootTask: Promise<void> | undefined
   let startupStage = headless ? 'starting' : 'interactive'
@@ -760,15 +682,18 @@ async function main() {
     try { stopAudioGate() } catch (_) {}
     try { dismissUI?.() } catch (_) {}
     try { await disableBackgroundKeeper() } catch (_) {}
+    const mounted=session?.booted
     try { await session?.shutdown() } catch (_) {}
-    Script.exit(JSON.stringify({ ok: true, closed: true }))
+    const diskClose=session?.diskCloseState
+    if(mounted&&diskClose!=='closed'&&configUi)await Dialog.alert({message:t('diskCloseUnknown'),buttonLabel:t('done')})
+    Script.exit(JSON.stringify({ ok: !mounted||diskClose==='closed', closed: true,diskClose }))
   }
 
   const handler = async (message: any, _request: any) => {
 
     const cmd = message && typeof message === "object" ? String(message.command || "") : ""
     if (!session) throw new Error("Microterm session not initialized")
-    if(session.repairing&&cmd!=='status')throw Error(t('runtimeBusy'))
+    if((session.repairing||editingWorkspace||stopping)&&cmd!=='status')throw Error(t('runtimeBusy'))
     if(bootTask && ['commandResult','start','readFile','writeFile','list','delete'].includes(cmd)){
       await bootTask
       if(stopping)throw Error('Service stopping')
@@ -862,6 +787,11 @@ async function main() {
           return { error: String(e) }
         }
       }
+      case "settings": {
+        if(!openSettings||uiPresented||stopping)throw Error(t('runtimeBusy'))
+        void openSettings().catch(e=>dbg('settings: '+String(e)))
+        return {requested:true}
+      }
       case "show": {
         releaseStealth()
         await session.start({ installDaemon: true })
@@ -915,7 +845,7 @@ async function main() {
       try {
         const existing: any = await ScriptSession.call({name: SKILL_NAME, message: {command:'status'}, timeout: 3500})
         if (existing?.port === port && existing.started && !existing.error) {
-          if (!existing.presented) await ScriptSession.call({name: SKILL_NAME, message:{command:'show'}, timeout: 8000})
+          if (!existing.presented) await ScriptSession.call({name: SKILL_NAME, message:{command:'settings'}, timeout: 8000})
           Script.exit(JSON.stringify({ok:true, reused:true}))
           return
         }
@@ -926,6 +856,7 @@ async function main() {
   }
 
   session = new MicrotermSession({
+    useWorkspaceSelection:true,
     localNetwork,
     port,
     ephemeral,
@@ -943,149 +874,8 @@ async function main() {
   })
   activeSessionRef = session
 
-  // ---- Headless service: boot in the background, stay alive to serve calls ----
-  if (headless) {
-    const s = session
-    dbg("headless branch")
-
-    // A service started by ScriptSession.call() has no UI. When the user taps the
-    // running-script indicator in Scripting, Script.onResume fires: bring the
-    // terminal UI up (starting the VM first if it is not running yet).
-    const presentUiFromResume = async (): Promise<void> => {
-      try {
-        if (uiPresented) return
-        dbg("resume: presenting terminal ui")
-        const granted = await Script.requestAccess(["fileSystem"])
-        if (!granted.includes("fileSystem")) {
-          throw new Error(t("errFilePermission"))
-        }
-        allowPark = true
-        if (s.guardedResume) await s.start({ installDaemon: true })
-        if (s.wv) {
-          releaseStealth()
-          await openFullscreenUI(s.wv)
-          return
-        }
-        await s.start({
-          installDaemon: true,
-          progressPage: true,
-          onWebView: (wv) => {
-            if (!uiPresented) void openFullscreenUI(wv)
-          },
-        })
-      } catch (e) {
-        lastError = "resume ui: " + String(e)
-        dbg("resume ui err: " + String(e))
-        await Dialog.alert({message:String(e),buttonLabel:t('done')})
-      }
-    }
-    try {
-      Script.onResume(() => { void presentUiFromResume() })
-      dbg("resume hook installed")
-    } catch (e) {
-      dbg("resume hook failed: " + String(e))
-    }
-
-    bootTask = (async () => {
-      try {
-        startupStage='preparingUI'
-        // Warm the offscreen UIKit window/host while we are still in the instance's
-        // initial run context (no service request yet): Scripting only allows creating
-        // the JSX host there. Later requests only swap `rootView`.
-        try { await warmStealthHost() } catch (e) { dbg("warm err: " + String(e)) }
-        if(stopping)return
-        startupStage='requestingAccess'
-        await enableBackgroundKeeper()
-        const granted = await Script.requestAccess(["fileSystem"])
-        dbg("headless granted=" + granted.join(","))
-        if (!granted.includes("fileSystem")) {
-          throw new Error(t("errFilePermission"))
-        }
-        // Compatible snapshots resume via TinyARM's own clock rebasing.
-        if(stopping)return
-        startupStage='startingRuntime'
-        const allowResume = s.guardedResume
-        await s.start({ installDaemon: true, progressPage: false, allowResume })
-        startupStage='bootingGuest'
-        dbg("headless started")
-        // Keep the WebView parked in the offscreen (WebKit-visible) 1x1 window for the
-        // rest of the service lifetime: the in-page silent audio keep-alive needs a
-        // visible page to start, and WebKit then holds a foreground assertion for the
-        // WebContent process ("audible" activity) even while the app is backgrounded.
-        if (s.wv && !uiPresented) {
-          const parked = await tryUIKitStealth(s.wv)
-          if (parked) stealthParked = true
-          dbg("headless park: " + String(parked))
-          startAudioGate(s)
-        }
-        if(!await s.waitBooted(180000,true))throw Error(s.bootTimeout())
-        startupStage='booted'
-        dbg("headless booted=" + s.booted)
-        // Daemon liveness is verified lazily by exec()/file helpers.
-      } catch (e) {
-        lastError = String(e)
-        startupStage='failed'
-        dbg("headless err: " + String(e))
-      } finally {
-        bootTask=undefined
-      }
-    })()
-    return
-  }
-
-  // ---- Interactive / one-shot mode ----
-  const waitSecs = Number(params.wait || (wantRun ? 180 : 120))
-  const smokeSecs = Number(params.smoke || 0)
-  const autoCloseSecs = Number(params.autoClose || 0)
-  const settleMs = Number(params.settle || (wantRun ? 2500 : 0))
-
-  const result: Record<string, any> = {
-    ok: false,
-    os: Device.systemVersion,
-    workaround: session.workaround,
-    port,
-    ephemeral,
-    runId: wantRun ? runId : undefined,
-  }
-  // Plain interactive launch (opened from the app, no one-shot params): show the
-  // configuration UI. Closing it keeps a running sandbox alive in the background.
-  const interactiveConfig = !doReset && !doFresh && !clearPack && doPresent && !wantRun && smokeSecs <= 0 && autoCloseSecs <= 0 && !service && !filesMap && readList.length === 0
-  // One-shot params still force the old headless-ish flow.
-  const serviceOnClose = service || (!wantRun && smokeSecs <= 0 && autoCloseSecs <= 0 && doPresent)
-  let keepAlive = false
-
-  try {
-    const granted = await Script.requestAccess(["fileSystem"])
-    if (!granted.includes("fileSystem")) {
-      throw new Error(t("errFilePermission"))
-    }
-
-    let netOpt: boolean | undefined = undefined
-    if (params.net !== undefined || networkMode) {
-      netOpt = localNetwork
-      result.net = netOpt ? "on" : "off"
-    }
-
-    // ---- Non-UI automation: mirror sync smoke test ----
-    const wsAction = typeof params.wsSync === "string" ? params.wsSync : ""
-    if (wsAction) {
-      await session.start({ installDaemon: true })
-      const out: Record<string, any> = {}
-      if (wsAction === "pull" || wsAction === "both") out.pull = await pullWorkspaceToMirror(session)
-      if (wsAction === "push" || wsAction === "both") out.push = await pushMirrorToWorkspace(session)
-      result.ok = true
-      result.wsSync = out
-      return
-    }
-
-    // Warm up the UIKit offscreen host while we are still in the initial run context
-    // (it can only be created here; later callbacks cannot control a JSX host).
-    if (interactiveConfig) await warmStealthHost()
-    if (interactiveConfig) await enableBackgroundKeeper()
-
-    // ---- Configuration UI flow (default when the user opens the script) ----
-    if (interactiveConfig) {
-      const s = session
+  let keepAlive=headless
+  function configure(s:MicrotermSession){
       allowPark = true
       const cliPath = String(Script.directory || (FileManager.scriptsDirectory + "/Microterm in Scripting")).replace(/\/+$/, "") + "/mt_call.tsx"
       let configPresenting = false
@@ -1194,7 +984,9 @@ async function main() {
         try { stopAudioGate() } catch (_) {}
         try { dismissUI?.() } catch (_) {}
         try { await disableBackgroundKeeper() } catch (_) {}
+        const mounted=s.booted
         try { await s.shutdown() } catch (_) {}
+        if(mounted&&s.diskCloseState!=='closed')await Dialog.alert({message:t('diskCloseUnknown'),buttonLabel:t('done')})
         configUi?.setVm(t("vmStoppedAfter"))
         try { dismissConfigUI?.() } catch (_) {}
       }
@@ -1210,6 +1002,7 @@ async function main() {
       }
 
       const browseWorkspace = async (): Promise<void> => {
+        if(s.nativeWorkspace)return browseNative()
         const acc = await Script.requestAccess(["fileSystem"])
         if (!acc.includes("fileSystem")) throw new Error(t("errFilePermission"))
         if (!s.wv) {
@@ -1235,7 +1028,7 @@ async function main() {
             dbg("workspace final push uploaded=" + r2.uploaded + " deleted=" + r2.deleted)
             configUi?.setMsg(t("wsSyncedBack", { uploaded: r2.uploaded, deleted: r2.deleted }))
           }
-        } catch (e) { dbg("workspace final push err: " + String(e)) }
+        } catch (e) { dbg("workspace final push err: " + String(e));throw Error(t('workspaceSyncFailed')) }
       }
 
       configActions = {
@@ -1246,15 +1039,20 @@ async function main() {
         installSkill,
         removeSkill,
         maintain,
-        backup:mode=>backupUI(s,mode),
+        backup:async mode=>{const prior=current();await backupUI(s,mode);if(current()!==prior)await stopSandbox()},
+        storage:async()=>{if(await storageUI(s))await stopSandbox()},
         openTerminal:()=>launch(openTerminal),
-        browseWorkspace:()=>launch(browseWorkspace),
+        browseWorkspace:async()=>{
+          if(editingWorkspace||stopping)throw Error(t('runtimeBusy'))
+          editingWorkspace=true
+          try{await launch(browseWorkspace)}finally{editingWorkspace=false}
+        },
         stopSandbox,
       }
 
       s.onForwardChange=()=>{if(configPresenting)configUi?.setForwardLabel(forwardDescription())}
       const presentConfig = async (): Promise<void> => {
-        if (configPresenting) return
+        if (configPresenting||stopping||uiPresented) return
         configPresenting = true
         try {
           await Navigation.present(<ConfigPage />)
@@ -1264,15 +1062,170 @@ async function main() {
         }
       }
 
+      openSettings=presentConfig
+      return {presentConfig,isPresenting:()=>configPresenting,requestedExit:()=>exitRequested}
+  }
+
+  // ---- Headless service: boot in the background, stay alive to serve calls ----
+  if (headless) {
+    const s = session
+    const panel=configure(s)
+    dbg("headless branch")
+
+    // A service started by ScriptSession.call() has no UI. When the user taps the
+    // running-script indicator in Scripting, Script.onResume fires: bring the
+    // terminal UI up (starting the VM first if it is not running yet).
+    const presentUiFromResume = async (): Promise<void> => {
+      try {
+        if (uiPresented||panel.isPresenting()||stopping) return
+        if(startupStage==='failed'){await panel.presentConfig();return}
+        dbg("resume: presenting terminal ui")
+        const granted = await Script.requestAccess(["fileSystem"])
+        if (!granted.includes("fileSystem")) {
+          throw new Error(t("errFilePermission"))
+        }
+        allowPark = true
+        if (s.guardedResume) await s.start({ installDaemon: true })
+        if (s.wv) {
+          releaseStealth()
+          await openFullscreenUI(s.wv)
+          if(!stopping)await panel.presentConfig()
+          return
+        }
+        await s.start({
+          installDaemon: true,
+          progressPage: true,
+          onWebView: (wv) => {
+            if (!uiPresented) void openFullscreenUI(wv)
+          },
+        })
+        if(!uiPresented&&s.wv)await openFullscreenUI(s.wv)
+        else if(uiPromise)await uiPromise
+        if(!stopping)await panel.presentConfig()
+      } catch (e) {
+        lastError = "resume ui: " + String(e)
+        dbg("resume ui err: " + String(e))
+        await Dialog.alert({message:String(e),buttonLabel:t('done')})
+      }
+    }
+    try {
+      Script.onResume(() => { void presentUiFromResume() })
+      dbg("resume hook installed")
+    } catch (e) {
+      dbg("resume hook failed: " + String(e))
+    }
+
+    bootTask = (async () => {
+      try {
+        startupStage='preparingUI'
+        // Warm the offscreen UIKit window/host while we are still in the instance's
+        // initial run context (no service request yet): Scripting only allows creating
+        // the JSX host there. Later requests only swap `rootView`.
+        try { await warmStealthHost() } catch (e) { dbg("warm err: " + String(e)) }
+        if(stopping)return
+        startupStage='requestingAccess'
+        await enableBackgroundKeeper()
+        const granted = await Script.requestAccess(["fileSystem"])
+        dbg("headless granted=" + granted.join(","))
+        if (!granted.includes("fileSystem")) {
+          throw new Error(t("errFilePermission"))
+        }
+        // Compatible snapshots resume via TinyARM's own clock rebasing.
+        if(stopping)return
+        startupStage='startingRuntime'
+        const allowResume = s.guardedResume
+        await s.start({ installDaemon: true, progressPage: false, allowResume })
+        startupStage='bootingGuest'
+        dbg("headless started")
+        // Keep the WebView parked in the offscreen (WebKit-visible) 1x1 window for the
+        // rest of the service lifetime: the in-page silent audio keep-alive needs a
+        // visible page to start, and WebKit then holds a foreground assertion for the
+        // WebContent process ("audible" activity) even while the app is backgrounded.
+        if (s.wv && !uiPresented) {
+          const parked = await tryUIKitStealth(s.wv)
+          if (parked) stealthParked = true
+          dbg("headless park: " + String(parked))
+          startAudioGate(s)
+        }
+        if(!await s.waitBooted(180000,true))throw Error(s.bootTimeout())
+        startupStage='booted'
+        dbg("headless booted=" + s.booted)
+        // Daemon liveness is verified lazily by exec()/file helpers.
+      } catch (e) {
+        lastError = String(e)
+        startupStage='failed'
+        dbg("headless err: " + String(e))
+      } finally {
+        bootTask=undefined
+      }
+    })()
+    return
+  }
+
+  // ---- Interactive / one-shot mode ----
+  const waitSecs = Number(params.wait || (wantRun ? 180 : 120))
+  const smokeSecs = Number(params.smoke || 0)
+  const autoCloseSecs = Number(params.autoClose || 0)
+  const settleMs = Number(params.settle || (wantRun ? 2500 : 0))
+
+  const result: Record<string, any> = {
+    ok: false,
+    os: Device.systemVersion,
+    workaround: session.workaround,
+    port,
+    ephemeral,
+    runId: wantRun ? runId : undefined,
+  }
+  // Plain interactive launch (opened from the app, no one-shot params): show the
+  // configuration UI. Closing it keeps a running sandbox alive in the background.
+  const interactiveConfig = !doReset && !doFresh && !clearPack && doPresent && !wantRun && smokeSecs <= 0 && autoCloseSecs <= 0 && !service && !filesMap && readList.length === 0
+  // One-shot params still force the old headless-ish flow.
+  const serviceOnClose = service || (!wantRun && smokeSecs <= 0 && autoCloseSecs <= 0 && doPresent)
+
+  try {
+    const granted = await Script.requestAccess(["fileSystem"])
+    if (!granted.includes("fileSystem")) {
+      throw new Error(t("errFilePermission"))
+    }
+
+    let netOpt: boolean | undefined = undefined
+    if (params.net !== undefined || networkMode) {
+      netOpt = localNetwork
+      result.net = netOpt ? "on" : "off"
+    }
+
+    // ---- Non-UI automation: mirror sync smoke test ----
+    const wsAction = typeof params.wsSync === "string" ? params.wsSync : ""
+    if (wsAction) {
+      if(session.nativeWorkspace)throw Error(t('workspaceNoMirror'))
+      await session.start({ installDaemon: true })
+      const out: Record<string, any> = {}
+      if (wsAction === "pull" || wsAction === "both") out.pull = await pullWorkspaceToMirror(session)
+      if (wsAction === "push" || wsAction === "both") out.push = await pushMirrorToWorkspace(session)
+      result.ok = true
+      result.wsSync = out
+      return
+    }
+
+    // Warm up the UIKit offscreen host while we are still in the initial run context
+    // (it can only be created here; later callbacks cannot control a JSX host).
+    if (interactiveConfig) await warmStealthHost()
+    if (interactiveConfig) await enableBackgroundKeeper()
+
+    // ---- Configuration UI flow (default when the user opens the script) ----
+    if (interactiveConfig) {
+      const s = session
+      const {presentConfig,isPresenting,requestedExit}=configure(s)
       // Re-open the config page when the running instance is triggered again
       // (tapping the script card / scripting://run URL) after its UI was closed.
       Script.onResume(() => {
         dbg("config resume")
-        if (configPresenting) return
+        if (isPresenting()) return
         void presentConfig().catch((e) => dbg("config re-present err: " + String(e)))
       })
 
       await presentConfig()
+      const exitRequested=requestedExit()
       dbg("config closed exitRequested=" + String(exitRequested))
       if (exitRequested || (!s.wv && (!s.serverJob||s.repairing))) {
         // Let main()'s finally shut everything down and Script.exit.
@@ -1365,14 +1318,14 @@ async function main() {
       const files: Record<string, string> = {}
       const errors: Record<string, string> = {}
       for (const rel of readList) {
-        try { files[rel] = await wsReadText(wv, rel) } catch (e) { errors[rel] = String(e) }
+        try { if(session.nativeWorkspace){const v=await session.readFile(rel,{maxChars:16777216});if(v.truncated)throw Error('Read limit');files[rel]=v.data}else files[rel] = await wsReadText(wv, rel) } catch (e) { errors[rel] = String(e) }
       }
       result.files = files
       if (Object.keys(errors).length > 0) result.fileErrors = errors
     }
 
     if (params.listWorkspace) {
-      try { result.workspace = await wsList(wv) } catch (e) { result.listErr = String(e) }
+      try { result.workspace = session.nativeWorkspace?await session.list('',64):await wsList(wv) } catch (e) { result.listErr = String(e) }
     }
 
     if (doPresent) {

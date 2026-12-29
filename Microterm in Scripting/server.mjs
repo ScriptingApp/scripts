@@ -10,6 +10,12 @@ const ROOT = String(process.argv[3] || '')
 import {createHash} from 'node:crypto'
 import {openStore} from './nativeStore.cjs'
 import volumeWorker from './nativeWorker.cjs'
+import workspaceWorker from './workspaceWorker.cjs'
+const wsSlot=process.argv[11]||''
+const wsRevision=Number(process.argv[12]||0)
+if(!Number.isSafeInteger(wsRevision)||wsRevision<0)throw Error('Workspace revision')
+const snapSuffix=wsRevision?'-ws'+wsRevision:''
+if(wsSlot&&!/^mtws-[a-f0-9]{32}-[0-9]{1,10}$/.test(wsSlot))throw Error('Workspace identity')
 import installPackLoader from './packLoader.cjs'
 const cap=Number(process.argv[4])*1073741824,auth=process.argv[5],budget=Number(process.argv[6]),ram=Number(process.argv[7])
 if(!/^[0-9a-f]{48}$/.test(auth)||!ROOT.endsWith('/site')||!Number.isSafeInteger(cap)||!Number.isSafeInteger(ram))throw Error('invalid server parameters')
@@ -71,6 +77,7 @@ function scope(text,path){
  return text
 }
 function runtime(path,root=ROOT,capacity=cap,memory=ram,os=pack){
+ if(wsSlot&&path===wsWorker)return workspaceWorker.patch(scope(fs.readFileSync(root+path,'utf8'),path),wsSlot)
  const cap=capacity,ram=memory,pack=os,alpine=os==='alpine-arm64-ios'
  if(cap&&path==='/tinyarm/opfs-disk-worker.js'){
    const anchor="m.packId!=='debian-arm64-ios'"
@@ -78,11 +85,32 @@ function runtime(path,root=ROOT,capacity=cap,memory=ram,os=pack){
    return volumeWorker.replace(anchor,"m.packId!=='"+pack+"'")
  }
  const main=/^\/assets\/main-[a-zA-Z0-9_-]+\.js$/.test(path)
+ if(path==='/tinyarm/opfs-disk-worker.js'){
+   let text=scope(fs.readFileSync(root+path,'utf8'),path)
+   const anchor="getDirectoryHandle('microterm-snapshots')",close='await writeMeta(diskSizeBytes).catch(() => {});',finish="postMessage({type: 'closed'});"
+   for(const a of [anchor,close,finish])if(text.split(a).length!==2)throw Error('Disk close runtime mismatch')
+   text=text.replace(close,'if(mtFatal)throw Error("Disk stopped");await writeMeta(diskSizeBytes);').replace(finish,"if(mtFatal)throw Error('Disk stopped');postMessage({type:'closed'});")
+   return text.replace(anchor,"getDirectoryHandle('microterm-snapshots"+snapSuffix+"')")
+ }
  if(generation&&(path===wsWorker||path==='/tinyarm/opfs-disk-worker.js'))return scope(fs.readFileSync(root+path,'utf8'),path)
  if(!main&&path!=='/tinyarm/microterm-worker.js')return null
  let text=fs.readFileSync(root+path,'utf8')
  function edit(a,b){if(text.indexOf(a)<0||text.indexOf(a)!==text.lastIndexOf(a))throw Error('Incompatible runtime: '+a.slice(0,32));text=text.replace(a,()=>b)}
  if(main){
+   // A synchronous pagehide terminates the disk worker before its queued flush.
+   // Stop the producer, then wait for the worker's own serialized close receipt.
+   edit('window.__mtDiskState=()=>',`window.__mtFinishDisk=()=>{
+     if(this.mtClosing)return this.mtClosing;
+     const disk=this.diskWorker;
+     if(!disk||disk!==a||this.disposed||window.__mtDiskError)return Promise.resolve('unavailable');
+     this.mtClosing=new Promise(resolve=>{
+       this.clearTimers();this.worker?.terminate();this.worker=null;
+       const finish=v=>{clearTimeout(timer);disk.removeEventListener('message',reply);resolve(v)};
+       const reply=e=>{const k=e.data?.type;if(k==='closed')finish('closed');else if(k==='mt-stop'||k==='error')finish('failed')};
+       const timer=setTimeout(()=>finish('timeout'),8000);
+       disk.addEventListener('message',reply);disk.postMessage({type:'close'});
+     });return this.mtClosing
+   };window.__mtDiskState=()=>`)
    // Show measured transfer progress or elapsed time, never animate towards 96%.
    edit('let t=/resum|restoring vm snapshot/i.test(o),n=window.setInterval(()=>{m(e=>{let n=t?97:96;return e>=n?e:Math.min(n,e+(t?1:e<82?3:e<91?2:1))})},t?250:600)', 'let n=window.setInterval(()=>{let z=document.querySelector(`.terminal-loading-pct`);if(z&&window.__mtPhase===`running`)z.textContent=Math.max(0,Math.floor((Date.now()-window.__mtPhaseSince)/1000))+`s`},1000)')
    edit('let t=f7(a,o,i,f.current);', 'let t=f7(a,o,i,f.current);let phase=i?.status===`progress`&&i.totalBytes>0&&i.loadedBytes<i.totalBytes?`pack`:a;if(window.__mtPhase!==phase)window.__mtPhaseSince=Date.now();window.__mtPhase=phase;window.__mtPackBytes=Number(i?.loadedBytes)||0;if(phase===`pack`&&i.detail?.startsWith(`Retry `))t.label=i.detail;')
@@ -127,13 +155,14 @@ function runtime(path,root=ROOT,capacity=cap,memory=ram,os=pack){
    if(ram)edit("mtRamMiB:new URLSearchParams(location.search).get('mt_ram')==='2560'?2560:0",'mtRamMiB:'+ram)
  }else{
    installPackLoader(edit)
-   if(cap)edit("getDirectoryHandle('microterm-snapshots',", "getDirectoryHandle('microterm-native-snapshots',")
+   if(cap||snapSuffix)edit("getDirectoryHandle('microterm-snapshots',", "getDirectoryHandle('microterm-"+(cap?'native-':'')+"snapshots"+snapSuffix+"',")
    if(ram){
      edit('const mtLargeRam = !!message.isIOS && message.mtRamMiB === 2560;', 'const mtLargeRam = !!message.isIOS && message.mtRamMiB >= 512;')
      edit('if (mtLargeRam && grantedWasmMiB >= 3072) return 2560;',`if(grantedWasmMiB >= ${ram} + ${ram<=384?128:512})return ${ram};`)
    }
  }
- return scope(text,path)
+ const scopedText=scope(text,path)
+ return wsSlot&&path==='/tinyarm/microterm-worker.js'?workspaceWorker.patchWasi(scopedText):scopedText
 }
 // The server holds the origin before the first rename. Do not expose an
 // incomplete site or accept volume connections until the owner releases it.
@@ -151,7 +180,7 @@ function preflight(root,full){
      ['debian-arm64-ios',8589934592,2560],['alpine-arm64-ios',8589934592,3072]]:[[pack,cap,ram]]
  prepared.clear()
  for(const [os,size,mem] of profiles){
-   for(const path of [main,'/tinyarm/microterm-worker.js','/tinyarm/opfs-disk-worker.js',...(generation?[wsWorker]:[])]){
+   for(const path of [main,'/tinyarm/microterm-worker.js','/tinyarm/opfs-disk-worker.js',...(generation||wsSlot?[wsWorker]:[])]){
      const text=runtime(path,root,size,mem,os)??fs.readFileSync(root+path,'utf8')
      compile(text)
      if(!full)prepared.set(path,text)
