@@ -45,6 +45,7 @@ async function main() {
   }
   try {
     const reply = await (ScriptSession as any).call({ name, message, timeout })
+    if(reply?.setupRequired===true){Script.exit(JSON.stringify({...reply,elapsedMs:Date.now()-t0,reply}));return}
     Script.exit(JSON.stringify({ ok: true, t1: Date.now(), elapsedMs: Date.now() - t0, reply }))
   } catch (e: any) {
     Script.exit(JSON.stringify({

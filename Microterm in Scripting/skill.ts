@@ -11,6 +11,10 @@ export function buildSkillInstructions(cliPath: string): string {
 
 The installed **Microterm in Scripting** script runs a local AArch64 Debian or Alpine Linux VM inside Scripting and exposes it as the ScriptSession service \`Microterm in Scripting\`. The VM has its own Linux userland (user \`user\`, passwordless \`sudo -n\`) and a persistent \`/workspace\` shared with the host.
 
+## First launch and upgrades (4.6)
+
+If a response contains \`setupRequired: true\` or \`code: "setup_required"\`, stop. The command was not submitted. Ask the user to open Microterm in Scripting directly and confirm the local setup for this version and data set. Do not automate confirmation, choose defaults, retry, or start a second instance. After confirmation, wait for an explicit user request before submitting work. This differs from an unknown or timed-out command, which might already have run.
+
 Use it for Linux shell work: running commands, installing packages with \`apt-get\`, testing ARM64 binaries, or keeping files in \`/workspace\`.
 
 ## Run a command

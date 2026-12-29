@@ -40,6 +40,15 @@ export function workspaceLocation(base:string,generation=current(),test?:{key:st
   const io=v.kind==='icloud'?await sharedIO(fence(v)):await nativeIO(folder+'/'+v.id,v.pin)
   return {io,generation,slot:workspaceSlot(v.id,v.epoch)}
  }
+ // Only complete a first setup whose marker landed but selector write was interrupted.
+ function interrupted(){return FileManager.existsSync(marker)&&FileManager.readAsStringSync(marker)===signature&&!Storage.contains(key)}
+ async function completeFirst(w:WebViewController,loc:NativeLocation){
+  assertActive(generation);check(interrupted());const active=validate(loc),next=await open(active);check(next)
+  try{await transferPage(w,generation).side(next.slot)}finally{next.io.close()}
+  assertActive(generation);check(interrupted())
+  const value={revision:1,active,previous:{kind:'opfs'}}
+  check(Storage.set(key,value));check(JSON.stringify(state())===JSON.stringify(value))
+ }
  async function commit(w:WebViewController,before:Selector,loc:WorkspaceLocation){
   assertActive(generation);check(JSON.stringify(state())===JSON.stringify(before));const active=validate(loc)
   const next=await open(active)
@@ -82,5 +91,5 @@ export function workspaceLocation(base:string,generation=current(),test?:{key:st
   await transferPage(w,generation).exportRights(f)
   assertActive(generation);check(JSON.stringify(before)===JSON.stringify(state()));return auth.send(f,to)
  }
- return {state,open,stage,commit,hub,fence,send,receive,async rollback(w:WebViewController,before:Selector){check(before.previous);return commit(w,before,before.previous)}}
+ return {state,open,stage,commit,hub,fence,send,receive,interrupted,completeFirst,async rollback(w:WebViewController,before:Selector){check(before.previous);return commit(w,before,before.previous)}}
 }

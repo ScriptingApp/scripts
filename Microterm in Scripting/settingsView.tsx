@@ -20,7 +20,7 @@ const palette={
 const minor={light:'#556176',dark:'#B1BBC9'} as const
 const accent={light:'#007266',dark:'#6CE9C7'} as const
 type Tone=keyof typeof palette
-function Icon({name,tone}:{name:string;tone:Tone}){
+export function Icon({name,tone}:{name:string;tone:Tone}){
   const [light,day,dark,night]=palette[tone]
   return <Image systemName={name} symbolRenderingMode="monochrome" font={16} fontWeight="semibold"
     foregroundStyle={{light,dark}} frame={{width:32,height:32}} accessibilityHidden

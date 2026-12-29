@@ -5,6 +5,7 @@ import {assertActive,current,directory,checkGeneration} from './generation'
 import {workspaceLocation} from './workspaceLocation'
 import {BeforeSubmission,ExecBudget} from './execBudget'
 import {readReceipt,unknown,checkId,type CommandReceipt} from './commandResult'
+import {requireSetup} from './setupState'
 import { DEBIAN,ALPINE,choosePack,selectedPack } from './distro'
 import { ensureAlpine } from './alpine'
 import { resources } from './resources'
@@ -296,6 +297,7 @@ export class MicrotermSession {
   get nativeWorkspace(){return !!this.workspace||!!this.selected?.native}
   constructor(opts: SessionOptions = {}) {
     if(opts.useWorkspaceSelection){
+      requireSetup()
       if(opts.workspace)throw Error('Workspace identity')
       const generation=current(),v=workspaceLocation(DATA_ROOT,generation).state()
       this.selected={generation,revision:v.revision,native:v.active.kind!=='opfs',backend:v.active.kind,epoch:v.active.kind==='icloud'?v.active.epoch:undefined}
@@ -474,6 +476,7 @@ export class MicrotermSession {
   }
 
   start(opts: StartOptions = {}): Promise<void> {
+    if(this.selected){try{requireSetup();assertActive(this.selected.generation)}catch(e){return Promise.reject(e)}}
     if(this.maintaining)return Promise.reject(Error(t('runtimeBusy')))
     if (this.startPromise) return this.startPromise
     this.issue=null

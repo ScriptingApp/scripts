@@ -1,3 +1,5 @@
+import {setupReady,manualSetup,blockedSetup} from './setupState'
+import {presentSetup} from './setupView'
 import {SettingsView,type SettingAction} from './settingsView'
 import {DaemonUnavailable} from './session'
 import {browseNative,storageUI} from './workspaceSettings'
@@ -625,6 +627,42 @@ async function syncAgentSkill(cliPath: string): Promise<string> {
 async function main() {
   const params = (Script.queryParameters || {}) as Record<string, any>
   if (params.__ping) { Script.exit("pong");return }
+  const launch=Script.invocation.source
+  let route:((message:any,request:any)=>Promise<any>)|undefined
+  let registered=false
+  let ready=false,readError=''
+  try{ready=setupReady()}catch(e){readError=String(e)}
+  if(!ready){
+    const denied=blockedSetup()
+    if(launch==='scriptSessionCall'){
+      // Never start a VM just to report pending setup. Let the reply settle first.
+      setTimeout(()=>Script.exit(),10000)
+      let replied=false
+      ScriptSession.serve(async()=>{
+        if(!replied){replied=true;setTimeout(()=>Script.exit(),450)}
+        return denied
+      })
+      return
+    }
+    if(!manualSetup(launch,params)){Script.exit(JSON.stringify(denied));return}
+    try{
+      if(readError)throw Error(readError)
+      for(let i=0;!registered;i++){
+        try{ScriptSession.serve(async(m,r)=>route?route(m,r):denied);registered=true}
+        catch(e:any){
+          if(i>=4||!(String(e?.code||e).includes('SCRIPT_SESSION_BUSY')))throw e
+          await sleep(180)
+        }
+      }
+      if(!await presentSetup()){
+        Script.exit(JSON.stringify({...denied,cancelled:true}));return
+      }
+      if(!setupReady())throw Error(t('resourceSaveError'))
+    }catch(e){
+      await Dialog.alert({message:String(e),buttonLabel:t('done')})
+      Script.exit(JSON.stringify(denied));return
+    }
+  }
   if (params.skillSync) {
     try {
       const cliPath = String(Script.directory || (FileManager.scriptsDirectory + "/Microterm in Scripting")).replace(/\/+$/, "") + "/mt_call.tsx"
@@ -834,7 +872,7 @@ async function main() {
   }
 
   try {
-    ScriptSession.serve(handler)
+    if(!registered)ScriptSession.serve(handler)
     dbg("serve ok")
   } catch (e) {
     lastError = "ScriptSession.serve failed: " + String(e)
@@ -873,6 +911,7 @@ async function main() {
     },
   })
   activeSessionRef = session
+  route=handler
 
   let keepAlive=headless
   function configure(s:MicrotermSession){
