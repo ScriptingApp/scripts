@@ -34,7 +34,7 @@ async function main() {
   }
 
   const requested=Number(message.timeoutMs)
-  const defaultTimeout = message.command === "exec" ? Math.min(300000,Math.max(120000,(Number.isFinite(requested)?requested:0)+60000)) : 30000
+  const defaultTimeout = message.command === "exec" ? Math.min(300000,Math.max(240000,(Number.isFinite(requested)?requested:0)+60000)) : 30000
   const timeout = Math.min(300000,Math.max(100,Math.floor(callTimeout > 0 ? callTimeout : defaultTimeout)))
 
   const t0 = Date.now()

@@ -10,11 +10,20 @@ const ROOT = String(process.argv[3] || '')
 import {createHash} from 'node:crypto'
 import {openStore} from './nativeStore.cjs'
 import volumeWorker from './nativeWorker.cjs'
+import installPackLoader from './packLoader.cjs'
 const cap=Number(process.argv[4])*1073741824,auth=process.argv[5],budget=Number(process.argv[6]),ram=Number(process.argv[7])
 if(!/^[0-9a-f]{48}$/.test(auth)||!ROOT.endsWith('/site')||!Number.isSafeInteger(cap)||!Number.isSafeInteger(ram))throw Error('invalid server parameters')
 const pack=process.argv[8]||'debian-arm64-ios',alpine=pack==='alpine-arm64-ios'
 if(!alpine&&pack!=='debian-arm64-ios')throw Error('Unknown OS')
-const volumePath=ROOT.slice(0,-5)+(alpine?'/native-alpine-v1':'/native-v1')
+const generation=process.argv[10]||''
+if(generation&&!/^mt-data-[a-f0-9]{32}$/.test(generation))throw Error('Generation')
+const dataRoot=ROOT.slice(0,-5)+(generation?'/'+generation:'')
+if(generation){
+ const record=JSON.parse(fs.readFileSync(dataRoot+'/restored.json','utf8'))
+ if(record.generation!==generation||!Array.isArray(record.disks))throw Error('Incomplete restore')
+ for(const [n] of record.disks)if(['native-v1','native-alpine-v1'].includes(n)&&!fs.lstatSync(dataRoot+'/'+n).isDirectory())throw Error('Missing restored disk')
+}
+const volumePath=dataRoot+(alpine?'/native-alpine-v1':'/native-v1')
 let alpineFiles
 function encoded(path,size){
  if(!path.startsWith('/packs/alpine-arm64-ios/'))return path.startsWith(BR_PREFIX)&&!path.endsWith('/manifest.json')
@@ -43,6 +52,24 @@ function upgrade(s,h){
  }
  }catch(e){console.log('disk stopped',String(e));s.destroy()}})
 }
+const wsWorker='/assets/workspace-fs-worker-CjeLn4MV.js'
+// Scope only user data. The pack cache and exclusive writer lock remain global.
+function scope(text,path){
+ if(!generation)return text
+ const child='.then(d=>d.getDirectoryHandle('+JSON.stringify(generation)+'))'
+ function change(a,b){if(text.split(a).length!==2)throw Error('Storage runtime mismatch: '+path);text=text.replace(a,()=>b)}
+ if(path===wsWorker)change('s=navigator.storage.getDirectory()','s=navigator.storage.getDirectory()'+child)
+ else if(path.startsWith('/assets/main-')){
+   const start='navigator.storage.getDirectory(),n;try{n=await t.getDirectoryHandle(`microterm-disks`)'
+   change(start,start.replace('getDirectory()','getDirectory()'+child))
+ }else{
+   const disk=path==='/tinyarm/opfs-disk-worker.js'
+   const anchor='self.navigator.storage.getDirectory();'
+   const targets=disk?['disksRoot','snapsRoot']:['snapsRoot']
+   for(const key of targets){const a=anchor+'\n'+(key==='disksRoot'?'  ':'    ')+'const '+key+' =';change(a,a.replace('getDirectory()','getDirectory()'+child))}
+ }
+ return text
+}
 function runtime(path,root=ROOT,capacity=cap,memory=ram,os=pack){
  const cap=capacity,ram=memory,pack=os,alpine=os==='alpine-arm64-ios'
  if(cap&&path==='/tinyarm/opfs-disk-worker.js'){
@@ -51,10 +78,15 @@ function runtime(path,root=ROOT,capacity=cap,memory=ram,os=pack){
    return volumeWorker.replace(anchor,"m.packId!=='"+pack+"'")
  }
  const main=/^\/assets\/main-[a-zA-Z0-9_-]+\.js$/.test(path)
+ if(generation&&(path===wsWorker||path==='/tinyarm/opfs-disk-worker.js'))return scope(fs.readFileSync(root+path,'utf8'),path)
  if(!main&&path!=='/tinyarm/microterm-worker.js')return null
  let text=fs.readFileSync(root+path,'utf8')
  function edit(a,b){if(text.indexOf(a)<0||text.indexOf(a)!==text.lastIndexOf(a))throw Error('Incompatible runtime: '+a.slice(0,32));text=text.replace(a,()=>b)}
  if(main){
+   // Show measured transfer progress or elapsed time, never animate towards 96%.
+   edit('let t=/resum|restoring vm snapshot/i.test(o),n=window.setInterval(()=>{m(e=>{let n=t?97:96;return e>=n?e:Math.min(n,e+(t?1:e<82?3:e<91?2:1))})},t?250:600)', 'let n=window.setInterval(()=>{let z=document.querySelector(`.terminal-loading-pct`);if(z&&window.__mtPhase===`running`)z.textContent=Math.max(0,Math.floor((Date.now()-window.__mtPhaseSince)/1000))+`s`},1000)')
+   edit('let t=f7(a,o,i,f.current);', 'let t=f7(a,o,i,f.current);let phase=i?.status===`progress`&&i.totalBytes>0&&i.loadedBytes<i.totalBytes?`pack`:a;if(window.__mtPhase!==phase)window.__mtPhaseSince=Date.now();window.__mtPhase=phase;window.__mtPackBytes=Number(i?.loadedBytes)||0;if(phase===`pack`&&i.detail?.startsWith(`Retry `))t.label=i.detail;')
+   edit('children:`${String(b).padStart(3,` `)}%`','children:i?.status===`progress`&&i.totalBytes>0&&i.loadedBytes<i.totalBytes?Math.floor(100*i.loadedBytes/i.totalBytes)+`%`:a===`running`?Math.max(0,Math.floor((Date.now()-(window.__mtPhaseSince||Date.now()))/1000))+`s`:`…`')
    // Snapshot restore reopens 9p files by name. Never capture a command whose
    // output/script is about to be unlinked by the ScriptSession host.
    edit('requestLiveSnapshot(){if(!this.diskCtrl', 'requestLiveSnapshot(){if(window.__mtCmdCount>0||performance.now()<(window.__mtCmdUntil||0))return;window.__mtSnapBusy=()=>this.snapshotInFlight;if(!this.diskCtrl')
@@ -94,13 +126,14 @@ function runtime(path,root=ROOT,capacity=cap,memory=ram,os=pack){
    }
    if(ram)edit("mtRamMiB:new URLSearchParams(location.search).get('mt_ram')==='2560'?2560:0",'mtRamMiB:'+ram)
  }else{
+   installPackLoader(edit)
    if(cap)edit("getDirectoryHandle('microterm-snapshots',", "getDirectoryHandle('microterm-native-snapshots',")
    if(ram){
      edit('const mtLargeRam = !!message.isIOS && message.mtRamMiB === 2560;', 'const mtLargeRam = !!message.isIOS && message.mtRamMiB >= 512;')
      edit('if (mtLargeRam && grantedWasmMiB >= 3072) return 2560;',`if(grantedWasmMiB >= ${ram} + ${ram<=384?128:512})return ${ram};`)
    }
  }
- return text
+ return scope(text,path)
 }
 // The server holds the origin before the first rename. Do not expose an
 // incomplete site or accept volume connections until the owner releases it.
@@ -118,7 +151,7 @@ function preflight(root,full){
      ['debian-arm64-ios',8589934592,2560],['alpine-arm64-ios',8589934592,3072]]:[[pack,cap,ram]]
  prepared.clear()
  for(const [os,size,mem] of profiles){
-   for(const path of [main,'/tinyarm/microterm-worker.js','/tinyarm/opfs-disk-worker.js']){
+   for(const path of [main,'/tinyarm/microterm-worker.js','/tinyarm/opfs-disk-worker.js',...(generation?[wsWorker]:[])]){
      const text=runtime(path,root,size,mem,os)??fs.readFileSync(root+path,'utf8')
      compile(text)
      if(!full)prepared.set(path,text)

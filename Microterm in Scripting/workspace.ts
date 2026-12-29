@@ -1,3 +1,4 @@
+import {directory} from './generation'
 // Two-way sync between the sandbox /workspace (OPFS, inside the host WebView) and a
 // local mirror directory that Scripting's DirectoryBrowserView can browse, preview,
 // edit, import into and delete from.
@@ -5,8 +6,8 @@
 import { DATA_ROOT, MicrotermSession } from "./session"
 import { b64ToBytes, bytesToB64 } from "./sandbox"
 
-export const WORKSPACE_MIRROR_DIR = DATA_ROOT + "/workspace-mirror"
-const MANIFEST_PATH = DATA_ROOT + "/workspace-mirror-manifest.json"
+export const WORKSPACE_MIRROR_DIR = () => directory(DATA_ROOT) + "/workspace-mirror"
+const MANIFEST_PATH = () => directory(DATA_ROOT) + "/workspace-mirror-manifest.json"
 // DirectoryBrowserView / ScriptSession payload safety cap for a single file.
 const MAX_FILE_B64 = 24 * 1024 * 1024
 
@@ -23,8 +24,8 @@ function isHiddenPath(rel: string): boolean {
 
 function readManifest(): Manifest {
   try {
-    if (FileManager.existsSync(MANIFEST_PATH)) {
-      const parsed = JSON.parse(FileManager.readAsStringSync(MANIFEST_PATH))
+    if (FileManager.existsSync(MANIFEST_PATH())) {
+      const parsed = JSON.parse(FileManager.readAsStringSync(MANIFEST_PATH()))
       if (parsed && typeof parsed === "object") return parsed as Manifest
     }
   } catch (_) {}
@@ -34,7 +35,7 @@ function readManifest(): Manifest {
 function writeManifest(m: Manifest): void {
   try {
     FileManager.createDirectorySync(DATA_ROOT, true)
-    FileManager.writeAsStringSync(MANIFEST_PATH, JSON.stringify(m))
+    FileManager.writeAsStringSync(MANIFEST_PATH(), JSON.stringify(m))
   } catch (_) {}
 }
 
@@ -72,13 +73,13 @@ function listLocalFiles(dir: string, prefix = ""): LocalEntry[] {
 export async function pullWorkspaceToMirror(session: MicrotermSession): Promise<PullResult> {
   const entries = await session.list("", 99)
   const remote = entries.filter((e) => !e.dir && !isHiddenPath(e.path))
-  FileManager.createDirectorySync(WORKSPACE_MIRROR_DIR, true)
+  FileManager.createDirectorySync(WORKSPACE_MIRROR_DIR(), true)
 
   const remoteSet: Record<string, boolean> = {}
   for (const f of remote) remoteSet[f.path] = true
-  for (const lf of listLocalFiles(WORKSPACE_MIRROR_DIR)) {
+  for (const lf of listLocalFiles(WORKSPACE_MIRROR_DIR())) {
     if (!remoteSet[lf.path]) {
-      try { FileManager.removeSync(WORKSPACE_MIRROR_DIR + "/" + lf.path) } catch (_) {}
+      try { FileManager.removeSync(WORKSPACE_MIRROR_DIR() + "/" + lf.path) } catch (_) {}
     }
   }
 
@@ -96,7 +97,7 @@ export async function pullWorkspaceToMirror(session: MicrotermSession): Promise<
       skipped += 1
       continue
     }
-    const dest = WORKSPACE_MIRROR_DIR + "/" + f.path
+    const dest = WORKSPACE_MIRROR_DIR() + "/" + f.path
     ensureParentDir(dest)
     try {
       FileManager.writeAsBytesSync(dest, b64ToBytes(data))
@@ -118,7 +119,7 @@ export async function pullWorkspaceToMirror(session: MicrotermSession): Promise<
 /** Local mirror directory -> OPFS /workspace (after the user edits/imports/deletes in the browser). */
 export async function pushMirrorToWorkspace(session: MicrotermSession): Promise<PushResult> {
   const manifest = readManifest()
-  const local = listLocalFiles(WORKSPACE_MIRROR_DIR)
+  const local = listLocalFiles(WORKSPACE_MIRROR_DIR())
   const localSet: Record<string, boolean> = {}
   for (const lf of local) localSet[lf.path] = true
 
@@ -127,7 +128,7 @@ export async function pushMirrorToWorkspace(session: MicrotermSession): Promise<
     const prev = manifest[lf.path]
     if (prev && prev.size === lf.size && prev.mtime === lf.mtime) continue
     try {
-      const bytes = FileManager.readAsBytesSync(WORKSPACE_MIRROR_DIR + "/" + lf.path)
+      const bytes = FileManager.readAsBytesSync(WORKSPACE_MIRROR_DIR() + "/" + lf.path)
       await session.writeFile(lf.path, bytesToB64(bytes), "base64")
       uploaded += 1
       manifest[lf.path] = { size: lf.size, mtime: lf.mtime }

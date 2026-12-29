@@ -1,3 +1,4 @@
+import {DaemonUnavailable} from './session'
 import {readExit} from './commandResult'
 import {ExecBudget,BeforeSubmission} from './execBudget'
 import { MirrorError } from './bootstrap'
@@ -35,6 +36,7 @@ import {
 } from "./session"
 import { SKILL_NAME, SKILL_DESCRIPTION, buildSkillInstructions } from "./skill"
 import { t } from "./i18n"
+import { backupUI, type BackupMode } from './backup'
 import { RAM_OPTIONS, nativeFloor, resourceSettings, saveResources, validNativeSize } from "./resources"
 import {
   WORKSPACE_MIRROR_DIR,
@@ -337,6 +339,7 @@ let configUi: ConfigUi | null = null
 let dismissConfigUI: (() => void) | null = null
 let configActions: {
   maintain: () => Promise<void>
+  backup: (mode:BackupMode) => Promise<void>
   refresh: () => Promise<void>
   installSkill: () => Promise<void>
   removeSkill: () => Promise<void>
@@ -354,7 +357,7 @@ function WorkspaceBrowserPage() {
     <NavigationStack>
       <DirectoryBrowserView
         title="/workspace"
-        directoryPath={WORKSPACE_MIRROR_DIR}
+        directoryPath={WORKSPACE_MIRROR_DIR()}
         onFilesChanged={() => { workspaceBrowserPush?.() }}
         toolbar={{
           confirmationAction: <Button title={t("done")} action={() => dismiss()} />,
@@ -512,6 +515,11 @@ function ConfigPage() {
             disabled={Boolean(busy)}
             action={() => run(t("busyStopSandbox"), () => configActions!.stopSandbox())}
           />
+        </Section>
+        <Section header={<Text>{t('backupTitle')}</Text>} footer={<Text>{t('backupNote')}</Text>}>
+          <Button disabled={Boolean(busy)} title={t('backupExport')} systemImage="square.and.arrow.up" action={()=>run(t('backupExport'),()=>configActions!.backup('export'))} />
+          <Button disabled={Boolean(busy)} title={t('backupRestore')} systemImage="square.and.arrow.down" action={()=>run(t('backupRestore'),()=>configActions!.backup('restore'))} />
+          <Button disabled={Boolean(busy)} title={t('backupBack')} systemImage="arrow.uturn.backward" action={()=>run(t('backupBack'),()=>configActions!.backup('rollback'))} />
         </Section>
         <Section header={<Text>{t('sectionResources')}</Text>} footer={<Text>{t('resourceNote')}</Text>}>
           <Button disabled={Boolean(busy)} action={()=>run(t('distroLabel'),async()=>{
@@ -754,8 +762,8 @@ async function main() {
       }
       case "start": {
         await session.start({ installDaemon: true })
-        const booted = await session.waitBooted(180000)
-        if(!booted)throw Error(t('errVmBootTimeout'))
+        const booted = await session.waitBooted(180000,true)
+        if(!booted)throw Error(session.bootTimeout())
         lastError=''
         return { ...session.status(), booted, presented: uiPresented }
       }
@@ -784,7 +792,13 @@ async function main() {
           budget.mark('reply')
           return {...r,phasesMs:budget.phases}
         } catch(e) {
-          if(e instanceof BeforeSubmission)return {...budget.expired(e.stage),startupStage}
+          if(e instanceof BeforeSubmission)return {...budget.expired(e.stage),startupStage,daemonProbe:session.daemonStatus()}
+          if(e instanceof DaemonUnavailable){
+            budget.mark('ready')
+            return {state:'not_submitted',submitted:false,commandOk:false,exitCode:-1,output:'',truncated:false,
+              timedOut:e.timedOut,...(e.timedOut?{timeoutStage:'daemon'}:{}),resultError:'daemon_unavailable',
+              daemonProbe:session.daemonStatus(),phasesMs:budget.phases,ms:Date.now()-budget.start,startupStage}
+          }
           throw e
         } finally {
           if (held&&!stealthParked) releaseStealth()
@@ -979,7 +993,7 @@ async function main() {
           dbg("headless park: " + String(parked))
           startAudioGate(s)
         }
-        if(!await s.waitBooted(180000))throw Error(t('errVmBootTimeout'))
+        if(!await s.waitBooted(180000,true))throw Error(s.bootTimeout())
         startupStage='booted'
         dbg("headless booted=" + s.booted)
         // Daemon liveness is verified lazily by exec()/file helpers.
@@ -1140,8 +1154,8 @@ async function main() {
         if (s.guardedResume && s.wv && !uiPresented) void openFullscreenUI(s.wv)
         startAudioGate(s)
         void (async () => {
-          const ok = await s.waitBooted(180000)
-          configUi?.setVm(ok ? t("vmReady") : t("vmBootTimeout"))
+          const ok = await s.waitBooted(180000,true)
+          configUi?.setVm(ok ? t("vmReady") : s.bootTimeout())
         })().catch(e=>{configUi?.setVm(t('vmBootTimeout'));configUi?.setMsg(String(e))})
       }
 
@@ -1206,6 +1220,7 @@ async function main() {
         installSkill,
         removeSkill,
         maintain,
+        backup:mode=>backupUI(s,mode),
         openTerminal:()=>launch(openTerminal),
         browseWorkspace:()=>launch(browseWorkspace),
         stopSandbox,
@@ -1311,9 +1326,9 @@ async function main() {
       if (settleMs > 0) await sleep(settleMs)
     } else if (smokeSecs > 0 || !doPresent) {
       const maxWait = smokeSecs > 0 ? smokeSecs : waitSecs
-      const ok = await session.waitBooted(maxWait * 1000)
+      const ok = await session.waitBooted(maxWait * 1000,smokeSecs<=0&&!params.wait)
       result.booted = ok
-      if(!ok)throw Error(t("errVmBootTimeout"))
+      if(!ok)throw Error(session.bootTimeout())
       if (session.lastEvalError) result.evalError = session.lastEvalError
       if (!doPresent && settleMs <= 0) await sleep(2500)
     }

@@ -1,3 +1,4 @@
+import {current} from './generation'
 // Bridge between Scripting and the Microterm sandbox.
 // All helpers require a WebViewController on the sandbox origin (http://127.0.0.1:<port>).
 // The guest's /workspace is backed by the OPFS directory `microterm-workspace`.
@@ -5,7 +6,8 @@
 export const SANDBOX_DIR = ".microterm-sbx"
 
 const BRIDGE_JS = `
-const root = await navigator.storage.getDirectory();
+const top = await navigator.storage.getDirectory();
+const root = generation && op !== 'clearPackCache' ? await top.getDirectoryHandle(generation) : top;
 const WS = 'microterm-workspace';
 function b64ToBytes(b64) {
   const bin = atob(b64);
@@ -76,11 +78,35 @@ if (op === 'stat') {
   } catch (e) {}
   return 'missing';
 }
+if (op === 'probeReceipt' || op === 'forgetProbe') {
+  const id=b64;
+  if(!/^ping[0-9]{13}_[0-9]{1,12}_[a-z0-9]{1,8}$/.test(id))throw Error('Bad probe');
+  try {
+    const box=await (await wsRoot(false)).getDirectoryHandle(relPath);
+    if(op==='forgetProbe'){
+      for(const [folder,ext] of [['work','.sh'],['out','.out'],['out','.rc']]){
+        try{await (await box.getDirectoryHandle(folder)).removeEntry(id+ext)}catch{}
+      }
+      return 'ok';
+    }
+    const file=async(folder,ext)=>{
+      try{return await (await (await box.getDirectoryHandle(folder)).getFileHandle(id+ext)).getFile()}
+      catch(e){if(e.name==='NotFoundError')return null;throw e}
+    };
+    const rc=await file('out','.rc');
+    if(!rc)return await file('work','.sh')?'claimed':'inbox';
+    if(rc.size<2)return 'receipt';
+    if(rc.size>4||await rc.text()!=='0\\n')return 'invalid';
+    const output=await file('out','.out'), expected='mt1:'+id;
+    if(!output||output.size<expected.length)return 'receipt';
+    return output.size===expected.length&&await output.text()===expected?'ack':'invalid';
+  }catch(e){return 'bridge'}
+}
 if (op === 'watchLate') {
   // Acquire a separate lease before the RPC releases its normal command window.
   // No second exec, no guest-side mutation, and no callbacks into a stopped script.
   const id = b64;
-  if (!/^c[1-9][0-9]{0,11}_[0-9]{13}$/.test(id)) throw Error('Bad receipt id');
+  if (!/^c[1-9][0-9]{0,11}_[0-9]{13}$/.test(id)&&!/^ping[0-9]{13}_[0-9]{1,12}_[a-z0-9]{1,8}$/.test(id)) throw Error('Bad receipt id');
   const box = await (await wsRoot(false)).getDirectoryHandle(relPath);
   const file = async (folder, suffix) => {
     try {
@@ -294,6 +320,7 @@ export interface SandboxCallArgs {
 
 export async function sandboxCall(wv: WebViewController, op: string, args: SandboxCallArgs = {}): Promise<string> {
   return String(await wv.callAsyncJavaScript(BRIDGE_JS, {
+    generation:current(),
     op,
     relPath: args.relPath || "",
     deadlineAt: args.deadlineAt || 0,

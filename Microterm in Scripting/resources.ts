@@ -1,8 +1,9 @@
+import {current, scoped} from './generation'
 import { t } from './i18n'
 
 export type Resources = { nativeGiB: number, ramMiB: number }
 export const RAM_OPTIONS = [0, 320, 384, 512, 1024, 1536, 2048, 2560, 3072] as const
-const key = 'microterm.resources.v1'
+const baseKey = 'microterm.resources.v1'
 
 // Keep the native size in the same write when switching back to OPFS.
 type Settings = Resources & { retainedGiB?: number }
@@ -21,8 +22,8 @@ function valid(v: Settings): boolean {
 
 export function resourceSettings(): Settings {
   try {
-    const value = Storage.get<Settings>(key)
-    if (value === null && Storage.contains(key) === false) {
+    const value = Storage.get<Settings>(scoped(baseKey))
+    if (!current() && value === null && Storage.contains(scoped(baseKey)) === false) {
       const path=FileManager.appGroupDocumentsDirectory+"/microterm-local/device.json"
       const device=FileManager.existsSync(path)?JSON.parse(FileManager.readAsStringSync(path)):{}
       const nativeGiB=device.nativeGiB??0
@@ -57,8 +58,8 @@ export function saveResources(before: Settings, next: Resources, liveGiB: number
   if (!valid(value)) throw new Error(t('resourceSaveError'))
   if (value.nativeGiB && value.nativeGiB < floor) throw new Error(t('nativeMinimum', { size: floor }))
   try {
-    if (Storage.set(key, value) && Storage.contains(key)) {
-      const saved = Storage.get<Settings>(key)
+    if (Storage.set(scoped(baseKey), value) && Storage.contains(scoped(baseKey))) {
+      const saved = Storage.get<Settings>(scoped(baseKey))
       if (saved && valid(saved) && same(saved, value)) return
     }
   } catch { /* Includes unreadable or missing read-back. */ }

@@ -1,5 +1,6 @@
+import {assertActive,current,directory,checkGeneration} from './generation'
 import {BeforeSubmission,ExecBudget} from './execBudget'
-import {readReceipt,readExit,unknown,checkId,type CommandReceipt} from './commandResult'
+import {readReceipt,unknown,checkId,type CommandReceipt} from './commandResult'
 import { DEBIAN,ALPINE,choosePack,selectedPack } from './distro'
 import { ensureAlpine } from './alpine'
 import { resources } from './resources'
@@ -143,16 +144,12 @@ export function daemonFileName(box=SANDBOX_DIR): string {
  */
 async function ensureDaemonScript(wv: any,box=SANDBOX_DIR): Promise<void> {
   const path = box + "/" + daemonFileName(box)
-  let exists = false
-  try { exists = (await wsStat(wv, path)) === "file" } catch (_) {}
-  if (exists) return
-  try {
-    await wsWriteText(wv, path, buildDaemonScript(box))
-  } catch (e) {
-    let nowExists = false
-    try { nowExists = (await wsStat(wv, path)) === "file" } catch (_) {}
-    if (!nowExists) throw e
-  }
+  const expected=buildDaemonScript(box)
+  // Never execute a partial file left by an interrupted installation. A read
+  // failure is not evidence that a locked script may be overwritten.
+  if(await wsStat(wv,path)==='file' && await wsReadText(wv,path)===expected)return
+  await wsWriteText(wv,path,expected)
+  if(await wsReadText(wv,path)!==expected)throw Error('Daemon script verification failed')
 }
 
 export const ISSUE_TEXT = [
@@ -171,10 +168,10 @@ export function buildDaemonLoader(box=SANDBOX_DIR): string {
     "#!/bin/sh",
     "SBX=/workspace/"+box,
     // Run a copy from tmpfs so the workspace file on 9p is not held open forever.
-    'cp "$SBX/' + name + '" /tmp/.sbx-daemon.sh 2>/dev/null || true',
+    'cp "$SBX/' + name + '" /tmp/.sbx-daemon.sh 2>/dev/null || { echo "Microterm daemon copy failed" >&2; exit 1; }',
     'chmod +x /tmp/.sbx-daemon.sh 2>/dev/null || true',
     'nohup /bin/sh /tmp/.sbx-daemon.sh >/dev/null 2>&1 < /dev/null &',
-    'echo ready > "$SBX/daemon.boot" 2>/dev/null || true',
+    // Launch does not imply readiness. Only a fresh challenge response does.
     'if [ -s "$SBX/issue.txt" ]; then',
     '  sudo -n cp "$SBX/issue.txt" /etc/issue 2>/dev/null || cp "$SBX/issue.txt" /etc/issue 2>/dev/null || true',
     "  printf '\\033[2J\\033[H'",
@@ -239,6 +236,10 @@ export interface ExecOptions {
 
 export interface ExecResult extends CommandReceipt { ms: number; snapshotGuardUnavailable?: boolean; timeoutStage?:string }
 
+export class DaemonUnavailable extends Error {
+  constructor(message:string,readonly timedOut:boolean){super(message)}
+}
+
 export class MicrotermSession {
   readonly port: number
   readonly httpBase: string
@@ -261,9 +262,19 @@ export class MicrotermSession {
   onProgress?: (text: string) => void
   booted = false
   lastEvalError = ""
+  bootPhase = 'page'
+  bootElapsedMs = 0
+  bootTimeout(){return t('errVmBootTimeout')+' · '+this.bootPhase+' · '+Math.round(this.bootElapsedMs/1000)+'s'}
   lastUrl = ""
   private startPromise: Promise<void> | null = null
   private readyPromise: Promise<void> | null = null
+  private verifiedAt=0
+  private probe={state:'idle',stage:'idle',elapsedMs:0,claimedMs:-1,attempt:0}
+  daemonStatus(){
+    const age=Date.now()-this.verifiedAt
+    const fresh=this.booted&&this.verifiedAt>0&&age>=0&&age<30000
+    return {...this.probe,state:this.probe.state==='ready'&&!fresh?'stale':this.probe.state}
+  }
   private startedWithDaemon = false
   private clockTimer: any = null
   private seq = 0
@@ -292,11 +303,12 @@ export class MicrotermSession {
     FileManager.writeAsStringSync(SITE_ROOT + "/sandbox.html", SANDBOX_HTML)
   }
 
+  private generation=''
   private async ensureServer(): Promise<void> {
     if (this.serverJob) return
     this.serverKey=Array.from(crypto.getRandomValues(new Uint8Array(24)),v=>v.toString(16).padStart(2,'0')).join('')
     const budget=Math.floor((this.deviceMiB-1536)*1048576)
-    this.serverJob = await Node.start("server.mjs", { args: [String(this.port), SITE_ROOT,String(this.nativeGiB),this.serverKey,String(budget),String(this.selectedRam),this.packId,String(DEFAULT_PORT)] })
+    this.serverJob = await Node.start("server.mjs", { args: [String(this.port), SITE_ROOT,String(this.nativeGiB),this.serverKey,String(budget),String(this.selectedRam),this.packId,String(DEFAULT_PORT),this.generation] })
     let ready = false
     for (let i = 0; i < 80 && !ready; i++) {
       try { ready = (await (await fetch(this.httpBase + "/__ping")).text())===this.serverKey.slice(0,12) } catch (_) {}
@@ -304,6 +316,7 @@ export class MicrotermSession {
     }
     if (!ready || this.stopped) throw new Error(t('runtimeBusy'))
     this.ownsServer=true
+    assertActive(this.generation)
   }
 
   private ownsServer=false
@@ -347,6 +360,7 @@ export class MicrotermSession {
     if(this.stopped||this.startPromise||this.maintaining||this.serverJob||this.wv)throw Error(t('runtimeBusy'))
     this.maintaining=true
     try{
+      this.generation=current()
       this.deviceMiB=await freeMiB()
       await this.ensureServer()
       recoverBootstrap(SITE_ROOT)
@@ -372,6 +386,12 @@ export class MicrotermSession {
       this.issue=null
       return t('runtimeDone')
     }finally{await this.releaseResources();this.maintaining=false}
+  }
+
+  async offline<T>(fn:()=>Promise<T>){
+    if(this.port!==DEFAULT_PORT||this.stopped||this.startPromise||this.maintaining||this.serverJob||this.wv)throw Error(t('backupBusy'))
+    this.maintaining=true
+    try{return await fn()}finally{this.maintaining=false}
   }
 
   get repairing(){return this.maintaining}
@@ -494,7 +514,9 @@ export class MicrotermSession {
     const reinit=this.reinit||opts.reinit===true
     if(opts.reset)throw Error('Shared workspace reset is disabled')
     this.box=SANDBOX_DIR
-    const profile = DATA_ROOT + '/device.json'
+    this.generation=current()
+    if(this.generation&&this.port!==DEFAULT_PORT)throw Error(t('backupState'))
+    const profile = directory(DATA_ROOT,this.generation) + '/device.json'
     this.fakeIP = this.localNetwork && fakeIPEnabled()
     this.packId=this.forcedPack||selectedPack()
     if(this.packId!==ALPINE&&this.packId!==DEBIAN)throw Error(t('distroInvalid'))
@@ -528,10 +550,11 @@ export class MicrotermSession {
       await ensureAlpine(SITE_ROOT,m=>this.onProgress?.(m))
     }
     // Keep caller boot policy. The patched worker independently checks snapshot identity.
-    const prepNeeded = Boolean(opts.fresh || opts.clearPack || (opts.files && Object.keys(opts.files).length > 0))
+    const prepNeeded = Boolean(this.generation || opts.fresh || opts.clearPack || (opts.files && Object.keys(opts.files).length > 0))
     if (prepNeeded) {
       step = "prep"
       if (!await wv.loadURL(this.httpBase + "/sandbox.html"))throw Error(t("errPageLoad"))
+      await checkGeneration(wv,DATA_ROOT,this.generation)
       if (!this.skipSnapshots && opts.fresh===true) await deleteSnapshots(wv,this.packId,this.nativeGiB>0)
       if (opts.clearPack) await clearPackCache(wv,this.packId)
       if (opts.files) await wsWriteMany(wv, opts.files)
@@ -598,35 +621,60 @@ export class MicrotermSession {
     }
   }
 
-  async waitBooted(timeoutMs: number): Promise<boolean> {
+  async waitBooted(timeoutMs: number, allowTransfer = false): Promise<boolean> {
     if (!this.wv) return false
     if (this.booted) return true
     const started = Date.now()
-    while (Date.now() - started < timeoutMs) {
+    let diskSince=0, highWater=0, deadline=started+timeoutMs
+    const limit=deadline+(allowTransfer?420000:0)
+    const probe=async (p:Promise<any>)=>{
+      let timer:ReturnType<typeof setTimeout>|undefined
+      try{return await Promise.race([p,new Promise<never>((_,reject)=>{
+        timer=setTimeout(()=>reject(Error('Boot probe timeout')),Math.max(1,deadline-Date.now()))
+      })])}finally{if(timer!==undefined)clearTimeout(timer)}
+    }
+    while (Date.now()<deadline) {
+      if(this.stopped||!this.wv)return false
+      this.bootElapsedMs=Date.now()-started
       try {
-        const raw = String(await this.wv.evaluateJavaScript(
-          "return JSON.stringify({hasOverlay: !!document.querySelector('.terminal-loading-overlay'), title: document.title, ready: document.readyState})"
-        ))
+        const raw = String(await probe(this.wv.evaluateJavaScript(
+          "return JSON.stringify({diskError:!!window.__mtDiskError,phase:window.__mtPhase,bytes:window.__mtPackBytes,failed:!!document.querySelector('.terminal-loading-error'),hasOverlay: !!document.querySelector('.terminal-loading-overlay'), title: document.title, ready: document.readyState})"
+        )))
         this.lastEvalError = ""
         let st: any = null
         try { st = JSON.parse(raw) } catch (_) {}
+        if(st?.diskError){this.bootPhase='disk';throw Error('Disk error: '+t('bootFailed'))}
+        if(st?.failed){this.bootPhase='error';throw Error(t('bootFailed'))}
+        if(st?.hasOverlay){
+          diskSince=0
+          this.bootPhase=['pack','manifest','loading-wasm','mounting','spawning','booting','running','ctl-ready'].includes(st.phase)?st.phase:'loading'
+          if(allowTransfer&&st.phase==='pack'&&Number.isSafeInteger(st.bytes)&&st.bytes>highWater&&Date.now()<deadline){
+            highWater=st.bytes;deadline=Math.min(limit,Date.now()+timeoutMs)
+          }
+        }
         // The VM page is only really up once its document finished loading, it is not the
         // bridge/progress page, and the terminal loading overlay is gone.
         if (st && st.ready === "complete" && !st.hasOverlay && typeof st.title === "string" && st.title.length > 0 && st.title !== "Microterm Sandbox Bridge") {
-          const disk=JSON.parse(String(await this.wv.callAsyncJavaScript('return JSON.stringify({info:window.__mtDiskState?.()||null,error:window.__mtDiskError||null})')))
+          if(!diskSince)diskSince=Date.now()
+          this.bootPhase='disk'
+          const disk=JSON.parse(String(await probe(this.wv.callAsyncJavaScript('return JSON.stringify({info:window.__mtDiskState?.()||null,error:window.__mtDiskError||null})'))))
           this.diskInfo=disk.info
           if(disk.error)throw Error('Disk error: '+disk.error)
-          if(!disk.info&&Date.now()-started>45000)throw Error(t('errPageLoad'))
-          if(!disk.info?.verified){if(Date.now()-started>45000)throw Error('Disk error: ext4 size not verified / 数据盘扩容未确认');await sleep(400);continue}
+          if(!disk.info&&Date.now()-diskSince>45000)throw Error(t('errPageLoad'))
+          if(!disk.info?.verified){if(Date.now()-diskSince>45000)throw Error('Disk error: ext4 size not verified / 数据盘扩容未确认');await sleep(400);continue}
+          if(this.stopped||Date.now()>=deadline)return false
+          this.bootPhase='ready'
           this.booted = true
           return true
         }
       } catch (e) {
-        if(String(e).includes('Disk error:')||String(e).includes(t('errPageLoad')))throw e
+        if(String(e).includes(t('bootFailed'))||String(e).includes('Disk error:')||String(e).includes(t('errPageLoad')))throw e
         this.lastEvalError = String(e)
+        if(this.lastEvalError.includes('Boot probe timeout')){this.bootPhase='unresponsive';break}
       }
-      await sleep(900)
+      await sleep(Math.max(0,Math.min(900,deadline-Date.now())))
     }
+    this.bootElapsedMs=Date.now()-started
     return false
   }
 
@@ -648,69 +696,79 @@ export class MicrotermSession {
     }
   }
 
-  private async pingDaemon(timeoutMs = 4000): Promise<boolean> {
-    if(!this.wv||!this.booted)return false
-    return this.commandWindow(this.wv,()=>this.doPing(timeoutMs))
-  }
-  private async doPing(timeoutMs:number): Promise<boolean> {
-    const wv = this.wv
-    if (!wv || !this.booted) return false
-    const id = "ping" + Date.now() + "_" + (++this.seq)
-    try {
-      await wsWriteText(wv, this.box + "/inbox/" + id + ".cmd", "true\n")
-    } catch (_) {
-      return false
-    }
-    const deadline = Date.now() + timeoutMs
-    while (Date.now() < deadline) {
-      await sleep(220)
-      try {
-        if ((await wsStat(wv, this.box + "/out/" + id + ".rc")) === "file") {
-          if(await readExit(wv,this.box+'/out/'+id+'.rc',deadline)!==0)return false
-          try { await wsDelete(wv, this.box + "/out/" + id + ".rc") } catch (_) {}
-          try { await wsDelete(wv, this.box + "/out/" + id + ".out") } catch (_) {}
-          try { await wsDelete(wv, this.box + "/work/" + id + ".sh") } catch (_) {}
-          return true
+  private async ensureDaemon():Promise<void>{
+    const wv=this.wv
+    if(!wv||!this.booted||this.stopped)throw Error(t('errNoWebView'))
+    const start=Date.now(),until=start+135000
+    const probe=this.probe={state:'checking',stage:'snapshot',elapsedMs:0,claimedMs:-1,attempt:this.probe.attempt+1}
+    const id='ping'+start+'_'+(++this.seq)+'_'+(Math.random().toString(36).slice(2,10)||'0')
+    const inbox=this.box+'/inbox/'+id+'.cmd'
+    let expired=false,timer:ReturnType<typeof setTimeout>|undefined
+    const valid=()=>!expired&&!this.stopped&&this.wv===wv&&Date.now()>=start&&Date.now()<until
+    try{
+      // Bound the readiness promise even if a bridge call stops returning.
+      // The window still owns its lease until it finishes or the view closes.
+      const task=this.commandWindow(wv,async()=>{
+        if(!valid())throw Error('Stopped')
+        probe.stage='publish'
+        let needsGuard=true
+        try{
+          // A plain printf works on daemons restored from pre-4.2.3 snapshots.
+          // No guest action other than this harmless probe is submitted here.
+          const sent=await sandboxCall(wv,'publishCommand',{relPath:inbox,b64:textToB64("printf '%s' 'mt1:"+id+"'\n"),deadlineAt:until})
+          if(sent!=='published'){needsGuard=sent!=='expired';throw Error('Probe not published')}
+          probe.stage='inbox'
+          while(valid()){
+            const state=await sandboxCall(wv,'probeReceipt',{relPath:this.box,b64:id})
+            probe.elapsedMs=Date.now()-start
+            if(!valid())break
+            if(state==='ack'){
+              needsGuard=false
+              probe.stage='ack'
+              try{await sandboxCall(wv,'forgetProbe',{relPath:this.box,b64:id})}catch{}
+              return
+            }
+            if(state==='invalid'){probe.stage='invalid';throw Error('Invalid probe reply')}
+            if(state==='claimed'||state==='receipt'){
+              if(probe.claimedMs<0)probe.claimedMs=probe.elapsedMs
+              probe.stage=state
+            }else if(state==='bridge')probe.stage='bridge'
+            else if(probe.claimedMs<0)probe.stage='inbox'
+            await sleep(Math.max(1,Math.min(300,until-Date.now())))
+          }
+          throw Error('Probe expired')
+        }finally{
+          if(needsGuard&&this.wv===wv&&!this.stopped){
+            // Withdraw only our probe, never an application command. A claimed
+            // probe can still finish after the request; protect its open files.
+            try{await wsDelete(wv,inbox)}catch{}
+            try{await sandboxCall(wv,'watchLate',{relPath:this.box,b64:id})}catch{probe.stage='guard'}
+          }
         }
-      } catch (_) {}
-    }
-    try { await wsDelete(wv, this.box + "/inbox/" + id + ".cmd") } catch (_) {}
-    return false
+      })
+      await Promise.race([task,new Promise<never>((_,reject)=>{
+        timer=setTimeout(()=>{expired=true;reject(Error('Probe expired'))},Math.max(0,until-Date.now()))
+      })])
+      if(!valid())throw Error('Stopped')
+      this.verifiedAt=Date.now();probe.state='ready'
+    }catch{
+      this.verifiedAt=0;probe.state='failed'
+      throw new DaemonUnavailable(t('errDaemonNoResponse')+' · '+probe.stage,Date.now()>=until)
+    }finally{if(timer!==undefined)clearTimeout(timer);probe.elapsedMs=Math.max(0,Date.now()-start)}
   }
 
-  private async ensureDaemon(): Promise<void> {
-    if (await this.pingDaemon(45000)) return
-    if (!this.booted) {
-      const ok = await this.waitBooted(180000)
-      if (!ok) throw new Error(t("errVmBootTimeout"))
-    }
-    // The VM may still be restoring/booting (login shell + #run loader + daemon
-    // start): wait a bit before deciding the snapshot lacks the daemon.
-    const daemonDeadline = Date.now() + (this.nativeGiB ? 90000 : 30000)
-    while (Date.now() < daemonDeadline) {
-      if (await this.pingDaemon(45000)) return
-      if (!this.booted) break
-    }
-    // A daemon timeout is not permission to delete the user's RAM snapshot.
-    throw new Error(t('errDaemonNoResponse'))
-  }
-
-  ensureReady(): Promise<void> {
-    if (this.readyPromise) return this.readyPromise
-    const p = (async () => {
-      if (!this.startPromise) await this.start({ installDaemon: true })
+  ensureReady():Promise<void>{
+    if(this.readyPromise)return this.readyPromise
+    if(!this.stopped&&this.daemonStatus().state==='ready')return Promise.resolve()
+    const p=(async()=>{
+      if(!this.startPromise)await this.start({installDaemon:true})
       else await this.startPromise
-      if (!this.booted) {
-        const ok = await this.waitBooted(180000)
-        if (!ok) throw new Error(t("errVmBootTimeout"))
-      }
+      if(!this.booted&&!await this.waitBooted(180000,true))throw Error(this.bootTimeout())
       await this.ensureDaemon()
     })()
-    this.readyPromise = p.catch((e) => {
-      this.readyPromise = null
-      throw e
-    })
-    return this.readyPromise
+    const shared=p.finally(()=>{if(this.readyPromise===shared)this.readyPromise=null})
+    this.readyPromise=shared
+    return shared
   }
 
   /** Ensure the VM page exists (no daemon / boot wait needed for OPFS file bridging). */
@@ -730,7 +788,9 @@ export class MicrotermSession {
     return this.commandWindow(wv,async()=>{
       budget?.check('snapshot');budget?.mark('snapshot')
       const result=await this.doExec(wv,t0,cmd,opts)
+      if(result.state==='completed'&&!this.stopped)this.verifiedAt=Date.now()
       if(result.timedOut||result.resultError==='submit_unknown'||result.resultError==='exit_unavailable'){
+        this.verifiedAt=0
         try{await sandboxCall(wv,'watchLate',{relPath:this.box,b64:result.commandId})}
         catch{result.snapshotGuardUnavailable=true}
       }
@@ -821,11 +881,13 @@ export class MicrotermSession {
     return {
       port: this.port,
       booted: this.booted,
+      bootPhase:this.bootPhase,bootElapsedMs:this.bootElapsedMs,
       packId:this.packId,
       started: Boolean(this.startPromise),
       diagnostic:this.issue,
       maintaining:this.maintaining,
       daemon: this.startedWithDaemon,
+      daemonProbe:this.daemonStatus(),
       workaround: this.workaround,
       localNetwork: this.localNetwork,
       fakeIP: this.localNetwork && this.fakeIP,
@@ -868,6 +930,7 @@ export class MicrotermSession {
     this.ownsServer=false
     this.serverKey=''
     this.booted=false
+    this.verifiedAt=0
     this.startedWithDaemon=false
     this.bootMode=null
     this.diskInfo=null

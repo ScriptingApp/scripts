@@ -19,6 +19,22 @@ interface Entry {
 }
 
 const STRINGS: Record<string, Entry> = {
+  backupTitle:{zh:'备份与恢复',en:'Backup & Restore'},
+  backupExport:{zh:'导出备份',en:'Export backup'},
+  backupRestore:{zh:'从备份恢复',en:'Restore from backup'},
+  backupBack:{zh:'切回上一套数据',en:'Switch to previous data'},
+  backupNote:{zh:'先在 Linux 中保存文件并执行 sync，停止沙盒后重新打开设置。备份包含已有数据盘、共享工作区、系统选择和资源配置，不含快照、临时文件系统和未同步的本地镜像编辑。操作期间请保持前台。',en:'Save work and run sync in Linux. Stop the sandbox, then reopen settings. Includes existing disks, shared workspace, distro and resource settings. Excludes snapshots, temporary filesystems and unsynced mirror edits. Keep the app in front.'},
+  backupBusy:{zh:'请先停止沙盒，再重新打开设置。',en:'Stop the sandbox and reopen settings first.'},
+  backupPlain:{zh:'备份未加密，可能包含私钥和密码。请选择受信任的保存位置。请保留整个 .mtb 文件夹，并核对导出后的磁盘清单。',en:'Backups are not encrypted and may contain keys and passwords. Choose a private destination. Keep the entire .mtb folder and check the disk list.'},
+  backupTrust:{zh:'请选择自己可信的完整 .mtb 文件夹，校验不能证明来源。会先复制到新目录，保留当前数据；取消或中断可能留下未启用的副本。',en:'Select your whole trusted .mtb folder. Checksums do not authenticate the source. Data is staged separately; cancellation or interruption can leave an inactive copy.'},
+  backupSwitch:{zh:'切换数据',en:'Switch data'},
+  backupSwitchNote:{zh:'请核对磁盘清单。确认后下次启动使用这份数据，不恢复内存快照。原有数据保留，可以切回。',en:'Check the disk list. Next boot uses this copy without restoring RAM. The previous data remains available.'},
+  backupUninitialized:{zh:'注意：所选系统和盘模式没有对应卷，启动会创建新盘。',en:'Warning: the selected OS and disk mode have no volume. Boot will create one.'},
+  backupSwitched:{zh:'已切换，下次启动生效。',en:'Switched. Takes effect on next boot.'},
+  backupBackNote:{zh:'切换到上一次切换前的数据集。两套数据互相独立，不合并文件。',en:'Return to the last data set. Both sets stay independent; files are not merged.'},
+  backupState:{zh:'备份或数据集状态异常，操作已停止。请勿删除原始数据。',en:'Invalid backup or data state. Stopped. Keep the original data.'},
+  backupSpace:{zh:'无法确认有足够空间。请为副本和恢复数据预留空间。',en:'Not enough confirmed free storage for the copy and restored data.'},
+  backupNone:{zh:'没有可切回的数据集。',en:'There is no previous data set.'},
   done: { zh: "完成", en: "Done" },
 
   distroInvalid:{zh:"无法识别 Linux 发行版设置。",en:"Invalid Linux distribution preference."},
@@ -170,6 +186,8 @@ const STRINGS: Record<string, Entry> = {
   mirror_runtime: {"zh": "终端或 Worker 与当前脚本不兼容。", "en": "The terminal or a worker is incompatible with this script."},
   errBootstrapMarker: { zh: "初始化失败：未写入初始化标记", en: "Bootstrap failed: the setup marker was not written" },
   errPageLoad: { zh: "页面加载失败", en: "The page failed to load" },
+  bootFailed: {zh:'启动页面报告错误，请查看终端提示后重试。',en:'Boot failed. Check the terminal error before retrying.'},
+  fetchingAgain: {zh:'正在重试下载',en:'Retrying download'},
   errVmBootTimeout: { zh: "VM 启动超时", en: "The VM did not boot in time" },
   errNoWebView: { zh: "WebView 未创建", en: "No WebView was created" },
   errDaemonNoResponse: { zh: "沙盒守护进程未响应", en: "The sandbox daemon did not respond" },
