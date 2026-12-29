@@ -45,6 +45,8 @@ import { ScriptDetail, SettingsSheet } from "../components";
 import type { AppSettings, LanguagePreference } from "../settings";
 import { useDebouncedQuery } from "../search";
 
+const pageHorizontalPadding = 20;
+
 type IOSLibraryTabsProps = {
   registry: Registry;
   lang: Lang;
@@ -455,7 +457,7 @@ function Page(props: PageProps & { searchField?: Observable<string>; children: V
           <VStack
             alignment="leading"
             spacing={16}
-            padding={{ horizontal: 20, top: 16, bottom: 26 }}
+            padding={{ horizontal: pageHorizontalPadding, top: 16, bottom: 26 }}
             frame={{ maxWidth: "infinity", alignment: "leading" }}
           >
             {props.error ? (
@@ -620,14 +622,16 @@ export function IOSLibraryTabs(props: IOSLibraryTabsProps) {
               </HStack>
             ) : null}
           </HStack>
+          {/* Extend the viewport to both edges while keeping snapped cards aligned with the title. */}
           <ScrollView
             axes="horizontal"
             scrollIndicator="hidden"
             scrollTargetBehavior="viewAligned"
             frame={{ maxWidth: "infinity", alignment: "leading" }}
+            padding={{ horizontal: -pageHorizontalPadding }}
             contentMargins={{
               edges: "horizontal",
-              insets: 0,
+              insets: pageHorizontalPadding,
               placement: "scrollContent",
             }}
           >
