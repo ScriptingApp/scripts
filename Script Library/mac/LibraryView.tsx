@@ -64,11 +64,11 @@ function MacRows({ homeColumns, ...props }: GridProps & { homeColumns?: number }
   if (homeColumns && props.entries.length > 24) {
     return <WindowedGrid columns={homeColumns} {...props} />;
   }
-  return <PagedGrid {...props} />;
+  return <PagedGrid {...props} homeTab={homeColumns != null} />;
 }
 
-function PagedGrid(props: GridProps) {
-  const { entries, order, lang, onOpen } = props;
+function PagedGrid(props: GridProps & { homeTab: boolean }) {
+  const { entries, order, lang, onOpen, homeTab } = props;
   const { rows, more } = useRowWindow(entries);
   // Pagination appends to the visible prefix. Only create nodes for new entries.
   const cardFor = useMemo(() => {
@@ -76,12 +76,12 @@ function PagedGrid(props: GridProps) {
     return (entry: RegistryEntry) => {
       let card = cards.get(entry);
       if (!card) {
-        card = <MacScriptRow key={entryKey(entry)} entry={entry} order={order} lang={lang} onOpen={onOpen} />;
+        card = <MacScriptRow key={entryKey(entry)} homeTab={homeTab} entry={entry} order={order} lang={lang} onOpen={onOpen} />;
         cards.set(entry, card);
       }
       return card;
     };
-  }, [order, lang, onOpen]);
+  }, [order, lang, onOpen, homeTab]);
   return (
     <LazyVGrid
       columns={[{ size: { type: "adaptive", min: minColumnWidth } }]}

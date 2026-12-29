@@ -22,6 +22,7 @@ import {
   type RegistryEntry,
 } from "../registry";
 import { TrustBadge } from "../components";
+import { gridPadding, homeRowContentHeight, rowVerticalPadding } from "./gridWindow";
 import {
   featuredTintGradient,
   glassSurface,
@@ -32,6 +33,29 @@ import {
 const rowSurface = isMac && glassSurface(16, false, "clear");
 const summarySurface = isMac && glassSurface(18, false, "clear");
 const featureSurface = isMac && glassSurface(22, false, "clear");
+
+type MacCardProps = {
+  entry: RegistryEntry;
+  lang: Lang;
+  onOpen: (entry: RegistryEntry) => void;
+};
+
+const featureFrame = { width: 360, height: 292, alignment: "leading" } as const;
+const homeRowLayout = {
+  textFrame: {
+    maxWidth: "infinity",
+    minHeight: homeRowContentHeight,
+    maxHeight: homeRowContentHeight,
+    alignment: "topLeading",
+  },
+  summaryLines: { max: 2, reservesSpace: true },
+  badgeFrame: { width: 28, height: homeRowContentHeight },
+} as const;
+const standaloneRowLayout = {
+  textFrame: { maxWidth: "infinity", alignment: "leading" },
+  summaryLines: 2,
+  badgeFrame: { width: 28, height: 58 },
+} as const;
 
 function MacIconTile(props: { entry: RegistryEntry; size: number }) {
   const radius = Math.round(props.size * 0.26);
@@ -156,11 +180,7 @@ export function MacSummaryCard(props: {
   );
 }
 
-function MacFeatureCard(props: {
-  entry: RegistryEntry;
-  lang: Lang;
-  onOpen: (entry: RegistryEntry) => void;
-}) {
+function MacFeatureCard(props: MacCardProps) {
   const name = registryDisplayName(props.entry, props.lang);
   const summary = registryDisplaySummary(props.entry, props.lang);
   const capabilities = props.entry.capabilities || [];
@@ -169,7 +189,7 @@ function MacFeatureCard(props: {
     <Button
       action={() => props.onOpen(props.entry)}
       buttonStyle="plain"
-      frame={{ width: 360, height: 292, alignment: "leading" }}
+      frame={featureFrame}
       fixedSize={{ horizontal: true, vertical: false }}
       contentShape="rect"
       accessibilityLabel={name}
@@ -178,7 +198,7 @@ function MacFeatureCard(props: {
         alignment="leading"
         spacing={11}
         padding={18}
-        frame={{ width: 360, height: 292, alignment: "leading" }}
+        frame={featureFrame}
         {...featureSurface}
         background={{
           style: featuredTintGradient(registryIconColor(props.entry), 0.82),
@@ -243,12 +263,8 @@ function MacFeatureCard(props: {
   );
 }
 
-export function MacScriptRow(props: {
-  order?: Order;
-  entry: RegistryEntry;
-  lang: Lang;
-  onOpen: (entry: RegistryEntry) => void;
-}) {
+export function MacScriptRow(props: MacCardProps & { homeTab: boolean; order: Order }) {
+  const layout = props.homeTab ? homeRowLayout : standaloneRowLayout;
   const name = registryDisplayName(props.entry, props.lang);
   const summary = registryDisplaySummary(props.entry, props.lang);
   return (
@@ -267,25 +283,21 @@ export function MacScriptRow(props: {
     >
       <HStack
         spacing={12}
-        padding={{ horizontal: 14, vertical: 12 }}
+        padding={{ horizontal: 14, vertical: rowVerticalPadding }}
         frame={{ maxWidth: "infinity", alignment: "leading" }}
         contentShape="rect"
       >
         <MacIconTile entry={props.entry} size={52} />
-        <VStack
-          alignment="leading"
-          spacing={4}
-          frame={{ maxWidth: "infinity", alignment: "leading" }}
-        >
+        <VStack alignment="leading" spacing={4} frame={layout.textFrame}>
           <Text font="body" fontWeight="semibold" lineLimit={1}>
             {name}
           </Text>
-          <Text font="caption" foregroundStyle="secondaryLabel" lineLimit={2}>
+          <Text font="caption" foregroundStyle="secondaryLabel" lineLimit={layout.summaryLines}>
             {summary || props.entry.author?.name || t("communityFallback")}
           </Text>
           <ActivityLine entry={props.entry} order={props.order} />
         </VStack>
-        <VStack alignment="trailing" spacing={8} frame={{ width: 28, height: 58 }}>
+        <VStack alignment="trailing" spacing={8} frame={layout.badgeFrame}>
           <TrustBadge trust={props.entry.trust || "unverified"} compact />
           <Spacer />
           <Image systemName="chevron.right" font={12} foregroundStyle="tertiaryLabel" />
@@ -300,13 +312,15 @@ export function MacFeaturedScroller(props: {
   lang: Lang;
   onOpen: (entry: RegistryEntry) => void;
 }) {
+  // Keep the first and last cards inset while scrolling across the full width.
   return (
     <ScrollView
       axes="horizontal"
       scrollIndicator="hidden"
       frame={{ maxWidth: "infinity", alignment: "leading" }}
+      padding={{ horizontal: -gridPadding }}
     >
-      <LazyHStack spacing={14} padding={{ horizontal: 2 }}>
+      <LazyHStack spacing={14} padding={{ horizontal: gridPadding + 2 }}>
         {props.entries.map((entry) => (
           <MacFeatureCard
             key={entryKey(entry)}

@@ -1,8 +1,17 @@
 export const gridPadding = 16;
 export const columnSpacing = 8;
 export const rowSpacing = 12;
+export const rowVerticalPadding = 12;
+// One title line, two summary lines and up to two lines of activity.
+export const homeRowContentHeight = 80;
 export const minColumnWidth = 270;
 export const rowsPerPage = 4;
+
+export function gridPageHeight(count: number, columns: number) {
+  const rows = Math.ceil(count / columns);
+  const rowHeight = homeRowContentHeight + 2 * rowVerticalPadding;
+  return rows * rowHeight + Math.max(0, rows - 1) * rowSpacing;
+}
 
 export function columnCount(width: number) {
   const available = width - 2 * gridPadding + columnSpacing;
