@@ -2,8 +2,11 @@ name: Discover community scripts
 
 on:
   schedule:
-    - cron: "7,37 * * * *"
+    # Extra opportunities when scheduled jobs are delayed or dropped.
+    - cron: "13,28,43,58 * * * *"
   workflow_dispatch:
+  repository_dispatch:
+    types: [refresh-script-index]
 
 permissions:
   contents: write
@@ -12,28 +15,44 @@ permissions:
 # updating the single merged registry on the `registry` branch.
 concurrency:
   group: scripts-registry
-  cancel-in-progress: false
+  queue: max
 
 jobs:
   discover:
-    if: github.repository == 'ScriptingApp/scripts'
+    if: github.repository == 'ScriptingApp/scripts' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
         with:
           persist-credentials: false
-      - name: Load both authoritative branches
+      - name: Load scan history and check schedule
+        id: history
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
           gh auth setup-git
-          for branch in discover registry; do
-            git clone --single-branch --depth 1 --branch "$branch" \
-              "https://github.com/$GITHUB_REPOSITORY.git" "$RUNNER_TEMP/$branch-branch"
-          done
-          if [[ ! -e "$RUNNER_TEMP/discover-branch/scan-state.json" ]]; then
+          url="https://github.com/$GITHUB_REPOSITORY.git"
+          git clone --single-branch --depth 1 --branch discover "$url" "$RUNNER_TEMP/discover-branch"
+          state="$RUNNER_TEMP/discover-branch/scan-state.json"
+          migrate=true
+          if [[ -f "$state" ]] && jq -e '.downloadStatsVersion == 1' "$state" >/dev/null; then
+            migrate=false
+            if [[ "$GITHUB_EVENT_NAME" == schedule ]]; then
+              last=$(jq -r '.lastScanAt // empty' "$state")
+              if [[ -n "$last" ]]; then
+                age=$(( $(date -u +%s) - $(date -u -d "$last" +%s) ))
+                if (( age >= 0 && age < 1500 )); then
+                  echo "Previous scan started $((age / 60)) min ago. Skipping this scheduled slot." >> "$GITHUB_STEP_SUMMARY"
+                  exit 0
+                fi
+              fi
+            fi
+          fi
+          echo "scan=true" >> "$GITHUB_OUTPUT"
+          git clone --single-branch --depth 1 --branch registry "$url" "$RUNNER_TEMP/registry-branch"
+          if [[ "$migrate" == true ]]; then
             for branch in registry discover; do
               work="$RUNNER_TEMP/$branch-branch"
               if [[ $(git -C "$work" rev-parse --is-shallow-repository) == true ]]; then
@@ -42,6 +61,7 @@ jobs:
             done
           fi
       - name: Scan GitHub topic and merge
+        if: steps.history.outputs.scan == 'true'
         env:
           GITHUB_TOKEN: ${{ github.token }}
         run: |
@@ -51,11 +71,13 @@ jobs:
           registry="$RUNNER_TEMP/registry-branch/registry.json"
           python3.12 .github/scripts/discover.py --repo "$GITHUB_REPOSITORY" \
             --topic scripting-script --version "$GITHUB_RUN_NUMBER" --generated-at "$now" \
+            --official-output "$RUNNER_TEMP/official.json" \
             --previous "$prev" --registry "$registry" --output "$RUNNER_TEMP/discover.json"
-          python3.12 .github/scripts/merge_registry.py --official "$registry" \
+          python3.12 .github/scripts/merge_registry.py --official "$RUNNER_TEMP/official.json" \
             --discover "$RUNNER_TEMP/discover.json" --previous "$registry" \
             --version "$GITHUB_RUN_NUMBER" --generated-at "$now" --output "$RUNNER_TEMP/registry.json"
       - name: Save scan state and publish changed content
+        if: steps.history.outputs.scan == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -76,6 +98,7 @@ jobs:
             fi
           done
       - name: Refresh release registry alias
+        if: steps.history.outputs.scan == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |

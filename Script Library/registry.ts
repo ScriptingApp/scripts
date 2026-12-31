@@ -41,6 +41,11 @@ export type RegistryEntry = {
   releasePublishedAt?: string
   releaseNotes?: string
   downloadCount?: number
+  peakDownloadCount?: number
+  totalDownloadCount?: number
+  downloadCount7d?: number
+  downloadCount30d?: number
+  downloadTrackedSince?: string
   sourceSize?: number
   fileCount?: number
   versionSource?: "declared" | "fallback"

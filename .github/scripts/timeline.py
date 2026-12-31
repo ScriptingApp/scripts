@@ -163,19 +163,24 @@ def track(entry, old, now, commit=None, repo=None):
     return entry
 
 
+def snapshots(sources):
+    """Read the two publication branches in chronological order."""
+    revisions = []
+    for directory, ref, name in sources:
+        for row in git(directory, 'log', '--format=%ct %H', ref, '--', name).splitlines():
+            stamp, sha = row.split()
+            revisions.append((int(stamp), directory, sha, name))
+    for _, directory, sha, name in sorted(revisions, key=lambda r: r[0]):
+        doc = json.loads(git(directory, 'show', sha + ':' + name))
+        now = timestamp(doc.get('generatedAt'))
+        if now:
+            yield now, doc
+
+
 def replay(sources, official):
     """Replay legacy observations once, oldest first, including removed scripts."""
     history = {}
-    snapshots = []
-    for directory, ref, name in sources:
-        for sha in git(directory, 'rev-list', ref, '--', name).splitlines():
-            stamp = git(directory, 'show', '-s', '--format=%ct', sha).strip()
-            snapshots.append((int(stamp), directory, sha, name))
-    for _, directory, sha, name in sorted(snapshots, key=lambda r: r[0]):
-        doc = json.loads(git(directory, 'show', sha + ':' + name))
-        now = timestamp(doc.get('generatedAt'))
-        if not now:
-            continue
+    for now, doc in snapshots(sources):
         for item in doc['scripts']:
             if (item.get('trust', 'official') == 'official') != official:
                 continue

@@ -22,6 +22,7 @@ from collections import Counter
 from pathlib import Path
 
 import assets
+import downloads
 import timeline
 import io
 import json
@@ -606,7 +607,10 @@ def scan(repos, previous, state, now, client, self_repo='ScriptingApp/scripts'):
                 stats['removed'] += len(entries)
                 return
         stats['unavailable'] += len(entries)
-        scripts.extend(dict(e, status='unavailable') for e in entries)
+        for entry in entries:
+            retained = dict(entry, status='unavailable')
+            downloads.project(state, retained, now)
+            scripts.append(retained)
 
     for item in repos:
         repo = item['full_name']
@@ -695,7 +699,9 @@ def scan(repos, previous, state, now, client, self_repo='ScriptingApp/scripts'):
             releases = client.releases(item)
             if not isinstance(releases, list):
                 raise ValueError('invalid release response')
-            assets.match(entries, releases)
+            observed = assets.match(entries, releases)
+            for e in entries:
+                downloads.observe(state, e['id'], observed[e['id']], now)
         except (OSError, RepoError, ValueError, KeyError, TypeError) as exc:
             stats['releaseFallbacks'] += 1
             warn(f'{repo}: releases unavailable ({exc})')
@@ -707,6 +713,7 @@ def scan(repos, previous, state, now, client, self_repo='ScriptingApp/scripts'):
                             e[field] = old[field]
                 e.setdefault('installMethod', 'unknown')
         for e in entries:
+            downloads.project(state, e, now)
             old = history.get(e['id'])
             if (old and old.get('installMethod') in ('release', 'directory') and
                     e['installMethod'] in ('release', 'directory') and old['installMethod'] != e['installMethod']):
@@ -732,9 +739,11 @@ def scan(repos, previous, state, now, client, self_repo='ScriptingApp/scripts'):
 def report(stats, warnings):
     lines = ['## Community script scan', '', '| Metric | Count |', '|---|---:|']
     for field in ('repositories', 'scanned', 'cached', 'scripts', 'new', 'versions', 'content',
-                  'packages', 'invalid', 'duplicates', 'unavailable', 'removed',
+                  'packages', 'communityTracked', 'officialTracked', 'invalid', 'duplicates', 'unavailable', 'removed',
                   'commitFallbacks', 'releaseFallbacks'):
         lines.append(f'| {field} | {stats[field]} |')
+    if 'gapMinutes' in stats:
+        lines += ['', f"Time since the previous scan: {stats['gapMinutes']} min."]
     lines += ['', f'{len(warnings)} warnings. See scan logs for details.']
     output = '\n'.join(lines) + '\n'
     print(output)
@@ -751,6 +760,7 @@ def main():
     parser.add_argument('--generated-at', required=True)
     parser.add_argument('--previous', type=Path, required=True)
     parser.add_argument('--registry', type=Path, required=True)
+    parser.add_argument('--official-output', type=Path, help='Updated official entries for the merged registry')
     parser.add_argument('--output', type=Path, required=True)
     args = parser.parse_args()
     now = timeline.timestamp(args.generated_at)
@@ -761,18 +771,37 @@ def main():
     if not isinstance(previous.get('scripts'), list) or not public.get('scripts'):
         raise SystemExit('Invalid previous index')
     state_file = args.previous.with_name('scan-state.json')
+    sources = [(p.parent, 'HEAD', p.name) for p in (args.previous, args.registry)]
     if state_file.exists():
         state = json.loads(state_file.read_bytes(), object_pairs_hook=unique_pairs)
         if not isinstance(state.get('history'), dict) or not isinstance(state.get('repos'), dict):
             raise SystemExit('Invalid scan state')
     else:
-        history = timeline.replay([(p.parent, 'HEAD', p.name) for p in (args.previous, args.registry)], False)
-        state = {'history': history}
+        state = {'history': timeline.replay(sources, False), 'repos': {}}
+    downloads.migrate(state, sources)
     token = os.getenv('GITHUB_TOKEN')
     repos = search_all(args.topic, token)
     if not repos and previous['scripts']:
         raise SystemExit('Empty search; retaining previous index')
-    scripts, stats, warnings = scan(repos, previous, state, now, GitHub(token), args.repo)
+    client = GitHub(token)
+    scripts, stats, warnings = scan(repos, previous, state, now, client, args.repo)
+    try:
+        releases = client.releases({'full_name': args.repo})
+        downloads.official(state, public, releases, now, args.repo)
+    except (OSError, RepoError, ValueError, KeyError, TypeError) as exc:
+        stats['releaseFallbacks'] += 1
+        warnings.append('Official releases unavailable')
+        log(f'warning: official releases unavailable ({exc})')
+        for entry in public['scripts']:
+            if entry.get('trust') == 'official':
+                downloads.project(state, entry, now)
+    stats['communityTracked'] = sum('totalDownloadCount' in e for e in scripts)
+    stats['officialTracked'] = sum(e.get('trust') == 'official' and 'totalDownloadCount' in e
+                                   for e in public['scripts'])
+    if timeline.timestamp(state.get('lastScanAt')):
+        gap = datetime.fromisoformat(now) - datetime.fromisoformat(state['lastScanAt'])
+        stats['gapMinutes'] = int(gap.total_seconds() // 60)
+    state['lastScanAt'] = now
     report(stats, warnings)
     doc = dict(schemaVersion=1, version=args.version, generatedAt=now, topic=args.topic,
                source=f'https://github.com/topics/{args.topic}', name='Scripting App Unofficial Scripts',
@@ -781,7 +810,10 @@ def main():
         doc = previous
     else:
         doc["version"] = max(args.version, previous["version"] + 1)
-    for path, data in ((args.output, doc), (args.output.with_name('scan-state.json'), state)):
+    outputs = [(args.output, doc), (args.output.with_name('scan-state.json'), state)]
+    if args.official_output:
+        outputs.append((args.official_output, public))
+    for path, data in outputs:
         path.write_text(json.dumps(data, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
 
 

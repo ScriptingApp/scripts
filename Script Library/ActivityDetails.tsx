@@ -17,6 +17,28 @@ function Fact({ label, value }: { label: string; value: string }) {
   )
 }
 
+function DownloadFacts({ entry: e }: { entry: RegistryEntry }) {
+  if (e.totalDownloadCount == null && e.peakDownloadCount == null) {
+    return e.downloadCount == null ? null :
+      <Fact label={t("currentDownloads")} value={e.downloadCount.toLocaleString()} />
+  }
+  return (
+    <VStack alignment="leading" spacing={9}>
+      <Text font="headline">{t("downloadStats")}</Text>
+      <Fact label={t("currentDownloads")} value={e.downloadCount?.toLocaleString() ?? "—"} />
+      <Fact label={t("downloads")} value={e.peakDownloadCount?.toLocaleString() ?? "—"} />
+      <Fact label={t("totalDownloads")} value={e.totalDownloadCount?.toLocaleString() ?? "—"} />
+      <Fact label={t("lastWeek")} value={e.downloadCount7d?.toLocaleString() ?? "—"} />
+      <Fact label={t("lastMonth")} value={e.downloadCount30d?.toLocaleString() ?? "—"} />
+      {e.downloadTrackedSince ? (
+        <Fact label={t("trackingSince")} value={formatDateTime(e.downloadTrackedSince)} />
+      ) : null}
+      <Text font="caption" foregroundStyle="secondaryLabel">{t("downloadNote")}</Text>
+      <Divider />
+    </VStack>
+  )
+}
+
 export function ActivityDetails({ entry: e }: { entry: RegistryEntry }) {
   const facts: [string, string][] = []
   function date(label: StringKey, value?: string) {
@@ -68,9 +90,9 @@ export function ActivityDetails({ entry: e }: { entry: RegistryEntry }) {
         </HStack>
       ) : null}
       <Divider />
+      <DownloadFacts entry={e} />
       {e.releaseTag ? <Fact label="Release" value={e.releaseTag} /> : null}
       {e.releasePublishedAt ? <Fact label={t("releaseDate")} value={formatDateTime(e.releasePublishedAt)} /> : null}
-      {e.downloadCount != null ? <Fact label={t("downloads")} value={String(e.downloadCount)} /> : null}
       {e.packageSize || e.package?.size ? <Fact label={t("packageSize")} value={formatSize(e.packageSize || e.package?.size)} /> : null}
       {e.fileCount ? <Fact label={t("sourceFiles")} value={e.fileCount + " · " + formatSize(e.sourceSize)} /> : null}
       <Fact label={t("platforms")} value={e.platforms?.join(", ") || t("undeclared")} />

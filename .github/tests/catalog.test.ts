@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test"
-import { changedSinceVisit, entryKey, revision, select, toggleFilter } from "../../Script Library/catalog"
+import { availableOrders, changedSinceVisit, downloadMetric, entryKey, revision, select, toggleFilter } from "../../Script Library/catalog"
 import { createInstallResolver } from "../../Script Library/releases"
 import type { RegistryEntry } from "../../Script Library/registry"
 
@@ -19,6 +19,34 @@ test("sorts known dates and metrics first without mutating the index", () => {
   }
   expect(select(items, { order: "newest", filters: [] })).toEqual(items)
   expect(items[0]).toBe(previous)
+})
+
+test("legacy registries expose only the download rankings they can supply", () => {
+  const orders = availableOrders([entry, previous])
+  expect(orders).toContain("currentDownloads")
+  for (const key of ["downloads", "weekly", "monthly", "totalDownloads"]) {
+    expect(orders).not.toContain(key)
+  }
+  expect(availableOrders([{ ...entry, peakDownloadCount: 0, downloadCount7d: 0 }])).toContain("weekly")
+  expect(availableOrders([{ ...entry, peakDownloadCount: 0 }])).toContain("downloads")
+  expect(availableOrders([previous])).not.toContain("currentDownloads")
+})
+
+test("download rankings separate current, peak, lifetime and recent traffic", () => {
+  const a = { ...entry, downloadCount: 0, peakDownloadCount: 90, totalDownloadCount: 100,
+    downloadCount7d: 4, downloadCount30d: 10 }
+  const b = { ...entry, downloadCount: 55, peakDownloadCount: 60, totalDownloadCount: 120,
+    downloadCount7d: 0, downloadCount30d: 70 }
+  const items = [previous, entry, a, b]
+  expect(select(items, { order: "downloads", filters: [] })).toEqual([a, b, entry, previous])
+  expect(select(items, { order: "currentDownloads", filters: [] })).toEqual([b, entry, a, previous])
+  expect(select(items, { order: "totalDownloads", filters: [] })).toEqual([b, a, previous, entry])
+  expect(select(items, { order: "weekly", filters: [] })).toEqual([a, b, previous, entry])
+  expect(select(items, { order: "monthly", filters: [] })).toEqual([b, a, previous, entry])
+  expect(downloadMetric(entry, "weekly")).toBeNull()
+  expect(downloadMetric(entry, "downloads")).toBe(10)
+  expect(downloadMetric(b, "weekly")).toBe(0)
+  expect(changedSinceVisit(a, { [entryKey(entry)]: revision(entry) })).toBe(false)
 })
 
 test("combines metadata filters and distinguishes undeclared platforms", () => {

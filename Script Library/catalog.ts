@@ -1,6 +1,7 @@
 import type { RegistryEntry } from "./registry"
 
-export const orders = ["recent", "newest", "versionUpdates", "downloads", "stars", "defaultOrder"] as const
+const orders = ["recent", "newest", "versionUpdates", "weekly", "monthly",
+  "downloads", "totalDownloads", "currentDownloads", "stars", "defaultOrder"] as const
 export const filters = [
   "installRelease", "installDirectory", "chinese", "widgets", "ios", "ipad", "mac",
   "unknownPlatform", "hasDocs", "accessUpdates", "unread",
@@ -40,14 +41,36 @@ function matches(e: RegistryEntry, f: Filter, seen: Seen): boolean {
   }
 }
 
+const downloadReaders: Partial<Record<Order, (entry: RegistryEntry) => number | undefined>> = {
+  weekly: e => e.downloadCount7d,
+  monthly: e => e.downloadCount30d,
+  downloads: e => e.peakDownloadCount,
+  totalDownloads: e => e.totalDownloadCount,
+  currentDownloads: e => e.downloadCount,
+}
+
+export function availableOrders(entries: RegistryEntry[]) {
+  return orders.filter(order => {
+    const read = downloadReaders[order]
+    return !read || entries.some(entry => read(entry) != null)
+  })
+}
+
+export function downloadMetric(e: RegistryEntry, order: Order) {
+  const read = downloadReaders[order]
+  if (!read) return undefined
+  // An older entry can supply a current count for the peak ranking only.
+  return read(e) ?? (order === "downloads" ? e.downloadCount ?? null : null)
+}
+
 function rank(e: RegistryEntry, order: Order) {
   switch (order) {
     case "recent": return Date.parse(e.updatedAt || "") || 0
     case "newest": return Date.parse(e.addedAt || "") || 0
     case "versionUpdates": return Date.parse(e.versionUpdatedAt || "") || 0
-    case "downloads": return e.downloadCount ?? -1
     case "stars": return e.repoStars ?? -1
     case "defaultOrder": return 0
+    default: return downloadMetric(e, order) ?? -1
   }
 }
 
