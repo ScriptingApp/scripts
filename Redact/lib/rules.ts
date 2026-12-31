@@ -268,6 +268,24 @@ function addHits(
   }
 }
 
+export const NUMBER_LABEL_RE =
+  /(?:卡号|银行卡|订单号|运单号|单号|账号|帐号|账户|用户ID|\b(?:account|order|tracking|card)(?:\s*(?:no\.?|number|id))?)\s*[:：#]?\s*$/i
+
+/** Spaced year selectors and chart ticks can accidentally pass Luhn, even in one OCR box. */
+export function isYearSequence(value: string): boolean {
+  const groups = value.split(/\s+/)
+  if (groups.length < 2) return false
+  const full = groups.every(g => /^(?:19|20)\d{2}$/.test(g))
+  // On small charts Vision sometimes reads the leading apostrophe as a 1.
+  if (!full && !(groups.length >= 3 && groups.every(g => /^['’‘1]?\d{2}$/.test(g)))) return false
+  const years = groups.map(g => Number(full ? g : g.slice(-2)))
+  const direction = Math.sign(years[1] - years[0])
+  return years.slice(1).every((year, i) => {
+    const step = (year - years[i]) * direction
+    return step === 1 || (years.length >= 3 && step === 2)
+  })
+}
+
 /**
  * Deterministic rules over a single OCR line. Offsets are UTF-16 into the raw line,
  * so mapping back to a box uses native Vision range geometry or proportional glyph widths.
@@ -590,7 +608,15 @@ export function matchRules(line: string): RuleHit[] {
     validate: value => !/^\d{4}[-/]\d{1,2}[-/]\d{1,2}$/.test(value),
   })
 
-  return resolveOverlaps(hits)
+  return resolveOverlaps(hits.filter(hit => {
+    if (hit.kind !== "code" && hit.kind !== "bankCard") return true
+    if (!hit.text.includes(" ")) return true
+    const prefix = text.slice(0, hit.start)
+    if (NUMBER_LABEL_RE.test(prefix)) return true
+    if (isYearSequence(hit.text)) return false
+    // Do not join the cents of a price or a quoted chart tick to its neighbours.
+    return !(/^\d{1,2} /.test(hit.text) && /(?:\d[.．]|['’‘])$/.test(prefix))
+  }))
 }
 
 /** Higher priority wins; equal priority keeps the earlier, longer hit. */

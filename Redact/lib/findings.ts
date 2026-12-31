@@ -7,6 +7,8 @@ import {
   isPlausibleChineseName,
   isPlausibleAddressValue,
   isAddressContinuation,
+  isYearSequence,
+  NUMBER_LABEL_RE,
   NAME_LABEL_ONLY_RE,
   BIRTH_LABEL_ONLY_RE,
   BIRTH_DATE_VALUE_RE,
@@ -245,6 +247,17 @@ function collectStitchedRowHits(lines: TextLine[], settings: RedactSettings, out
       const hits = matchRules(rowText)
       for (let hi = 0; hi < hits.length; hi++) {
         const hit = hits[hi]
+        // The fallback has no checksum. Don't let it bridge independent columns.
+        // Validated cards, phones, IDs and explicit label/value pairs keep their original range.
+        if (hit.kind === "code" && !NUMBER_LABEL_RE.test(rowText.slice(0, hit.start))) {
+          const crossesColumns = segs.some((seg, i) => {
+            if (i === 0 || hit.start >= seg.rowStart || hit.end <= seg.rowStart) return false
+            const a = lines[segs[i - 1].lineIndex].rect
+            const b = lines[seg.lineIndex].rect
+            return b.x - (a.x + a.width) > Math.max(a.height, b.height) * 1.5
+          })
+          if (crossesColumns) continue
+        }
         for (const seg of segs) {
           const interStart = Math.max(hit.start, seg.rowStart)
           const interEnd = Math.min(hit.end, seg.rowEnd)
@@ -753,6 +766,18 @@ function collectMultilineAddressContinuations(
   }
 }
 
+// Suppress only isolated, unusually small OCR fragments in the heuristic passes.
+// Explicit fields, validated numbers and other deterministic rules still see every line.
+function weakFragmentThreshold(lines: TextLine[]): number {
+  if (lines.length < 5) return 0
+  const heights = lines.map(l => l.rect.height).sort((a, b) => a - b)
+  return heights[Math.floor(heights.length / 2)] * 0.85
+}
+
+function isWeakFragment(line: TextLine, threshold: number): boolean {
+  return line.confidence < 0.4 && line.rect.height < threshold && line.text.trim().length <= 3
+}
+
 export function findingsFromLines(
   lines: TextLine[],
   settings: RedactSettings = DEFAULT_SETTINGS,
@@ -789,9 +814,11 @@ export function findingsFromLines(
 
   // 5. Native iOS NaturalLanguage NER (unlabeled names) + NSDataDetector (addresses)
   const nlpHits = scanWithSystemNlp(lines)
+  const threshold = weakFragmentThreshold(lines)
   for (let i = 0; i < nlpHits.length; i++) {
     const h = nlpHits[i]
     const line = lines[h.lineIndex]
+    if (isWeakFragment(line, threshold) || isDisplayNumber(line.text, h.start, h.text)) continue
     out.push({
       id: `nlp-${i}-${h.lineIndex}-${h.start}`,
       kind: h.kind,
@@ -859,7 +886,7 @@ export function dedupe(findings: Finding[]): Finding[] {
       const dw = Math.abs(f.rect.width - other.rect.width)
       const dh = Math.abs(f.rect.height - other.rect.height)
       if (dx < 6 && dy < 4 && dw < 12 && dh < 6) {
-        if (f.enabled && !other.enabled) {
+        if (!other.userEdited && f.enabled && !other.enabled) {
           other.enabled = true
           other.kind = f.kind
           other.label = f.label
@@ -875,6 +902,10 @@ export function dedupe(findings: Finding[]): Finding[] {
         const right = Math.min(f.rect.x + f.rect.width, other.rect.x + other.rect.width)
         const overlapW = Math.max(0, right - left)
         if (overlapW >= Math.min(f.rect.width, other.rect.width) * 0.85) {
+          if (other.userEdited) {
+            duplicate = true
+            break
+          }
           if (f.enabled && !other.enabled) {
             other.enabled = true
             other.kind = f.kind
@@ -889,7 +920,7 @@ export function dedupe(findings: Finding[]): Finding[] {
         }
       }
     }
-    if (!duplicate) kept.push(f)
+    if (!duplicate) kept.push({ ...f })
     if (kept.length >= MAX_FINDINGS) break
   }
   return kept
@@ -906,6 +937,18 @@ const AI_LABELS: Record<string, { kind: FindingKind; label: string; medium: bool
 
 const ACRONYM_WATERMARK_RE = /^[A-Z]{2,6}$/
 
+function isDisplayNumber(text: string, start: number, exact: string): boolean {
+  if (!/^[\d\s.,，．'’‘¥￥$€£]+$/.test(exact) || NUMBER_LABEL_RE.test(text.slice(0, start))) return false
+  const value = text.trim()
+  if (/^['’‘]?\d{1,4}$/.test(value) || isYearSequence(value)) return true
+  // A price on the same line must not suppress an unrelated account or order number.
+  const prices = /[¥￥$€£]\s*\d[\d.,，．]*|\d+[.．]\d{1,2}(?!\d)/g
+  for (const price of text.matchAll(prices)) {
+    if (start >= price.index && start + exact.length <= price.index + price[0].length) return true
+  }
+  return false
+}
+
 /** Turns AI entities into boxes, dropping anything we cannot locate in the OCR text. */
 export function findingsFromAi(
   lines: TextLine[],
@@ -913,6 +956,7 @@ export function findingsFromAi(
   settings: RedactSettings = DEFAULT_SETTINGS,
 ): Finding[] {
   const out: Finding[] = []
+  const threshold = weakFragmentThreshold(lines)
   for (let i = 0; i < hits.length; i++) {
     const hit = hits[i]
     const exact = (hit.exactText ?? "").trim()
@@ -933,6 +977,8 @@ export function findingsFromAi(
       }
     }
     if (start < 0 || lineIndex < 0) continue
+    const line = lines[lineIndex]
+    if (isWeakFragment(line, threshold) || isDisplayNumber(line.text, start, exact)) continue
     const meta = AI_LABELS[hit.category] ?? { kind: "ai" as FindingKind, label: "敏感内容", medium: true }
     // Validate AI `personName` / `name` hits so Apple Intelligence cannot misclassify UI buttons like "首页"/"公示公告"/"考试咨询"
     if (meta.kind === "name") {
