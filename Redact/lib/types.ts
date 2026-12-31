@@ -54,6 +54,8 @@ export interface Finding {
   rect: PixelRect
   lineIndex: number
   enabled: boolean
+  /** A late AI result must not override an explicit choice in this editing session. */
+  userEdited?: boolean
   source: "rule" | "ai" | "face" | "barcode" | "manual"
 }
 

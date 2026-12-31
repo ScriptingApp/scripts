@@ -265,6 +265,13 @@ interface DraftBox {
   height: number
 }
 
+const MIN_BOX_SIDE = 8
+const MASK_TAP_MARGIN = 10
+
+function isTapMovement({ width, height }: { width: number; height: number }): boolean {
+  return Math.max(Math.abs(width), Math.abs(height)) < MIN_BOX_SIDE
+}
+
 function hapticLight() {
   try {
     HapticFeedback.lightImpact()
@@ -366,6 +373,7 @@ function Screen({
   const [handoffUrl, setHandoffUrl] = useState<string | null>(initialHandoffUrl ?? null)
   const [handoffDetail, setHandoffDetail] = useState<string>(initialHandoffDetail ?? "")
   const sourcePathRef = useRef<string | null>(null)
+  const detectionRef = useRef(0)
 
   const notify = useCallback((message: string) => {
     setToast(message)
@@ -419,6 +427,7 @@ function Screen({
 
   const runDetection = useCallback(
     async (prepared: PreparedImage) => {
+      const detection = ++detectionRef.current
       setShowCheck(false)
       setShowExport(false)
       setManualMode(false)
@@ -460,6 +469,7 @@ function Screen({
           }
         }
 
+        if (detection !== detectionRef.current) return
         setFindings(merged)
         setBusy(null)
 
@@ -467,16 +477,20 @@ function Screen({
         if (isAiAvailable() && !skipAiForMemory && finalLines.length > 0) {
           setAiNote(t("status_ai_scanning"))
           const hits = await scanWithAi(finalLines)
-          if (hits.length > 0) {
-            const latestSettings = settingsRef.current
-            setFindings(prev => dedupe(prev.concat(findingsFromAi(finalLines, hits, latestSettings))))
-            setAiNote(t("status_ai_added", { n: hits.length }))
-            setTimeout(() => setAiNote(""), 1800)
+          if (detection !== detectionRef.current) return
+          const additions = findingsFromAi(finalLines, hits, settingsRef.current)
+          if (additions.length > 0) {
+            setFindings(prev => dedupe(prev.concat(additions)))
+            setAiNote(t("status_ai_added", { n: additions.length }))
+            setTimeout(() => {
+              if (detection === detectionRef.current) setAiNote("")
+            }, 1800)
           } else {
             setAiNote("")
           }
         }
       } catch (e) {
+        if (detection !== detectionRef.current) return
         setBusy(null)
         setAiNote("")
         if (isShareExtension && sourcePathRef.current != null) {
@@ -618,9 +632,9 @@ function Screen({
     setFindings(prev =>
       prev.map(f => {
         if (key === "aiMedium") {
-          return f.kind === "ai" && f.label.endsWith("?") ? { ...f, enabled: on } : f
+          return f.kind === "ai" && f.label.endsWith("?") ? { ...f, enabled: on, userEdited: true } : f
         }
-        return f.kind === key ? { ...f, enabled: on } : f
+        return f.kind === key ? { ...f, enabled: on, userEdited: true } : f
       }),
     )
   }, [])
@@ -681,7 +695,7 @@ function Screen({
   const toggleOne = useCallback((id: string) => {
     hapticLight()
     setExportImage(null)
-    setFindings(prev => prev.map(f => (f.id === id ? { ...f, enabled: !f.enabled } : f)))
+    setFindings(prev => prev.map(f => (f.id === id ? { ...f, enabled: !f.enabled, userEdited: true } : f)))
   }, [])
 
   const removeOne = useCallback((id: string) => {
@@ -706,19 +720,19 @@ function Screen({
   const setOne = useCallback((id: string, on: boolean) => {
     hapticLight()
     setExportImage(null)
-    setFindings(prev => prev.map(f => (f.id === id ? { ...f, enabled: on } : f)))
+    setFindings(prev => prev.map(f => (f.id === id ? { ...f, enabled: on, userEdited: true } : f)))
   }, [])
 
   const setKind = useCallback((kind: string, on: boolean) => {
     hapticLight()
     setExportImage(null)
-    setFindings(prev => prev.map(f => (f.kind === kind ? { ...f, enabled: on } : f)))
+    setFindings(prev => prev.map(f => (f.kind === kind ? { ...f, enabled: on, userEdited: true } : f)))
   }, [])
 
   const setAll = useCallback((on: boolean) => {
     hapticMedium()
     setExportImage(null)
-    setFindings(prev => prev.map(f => ({ ...f, enabled: on })))
+    setFindings(prev => prev.map(f => ({ ...f, enabled: on, userEdited: true })))
   }, [])
 
   const toggleExpandKind = useCallback((kind: string) => {
@@ -858,23 +872,15 @@ function Screen({
 
   const solidFill: Color = colorIndex < 0 ? customColor : COLORS[colorIndex].fill
 
-  function renderMaskOverlay(f: Finding, k: number, ox: number, oy: number) {
-    const w = Math.max(6, f.rect.width * k)
-    const h = Math.max(6, f.rect.height * k)
+  function renderMaskOverlay(f: Finding, box: DraftBox) {
+    const { width: w, height: h } = box
     const isArea = f.kind === "face" || f.kind === "manual"
     const rx = isArea
       ? Math.min(10, Math.max(4, Math.round(Math.min(w, h) * 0.12)))
       : Math.min(5, Math.max(3, Math.round(h * 0.22)))
-    const cx = ox + f.rect.x * k + w / 2
-    const cy = oy + f.rect.y * k + h / 2
-
-    const handleTap = () => {
-      if (manualMode && f.kind === "manual") {
-        removeOne(f.id)
-      } else {
-        toggleOne(f.id)
-      }
-    }
+    const cx = box.x + w / 2
+    const cy = box.y + h / 2
+    const handleTap = manualMode ? undefined : () => toggleOne(f.id)
 
     if (!f.enabled) {
       const isAi = f.source === "ai"
@@ -1408,6 +1414,37 @@ function Screen({
     const cy = oy + dispH / 2
     const statusY = size.height - statusZoneH / 2 + 1
 
+    const masks = peeking ? [] : findings.map(f => ({
+      finding: f,
+      box: {
+        x: ox + f.rect.x * k,
+        y: oy + f.rect.y * k,
+        width: Math.max(6, f.rect.width * k),
+        height: Math.max(6, f.rect.height * k),
+      },
+    }))
+
+    // Use the same point-space boxes as the preview. Direct hits take precedence
+    // over nearby small targets; equal distances follow the visual stacking order.
+    function tapMask(x: number, y: number) {
+      if (x < ox || y < oy || x > ox + dispW || y > oy + dispH) return
+      let target: Finding | undefined
+      let best = Infinity
+      for (let i = masks.length - 1; i >= 0; i--) {
+        const { finding, box } = masks[i]
+        const dx = Math.max(0, box.x - x, x - box.x - box.width)
+        const dy = Math.max(0, box.y - y, y - box.y - box.height)
+        const distance = Math.hypot(dx, dy)
+        if (distance > MASK_TAP_MARGIN || distance >= best) continue
+        target = finding
+        best = distance
+        if (distance === 0) break
+      }
+      if (target == null) return
+      if (target.kind === "manual") removeOne(target.id)
+      else toggleOne(target.id)
+    }
+
     const clampToImageBox = (sx: number, sy: number, ex: number, ey: number): DraftBox => {
       const x0 = Math.max(ox, Math.min(ox + dispW, Math.min(sx, ex)))
       const y0 = Math.max(oy, Math.min(oy + dispH, Math.min(sy, ey)))
@@ -1443,14 +1480,37 @@ function Screen({
           }
         />
 
+        {masks.map(({ finding, box }) => renderMaskOverlay(finding, box))}
+
+        {draftBox != null && draftBox.width >= 2 && draftBox.height >= 2 ? (
+          <RoundedRectangle
+            cornerRadius={4}
+            style="continuous"
+            fill="rgba(88, 86, 214, 0.24)"
+            stroke={{ shapeStyle: "systemIndigo", strokeStyle: { lineWidth: 2, dash: [6, 3] } }}
+            frame={{ width: draftBox.width, height: draftBox.height }}
+            position={{
+              x: draftBox.x + draftBox.width / 2,
+              y: draftBox.y + draftBox.height / 2,
+            }}
+          />
+        ) : null}
+
+        {/* A single, stable interaction layer above both masks and the draft. */}
         {manualMode ? (
           <Rectangle
-            fill="rgba(0, 0, 0, 0.001)"
+            key="manual-input"
+            fill="clear"
             frame={{ width: size.width, height: size.height }}
+            contentShape="rect"
             onDragGesture={{
-              minDistance: 4,
+              minDistance: 0,
               coordinateSpace: "local",
               onChanged: details => {
+                if (isTapMovement(details.translation)) {
+                  if (draftBox != null) setDraftBox(null)
+                  return
+                }
                 const box = clampToImageBox(
                   details.startLocation.x,
                   details.startLocation.y,
@@ -1460,14 +1520,18 @@ function Screen({
                 setDraftBox(box)
               },
               onEnded: details => {
+                setDraftBox(null)
+                if (isTapMovement(details.translation)) {
+                  tapMask(details.startLocation.x, details.startLocation.y)
+                  return
+                }
                 const box = clampToImageBox(
                   details.startLocation.x,
                   details.startLocation.y,
                   details.location.x,
                   details.location.y,
                 )
-                setDraftBox(null)
-                if (box.width < 8 || box.height < 8) return
+                if (box.width < MIN_BOX_SIDE || box.height < MIN_BOX_SIDE) return
                 const pxRect: PixelRect = {
                   x: Math.max(0, (box.x - ox) / k),
                   y: Math.max(0, (box.y - oy) / k),
@@ -1488,22 +1552,6 @@ function Screen({
                 setExportImage(null)
                 setFindings(prev => prev.concat(nextManual))
               },
-            }}
-          />
-        ) : null}
-
-        {peeking ? null : findings.map(f => renderMaskOverlay(f, k, ox, oy))}
-
-        {draftBox != null && draftBox.width >= 2 && draftBox.height >= 2 ? (
-          <RoundedRectangle
-            cornerRadius={4}
-            style="continuous"
-            fill="rgba(88, 86, 214, 0.24)"
-            stroke={{ shapeStyle: "systemIndigo", strokeStyle: { lineWidth: 2, dash: [6, 3] } }}
-            frame={{ width: draftBox.width, height: draftBox.height }}
-            position={{
-              x: draftBox.x + draftBox.width / 2,
-              y: draftBox.y + draftBox.height / 2,
             }}
           />
         ) : null}
