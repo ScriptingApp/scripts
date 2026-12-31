@@ -1,5 +1,8 @@
 import type { Order } from "../catalog";
-import { ActivityLine, CatalogControls, useCatalog, useRowWindow, useSearchResults } from "../CatalogView";
+import {
+  ActivityLine, CatalogControls, FeaturedFooter, FeaturedStats, featuredDownloads,
+  useCatalog, useRowWindow, useSearchResults,
+} from "../CatalogView";
 import {
   Button,
   Device,
@@ -32,7 +35,7 @@ import {
   type Registry,
   type RegistryEntry,
 } from "../registry";
-import { formatDateTime, formatSize, t, type Lang } from "../i18n";
+import { formatDateTime, t, type Lang } from "../i18n";
 import {
   PAGE_BACKGROUND,
   glassSurface,
@@ -117,6 +120,8 @@ function FeatureCard(props: {
   const containerWidth = Device.sceneBounds?.width ?? Device.screen.width;
   // Leave a sliver of the next card visible beyond the 12pt gap.
   const cardWidth = Math.max(248, Math.min(520, containerWidth - 68));
+  const name = displayName(props.entry, props.lang);
+  const downloads = featuredDownloads(props.entry);
   const summary = displaySummary(props.entry, props.lang);
   const capabilities = props.entry.capabilities || [];
   const permissions = props.entry.permissions || [];
@@ -126,7 +131,7 @@ function FeatureCard(props: {
       buttonStyle="plain"
       frame={{ width: cardWidth, height: 400, alignment: "leading" }}
       fixedSize={{ horizontal: true, vertical: false }}
-      accessibilityLabel={displayName(props.entry, props.lang)}
+      accessibilityLabel={downloads ? name + " · " + downloads.label : name}
     >
       <VStack
         alignment="leading"
@@ -147,7 +152,7 @@ function FeatureCard(props: {
             frame={{ maxWidth: "infinity", alignment: "leading" }}
           >
             <Text font="title3" fontWeight="bold" lineLimit={3}>
-              {displayName(props.entry, props.lang)}
+              {name}
             </Text>
             <Text font="caption" foregroundStyle="secondaryLabel" lineLimit={1}>
               {props.entry.author?.name ?? t("communityFallback")}
@@ -185,26 +190,7 @@ function FeatureCard(props: {
             {t("permissions") + " · " + permissions.join(" · ")}
           </Text>
         ) : null}
-        <HStack
-          spacing={10}
-          frame={{ maxWidth: "infinity", alignment: "leading" }}
-        >
-          {props.entry.version && props.entry.versionSource !== "fallback" ? (
-            <Text font="caption" foregroundStyle="secondaryLabel" lineLimit={1}>
-              {"v" + props.entry.version}
-            </Text>
-          ) : null}
-          {props.entry.package?.size || props.entry.packageSize ? (
-            <Text font="caption" foregroundStyle="secondaryLabel" lineLimit={1}>
-              {formatSize(props.entry.package?.size || props.entry.packageSize)}
-            </Text>
-          ) : null}
-          {typeof props.entry.repoStars === "number" ? (
-            <Text font="caption" foregroundStyle="secondaryLabel" lineLimit={1}>
-              {"★ " + String(props.entry.repoStars)}
-            </Text>
-          ) : null}
-        </HStack>
+        <FeaturedStats entry={props.entry} size={props.entry.package?.size || props.entry.packageSize} />
         {props.entry.updatedAt ? (
           <Text font="caption" foregroundStyle="secondaryLabel" lineLimit={1}>
             {t("updated") + " · " + formatDateTime(props.entry.updatedAt)}
@@ -216,14 +202,7 @@ function FeatureCard(props: {
           </Text>
         ) : null}
         <Spacer />
-        <Text
-          font="caption"
-          foregroundStyle="label"
-          fontWeight="semibold"
-          padding={{ top: 4 }}
-        >
-          {t("details")}
-        </Text>
+        <FeaturedFooter downloads={downloads} />
       </VStack>
     </Button>
   );

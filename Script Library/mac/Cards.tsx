@@ -1,5 +1,5 @@
 import { entryKey, type Order } from "../catalog";
-import { ActivityLine } from "../CatalogView";
+import { ActivityLine, FeaturedFooter, featuredDownloads } from "../CatalogView";
 import {
   Button,
   HStack,
@@ -182,6 +182,7 @@ export function MacSummaryCard(props: {
 
 function MacFeatureCard(props: MacCardProps) {
   const name = registryDisplayName(props.entry, props.lang);
+  const downloads = featuredDownloads(props.entry);
   const summary = registryDisplaySummary(props.entry, props.lang);
   const capabilities = props.entry.capabilities || [];
   const permissions = props.entry.permissions || [];
@@ -192,7 +193,7 @@ function MacFeatureCard(props: MacCardProps) {
       frame={featureFrame}
       fixedSize={{ horizontal: true, vertical: false }}
       contentShape="rect"
-      accessibilityLabel={name}
+      accessibilityLabel={downloads ? name + " · " + downloads.label : name}
     >
       <VStack
         alignment="leading"
@@ -243,21 +244,7 @@ function MacFeatureCard(props: MacCardProps) {
           </Text>
         ) : null}
         <Spacer />
-        <HStack spacing={10} frame={{ maxWidth: "infinity", alignment: "leading" }}>
-          {props.entry.version && props.entry.versionSource !== "fallback" ? (
-            <Text font="caption" foregroundStyle="secondaryLabel" lineLimit={1}>
-              {"v" + props.entry.version}
-            </Text>
-          ) : null}
-          {typeof props.entry.repoStars === "number" ? (
-            <Text font="caption" foregroundStyle="secondaryLabel" lineLimit={1}>
-              {"★ " + String(props.entry.repoStars)}
-            </Text>
-          ) : null}
-          <Text font="caption" foregroundStyle="label" fontWeight="semibold">
-            {t("details")}
-          </Text>
-        </HStack>
+        <FeaturedFooter downloads={downloads} macEntry={props.entry} />
       </VStack>
     </Button>
   );

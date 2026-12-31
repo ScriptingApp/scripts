@@ -11,7 +11,7 @@ permissions:
 # updating the single merged registry on the `registry` branch.
 concurrency:
   group: scripts-registry
-  cancel-in-progress: false
+  queue: max
 
 jobs:
   release:
@@ -71,7 +71,17 @@ jobs:
             fi
           }
           trap discard_draft EXIT
-          gh release upload "$tag" "$dir"/*.scripting "$dir/registry.json"
+          gh release upload "$tag" "$dir"/*.scripting
+          # Capture outgoing counters before retention deletes their assets.
+          # Stage the new package IDs now so the published registry starts at zero.
+          discovery="$RUNNER_TEMP/discover-branch"
+          git clone --single-branch --depth 1 --branch discover "https://github.com/$GITHUB_REPOSITORY.git" "$discovery"
+          gh api "$repo/releases?per_page=20" --jq '[.[] | select(.draft == false)]' > "$RUNNER_TEMP/published.json"
+          gh api "$repo/releases/$id" | jq -s '.[0] + [.[1]]' "$RUNNER_TEMP/published.json" - > "$RUNNER_TEMP/releases.json"
+          python3.12 .github/scripts/downloads.py --registry "$dir/registry.json" \
+            --state "$discovery/scan-state.json" --repo "$GITHUB_REPOSITORY" \
+            --draft-tag "$tag" --releases "$RUNNER_TEMP/releases.json"
+          gh release upload "$tag" "$dir/registry.json"
           (cd "$dir" && sha256sum *.scripting registry.json | sort) > "$RUNNER_TEMP/expected"
           gh api --paginate "$repo/releases/$id/assets?per_page=100" \
             --jq '.[] | select(.state == "uploaded") | (.digest | ltrimstr("sha256:")) + "  " + .name' \
@@ -109,6 +119,13 @@ jobs:
               sleep $((attempt * 5))
               if [[ $attempt == 3 ]]; then echo "Failed to push registry branch"; exit 1; fi
             done
+          fi
+          git -C "$discovery" config user.name "github-actions[bot]"
+          git -C "$discovery" config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git -C "$discovery" add scan-state.json
+          if ! git -C "$discovery" diff --cached --quiet; then
+            git -C "$discovery" commit -m "Record official release downloads"
+            git -C "$discovery" push origin discover
           fi
           gh api --paginate --slurp "$repo/releases?per_page=100" | jq 'add' \
             | python3.12 "$tool" expired "$id" > "$RUNNER_TEMP/expired"

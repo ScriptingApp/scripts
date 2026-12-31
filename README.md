@@ -64,13 +64,35 @@ Official entries come first, followed by discovered scripts in descending star o
 
 ### Scanning and installation
 
-[Discovery](./.github/workflows/discover.yml) runs twice an hour. It checks each branch head, reuses parsed entries while the source and parser are unchanged, and checks up to 20 recent releases per repository. A unique matching published `.scripting` or `.zip` asset can supply a release URL, size, download count and GitHub-provided SHA-256. A directory remains the fallback. Downloads refer to the matched asset only. Third-party releases remain unverified.
+[Discovery](./.github/workflows/discover.yml) targets two scans per hour. It checks each branch head, reuses parsed entries while the source and parser are unchanged, and checks up to 20 recent releases per repository. A unique matching published `.scripting` or `.zip` asset can supply a release URL, size, download count and GitHub-provided SHA-256. A directory remains the fallback. Third-party releases remain unverified.
+
+GitHub may delay or drop scheduled events. The workflow requests four opportunities each hour and skips scheduled runs within 25 minutes of the previous successful scan's start. The Actions summary shows the actual interval. Maintainers can run the workflow from Actions or send a `refresh-script-index` repository dispatch to refresh immediately. Both bypass the time check.
 
 The discover branch stores scan history, last successful sightings and failures in `scan-state.json`. An incomplete search aborts publication. A transient repository failure retains the last known entries with installation disabled. Three consecutive complete searches missing the repository remove the entries. Invalid projects are skipped. Unchanged public results keep their version and publication date. The workflow writes scan counts to the Actions summary.
 
 [Release](./.github/workflows/release.yml) rebuilds official packages on pushes to main and preserves the community section. Both workflows serialize updates to the registry branch.
 
+### Download statistics
+
+GitHub counts downloads, including updates, repeat downloads and automated checks. Directory imports are outside these counts. The following optional fields apply to both official and community scripts.
+
+| Field | Meaning |
+| --- | --- |
+| `downloadCount` | Downloads of the currently selected package, identified by `releaseAssetId`. |
+| `peakDownloadCount` | Highest observed download count for any single package of this script. |
+| `totalDownloadCount` | Sum of the highest observed count for each distinct GitHub asset ID. |
+| `downloadCount7d`, `downloadCount30d` | Positive changes observed during the trailing 7 or 30 days, grouped by UTC scan time. |
+| `downloadTrackedSince` | First available observation for this script. Shorter histories cover only the observed part of a window. |
+
+The scanner keeps per-asset maxima in `discover/scan-state.json` under the stable script ID. A replaced file gets a new asset ID even when its release tag, version and filename stay the same. Older packages can contribute to statistics without becoming install candidates. An official release records outgoing packages before cleanup. A deleted package or one outside the release feed retains its last observed maximum.
+
+The first migration replays both branches' historical indexes. A first reading establishes a baseline unless a package was created during the observed interval. When backfilling such a package across multiple scans, its initial count is dated to its creation to avoid a spike on migration day. Recent counts appear after a second measurement. A missing count means unknown and a measured zero remains zero. Packages deleted before any observation and downloads between the last observation and deletion cannot be recovered. Download changes do not mark scripts as updated.
+
+### Script Library
+
 Script Library requests `registry.json` from the upstream `ScriptingApp/scripts` registry branch on launch and refresh. If that request fails, it tries the latest release of the same repository. The script keeps the current index in memory for the session. It stores preferences and viewed revisions for update reminders. Opening an import link never marks a script as installed. Opening a README fetches it from GitHub on demand.
+
+The iOS and Mac catalogs offer weekly and monthly trends, peak, total and current package rankings. Featured Today cards show the peak for one package, or the current package count when only that is available. The existing downloads preference follows the same fallback. Missing metrics sort after measured values. The menu hides rankings with no data in the index.
 
 ### Publishing external scripts
 
