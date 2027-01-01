@@ -7,6 +7,7 @@ import {
   useMemo,
   useState,
   type GridItem,
+  type RefObject,
 } from "scripting"
 import { entryKey, type Order } from "../catalog"
 import type { RegistryEntry } from "../registry"
@@ -23,7 +24,8 @@ import { ScriptRow, type BrowseProps } from "../Cards"
 type GridProps = BrowseProps & {
   entries: RegistryEntry[]
   scope?: string
-  ranked?: boolean
+  detailPresented?: RefObject<boolean>
+  rank?: boolean
   search?: boolean
   order: Order
 }
@@ -40,7 +42,8 @@ function GridPage({
   order,
   onOpen,
   namespace,
-  ranked,
+  rank,
+  detailPresented,
   scope,
   search,
   index,
@@ -64,7 +67,7 @@ function GridPage({
                 scope={scope}
                 gridHeight={gridRowHeight}
                 search={search}
-                rank={ranked ? start + offset + 1 : undefined}
+                rank={rank ? start + offset + 1 : undefined}
                 key={entryKey(entry)}
                 entry={entry}
                 order={order}
@@ -74,14 +77,17 @@ function GridPage({
               />
             ))
         : null,
-    [active, entries, start, end, order, lang, onOpen, namespace, ranked, search, scope],
+    [active, entries, start, end, order, lang, onOpen, namespace, rank, search, scope],
   )
 
   return (
     <VStack
       spacing={0}
       onAppear={() => pages.update(index, true)}
-      onDisappear={() => pages.update(index, false)}
+      onDisappear={() => {
+        // A Mac sheet can hide the grid without sending another onAppear on dismissal.
+        if (!detailPresented?.current) pages.update(index, false)
+      }}
     >
       {cards ? (
         <LazyVGrid columns={layout} spacing={rowSpacing}>
@@ -113,7 +119,7 @@ export function WindowedGrid({ columns, ...props }: GridProps & { columns: numbe
   return (
     <LazyVStack spacing={rowSpacing}>
       {Array.from({ length: count }, (_, index) => (
-        <GridPage key={index} {...props} layout={layout} pages={pages} index={index} />
+        <GridPage {...props} key={index} layout={layout} pages={pages} index={index} />
       ))}
     </LazyVStack>
   )

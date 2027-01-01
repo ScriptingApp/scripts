@@ -11,6 +11,7 @@ import {
   useMemo,
   useState,
   type CommonViewProps,
+  type RefObject,
   type VStackProps,
 } from "scripting"
 import { Rows, SearchBar } from "./Browse"
@@ -42,6 +43,7 @@ type BrowserProps = BrowseProps & {
   width: number
   seen: Seen
   detail?: Destination
+  detailPresented?: RefObject<boolean>
 }
 
 function RepoPage({
@@ -88,6 +90,7 @@ function RepositoryDetails({
   seen,
   repos,
   detail,
+  detailPresented,
 }: BrowserProps & {
   repo: CommunityRepo
 }) {
@@ -129,7 +132,12 @@ function RepositoryDetails({
         {columns === 1 || !entries.length ? (
           <Rows {...row} />
         ) : (
-          <WindowedGrid key={JSON.stringify([columns, search.query, options])} columns={columns} {...row} />
+          <WindowedGrid
+            key={JSON.stringify([columns, search.query, options])}
+            columns={columns}
+            detailPresented={detailPresented}
+            {...row}
+          />
         )}
       </CardContainer>
     </RepoPage>

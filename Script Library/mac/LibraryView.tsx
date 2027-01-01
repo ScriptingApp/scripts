@@ -13,8 +13,10 @@ import {
   Text,
   VStack,
   ZStack,
+  useRef,
   useState,
   type CommonViewProps,
+  type RefObject,
   type VirtualNode,
 } from "scripting"
 import { entryKey, type Filter } from "../catalog"
@@ -65,7 +67,11 @@ const symbols: Record<Section, string> = {
 }
 type NavigationProps = { page: Section; go: (next: Section, zoom?: ZoomSource) => void }
 type LayoutProps = NavigationProps & { library: Library; catalog: Catalog }
-type ContentProps = LayoutProps & BrowseProps & { width: number; query: string }
+type ContentProps = LayoutProps & BrowseProps & {
+  width: number
+  query: string
+  detailPresented: RefObject<boolean>
+}
 
 function NavMenu({ page, go, home, searching }: NavigationProps & { home: boolean; searching: boolean }) {
   return (
@@ -262,6 +268,7 @@ function Results(props: ContentProps) {
     group?.entries ?? (official ? c.filteredOfficial : community ? c.filteredCommunity : c.filteredAll)
   const order = group?.order || c.options.order
   const cols = columnCount(width + gridPadding * 2)
+  const row = { entries, lang, namespace, onOpen, order, search: !!query, rank: group?.title === "weekly" }
   return (
     <LazyVStack alignment="leading" spacing={12} frame={full}>
       {!query && official ? <OfficialBanner /> : null}
@@ -279,29 +286,14 @@ function Results(props: ContentProps) {
       ) : (
         <CatalogControls catalog={c} count={entries.length} />
       )}
-      {cols === 1 ? (
-        <Rows
-          lang={lang}
-          onOpen={onOpen}
-          entries={entries}
-          order={order}
-          search={!!query}
-          namespace={namespace}
-          rank={group?.title === "weekly"}
-        />
-      ) : !entries.length ? (
-        <Text foregroundStyle="secondaryLabel">{t("noResults")}</Text>
+      {cols === 1 || !entries.length ? (
+        <Rows {...row} />
       ) : (
         <WindowedGrid
-          key={JSON.stringify([cols, query, c.options, order])}
-          lang={lang}
-          onOpen={onOpen}
-          entries={entries}
-          order={order}
+          key={JSON.stringify([cols, c.options, order])}
           columns={cols}
-          search={!!query}
-          ranked={group?.title === "weekly"}
-          namespace={namespace}
+          detailPresented={props.detailPresented}
+          {...row}
         />
       )}
     </LazyVStack>
@@ -309,12 +301,14 @@ function Results(props: ContentProps) {
 }
 
 function BrowserPage({
+  listKey,
   children,
   destination,
   zoom,
   header,
   footer,
 }: {
+  listKey: string
   children: VirtualNode
   destination?: CommonViewProps["navigationDestination"]
   zoom?: ZoomSource
@@ -331,7 +325,9 @@ function BrowserPage({
       navigationBarVisibility={isMac ? undefined : "hidden"}
     >
       {header}
+      {/* Reset scrolling for a new search without remounting the focused field. */}
       <ScrollView
+        key={listKey}
         scrollContentBackground="hidden"
         defaultScrollAnchor="top"
         navigationDestination={destination}
@@ -363,9 +359,15 @@ export function MacLibraryView({
   const [detailZoom, setDetailZoom] = useState<ZoomSource | undefined>(undefined)
   const search = useDebouncedQuery()
   const { field, query } = search
-  const catalog = useCatalog(l.registry.scripts, l.lang, query, !!l.selectedEntry)
+  const entry = l.selectedEntry
+  const catalog = useCatalog(l.registry.scripts, l.lang, query, !!entry)
+  const showDetailSheet = isMac && !!entry
+  // Visibility callbacks registered before the sheet opens also need its current state.
+  const detailPresented = useRef(false)
+  detailPresented.current = showDetailSheet
   const open = useOpen(catalog.visit, (entry, source) => {
-    if (!isMac) setDetailZoom(source)
+    if (isMac) detailPresented.current = true
+    else setDetailZoom(source)
     l.onOpen(entry)
   })
   const sidebar = isMac && width >= 755 ? 202 : 0
@@ -393,6 +395,7 @@ export function MacLibraryView({
     go,
     page,
     query,
+    detailPresented,
     onOpen: open,
     namespace,
     width: browser - 2 * gridPadding,
@@ -484,7 +487,6 @@ export function MacLibraryView({
         ))}
       </HStack>
     ) : undefined
-  const entry = l.selectedEntry
   const detail: CommonViewProps["navigationDestination"] = isMac
     ? undefined
     : {
@@ -516,6 +518,7 @@ export function MacLibraryView({
     width: browser,
     lang: l.lang,
     seen: catalog.seen,
+    detailPresented,
     onOpen: open,
     namespace,
     detail,
@@ -530,7 +533,8 @@ export function MacLibraryView({
         },
         content: (
           <BrowserPage
-            key={resultsKey}
+            key={page}
+            listKey={resultsKey}
             header={header(true)}
             footer={footer}
             zoom={zoom}
@@ -545,12 +549,12 @@ export function MacLibraryView({
     <ZStack
       frame={{ maxWidth: "infinity", maxHeight: "infinity" }}
       sheet={{
-        isPresented: isMac && !!entry,
+        isPresented: showDetailSheet,
         onChanged: (visible) => {
           if (!visible && isMac) l.onCloseDetail()
         },
         content:
-          isMac && entry ? (
+          showDetailSheet ? (
             <MacDetailSheet
               key={entryKey(entry)}
               entry={entry}
@@ -584,7 +588,8 @@ export function MacLibraryView({
             </VStack>
           ) : (
             <BrowserPage
-              key={atHome ? "discover" : resultsKey}
+              key={pushResults ? "discover" : page}
+              listKey={atHome ? "discover" : resultsKey}
               header={header(isMac && fromToday)}
               footer={footer}
               destination={destination}
