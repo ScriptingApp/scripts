@@ -1,5 +1,5 @@
-import MacHomeScreenView from "./mac/HomeScreenView";
+import { LibraryRoot } from "./LibraryRoot"
 
 export default function HomeScreenDefaultUI() {
-  return <MacHomeScreenView />;
+  return <LibraryRoot />
 }

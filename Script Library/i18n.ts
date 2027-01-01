@@ -1,13 +1,60 @@
-import { loadSettings, type LanguagePreference } from "./settings";
+import { loadSettings, type LanguagePreference } from "./settings"
 
-export type Lang = "zh" | "zh-Hant" | "en";
-
-type AdaptiveColor = {
-  light: string;
-  dark: string;
-};
+export type Lang = "zh" | "zh-Hant" | "en"
 
 const EN = {
+  overview: "Overview",
+  statistics: "Stats",
+  source: "Source",
+  access: "Access",
+  inspect: "Script details",
+  discover: "Discover",
+  quickLinks: "Quick access",
+  byFilter: "Browse by",
+  results: "{count} results",
+  listed: "{count} scripts",
+  search: "Search",
+  next: "Next",
+  prev: "Previous",
+  nav: "Navigation",
+  officialBanner: "Official scripts",
+  communityBanner: "Community scripts",
+  communityHint: "Auto-discovered. Verify the source before installing.",
+  thirdPartyHint: "Third-party script. Review the source and permissions before installing.",
+  registry: "Registry",
+  openGit: "Open on GitHub",
+  peakRatio: "Peak share",
+  increment: "New downloads",
+  latestChanges: "What’s new",
+  history: "Timeline",
+  incompleteWeek: "Less than 7 days of tracking",
+  incompleteMonth: "Less than 30 days of tracking",
+  shortCommit: "Commit",
+  declared: "Declared permissions",
+  accessNote: "The script may also use permissions not listed here.",
+  compatibility: "Compatibility & dependencies",
+  accessTitle: "Permissions & capabilities",
+  sourceTitle: "Source & installation",
+  minOS: "Minimum OS",
+  integrity: "IDs & checksums",
+  files: "Files",
+  sourceSize: "Source size",
+  copy: "Copy",
+  starCount: "Stars",
+  installation: "Install method",
+  installConfirm: "Install third-party script?",
+  continueInstall: "Continue installation",
+  fileHint: "Read and write files available to this script.",
+  homeHint: "Can appear on the Scripting Home tab.",
+  all: "All",
+  shortStats: "Downloads",
+  noData: "No data yet",
+  moreInfo: "More info",
+  packageLabel: "Size",
+  tags: "Tags",
+  combined: "All scripts",
+  links: "Show links",
+
   recent: "Recently updated",
   newest: "Recently added",
   versionUpdates: "Version changes",
@@ -15,14 +62,20 @@ const EN = {
   weekly: "Trending · 7 days",
   monthly: "Trending · 30 days",
   totalDownloads: "Total downloads",
+  rowTotal: "Total",
+  rowWeek: "7d",
+  rowMonth: "30d",
+  rowAdded: "Added",
+  rowUpdated: "Updated",
+  rowVersion: "Version seen",
   currentDownloads: "Current downloads",
   featuredPeak: "Peak",
   featuredCurrent: "Current",
-  downloadStats: "Package downloads",
   lastWeek: "Last 7 days",
   lastMonth: "Last 30 days",
   trackingSince: "Tracking since",
-  downloadNote: "GitHub counts downloads, including repeat downloads. Peak is the highest count for one package. Recent counts cover observed increases only. A dash means data is unavailable.",
+  downloadNote:
+    "GitHub counts downloads, including repeat downloads. Peak is the highest count for one package. Recent counts cover observed increases only. A dash means data is unavailable.",
   defaultOrder: "Registry order",
   filter: "Filter",
   reset: "Clear filters",
@@ -35,7 +88,6 @@ const EN = {
   hasDocs: "Has README",
   accessUpdates: "Access changes",
   unread: "Changed since last view",
-  activity: "Update history",
   firstSeen: "First listed",
   versionDate: "Version first seen",
   observed: "Change detected",
@@ -47,7 +99,6 @@ const EN = {
   languages: "Metadata languages",
   platforms: "Declared platforms",
   dependencies: "Dependencies",
-  sourceFiles: "Source files",
   releaseDate: "Release published",
   readme: "Read README",
   swipeMore: "Swipe for more",
@@ -78,9 +129,6 @@ const EN = {
   communityTab: "Community",
   communityFallback: "Scripting Community",
   sectionOfficial: "Official",
-  sectionUnverified: "Third-party",
-  unverifiedFooter:
-    "Third-party scripts discovered automatically from GitHub topic scripting-script. Not reviewed by ScriptingApp — verify the source before installing.",
   loading: "Loading the registry…",
   loadFailedTitle: "Couldn't load the registry",
   loadFailedHint: "Check your network connection and try again.",
@@ -88,13 +136,10 @@ const EN = {
   noResults: "No scripts found",
   install: "Install via URL Scheme",
   installShort: "Install",
-  copyLinkShort: "Copy Link",
   copyInstallResource: "Copy Install Resource",
   copyInstallScheme: "Copy Install URL Scheme",
   copied: "Copied",
   openSource: "View Source",
-  urlSchemeLabel: "Installation URL Scheme",
-  installResourceLabel: "Install Resource",
   installChecking: "Checking…",
   installRelease: "Release",
   installDirectory: "Directory",
@@ -102,11 +147,9 @@ const EN = {
   installInfoSection: "Install Info",
   descriptionSection: "About this script",
   noInstallUrl: "This entry does not provide an installable URL.",
-  unverifiedTitle: "Third-party script",
   unverifiedConfirm:
     "This third-party script was discovered from an external repository and has not been reviewed by ScriptingApp. Install only if you trust its source.",
   cancel: "Cancel",
-  metadataSection: "Details",
   author: "Author",
   version: "Version",
   slug: "Script ID",
@@ -121,34 +164,74 @@ const EN = {
   trustCommunity: "Community",
   trustUnverified: "Third-party",
   trustOfficialNote: "Published and reviewed by the ScriptingApp team.",
-  trustUnverifiedNote:
-    "Third-party script automatically discovered from an external repository. Not reviewed by ScriptingApp. Verify the source before installing.",
   settingsTitle: "Settings",
-  settingsGeneralSection: "General",
   settingsLanguage: "Language",
   langSystem: "Follow System",
   langZh: "简体中文",
   langZhHant: "繁體中文",
   langEn: "English",
-  settingsAboutSection: "About",
-  settingsRegistrySource: "Registry Source",
-  settingsAboutFooter:
-    "Script Library v{version} · Reads the unified ScriptingApp/scripts registry and installs entries through scripting:// URL schemes.",
-  heroHeadline: "Find a script for every idea",
-  heroSubtitle: "{count} scripts from the official registry and the community",
-  statsAll: "All",
-  statsOfficial: "Official",
-  statsThirdParty: "Third-party",
   featuredSection: "Featured today",
   officialFooter: "Maintained and reviewed by the ScriptingApp team.",
   searchScopeHint:
     "Search titles, descriptions, authors, repositories, capabilities, permissions, and script IDs.",
   details: "View details",
-} as const;
+} as const
 
-export type StringKey = keyof typeof EN;
+export type StringKey = keyof typeof EN
 
 const ZH: Record<StringKey, string> = {
+  overview: "概览",
+  statistics: "统计",
+  source: "源码",
+  access: "权限",
+  inspect: "脚本详情",
+  discover: "发现",
+  quickLinks: "快速查看",
+  byFilter: "按条件浏览",
+  results: "{count} 个结果",
+  listed: "{count} 个脚本",
+  search: "搜索",
+  next: "下一张",
+  prev: "上一张",
+  nav: "导航",
+  officialBanner: "官方维护",
+  communityBanner: "社区贡献",
+  communityHint: "自动收录，安装前请核对来源。",
+  thirdPartyHint: "第三方脚本未经官方审核，请核对源码和权限后再安装。",
+  registry: "脚本索引",
+  openGit: "在 GitHub 打开",
+  peakRatio: "峰值占比",
+  increment: "新增下载",
+  latestChanges: "最近更新",
+  history: "更新时间线",
+  incompleteWeek: "跟踪时间不足 7 天",
+  incompleteMonth: "跟踪时间不足 30 天",
+  shortCommit: "最近提交",
+  declared: "声明的权限",
+  accessNote: "权限声明不代表脚本实际使用的全部权限。",
+  compatibility: "兼容性与依赖",
+  accessTitle: "权限与能力",
+  sourceTitle: "源码与安装",
+  minOS: "最低系统版本",
+  integrity: "标识与校验",
+  files: "文件数",
+  sourceSize: "源码大小",
+  copy: "复制",
+  starCount: "星标",
+  installation: "安装方式",
+  installConfirm: "安装第三方脚本？",
+  continueInstall: "继续安装",
+  fileHint: "可访问脚本获准读写的文件。",
+  homeHint: "可在 Scripting 首页中显示。",
+  all: "全部",
+  shortStats: "下载统计",
+  noData: "暂无数据",
+  moreInfo: "详细信息",
+  packageLabel: "安装包",
+  tags: "标签",
+  combined: "全部脚本",
+  links: "显示完整链接",
+
   recent: "最近更新",
   newest: "最新收录",
   versionUpdates: "版本更新",
@@ -156,14 +239,20 @@ const ZH: Record<StringKey, string> = {
   weekly: "近 7 天热门",
   monthly: "近 30 天热门",
   totalDownloads: "累计下载",
+  rowTotal: "累计",
+  rowWeek: "7 天",
+  rowMonth: "30 天",
+  rowAdded: "收录",
+  rowUpdated: "更新",
+  rowVersion: "版本变更",
   currentDownloads: "当前包下载",
   featuredPeak: "单包最高",
   featuredCurrent: "当前包",
-  downloadStats: "安装包下载统计",
   lastWeek: "近 7 天新增",
   lastMonth: "近 30 天新增",
   trackingSince: "开始跟踪",
-  downloadNote: "按 GitHub 下载次数统计，重复下载也会计入。最高值取单个安装包的峰值，近期仅统计跟踪到的增量。横线表示暂无数据。",
+  downloadNote:
+    "按 GitHub 下载次数统计，重复下载也会计入。最高值取单个安装包的峰值，近期仅统计跟踪到的增量。横线表示暂无数据。",
   defaultOrder: "索引顺序",
   filter: "筛选",
   reset: "清除筛选",
@@ -176,7 +265,6 @@ const ZH: Record<StringKey, string> = {
   hasDocs: "有使用说明",
   accessUpdates: "权限与能力变更",
   unread: "上次查看后有更新",
-  activity: "更新记录",
   firstSeen: "首次收录",
   versionDate: "发现版本变更",
   observed: "扫描发现变更",
@@ -188,7 +276,6 @@ const ZH: Record<StringKey, string> = {
   languages: "资料语言",
   platforms: "支持平台",
   dependencies: "依赖项",
-  sourceFiles: "源码文件",
   releaseDate: "发布于",
   readme: "使用说明",
   swipeMore: "横滑查看更多",
@@ -214,14 +301,11 @@ const ZH: Record<StringKey, string> = {
   done: "完成",
   refresh: "刷新",
   searchPrompt: "搜索脚本",
-  todayTab: "今天",
+  todayTab: "今日",
   officialTab: "官方",
   communityTab: "社区",
   communityFallback: "Scripting 社区",
   sectionOfficial: "官方脚本",
-  sectionUnverified: "第三方脚本",
-  unverifiedFooter:
-    "由 GitHub 主题 scripting-script 自动发现的第三方脚本。未经 ScriptingApp 官方审核，安装前请核对来源。",
   loading: "正在载入脚本索引…",
   loadFailedTitle: "无法载入脚本索引",
   loadFailedHint: "请检查网络连接后重试。",
@@ -229,13 +313,10 @@ const ZH: Record<StringKey, string> = {
   noResults: "没有匹配的脚本",
   install: "通过 URL Scheme 安装",
   installShort: "安装",
-  copyLinkShort: "复制链接",
   copyInstallResource: "复制安装资源",
   copyInstallScheme: "复制安装 URL Scheme",
   copied: "已复制",
   openSource: "查看源码",
-  urlSchemeLabel: "安装 URL Scheme",
-  installResourceLabel: "安装资源",
   installChecking: "检测中…",
   installRelease: "Release 安装",
   installDirectory: "目录安装",
@@ -243,11 +324,9 @@ const ZH: Record<StringKey, string> = {
   installInfoSection: "安装信息",
   descriptionSection: "关于此脚本",
   noInstallUrl: "该条目没有提供可安装的 URL。",
-  unverifiedTitle: "第三方脚本",
   unverifiedConfirm:
     "该第三方脚本来自外部仓库的自动发现，尚未经过 ScriptingApp 官方审核。请确认你信任来源后再安装。",
   cancel: "取消",
-  metadataSection: "详细信息",
   author: "作者",
   version: "版本",
   slug: "脚本 ID",
@@ -262,45 +341,105 @@ const ZH: Record<StringKey, string> = {
   trustCommunity: "社区",
   trustUnverified: "第三方",
   trustOfficialNote: "由 ScriptingApp 官方仓库发布并审核。",
-  trustUnverifiedNote:
-    "第三方脚本，由外部仓库自动发现，未经 ScriptingApp 官方审核。安装前请核对来源。",
   settingsTitle: "设置",
-  settingsGeneralSection: "通用",
   settingsLanguage: "界面语言",
   langSystem: "跟随系统",
   langZh: "简体中文",
   langZhHant: "繁體中文",
   langEn: "English",
-  settingsAboutSection: "关于",
-  settingsRegistrySource: "索引来源",
-  settingsAboutFooter:
-    "脚本库 v{version} · 读取 ScriptingApp/scripts 统一索引，并通过 scripting:// URL Scheme 安装脚本。",
-  heroHeadline: "发现好用的脚本",
-  heroSubtitle: "{count} 个脚本 · 官方与社区创作",
-  statsAll: "全部",
-  statsOfficial: "官方",
-  statsThirdParty: "第三方",
   featuredSection: "今日精选",
   officialFooter: "由 ScriptingApp 官方团队维护并审核。",
   searchScopeHint: "可搜索标题、描述、作者、仓库、能力、权限和脚本 ID。",
   details: "查看详情",
-};
+}
 
 const TRADITIONAL_CHARACTERS: Record<string, string> = {
-  组: "組", 键: "鍵", 盘: "盤", 译: "譯", 动: "動", 实: "實", 摄: "攝", 录: "錄", 识: "識", 麦: "麥", 风: "風", 话: "話", 码: "碼", 览: "覽",
-  脚: "腳", 库: "庫", 复: "複", 制: "製", 链: "鏈", 装: "裝",
-  资: "資", 创: "創", 发: "發", 现: "現", 筛: "篩", 选: "選",
-  题: "題", 审: "審", 阅: "閱", 经: "經", 过: "過", 汉: "漢",
-  语: "語", 设: "設", 随: "隨", 统: "統", 简: "簡", 体: "體",
-  闭: "閉", 状: "狀", 态: "態", 图: "圖", 标: "標", 类: "類",
-  总: "總", 页: "頁", 员: "員", 权: "權", 许: "許",
-  证: "證", 时: "時", 间: "間", 数: "數", 据: "據", 仓: "倉", 区: "區",
-  载: "載", 网: "網", 络: "絡", 败: "敗", 无: "無", 试: "試",
-  关: "關", 于: "於", 详: "詳", 细: "細", 级: "級", 别: "別",
-  团: "團", 队: "隊", 维: "維", 护: "護", 并: "並", 阶: "階",
-  处: "處", 该: "該", 条: "條", 请: "請", 对: "對", 线: "線",
-  软: "軟", 读: "讀", 取: "取", 清: "清", 源: "源",
-};
+  组: "組",
+  键: "鍵",
+  盘: "盤",
+  译: "譯",
+  动: "動",
+  实: "實",
+  摄: "攝",
+  录: "錄",
+  识: "識",
+  麦: "麥",
+  风: "風",
+  话: "話",
+  码: "碼",
+  览: "覽",
+  脚: "腳",
+  库: "庫",
+  复: "複",
+  制: "製",
+  链: "鏈",
+  装: "裝",
+  资: "資",
+  创: "創",
+  发: "發",
+  现: "現",
+  筛: "篩",
+  选: "選",
+  题: "題",
+  审: "審",
+  阅: "閱",
+  经: "經",
+  过: "過",
+  汉: "漢",
+  语: "語",
+  设: "設",
+  随: "隨",
+  统: "統",
+  简: "簡",
+  体: "體",
+  闭: "閉",
+  状: "狀",
+  态: "態",
+  图: "圖",
+  标: "標",
+  类: "類",
+  总: "總",
+  页: "頁",
+  员: "員",
+  权: "權",
+  许: "許",
+  证: "證",
+  时: "時",
+  间: "間",
+  数: "數",
+  据: "據",
+  仓: "倉",
+  区: "區",
+  载: "載",
+  网: "網",
+  络: "絡",
+  败: "敗",
+  无: "無",
+  试: "試",
+  关: "關",
+  于: "於",
+  详: "詳",
+  细: "細",
+  级: "級",
+  别: "別",
+  团: "團",
+  队: "隊",
+  维: "維",
+  护: "護",
+  并: "並",
+  阶: "階",
+  处: "處",
+  该: "該",
+  条: "條",
+  请: "請",
+  对: "對",
+  线: "線",
+  软: "軟",
+  读: "讀",
+  取: "取",
+  清: "清",
+  源: "源",
+}
 
 export function toTraditional(value: string): string {
   const phrases: Array<[string, string]> = [
@@ -320,23 +459,74 @@ export function toTraditional(value: string): string {
     ["官方团队维护并审核", "官方團隊維護並審核"],
     ["官方仓库发布并审核", "官方倉庫發布並審核"],
     ["社区", "社區"],
-  ];
-  let result = value;
-  for (const [from, to] of phrases) result = result.split(from).join(to);
-  return result.replace(/[\u3400-\u9fff]/g, (character) =>
-    TRADITIONAL_CHARACTERS[character] ?? character,
-  );
+  ]
+  let result = value
+  for (const [from, to] of phrases) result = result.split(from).join(to)
+  return result.replace(/[\u3400-\u9fff]/g, (character) => TRADITIONAL_CHARACTERS[character] ?? character)
 }
 
 const ZH_HANT: Record<StringKey, string> = Object.keys(ZH).reduce(
   function (result, key) {
-    result[key as StringKey] = toTraditional(ZH[key as StringKey]);
-    return result;
+    result[key as StringKey] = toTraditional(ZH[key as StringKey])
+    return result
   },
   {} as Record<StringKey, string>,
-);
+)
 
 Object.assign(ZH_HANT, {
+  overview: "概覽",
+  statistics: "統計",
+  source: "原始碼",
+  access: "權限",
+  inspect: "腳本詳情",
+  discover: "探索",
+  quickLinks: "快速檢視",
+  byFilter: "依條件瀏覽",
+  results: "{count} 個結果",
+  listed: "{count} 個腳本",
+  search: "搜尋",
+  next: "下一張",
+  prev: "上一張",
+  nav: "導覽",
+  officialBanner: "官方維護",
+  communityBanner: "社群貢獻",
+  communityHint: "自動收錄，安裝前請核對來源。",
+  thirdPartyHint: "第三方腳本未經官方審核，請先核對原始碼與權限。",
+  registry: "腳本索引",
+  loadFailedHint: "請檢查網路連線後重試。",
+  openGit: "在 GitHub 開啟",
+  peakRatio: "峰值佔比",
+  increment: "新增下載",
+  latestChanges: "最近更新",
+  history: "更新時間線",
+  incompleteWeek: "追蹤時間不足 7 天",
+  incompleteMonth: "追蹤時間不足 30 天",
+  shortCommit: "最近提交",
+  declared: "宣告的權限",
+  accessNote: "權限宣告不代表腳本實際使用的全部權限。",
+  compatibility: "相容性與相依項目",
+  accessTitle: "權限與功能",
+  sourceTitle: "原始碼與安裝",
+  minOS: "最低系統版本",
+  integrity: "識別碼與校驗",
+  files: "檔案數",
+  sourceSize: "原始碼大小",
+  copy: "複製",
+  starCount: "星號",
+  installation: "安裝方式",
+  installConfirm: "安裝第三方腳本？",
+  continueInstall: "繼續安裝",
+  fileHint: "可存取腳本獲准讀寫的檔案。",
+  homeHint: "可在 Scripting 首頁顯示。",
+  all: "全部",
+  shortStats: "下載統計",
+  noData: "暫無資料",
+  moreInfo: "詳細資訊",
+  packageLabel: "安裝包",
+  tags: "標籤",
+  combined: "全部腳本",
+  links: "顯示完整連結",
+
   recent: "最近更新",
   newest: "最新收錄",
   versionUpdates: "版本更新",
@@ -344,14 +534,20 @@ Object.assign(ZH_HANT, {
   weekly: "近 7 天熱門",
   monthly: "近 30 天熱門",
   totalDownloads: "累計下載",
+  rowTotal: "累計",
+  rowWeek: "7 天",
+  rowMonth: "30 天",
+  rowAdded: "收錄",
+  rowUpdated: "更新",
+  rowVersion: "版本變更",
   currentDownloads: "目前套件下載",
   featuredPeak: "單包最高",
   featuredCurrent: "目前套件",
-  downloadStats: "安裝套件下載統計",
   lastWeek: "近 7 天新增",
   lastMonth: "近 30 天新增",
   trackingSince: "開始追蹤",
-  downloadNote: "依 GitHub 下載次數統計，重複下載也會計入。最高值取單一安裝套件的峰值，近期僅統計追蹤到的增量。橫線表示暫無資料。",
+  downloadNote:
+    "依 GitHub 下載次數統計，重複下載也會計入。最高值取單一安裝套件的峰值，近期僅統計追蹤到的增量。橫線表示暫無資料。",
   defaultOrder: "索引順序",
   filter: "篩選",
   reset: "清除篩選",
@@ -364,7 +560,6 @@ Object.assign(ZH_HANT, {
   hasDocs: "有使用說明",
   accessUpdates: "權限與功能變更",
   unread: "上次查看後有更新",
-  activity: "更新紀錄",
   firstSeen: "首次收錄",
   versionDate: "發現版本變更",
   observed: "掃描發現變更",
@@ -376,7 +571,6 @@ Object.assign(ZH_HANT, {
   languages: "資料語言",
   platforms: "支援平台",
   dependencies: "相依項目",
-  sourceFiles: "原始碼檔案",
   releaseDate: "發佈於",
   readme: "使用說明",
   swipeMore: "橫向滑動查看更多",
@@ -397,96 +591,84 @@ Object.assign(ZH_HANT, {
   content: "內容變更",
   sourceHash: "原始碼 SHA-256",
   packageHash: "安裝包 SHA-256",
-});
+})
 
 const TABLES: Record<Lang, Record<StringKey, string>> = {
   en: EN,
   zh: ZH,
   "zh-Hant": ZH_HANT,
-};
+}
 
 const systemTag: string =
   typeof Device !== "undefined" && typeof Device.systemLanguageTag === "string"
     ? Device.systemLanguageTag
-    : "en";
+    : "en"
 
-const normalizedSystemTag = systemTag.toLowerCase();
-const systemLocale: Lang = normalizedSystemTag.startsWith("zh-hant") ||
+const normalizedSystemTag = systemTag.toLowerCase()
+const systemLocale: Lang =
+  normalizedSystemTag.startsWith("zh-hant") ||
   normalizedSystemTag.startsWith("zh-tw") ||
   normalizedSystemTag.startsWith("zh-hk") ||
   normalizedSystemTag.startsWith("zh-mo")
-  ? "zh-Hant"
-  : normalizedSystemTag.startsWith("zh")
-    ? "zh"
-    : "en";
+    ? "zh-Hant"
+    : normalizedSystemTag.startsWith("zh")
+      ? "zh"
+      : "en"
 
-let activePreference: LanguagePreference = loadSettings().language;
+let activePreference: LanguagePreference = loadSettings().language
 
 export function setLanguagePreference(pref: LanguagePreference): void {
-  activePreference = pref;
+  activePreference = pref
 }
 
 export function currentLanguage(): Lang {
-  if (
-    activePreference === "zh" ||
-    activePreference === "zh-Hant" ||
-    activePreference === "en"
-  )
-    return activePreference;
-  return systemLocale;
+  if (activePreference === "zh" || activePreference === "zh-Hant" || activePreference === "en")
+    return activePreference
+  return systemLocale
 }
 
 /** Look up a localized string; `{name}` placeholders are replaced from `params`. */
-export function t(
-  key: StringKey,
-  params?: Record<string, string | number>,
-): string {
-  const loc = currentLanguage();
-  let value = TABLES[loc][key] ?? EN[key] ?? key;
+export function t(key: StringKey, params?: Record<string, string | number>): string {
+  const loc = currentLanguage()
+  let value = TABLES[loc][key] ?? EN[key] ?? key
   if (params != null) {
-    const keys = Object.keys(params);
+    const keys = Object.keys(params)
     for (let i = 0; i < keys.length; i++) {
-      const name = keys[i];
-      value = value.split("{" + name + "}").join(String(params[name]));
+      const name = keys[i]
+      value = value.split("{" + name + "}").join(String(params[name]))
     }
   }
-  return value;
+  return value
 }
 
-export function localize(
-  value: Record<string, string> | string | undefined | null,
-  lang: Lang,
-): string {
-  if (value == null) return "";
-  if (typeof value === "string") return value;
+export function localize(value: Record<string, string> | string | undefined | null, lang: Lang): string {
+  if (value == null) return ""
+  if (typeof value === "string") return value
   if (lang === "zh-Hant") {
-    const hant =
-      value["zh-Hant"] || value.zh || value["zh-Hans"] || value["zh-CN"] || "";
-    if (hant) return hant;
+    const hant = value["zh-Hant"] || value.zh || value["zh-Hans"] || value["zh-CN"] || ""
+    if (hant) return hant
   } else if (lang === "zh") {
-    const zh =
-      value.zh || value["zh-Hans"] || value["zh-CN"] || value["zh-Hant"] || "";
-    if (zh) return zh;
+    const zh = value.zh || value["zh-Hans"] || value["zh-CN"] || value["zh-Hant"] || ""
+    if (zh) return zh
   } else {
-    const en = value.en || value["en-US"] || "";
-    if (en) return en;
+    const en = value.en || value["en-US"] || ""
+    if (en) return en
   }
-  const keys = Object.keys(value);
+  const keys = Object.keys(value)
   for (let i = 0; i < keys.length; i++) {
-    const candidate = value[keys[i]];
-    if (typeof candidate === "string" && candidate.trim() !== "")
-      return candidate;
+    const candidate = value[keys[i]]
+    if (typeof candidate === "string" && candidate.trim() !== "") return candidate
   }
-  return "";
+  return ""
 }
 
 export function formatDateTime(iso: string | undefined | null): string {
-  if (!iso) return "—";
-  const date = new Date(iso);
-  if (isNaN(date.getTime())) return "—";
+  if (!iso) return "—"
+  const date = new Date(iso)
+  if (isNaN(date.getTime())) return "—"
   const pad = function (value: number): string {
-    return value < 10 ? "0" + String(value) : String(value);
-  };
+    return value < 10 ? "0" + String(value) : String(value)
+  }
   return (
     String(date.getFullYear()) +
     "-" +
@@ -497,48 +679,21 @@ export function formatDateTime(iso: string | undefined | null): string {
     pad(date.getHours()) +
     ":" +
     pad(date.getMinutes())
-  );
+  )
 }
 
 export function formatSize(bytes: number | undefined): string {
-  if (typeof bytes !== "number" || !isFinite(bytes) || bytes <= 0) return "";
-  if (bytes < 1024) return String(bytes) + " B";
-  if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + " KB";
-  return (bytes / 1024 / 1024).toFixed(1) + " MB";
+  if (typeof bytes !== "number" || !isFinite(bytes) || bytes <= 0) return ""
+  if (bytes < 1024) return String(bytes) + " B"
+  if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + " KB"
+  return (bytes / 1024 / 1024).toFixed(1) + " MB"
 }
 
-type TrustTone = {
-  labelKey: StringKey;
-  noteKey: StringKey;
-  color: string;
-  background: AdaptiveColor;
-  symbol: string;
-};
-
-export function trustTone(trust: string): TrustTone {
-  if (trust === "official") {
-    return {
-      labelKey: "trustOfficial",
-      noteKey: "trustOfficialNote",
-      color: "systemBlue",
-      background: { light: "#E3F0FF", dark: "#102F4F" },
-      symbol: "checkmark.seal.fill",
-    };
-  }
-  if (trust === "community") {
-    return {
-      labelKey: "trustCommunity",
-      noteKey: "trustUnverifiedNote",
-      color: "systemTeal",
-      background: { light: "#DDF7F3", dark: "#0F332F" },
-      symbol: "person.2.fill",
-    };
-  }
-  return {
-    labelKey: "trustUnverified",
-    noteKey: "trustUnverifiedNote",
-    color: "systemOrange",
-    background: { light: "#FFEBD6", dark: "#3B2A10" },
-    symbol: "exclamationmark.triangle.fill",
-  };
+const trustLabels = {
+  official: { labelKey: "trustOfficial", symbol: "checkmark.seal.fill" },
+  community: { labelKey: "trustCommunity", symbol: "person.2.fill" },
+  unverified: { labelKey: "trustUnverified", symbol: "exclamationmark.triangle.fill" },
+} as const
+export function trustTone(trust: string) {
+  return trust === "official" || trust === "community" ? trustLabels[trust] : trustLabels.unverified
 }

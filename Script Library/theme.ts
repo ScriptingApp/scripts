@@ -5,39 +5,25 @@ import {
   type CommonViewProps,
   type DynamicShapeStyle,
   type Shape,
-} from "scripting";
+  type ShapeStyle,
+} from "scripting"
 
-const systemMajorVersion = Number.parseInt(
-  String(Device.systemVersion ?? "").split(".")[0] || "0",
-  10,
-);
+const systemMajorVersion = Number.parseInt(String(Device.systemVersion ?? "").split(".")[0] || "0", 10)
 
-export const supportsLiquidGlass =
-  systemMajorVersion >= 26 && typeof UIGlass !== "undefined";
+export const supportsLiquidGlass = systemMajorVersion >= 26 && typeof UIGlass !== "undefined"
 
-export const primaryButtonStyle: "glassProminent" | "borderedProminent" =
-  supportsLiquidGlass ? "glassProminent" : "borderedProminent";
-export const secondaryButtonStyle: "glass" | "bordered" = supportsLiquidGlass
-  ? "glass"
-  : "bordered";
-export const primaryButtonTint = "systemBlue" as unknown as Color;
-
-export const detailActionStyle = {
-  buttonStyle: secondaryButtonStyle,
-  buttonBorderShape: "capsule",
-  controlSize: "regular",
-  tint: "systemBlue",
-} as const;
-
+export const primaryButtonStyle: "glassProminent" | "borderedProminent" = supportsLiquidGlass
+  ? "glassProminent"
+  : "borderedProminent"
 const CARD_BACKGROUND: DynamicShapeStyle = {
-  light: "rgba(255,255,255,0.76)",
-  dark: "rgba(255,255,255,0.10)",
-} as unknown as DynamicShapeStyle;
+  light: "#FFFFFF",
+  dark: "#20212D",
+}
 
 export const PAGE_BACKGROUND: DynamicShapeStyle = {
-  light: "#F2F2F7",
-  dark: "#1C1C1E",
-} as unknown as DynamicShapeStyle;
+  light: "#F6F7FC",
+  dark: "#11121A",
+}
 
 const ICON_COLOR_RGB: Record<string, [number, number, number]> = {
   blue: [0, 122, 255],
@@ -64,120 +50,116 @@ const ICON_COLOR_RGB: Record<string, [number, number, number]> = {
   systemMint: [0, 199, 190],
   systemCyan: [50, 173, 230],
   systemGray: [142, 142, 147],
-};
+}
 
-const MAX_GRADIENT_CACHE_SIZE = 256;
+const MAX_GRADIENT_CACHE_SIZE = 256
 
-function parseIconColor(value: string): [number, number, number] {
-  const normalized = value.trim().toLowerCase();
-  const namedKey = Object.keys(ICON_COLOR_RGB).find(
-    (key) => key.toLowerCase() === normalized,
-  );
-  const named = namedKey ? ICON_COLOR_RGB[namedKey] : undefined;
-  if (named) return named;
-  const hex = normalized.replace(/^#/, "");
+export function parseIconColor(value: string): [number, number, number] {
+  const normalized = value.trim().toLowerCase()
+  const namedKey = Object.keys(ICON_COLOR_RGB).find((key) => key.toLowerCase() === normalized)
+  const named = namedKey ? ICON_COLOR_RGB[namedKey] : undefined
+  if (named) return named
+  const hex = normalized.replace(/^#/, "")
   if (/^[0-9a-f]{3}$/i.test(hex)) {
     return [
       Number.parseInt(hex[0] + hex[0], 16),
       Number.parseInt(hex[1] + hex[1], 16),
       Number.parseInt(hex[2] + hex[2], 16),
-    ];
+    ]
   }
-  if (/^[0-9a-f]{6,8}$/i.test(hex)) {
+  if (/^[0-9a-f]{6}(?:[0-9a-f]{2})?$/i.test(hex)) {
     return [
       Number.parseInt(hex.slice(0, 2), 16),
       Number.parseInt(hex.slice(2, 4), 16),
       Number.parseInt(hex.slice(4, 6), 16),
-    ];
+    ]
   }
-  const rgb = normalized.match(
-    /^rgba?\(\s*([\d.]+)\s*[, ]\s*([\d.]+)\s*[, ]\s*([\d.]+)/,
-  );
-  if (rgb) {
+  const rgb = normalized.match(/^rgba?\(\s*([\d.]+)\s*[, ]\s*([\d.]+)\s*[, ]\s*([\d.]+)/)
+  if (rgb && rgb.slice(1).every((c) => Number.isFinite(Number(c)))) {
     return [
       Math.max(0, Math.min(255, Math.round(Number(rgb[1])))),
       Math.max(0, Math.min(255, Math.round(Number(rgb[2])))),
       Math.max(0, Math.min(255, Math.round(Number(rgb[3])))),
-    ];
+    ]
   }
-  return ICON_COLOR_RGB.systemIndigo;
+  return ICON_COLOR_RGB.systemIndigo
 }
-
-type GradientStops = readonly [number, number, number];
-
-function createTintGradient(middle: number, light: GradientStops, dark: GradientStops) {
-  const cache = new Map<string, DynamicShapeStyle>();
-  const locations = [0, middle, 1];
-
-  return (iconColor: string, opacity = 1): DynamicShapeStyle => {
-    const key = opacity + ":" + iconColor.trim().toLowerCase();
-    const cached = cache.get(key);
-    if (cached) return cached;
-
-    // Fold background opacity into each stop without dimming the glass or text.
-    const [red, green, blue] = parseIconColor(iconColor);
-    function style(alphas: GradientStops) {
-      return gradient("linear", {
-        stops: alphas.map((alpha, index) => ({
-          color: `rgba(${red}, ${green}, ${blue}, ${alpha * opacity})` as Color,
-          location: locations[index],
-        })),
-        startPoint: "topLeading",
-        endPoint: "bottomTrailing",
-      });
-    }
-
-    const value = { light: style(light), dark: style(dark) };
-    if (cache.size >= MAX_GRADIENT_CACHE_SIZE) cache.clear();
-    cache.set(key, value);
-    return value;
-  };
-}
-
-export const scriptTintGradient = createTintGradient(
-  0.55, [0.24, 0.12, 0.05], [0.32, 0.16, 0.08],
-);
-
-export const featuredTintGradient = createTintGradient(
-  0.52, [0.38, 0.2, 0.08], [0.44, 0.22, 0.1],
-);
-
-export const BLUE_CHIP_BACKGROUND: DynamicShapeStyle = {
-  light: "#E3F0FF",
-  dark: "#102F4F",
-} as unknown as DynamicShapeStyle;
-
-export const ORANGE_CHIP_BACKGROUND: DynamicShapeStyle = {
-  light: "#FFEBD6",
-  dark: "#3B2A10",
-} as unknown as DynamicShapeStyle;
 
 export function roundedShape(cornerRadius: number): Shape {
-  return { type: "rect", cornerRadius, style: "continuous" };
+  return { type: "rect", cornerRadius, style: "continuous" }
 }
 
-export function glassSurface(
-  cornerRadius: number,
-  interactive = false,
-  material: "regular" | "clear" = "regular",
-): CommonViewProps {
-  const shape = roundedShape(cornerRadius);
+export function glassSurface(cornerRadius: number, interactive = false): CommonViewProps {
+  const shape = roundedShape(cornerRadius)
   if (supportsLiquidGlass) {
-    return {
-      glassEffect: {
-        glass: (material === "clear" ? UIGlass.clear() : UIGlass.regular()).interactive(interactive),
-        shape,
-      },
-      shadow:
-        material === "clear"
-          ? { color: "clear" as unknown as Color, radius: 0, x: 0, y: 0 }
-          : undefined,
-    };
+    return { glassEffect: { glass: UIGlass.regular().interactive(interactive), shape } }
   }
-  return {
-    background: {
-      style: CARD_BACKGROUND,
-      shape,
+  return { background: { style: CARD_BACKGROUND, shape } }
+}
+
+export const accent = { light: "#5748E6", dark: "#ADA6FF" } as const
+export const selected = { light: "#EBE9FF", dark: "#34305B" } as const
+export const warning = { light: "#9A4A00", dark: "#FFC373" } as const
+export const warm = { light: "#FFF3DE", dark: "#392B22" } as const
+export const pageWash = {
+  light: gradient("linear", {
+    colors: ["#E2E8FF", "#F6F7FC", "#F6F7FC"],
+    startPoint: "top",
+    endPoint: "bottom",
+  }),
+  dark: gradient("linear", {
+    colors: ["#282B4B", "#11121A", "#11121A"],
+    startPoint: "top",
+    endPoint: "bottom",
+  }),
+}
+export const full = { maxWidth: "infinity", alignment: "leading" } as const
+export function panel(radius = 20) {
+  return { style: CARD_BACKGROUND, shape: roundedShape(radius) }
+}
+const palettes = new Map<
+  string,
+  { tile: Color; cover: ShapeStyle; row: DynamicShapeStyle; dark: Color; foreground: Color }
+>()
+export function palette(raw: string) {
+  const key = raw.trim().toLowerCase()
+  const hit = palettes.get(key)
+  if (hit) return hit
+  const rgb = parseIconColor(key)
+  const value = (factor: number, base: number[]) => {
+    const c = rgb.map((v, i) => Math.round(v * (1 - factor) + base[i] * factor))
+    return ("rgba(" + c.join(",") + ",1)") as Color
+  }
+  const luminance = (rgb[0] * 0.2126 + rgb[1] * 0.7152 + rgb[2] * 0.0722) / 255
+  const dark = value(Math.max(0.53, luminance * 0.74), [16, 18, 51])
+  const cover = gradient("linear", {
+    colors: [dark, value(Math.max(0.38, luminance * 0.61), [17, 20, 46]), value(0.22, [240, 242, 255])],
+    startPoint: "leading",
+    endPoint: "trailing",
+  })
+  // Use the original script tint stops. Fade just the background, never the row's text or icon.
+  const strength = Device.isMac ? 0.78 : 1
+  function rowTint(alphas: [number, number, number]) {
+    return gradient("linear", {
+      stops: alphas.map((alpha, i) => ({
+        color: ("rgba(" + rgb.join(",") + "," + alpha * strength + ")") as Color,
+        location: [0, 0.55, 1][i],
+      })),
+      startPoint: "topLeading",
+      endPoint: "bottomTrailing",
+    })
+  }
+  const result = {
+    tile: value(0, rgb),
+    cover,
+    row: {
+      light: rowTint([0.24, 0.12, 0.05]),
+      dark: rowTint([0.32, 0.16, 0.08]),
     },
-  };
+    dark,
+    foreground: (luminance > 0.79 ? "#16172D" : "white") as Color,
+  }
+  if (palettes.size >= MAX_GRADIENT_CACHE_SIZE) palettes.clear()
+  palettes.set(key, result)
+  return result
 }

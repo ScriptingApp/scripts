@@ -1,4 +1,5 @@
 import { Button, HStack, Image, Text, type CommonViewProps } from "scripting"
+import { useDetailColors } from "./detailTheme"
 import { glassSurface } from "./theme"
 
 const buttonFrame = {
@@ -15,6 +16,7 @@ type HistoryButtonProps = {
 }
 
 export function HistoryButton({ title, symbol, action, sheet }: HistoryButtonProps) {
+  const { accent } = useDetailColors()
   return (
     <Button
       action={action}
@@ -30,7 +32,7 @@ export function HistoryButton({ title, symbol, action, sheet }: HistoryButtonPro
         padding={{ horizontal: 7 }}
         frame={buttonFrame}
         contentShape="capsule"
-        foregroundStyle="systemBlue"
+        foregroundStyle={accent}
       >
         <Image systemName={symbol} font="subheadline" />
         <Text font="subheadline" fontWeight="medium" lineLimit={1} minScaleFactor={0.75}>{title}</Text>

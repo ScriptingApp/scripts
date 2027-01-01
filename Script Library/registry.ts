@@ -4,6 +4,7 @@ import { localize, type Lang } from "./i18n"
 type Trust = "official" | "community" | "unverified"
 
 type RegistryIcon = {
+  image?: string
   symbol?: string
   color?: string
 }
@@ -150,20 +151,38 @@ function normalizeRegistry(input: unknown): Registry {
     entry.slug = slug
     entry.name = name
     entry.trust = normalizeTrust(source.trust)
+    for (const field of [
+      "capabilities",
+      "permissions",
+      "languages",
+      "platforms",
+      "dependencies",
+      "tags",
+    ] as const) {
+      const values = entry[field]
+      if (values != null)
+        entry[field] = Array.isArray(values)
+          ? [...new Set(values.filter((v) => typeof v === "string" && v.trim()).map((v) => v.trim()))]
+          : []
+    }
+    if (entry.icon) {
+      const { image, symbol, color } = entry.icon
+      entry.icon = {
+        image: typeof image === "string" ? image.trim() : undefined,
+        symbol: typeof symbol === "string" ? symbol.trim() : undefined,
+        color: typeof color === "string" ? color.trim() : undefined,
+      }
+    }
     scripts.push(entry)
   }
   const registry: Registry = {
     schemaVersion: typeof raw.schemaVersion === "number" ? raw.schemaVersion : undefined,
     version: typeof raw.version === "number" ? raw.version : undefined,
     generatedAt: typeof raw.generatedAt === "string" ? raw.generatedAt : undefined,
-    officialUpdatedAt:
-      typeof raw.officialUpdatedAt === "string" ? raw.officialUpdatedAt : undefined,
+    officialUpdatedAt: typeof raw.officialUpdatedAt === "string" ? raw.officialUpdatedAt : undefined,
     name: typeof raw.name === "string" ? raw.name : undefined,
     homepage: typeof raw.homepage === "string" ? raw.homepage : undefined,
-    discover:
-      raw.discover && typeof raw.discover === "object"
-        ? (raw.discover as RegistryDiscover)
-        : undefined,
+    discover: raw.discover && typeof raw.discover === "object" ? (raw.discover as RegistryDiscover) : undefined,
     scripts,
   }
   return registry
