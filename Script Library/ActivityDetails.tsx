@@ -324,6 +324,72 @@ export function Timeline({ entry: e }: EntryProps) {
     </VStack>
   )
 }
+// Keep complete Markdown lines from the first section. A long opening paragraph
+// uses native line truncation so links and inline formatting are never cut in half.
+function notesExcerpt(markdown: string) {
+  const maxLength = 180
+  const lines = markdown.split("\n")
+  if (markdown.length <= maxLength && lines.length <= 4) return markdown
+  let length = 0
+  let body = 0
+  let visible = 0
+  for (const [index, line] of lines.entries()) {
+    length += line.length + (index ? 1 : 0)
+    const text = line.trim()
+    if (!text) continue
+    const heading = /^#{1,6}\s/.test(text)
+    const nextSection = heading && body > 0
+    if (length > maxLength || visible === 5 || body === 3 || nextSection || /^(```|~~~)/.test(text)) {
+      return body ? lines.slice(0, index).join("\n").trimEnd() : null
+    }
+    visible++
+    if (!heading) body++
+  }
+  return markdown
+}
+
+function RecentNotes({ notes }: { notes: string }) {
+  const { accent } = useDetailColors()
+  const [expanded, setExpanded] = useState(false)
+  const markdown = notes.replace(/^(#{1,6})(?=[\u3400-\u9fff])/, "$1 ")
+  const excerpt = notesExcerpt(markdown)
+  const content = expanded ? markdown : excerpt
+  return (
+    <>
+      {content ? (
+        <Markdown
+          content={content}
+          theme="basic"
+          background="clear"
+          frame={full}
+          useDefaultHighlighterTheme
+          textSelection
+        />
+      ) : (
+        <Text attributedString={markdown} lineLimit={4} frame={full} textSelection />
+      )}
+      {excerpt !== markdown ? (
+        <Button
+          buttonStyle="plain"
+          action={() => void withAnimation(Animation.easeOut(0.2), () => setExpanded((value) => !value))}
+        >
+          <HStack
+            spacing={5}
+            foregroundStyle={accent}
+            frame={{ maxWidth: "infinity", minHeight: 44 }}
+            contentShape="rect"
+          >
+            <Text font="subheadline" fontWeight="medium">
+              {t(expanded ? "collapseNotes" : "expandNotes")}
+            </Text>
+            <Image systemName={expanded ? "chevron.up" : "chevron.down"} font="caption" />
+          </HStack>
+        </Button>
+      ) : null}
+    </>
+  )
+}
+
 export function Recent({ entry: e }: EntryProps) {
   const { accent } = useDetailColors()
   const log = github(e.changelogUrl),
@@ -360,16 +426,7 @@ export function Recent({ entry: e }: EntryProps) {
             {label}
           </Text>
         ) : null}
-        {notes ? (
-          <Markdown
-            content={notes.replace(/^(#{1,6})(?=[\u3400-\u9fff])/, "$1 ")}
-            theme="basic"
-            background="clear"
-            frame={full}
-            useDefaultHighlighterTheme
-            textSelection
-          />
-        ) : null}
+        {notes ? <RecentNotes notes={notes} /> : null}
         {e.lastCommitMessage && e.lastCommitMessage !== notes ? (
           <Text font="footnote" foregroundStyle="secondaryLabel" textSelection>
             {e.lastCommitMessage}

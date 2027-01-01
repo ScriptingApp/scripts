@@ -76,8 +76,8 @@ function searchable(entry: RegistryEntry, lang: Lang) {
 }
 
 // Bound the JavaScript view tree too, before SwiftUI lays out the lazy stack/grid.
-export function useRowWindow(entries: RegistryEntry[], batch: number) {
-  const [page, setPage] = useState<{ entries: RegistryEntry[]; count: number } | null>(null)
+export function useRowWindow<T>(entries: T[], batch: number) {
+  const [page, setPage] = useState<{ entries: T[]; count: number } | null>(null)
   const count = page?.entries === entries ? page.count : batch
   const rows = useMemo(() => entries.slice(0, count), [entries, count])
   function advance() {
@@ -85,7 +85,16 @@ export function useRowWindow(entries: RegistryEntry[], batch: number) {
       previous?.entries === entries && previous.count > count ? previous : { entries, count: count + batch },
     )
   }
-  return { rows, more: count < entries.length ? advance : undefined }
+  const moreButton = count < entries.length ? (
+    <Button
+      key={"more/" + rows.length}
+      title={t("showMore")}
+      action={advance}
+      onAppear={advance}
+      padding={12}
+    />
+  ) : null
+  return { rows, moreButton }
 }
 
 export function useSearchResults(entries: RegistryEntry[], lang: Lang, query: string) {
@@ -133,7 +142,11 @@ export function useCatalog(entries: RegistryEntry[], lang: Lang, query: string, 
     [entries, day],
   )
   const { weekly, versionUpdates, newest } = useMemo(() => {
-    const fields = { newest: "addedAt", versionUpdates: "versionUpdatedAt", weekly: "downloadCount7d" } as const
+    const fields = {
+      newest: "addedAt",
+      versionUpdates: "versionUpdatedAt",
+      weekly: "downloadCount7d",
+    } as const
     function top(order: keyof typeof fields) {
       const field = fields[order]
       return select(
@@ -171,6 +184,7 @@ export function useCatalog(entries: RegistryEntry[], lang: Lang, query: string, 
     filteredOfficial,
     filteredCommunity,
     officialCount,
+    seen,
     featured,
     highlights,
     orders,
@@ -180,7 +194,13 @@ export function useCatalog(entries: RegistryEntry[], lang: Lang, query: string, 
   }
 }
 
-export function CatalogControls({ catalog, count }: { catalog: ReturnType<typeof useCatalog>; count: number }) {
+export function CatalogControls({
+  catalog,
+  count,
+}: {
+  catalog: Pick<ReturnType<typeof useCatalog>, "orders" | "options" | "update">
+  count: number
+}) {
   const { orders, options, update } = catalog
   const active = options.filters
   return (

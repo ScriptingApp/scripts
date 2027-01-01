@@ -1,4 +1,5 @@
-import { Image, ZStack, fetch, useEffect, useState, type VirtualNode } from "scripting"
+import { Image, ZStack, type VirtualNode } from "scripting"
+import { icons, useThumbnail, type IconArtwork } from "./thumbnails"
 import { iconColor, iconSymbol, type RegistryEntry } from "./registry"
 import { palette, roundedShape } from "./theme"
 
@@ -17,51 +18,6 @@ function safeSymbol(name: string) {
   return symbol
 }
 
-const limit = 4 * 1024 * 1024
-const pending = new Map<string, Promise<UIImage | null>>()
-const thumbs = new Map<string, { image: UIImage | null; until: number }>()
-const webImage = (url: string) =>
-  /^https:\/\/[a-z0-9-]+(?:\.[a-z0-9-]+)*\.[a-z]{2,}\//i.test(url) && url.length <= 4096
-
-async function decode(url: string) {
-  let data: Data | null
-  if (webImage(url)) {
-    const res = await fetch(url, {
-      timeout: 7,
-      headers: { Accept: "image/*" },
-      handleRedirect: async (request) => (webImage(request.url) ? request : null),
-    })
-    if (!res.ok || Number(res.headers.get("content-length")) > limit) return null
-    data = await res.data()
-  } else if (url.length < limit * 1.34 && /^data:image\/(?:png|jpeg|webp|gif|heic);base64,/i.test(url)) {
-    data = Data.fromBase64String(url.slice(url.indexOf(",") + 1))
-  } else return null
-  if (!data || data.length > limit) return null
-  return UIImage.fromData(data)?.preparingThumbnail({ width: 300, height: 300 }) ?? null
-}
-
-export function cachedIcon(url: string) {
-  const hit = thumbs.get(url)
-  return hit && hit.until > Date.now() ? hit.image : undefined
-}
-export function loadIcon(url: string) {
-  const hit = cachedIcon(url)
-  if (hit !== undefined) return Promise.resolve(hit)
-  const running = pending.get(url)
-  if (running) return running
-  const task = decode(url)
-    .catch(() => null)
-    .then((image) => {
-      pending.delete(url)
-      if (thumbs.size >= 32) thumbs.delete(thumbs.keys().next().value!)
-      thumbs.set(url, { image, until: Date.now() + (image ? 900000 : 30000) })
-      return image
-    })
-  pending.set(url, task)
-  return task
-}
-
-export type IconArtwork = { url: string; image: UIImage | null }
 export type IconProps = { entry: RegistryEntry; size: number; onArtwork?: (result: IconArtwork) => void }
 
 function Artwork({
@@ -75,24 +31,9 @@ function Artwork({
   fallback: VirtualNode
   onArtwork?: IconProps["onArtwork"]
 }) {
-  const [visible, setVisible] = useState(false)
-  const [loaded, setLoaded] = useState<IconArtwork | null>(null)
-  const image = loaded?.url === url ? loaded.image : cachedIcon(url)
-  useEffect(() => {
-    let alive = true
-    if (visible && image === undefined)
-      void loadIcon(url).then((next) => {
-        if (!alive) return
-        const result = { url, image: next }
-        setLoaded(result)
-        if (next) onArtwork?.(result)
-      })
-    return () => {
-      alive = false
-    }
-  }, [url, visible, onArtwork])
+  const { image, onAppear } = useThumbnail(icons, url, onArtwork)
   return (
-    <ZStack onAppear={() => setVisible(true)} frame={{ width: size, height: size }}>
+    <ZStack onAppear={onAppear} frame={{ width: size, height: size }}>
       {image ? <Image image={image} resizable scaleToFit frame={{ width: size, height: size }} /> : fallback}
     </ZStack>
   )

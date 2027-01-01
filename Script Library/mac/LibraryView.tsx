@@ -11,7 +11,6 @@ import {
   ScrollView,
   Spacer,
   Text,
-  TextField,
   VStack,
   ZStack,
   useState,
@@ -20,14 +19,16 @@ import {
 } from "scripting"
 import { entryKey, type Filter } from "../catalog"
 import { CatalogControls, useCatalog } from "../CatalogView"
-import { Banner, Highlights, Rows, useOpen, type Catalog } from "../Browse"
+import { CommunityBanner } from "../RepositoryCards"
+import { communityDestination, RepositoryBrowser } from "../RepositoryBrowser"
+import { OfficialBanner, Highlights, Rows, SearchBar, useOpen, type Catalog } from "../Browse"
 import { CardContainer, Carousel, SectionTitle, ScriptRow, type BrowseProps } from "../Cards"
 import { IconButton, ScriptDetail, SettingsSheet } from "../components"
 import { t, type StringKey } from "../i18n"
 import { isMac } from "../platform"
 import { useDebouncedQuery } from "../search"
 import { PageBackground } from "../PageBackground"
-import { accent, full, panel, roundedShape, selected, glassSurface } from "../theme"
+import { accent, full, roundedShape, selected, glassSurface } from "../theme"
 import type { Library } from "../useLibrary"
 import { zoomSource, zoomTransition, type ZoomSource } from "../zoom"
 import { MacDetailSheet } from "./DetailWindow"
@@ -65,11 +66,6 @@ const symbols: Record<Section, string> = {
 type NavigationProps = { page: Section; go: (next: Section, zoom?: ZoomSource) => void }
 type LayoutProps = NavigationProps & { library: Library; catalog: Catalog }
 type ContentProps = LayoutProps & BrowseProps & { width: number; query: string }
-
-export function layout(width: number, mac: boolean) {
-  const sidebar = mac && width >= 755 ? 202 : 0
-  return { sidebar, browser: width - sidebar }
-}
 
 function NavMenu({ page, go, home, searching }: NavigationProps & { home: boolean; searching: boolean }) {
   return (
@@ -268,7 +264,14 @@ function Results(props: ContentProps) {
   const cols = columnCount(width + gridPadding * 2)
   return (
     <LazyVStack alignment="leading" spacing={12} frame={full}>
-      {!query && (official || community) ? <Banner official={official} /> : null}
+      {!query && official ? <OfficialBanner /> : null}
+      {!query && community ? (
+        <CommunityBanner
+          directory={props.library.repos.directory}
+          namespace={namespace}
+          open={props.library.repos.open}
+        />
+      ) : null}
       {group ? (
         <Text font="subheadline" foregroundStyle="secondaryLabel">
           {t("listed", { count: entries.length })}
@@ -353,18 +356,24 @@ export function MacLibraryView({
   width: number
   namespace?: NamespaceID
 }) {
-  const [{ page, fromToday, zoom }, setRoute] = useState<Route>({ page: "discover", fromToday: false })
+  const [{ page, fromToday, zoom }, setRoute] = useState<Route>({
+    page: l.repos.path ? "communityTab" : "discover",
+    fromToday: false,
+  })
   const [detailZoom, setDetailZoom] = useState<ZoomSource | undefined>(undefined)
-  const { field, query } = useDebouncedQuery()
+  const search = useDebouncedQuery()
+  const { field, query } = search
   const catalog = useCatalog(l.registry.scripts, l.lang, query, !!l.selectedEntry)
   const open = useOpen(catalog.visit, (entry, source) => {
     if (!isMac) setDetailZoom(source)
     l.onOpen(entry)
   })
-  const { sidebar, browser } = layout(width, isMac)
+  const sidebar = isMac && width >= 755 ? 202 : 0
+  const browser = width - sidebar
   const slim = browser < 510
   const quickFilter = quickFilters.find((key) => key === page)
   function go(next: Section) {
+    if (l.repos.path) l.repos.close()
     if (field.value) field.setValue("")
     const choice = quickFilters.find((k) => k === next)
     if (choice) catalog.update({ order: catalog.options.order, filters: [choice] })
@@ -398,36 +407,25 @@ export function MacLibraryView({
     : quickFilter && !catalog.options.filters.includes(quickFilter)
       ? t("combined")
       : t(page)
-  const input = (
-    <HStack
-      spacing={7}
-      padding={{ horizontal: 12, vertical: 9 }}
-      frame={{ maxWidth: slim ? "infinity" : 310 }}
-      background={panel(20)}
-    >
-      <Image systemName="magnifyingglass" foregroundStyle="secondaryLabel" />
-      <TextField title={t("searchPrompt")} value={field} textFieldStyle="plain" frame={full} />
-      {query ? (
-        <Button
-          buttonStyle="plain"
-          title=""
-          systemImage="xmark.circle.fill"
-          accessibilityLabel={t("cancel")}
-          action={() => field.setValue("")}
-        />
-      ) : null}
-    </HStack>
+  const repoPane = isMac && page === "communityTab" && !!l.repos.path
+  const input = repoPane ? null : (
+    <SearchBar search={search} prompt={t("searchPrompt")} headerWidth={slim ? "infinity" : 310} />
   )
   function header(back: boolean) {
     const showDiscover = !back && fromToday
+    const repoTitle = t(l.repos.selected ? "repoDetails" : "communityRepos")
     return (
       <VStack spacing={10}>
         <HStack spacing={8} padding={{ horizontal: gridPadding, top: 14 }}>
           {back ? (
             <IconButton
-              title={t(isMac ? "discover" : "todayTab")}
+              title={
+                repoPane
+                  ? t(l.repos.selected ? "communityRepos" : "communityTab")
+                  : t(isMac ? "discover" : "todayTab")
+              }
               symbol="chevron.left"
-              action={() => go("discover")}
+              action={repoPane ? l.repos.back : () => go("discover")}
             />
           ) : l.onDismiss ? (
             <IconButton title={t("close")} symbol="xmark" action={l.onDismiss} />
@@ -441,7 +439,7 @@ export function MacLibraryView({
             />
           ) : null}
           <Text font={slim ? 19 : 24} fontWeight="bold" lineLimit={1} minScaleFactor={0.7}>
-            {showDiscover ? t("discover") : name}
+            {repoPane ? repoTitle : showDiscover ? t("discover") : name}
           </Text>
           <Spacer minLength={1} />
           {!slim ? input : null}
@@ -458,7 +456,7 @@ export function MacLibraryView({
             />
           ) : null}
         </HStack>
-        {slim ? <VStack padding={{ horizontal: gridPadding }}>{input}</VStack> : null}
+        {slim && input ? <VStack padding={{ horizontal: gridPadding }}>{input}</VStack> : null}
         {l.error ? (
           <Text font="footnote" foregroundStyle="systemOrange">
             {t("loadFailedTitle") + " · " + l.error}
@@ -508,11 +506,22 @@ export function MacLibraryView({
           <EmptyView />
         ),
       }
-  const results = (
+  const results = () => (
     <CardContainer>
       <Results {...content} />
     </CardContainer>
   )
+  const repositoryProps = {
+    repos: l.repos,
+    width: browser,
+    lang: l.lang,
+    seen: catalog.seen,
+    onOpen: open,
+    namespace,
+    detail,
+  }
+  const resultsDestination =
+    !isMac && page === "communityTab" ? communityDestination(repositoryProps) : detail
   const destination: CommonViewProps["navigationDestination"] = pushResults
     ? {
         isPresented: true,
@@ -520,12 +529,18 @@ export function MacLibraryView({
           if (!visible) go("discover")
         },
         content: (
-          <BrowserPage key={resultsKey} header={header(true)} footer={footer} zoom={zoom} destination={detail}>
-            {results}
+          <BrowserPage
+            key={resultsKey}
+            header={header(true)}
+            footer={footer}
+            zoom={zoom}
+            destination={resultsDestination}
+          >
+            {results()}
           </BrowserPage>
         ),
       }
-    : detail
+    : resultsDestination
   return (
     <ZStack
       frame={{ maxWidth: "infinity", maxHeight: "infinity" }}
@@ -564,21 +579,33 @@ export function MacLibraryView({
         ) : null}
 
         <NavigationStack>
-          <BrowserPage
-            key={atHome ? "discover" : resultsKey}
-            header={header(isMac && fromToday)}
-            footer={footer}
-            destination={destination}
-          >
-            {atHome ? (
-              <Discover
-                {...content}
-                go={(next, source) => setRoute({ page: next, fromToday: true, zoom: source })}
-              />
-            ) : (
-              results
-            )}
-          </BrowserPage>
+          {repoPane ? (
+            <VStack
+              spacing={10}
+              frame={{ maxWidth: "infinity", maxHeight: "infinity", alignment: "topLeading" }}
+              navigationTitle={t("title")}
+              navigationContainerBackground="clear"
+            >
+              {header(true)}
+              <RepositoryBrowser {...repositoryProps} />
+            </VStack>
+          ) : (
+            <BrowserPage
+              key={atHome ? "discover" : resultsKey}
+              header={header(isMac && fromToday)}
+              footer={footer}
+              destination={destination}
+            >
+              {atHome ? (
+                <Discover
+                  {...content}
+                  go={(next, source) => setRoute({ page: next, fromToday: true, zoom: source })}
+                />
+              ) : (
+                results()
+              )}
+            </BrowserPage>
+          )}
         </NavigationStack>
       </HStack>
     </ZStack>

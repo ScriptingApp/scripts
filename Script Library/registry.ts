@@ -72,6 +72,8 @@ export type RegistryEntry = {
   readmeUrl?: string
   changelogUrl?: string
   changelog?: string
+  repoId?: number
+  ownerAvatarUrl?: string
   repoForks?: number
   repoTopics?: string[]
   repoDescription?: string

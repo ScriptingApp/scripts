@@ -22,6 +22,7 @@ import { ScriptRow, type BrowseProps } from "../Cards"
 
 type GridProps = BrowseProps & {
   entries: RegistryEntry[]
+  scope?: string
   ranked?: boolean
   search?: boolean
   order: Order
@@ -40,6 +41,7 @@ function GridPage({
   onOpen,
   namespace,
   ranked,
+  scope,
   search,
   index,
   layout,
@@ -59,6 +61,7 @@ function GridPage({
             .slice(start, end)
             .map((entry, offset) => (
               <ScriptRow
+                scope={scope}
                 gridHeight={gridRowHeight}
                 search={search}
                 rank={ranked ? start + offset + 1 : undefined}
@@ -71,7 +74,7 @@ function GridPage({
               />
             ))
         : null,
-    [active, entries, start, end, order, lang, onOpen, namespace, ranked, search],
+    [active, entries, start, end, order, lang, onOpen, namespace, ranked, search, scope],
   )
 
   return (

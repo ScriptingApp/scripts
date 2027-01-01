@@ -4,6 +4,7 @@ import {
   Image,
   LazyVStack,
   Text,
+  TextField,
   VStack,
   useCallback,
   useMemo,
@@ -14,7 +15,8 @@ import { entryKey, type Order } from "./catalog"
 import { type useCatalog, useRowWindow } from "./CatalogView"
 import { ScriptRow, SectionTitle, type BrowseProps } from "./Cards"
 import { t } from "./i18n"
-import { accent, full, roundedShape, selected } from "./theme"
+import type { useDebouncedQuery } from "./search"
+import { full, panel, roundedShape } from "./theme"
 import { zoomSource, type ZoomSource } from "./zoom"
 import type { RegistryEntry } from "./registry"
 
@@ -27,6 +29,38 @@ export function useOpen(visit: Catalog["visit"], open: BrowseProps["onOpen"]) {
     ref.current.open(e, source)
     ref.current.visit(e)
   }, [])
+}
+
+export function SearchBar({
+  search,
+  prompt,
+  headerWidth,
+}: {
+  search: ReturnType<typeof useDebouncedQuery>
+  prompt: string
+  headerWidth?: number | "infinity"
+}) {
+  const header = headerWidth !== undefined
+  return (
+    <HStack
+      spacing={header ? 7 : 8}
+      frame={header ? { maxWidth: headerWidth } : full}
+      padding={{ horizontal: 12, vertical: header ? 9 : 10 }}
+      background={panel(header ? 20 : 18)}
+    >
+      <Image systemName="magnifyingglass" foregroundStyle="secondaryLabel" />
+      <TextField title={prompt} value={search.field} textFieldStyle="plain" frame={full} />
+      {search.query ? (
+        <Button
+          title=""
+          systemImage="xmark.circle.fill"
+          accessibilityLabel={t("cancel")}
+          buttonStyle="plain"
+          action={() => search.field.setValue("")}
+        />
+      ) : null}
+    </HStack>
+  )
 }
 
 export function Rows({
@@ -45,7 +79,7 @@ export function Rows({
   search?: boolean
   rank?: boolean
 }) {
-  const { rows, more } = useRowWindow(entries, search ? 10 : 18)
+  const { rows, moreButton } = useRowWindow(entries, search ? 10 : 18)
   const rowFor = useMemo(() => {
     const saved = new WeakMap<RegistryEntry, VirtualNode>()
     return (e: RegistryEntry, i: number) => {
@@ -71,9 +105,7 @@ export function Rows({
   return entries.length ? (
     <LazyVStack spacing={9}>
       {rows.map(rowFor)}
-      {more ? (
-        <Button key={"more" + rows.length} title={t("showMore")} action={more} onAppear={more} padding={12} />
-      ) : null}
+      {moreButton}
     </LazyVStack>
   ) : (
     <Text foregroundStyle="secondaryLabel">{t("noResults")}</Text>
@@ -114,29 +146,28 @@ export function Highlights({
   )
 }
 
-export function Banner({ official }: { official: boolean }) {
-  const tint = official ? "systemBlue" : accent
+export function OfficialBanner() {
   return (
     <HStack
       spacing={8}
       padding={16}
       frame={full}
       background={{
-        style: official ? { light: "#DDEBFF", dark: "#1F3150" } : selected,
+        style: { light: "#DDEBFF", dark: "#1F3150" },
         shape: roundedShape(20),
       }}
     >
       <VStack spacing={7} alignment="leading" frame={full}>
-        <Text font="headline" foregroundStyle={tint}>
-          {t(official ? "officialBanner" : "communityBanner")}
+        <Text font="headline" foregroundStyle="systemBlue">
+          {t("officialBanner")}
         </Text>
         <Text font="subheadline" foregroundStyle="secondaryLabel">
-          {t(official ? "officialFooter" : "communityHint")}
+          {t("officialFooter")}
         </Text>
       </VStack>
       <Image
-        systemName={official ? "checkmark.seal.fill" : "person.2.fill"}
-        foregroundStyle={tint}
+        systemName="checkmark.seal.fill"
+        foregroundStyle="systemBlue"
         font={26}
         frame={{ width: 58, height: 58 }}
         background={{
