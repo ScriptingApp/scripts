@@ -1,5 +1,5 @@
-import { fetch } from "scripting"
-import { localize, type Lang } from "./i18n"
+import * as Scripting from "scripting"
+import { localize, t, type Lang } from "./i18n"
 
 type Trust = "official" | "community" | "unverified"
 
@@ -243,16 +243,23 @@ function validCustomEntry(entry: RegistryEntry) {
   )
 }
 
-function normalizeRegistry(input: unknown, custom: boolean): Registry {
-  if (!input || typeof input !== "object") {
-    throw new Error("Invalid registry payload")
+export type RegistryTrace = {
+  signal: Scripting.AbortSignal
+  log: (message: string) => void
+}
+
+export function normalizeRegistry(input: unknown, custom: boolean, trace?: RegistryTrace): Registry {
+  if (!input || typeof input !== "object" || Array.isArray(input)) {
+    throw new Error(t("registryObject"))
   }
   const raw = input as Record<string, unknown>
   if (raw.schemaVersion != null && raw.schemaVersion !== 1) {
-    throw new Error("Unsupported registry version")
+    const value = typeof raw.schemaVersion === "number" ? raw.schemaVersion : typeof raw.schemaVersion
+    throw new Error(t("registrySchema", { value }))
   }
   const list = raw.scripts
-  if (!Array.isArray(list)) throw new Error("Missing or invalid scripts array")
+  if (!Array.isArray(list)) throw new Error(t("registryArray"))
+  trace?.log("JSON · schemaVersion " + (raw.schemaVersion ?? "—") + " · scripts[" + list.length + "]")
   const scripts: RegistryEntry[] = []
   for (let i = 0; i < list.length; i++) {
     const item = list[i]
@@ -294,7 +301,8 @@ function normalizeRegistry(input: unknown, custom: boolean): Registry {
   }
   // An empty custom feed is valid. A broken feed must not wipe a previous result,
   // and the official branch still falls back to its release mirror when empty.
-  if (!scripts.length && (!custom || list.length > 0)) throw new Error("Registry contains no valid scripts")
+  if (!scripts.length && (!custom || list.length > 0)) throw new Error(t("registryEntries"))
+  trace?.log(t("registryVerified", { valid: scripts.length, total: list.length }))
   return {
     schemaVersion: typeof raw.schemaVersion === "number" ? raw.schemaVersion : undefined,
     version: typeof raw.version === "number" ? raw.version : undefined,
@@ -308,25 +316,73 @@ function normalizeRegistry(input: unknown, custom: boolean): Registry {
   }
 }
 
-export async function fetchRegistry(address = upstream): Promise<Registry> {
+// Public raw-file hosts can serve JSON as text/plain. Never include response
+// excerpts or signed redirect URLs in diagnostics.
+function parseCustomRegistry(body: string, trace?: RegistryTrace) {
+  trace?.log(t("registryBody", { count: body.length }))
+  const text = body.trim()
+  if (!text) throw new Error(t("registryBlank"))
+  if (/^(?:<!doctype\s+html|<html\b|<head\b|<body\b)/i.test(text)) throw new Error(t("registryHTML"))
+  let input: unknown
+  try {
+    input = JSON.parse(text)
+  } catch (error) {
+    const position = /(?:position \d+|line \d+ column \d+)/i.exec(String(error))
+    throw new Error(t("registryJSON") + (position ? " " + position[0] : ""))
+  }
+  return normalizeRegistry(input, true, trace)
+}
+
+function host(address: string) {
+  return /^https:\/\/([a-z0-9.-]+(?::\d+)?)(?:[/?#]|$)/i.exec(address)?.[1] || "—"
+}
+
+export async function fetchRegistry(address = upstream, trace?: RegistryTrace): Promise<Registry> {
   const custom = address !== upstream
   if (custom && !registryURL(address)) throw new Error("Invalid registry URL")
   let lastError: unknown = null
   for (const url of custom ? [address] : REGISTRY_URLS) {
     try {
-      const response = await fetch(url, {
-        timeout: 8,
-        handleRedirect: custom ? async (request) => (registryURL(request.url) ? request : null) : undefined,
+      const timeout = 8
+      trace?.log(t("registryRequest", { host: host(url), timeout }))
+      // Scripting reports its ordinary timeout as a generic network error.
+      // A timed signal distinguishes it from other failures in the editor.
+      const { AbortSignal } = Scripting
+      const timed =
+        trace && typeof AbortSignal?.any === "function" && typeof AbortSignal.timeout === "function"
+      const response = await Scripting.fetch(url, {
+        timeout: timed ? undefined : timeout,
+        signal: timed
+          ? AbortSignal.any([trace.signal, AbortSignal.timeout(timeout * 1000)])
+          : trace?.signal,
+        handleRedirect: custom
+          ? async (request) => {
+              if (!registryURL(request.url)) {
+                trace?.log(t("registryRedirectBlocked"))
+                return null
+              }
+              trace?.log(t("registryRedirect", { host: host(request.url) }))
+              return request
+            }
+          : undefined,
         headers: {
           Accept: "application/json",
           "Cache-Control": "no-cache",
         },
       })
+      if (trace) {
+        const mime = (response.mimeType || response.headers?.get("content-type"))?.split(";")[0].trim()
+        const type = mime && /^[\w.+-]+\/[\w.+-]+$/.test(mime) ? mime : "—"
+        trace.log("HTTP " + response.status + " · " + host(response.url || url) + " · " + type)
+      }
       if (!response.ok) {
         throw new Error("HTTP " + String(response.status))
       }
-      return normalizeRegistry(await response.json(), custom)
+      return custom
+        ? parseCustomRegistry(await response.text(), trace)
+        : normalizeRegistry(await response.json(), false)
     } catch (error) {
+      if (custom) throw error
       lastError = error
     }
   }

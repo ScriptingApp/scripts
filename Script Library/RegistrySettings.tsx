@@ -1,8 +1,21 @@
-import { Button, Divider, HStack, Image, ProgressView, Spacer, Text, Toggle, VStack } from "scripting"
+import {
+  Button,
+  Divider,
+  EmptyView,
+  HStack,
+  Image,
+  ProgressView,
+  Spacer,
+  Text,
+  Toggle,
+  useState,
+  VStack,
+} from "scripting"
 import { Fact, Group } from "./ActivityDetails"
 import { visit } from "./actions"
 import { SectionTitle } from "./Cards"
 import { formatDateTime, t } from "./i18n"
+import { RegistryEditor } from "./RegistryEditor"
 import { sourceName } from "./registries"
 import { upstream } from "./registry"
 import { scriptCount } from "./RepositoryCards"
@@ -11,28 +24,19 @@ import type { LibraryState } from "./useLibrary"
 
 type Sources = LibraryState["sources"]
 
-async function editSource(sources: Sources, original?: string) {
-  const title = t(original ? "editSource" : "addSource")
-  const input = await Dialog.prompt({
-    title,
-    defaultValue: original,
-    message: t("sourcePrompt"),
-    keyboardType: "URL",
-    placeholder: "https://example.com/registry.json",
-    cancelLabel: t("cancel"),
-    confirmLabel: t(original ? "saveSource" : "addSource"),
-  })
-  if (input == null) return
-  const failure = await sources.setAddress(input, original)
-  if (failure) await Dialog.alert({ title, message: t(failure) })
-}
-
-function SourceCard({ row, sources }: { row: Sources["rows"][number]; sources: Sources }) {
+function SourceCard({
+  row,
+  sources,
+  onEdit,
+}: {
+  row: Sources["rows"][number]
+  sources: Sources
+  onEdit: () => void
+}) {
   const { url, data, enabled, loading, failed } = row
   const builtIn = url === upstream
-  const name = sourceName(url)
+  const name = sourceName(url, row.name)
   const address = url.split("?")[0]
-  const title = data?.name?.trim()
   const stats = data
     ? [
         scriptCount(data.scripts.length),
@@ -67,16 +71,15 @@ function SourceCard({ row, sources }: { row: Sources["rows"][number]; sources: S
           </Text>
         </HStack>
       </Toggle>
+      <Text font="caption" foregroundStyle="secondaryLabel" textSelection lineLimit={3}>
+        {address}
+      </Text>
       {builtIn ? (
         <HStack spacing={5} foregroundStyle="secondaryLabel">
           <Image systemName="lock.fill" font="caption2" />
           <Text font="caption">{t("builtInSource")}</Text>
         </HStack>
-      ) : (
-        <Text font="caption" foregroundStyle="secondaryLabel" textSelection lineLimit={3}>
-          {title && title !== name ? title + "\n" + address : address}
-        </Text>
-      )}
+      ) : null}
       {!enabled ? (
         <Text font="footnote" foregroundStyle="secondaryLabel">
           {t("sourceDisabled")}
@@ -107,11 +110,7 @@ function SourceCard({ row, sources }: { row: Sources["rows"][number]; sources: S
         <Spacer minLength={0} />
         {loading ? <ProgressView /> : null}
         {!builtIn && !sources.checking ? (
-          <Button
-            buttonStyle="plain"
-            action={() => void editSource(sources, url)}
-            accessibilityLabel={t("editSource") + " " + name}
-          >
+          <Button buttonStyle="plain" action={onEdit} accessibilityLabel={t("editSource") + " " + name}>
             <Image systemName="pencil" foregroundStyle={accent} frame={{ width: 44, height: 44 }} />
           </Button>
         ) : null}
@@ -128,13 +127,35 @@ function SourceCard({ row, sources }: { row: Sources["rows"][number]; sources: S
 export function RegistrySettings({ library }: { library: LibraryState }) {
   const { sources, registry, busy, onRefresh } = library
   const { rows, checking } = sources
+  const [editor, setEditor] = useState<{ original?: string } | null>(null)
+  const close = () => setEditor(null)
   const total = registry?.scripts.length || 0
   const official = registry?.scripts.filter((e) => e.trust === "official").length || 0
   return (
-    <VStack alignment="leading" spacing={12} frame={full}>
+    <VStack
+      alignment="leading"
+      spacing={12}
+      frame={full}
+      sheet={{
+        isPresented: editor != null,
+        onChanged: (visible) => {
+          if (!visible) close()
+        },
+        content: editor ? (
+          <RegistryEditor sources={sources} original={editor.original} close={close} />
+        ) : (
+          <EmptyView />
+        ),
+      }}
+    >
       <SectionTitle title={t("registry")} />
       {rows.map((row) => (
-        <SourceCard key={row.url} row={row} sources={sources} />
+        <SourceCard
+          key={row.url}
+          row={row}
+          sources={sources}
+          onEdit={() => setEditor({ original: row.url })}
+        />
       ))}
       {rows.some((row) => row.enabled) ? (
         <Group>
@@ -171,7 +192,7 @@ export function RegistrySettings({ library }: { library: LibraryState }) {
         buttonBorderShape="capsule"
         controlSize="large"
         disabled={checking}
-        action={() => void editSource(sources)}
+        action={() => setEditor({})}
       >
         <HStack spacing={7} frame={{ maxWidth: "infinity", minHeight: 32 }}>
           {checking ? <ProgressView /> : <Image systemName="plus" />}

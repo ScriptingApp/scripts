@@ -1,10 +1,19 @@
 import { useEffect, useMemo, useRef, useState } from "scripting"
-import { fetchRegistry, upstream, registryURL, type Registry, type RegistryEntry } from "./registry"
+import {
+  fetchRegistry,
+  upstream,
+  registryURL,
+  type Registry,
+  type RegistryEntry,
+  type RegistryTrace,
+} from "./registry"
+import { t } from "./i18n"
 import { storagePrefix } from "./settings"
 import { entryKey } from "./catalog"
+import { readSnapshot, rememberSnapshot, removeSnapshot } from "./registryCache"
 
 const storageKey = storagePrefix + "registries.v1"
-type Source = { url: string; enabled: boolean }
+type Source = { url: string; enabled: boolean; name?: string }
 type Row = Source & { data?: Registry; loading?: boolean; failed?: boolean }
 type StoredSources = { upstreamEnabled: boolean; custom: Source[] }
 
@@ -22,19 +31,26 @@ function loadSources(): Source[] {
     for (const item of saved.custom) {
       const url = typeof item?.url === "string" && registryURL(item.url)
       if (!url || seen.has(url)) continue
-      list.push({ url, enabled: item.enabled !== false })
+      const name = typeof item.name === "string" ? item.name.trim() : undefined
+      list.push({ url, enabled: item.enabled !== false, name })
       seen.add(url)
     }
   }
   return list
 }
 
-export function sourceName(url: string) {
-  if (url === upstream) return "ScriptingApp/scripts"
+const repositoryHosts = new Set([
+  "raw.githubusercontent.com",
+  "github.com",
+  "gitee.com",
+  "raw.giteeusercontent.com",
+])
+
+export function sourceName(url: string, name?: string) {
+  const title = name?.trim()
+  if (title) return title
   const [host, owner, repo] = url.slice(8).split("?")[0].split("/")
-  return owner && repo && ["raw.githubusercontent.com", "github.com", "gitee.com"].includes(host)
-    ? owner + "/" + repo
-    : host
+  return owner && repo && repositoryHosts.has(host) ? owner + "/" + repo : host
 }
 
 function keepLatest(previous: Registry | undefined, next: Registry) {
@@ -59,9 +75,9 @@ function location(entry: RegistryEntry) {
   if (entry.sourceUrl) return entry.sourceUrl + "/" + (entry.path || entry.originalSlug || entry.slug)
 }
 
-function merge(feeds: Registry[]): Registry | null {
+function merge(feeds: Registry[], builtIn?: Registry): Registry | null {
   if (!feeds.length) return null
-  if (feeds.length === 1 && !feeds[0].scripts[0]?.registryOrigin) return feeds[0]
+  if (feeds.length === 1 && feeds[0] === builtIn) return builtIn
   const scripts: RegistryEntry[] = []
   const seen = new Set<string>()
   const paths = new Set<string>()
@@ -78,23 +94,31 @@ function merge(feeds: Registry[]): Registry | null {
   return { ...feeds[0], scripts }
 }
 
-async function read(url: string) {
-  const data = await fetchRegistry(url)
-  if (url === upstream) return data
-  const name = sourceName(url)
+function withOrigin(url: string, data: Registry) {
+  const name = sourceName(url, data.name)
   const origin = url.split("?")[0]
   for (const entry of data.scripts) {
     entry.registryOrigin = {
       name,
       generatedAt: data.generatedAt,
-      key: entry.id || location(entry) || origin + ":" + entry.slug,
+      key: url === upstream ? entryKey(entry) : entry.id || location(entry) || origin + ":" + entry.slug,
     }
   }
   return data
 }
 
+function restore(source: Source): Row {
+  if (!source.enabled) return source
+  const cached = readSnapshot(source.url)
+  if (!cached) return source
+  return { ...source, data: withOrigin(source.url, cached), name: cached.name?.trim() }
+}
+
 export function useRegistries() {
-  const [rows, setRows] = useState<Row[]>(loadSources)
+  // Start with cached content and the right toolbar state in the very first frame.
+  const [rows, setRows] = useState<Row[]>(() =>
+    loadSources().map((source) => ({ ...restore(source), loading: source.enabled })),
+  )
   const current = useRef(rows)
   const [checking, setChecking] = useState(false)
   const validating = useRef(false)
@@ -104,7 +128,7 @@ export function useRegistries() {
     const feeds = rows.flatMap((row) => (row.enabled && row.data ? [row.data] : []))
     const last = cache.current.feeds
     if (feeds.length !== last.length || feeds.some((feed, i) => feed !== last[i])) {
-      cache.current = { feeds, registry: merge(feeds) }
+      cache.current = { feeds, registry: merge(feeds, rows[0]?.data) }
     }
     return cache.current.registry
   }, [rows])
@@ -114,15 +138,21 @@ export function useRegistries() {
     setRows(next)
   }
 
-  function save(next: Row[]) {
+  function save(next: Row[], trace?: RegistryTrace) {
     try {
       if (next[0]?.url !== upstream) return false
       const config: StoredSources = {
         upstreamEnabled: next[0].enabled,
-        custom: next.slice(1).map(({ url, enabled }) => ({ url, enabled })),
+        custom: next
+          .slice(1)
+          .map(({ url, enabled, name }) => (name ? { url, enabled, name } : { url, enabled })),
       }
-      if (!Storage.set(storageKey, config)) return false
-    } catch {
+      if (!Storage.set(storageKey, config)) {
+        trace?.log("Storage.set → false")
+        return false
+      }
+    } catch (error) {
+      if (trace) throw error
       return false
     }
     update(next)
@@ -141,18 +171,24 @@ export function useRegistries() {
     })
     if (!pending.length) return
     update(next)
+    await fetchRows(pending)
+  }
+
+  async function fetchRows(pending: Row[]) {
     async function worker() {
       while (pending.length) {
         const row = pending.shift()!
         if (!current.current.includes(row)) continue
         let result: Row
         try {
-          const data = await read(row.url)
-          result = {
-            ...row,
-            loading: false,
-            data: row.url === upstream ? keepLatest(row.data, data) : data,
-          }
+          const incoming = await fetchRegistry(row.url)
+          if (!current.current.includes(row)) continue
+          const latest = row.url === upstream ? keepLatest(row.data, incoming) : incoming
+          const data =
+            latest === row.data
+              ? row.data
+              : rememberSnapshot(row.url, withOrigin(row.url, latest), row.data)
+          result = { ...row, loading: false, data, name: data.name?.trim() }
         } catch {
           result = { ...row, loading: false, failed: true }
         }
@@ -167,7 +203,7 @@ export function useRegistries() {
     const previous = current.current
     const next = loadSources().map(
       (config) =>
-        previous.find((row) => row.url === config.url && row.enabled === config.enabled) || config,
+        previous.find((row) => row.url === config.url && row.enabled === config.enabled) || restore(config),
     )
     if (next.length === previous.length && next.every((row, i) => previous[i] === row)) return
     update(next)
@@ -177,7 +213,8 @@ export function useRegistries() {
     }
   }
 
-  async function setAddress(input: string, original?: string) {
+  async function setAddress(input: string, original?: string, trace?: RegistryTrace) {
+    trace?.log(t("checkAddress"))
     if (original === upstream || validating.current) return "saveFailed" as const
     const url = registryURL(input)
     if (!url) return "invalidSource" as const
@@ -191,18 +228,24 @@ export function useRegistries() {
     setChecking(true)
     try {
       // Disabled sources remain offline, including when their address changes.
-      const data = enabled ? await read(url) : undefined
+      if (!enabled) trace?.log(t("registryOffline"))
+      const data = enabled ? withOrigin(url, await fetchRegistry(url, trace)) : undefined
+      if (trace?.signal.aborted) return
       sync()
       const latest = current.current
       if (latest.some((row) => row.url === url)) return "duplicateSource" as const
       if (original && !latest.some((row) => row.url === original && row.enabled === enabled))
         return "saveFailed" as const
-      const source = { url, enabled, data }
+      const source = { url, enabled, data, name: data?.name?.trim() }
       const next = original
         ? latest.map((row) => (row.url === original ? source : row))
         : [...latest, source]
-      if (!save(next)) return "saveFailed" as const
-    } catch {
+      trace?.log(t("registrySaving"))
+      if (!save(next, trace)) return "saveFailed" as const
+      if (original) removeSnapshot(original)
+      if (data) rememberSnapshot(url, data)
+    } catch (error) {
+      if (trace) throw error
       return "sourceInvalidData" as const
     } finally {
       validating.current = false
@@ -216,15 +259,16 @@ export function useRegistries() {
     sync()
     const next = current.current.flatMap((row) => {
       if (row.url !== url) return [row]
-      return enabled === null ? [] : [{ url, enabled }]
+      return enabled === null ? [] : [restore({ url, enabled, name: row.name })]
     })
     if (!save(next)) return false
+    if (enabled === null) removeSnapshot(url)
     if (enabled) void refresh(new Set([url]))
     return true
   }
 
   useEffect(() => {
-    void refresh()
+    void fetchRows(current.current.filter((row) => row.loading))
   }, [])
 
   return {

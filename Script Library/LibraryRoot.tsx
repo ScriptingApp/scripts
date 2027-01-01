@@ -13,6 +13,7 @@ import {
 import { IOSLibraryTabs } from "./ios/LibraryTabs"
 import { MacLibraryView } from "./mac/LibraryView"
 import { t } from "./i18n"
+import { LibraryLoading } from "./LibraryLoading"
 import { PageBackground } from "./PageBackground"
 import { isMac } from "./platform"
 import { SettingsSheet } from "./components"
@@ -38,7 +39,7 @@ function LibraryContent({ state, onDismiss }: { state: LibraryState; onDismiss?:
   if (!state.registry?.scripts.length) {
     const active = state.sources.rows.some((row) => row.enabled)
     const empty = state.registry != null
-    const loading = active && (state.busy || (!empty && !state.failed))
+    const loading = state.sources.rows.some((row) => row.loading && !row.data)
     const title = empty ? "emptyRegistry" : active ? "loadFailedTitle" : "noSources"
     const hint = empty
       ? state.failed
@@ -75,17 +76,16 @@ function LibraryContent({ state, onDismiss }: { state: LibraryState; onDismiss?:
           }
         >
           {loading ? (
-            <>
-              <ProgressView />
-              <Text font="headline">{t("loading")}</Text>
-            </>
+            <LibraryLoading />
           ) : (
             <>
               <Text font="headline">{t(title)}</Text>
               <Text foregroundStyle="secondaryLabel" multilineTextAlignment="center">
                 {t(hint)}
               </Text>
-              {active ? (
+              {state.busy ? (
+                <ProgressView />
+              ) : active ? (
                 <Button
                   title={t(empty ? "refresh" : "retry")}
                   systemImage="arrow.clockwise"
