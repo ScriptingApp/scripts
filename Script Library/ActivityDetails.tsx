@@ -16,7 +16,7 @@ import { formatDateTime, formatSize, t, type StringKey, type Lang } from "./i18n
 import { accessSummary, capabilityInfo, permissionInfo } from "./labels"
 import type { RegistryEntry } from "./registry"
 import { copyToPasteboard, visit } from "./actions"
-import { repository } from "./releases"
+import { isGitee, repository } from "./releases"
 import { HistoryButton } from "./HistoryButton"
 import { ReadmeButton } from "./ReadmeSheet"
 import { SectionTitle } from "./Cards"
@@ -28,9 +28,10 @@ export type Links = ReturnType<typeof useInstallLinks>
 type EntryProps = { entry: RegistryEntry }
 export const version = (e: RegistryEntry) => (e.versionSource !== "fallback" && e.version) || t("undeclared")
 export const packageSize = (e: RegistryEntry) => formatSize(e.packageSize || e.package?.size)
-const github = (value?: string) => (value && /^https:\/\/github\.com\//i.test(value) ? value : undefined)
+const repositoryLink = (value?: string) =>
+  value && /^https:\/\/(?:github|gitee)\.com\//i.test(value) ? value : undefined
 export function source(e: RegistryEntry) {
-  const url = github(e.sourceUrl)
+  const url = repositoryLink(e.sourceUrl)
   if (url) return url
   const repo = repository(e)
   return repo ? "https://github.com/" + repo : undefined
@@ -112,7 +113,7 @@ function Copy({ value }: { value: string }) {
   )
 }
 export function HistoryLinks({ entry: e }: EntryProps) {
-  const url = github(e.lastCommitUrl)
+  const url = repositoryLink(e.lastCommitUrl)
   if (!url && !e.readmeUrl) return null
   return (
     <HStack spacing={10} frame={{ height: 44 }}>
@@ -282,7 +283,7 @@ function timeline(e: RegistryEntry) {
 export function Timeline({ entry: e }: EntryProps) {
   const { accent } = useDetailColors()
   const items = timeline(e),
-    url = github(e.lastCommitUrl)
+    url = repositoryLink(e.lastCommitUrl)
   return (
     <VStack alignment="leading" spacing={9}>
       <SectionTitle
@@ -393,7 +394,7 @@ function RecentNotes({ notes }: { notes: string }) {
 
 export function Recent({ entry: e }: EntryProps) {
   const { accent } = useDetailColors()
-  const log = github(e.changelogUrl),
+  const log = repositoryLink(e.changelogUrl),
     notes = e.changelog?.trim() || e.releaseNotes?.trim()
   const label =
     e.changeType && e.changeType !== "version"
@@ -542,7 +543,7 @@ export function Source({ entry: e, links }: EntryProps & { links: Links }) {
       <SectionTitle
         actionColor={accent}
         title={t("repository")}
-        label={t("openGit")}
+        label={t("openGit", { platform: isGitee(e) ? "Gitee" : "GitHub" })}
         action={url ? visit(url) : undefined}
       />
       <Group>

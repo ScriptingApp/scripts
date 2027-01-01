@@ -52,10 +52,14 @@ function cachedLookup<T>(load: (key: string) => Promise<T | null>) {
   }
 }
 
+export function isGitee(entry: RegistryEntry) {
+  return /^https:\/\/gitee\.com\//i.test(entry.sourceUrl || "")
+}
+
 export function repository(entry: RegistryEntry): string | null {
   const source =
     typeof entry.sourceUrl === "string"
-      ? entry.sourceUrl.match(/^https:\/\/github\.com\/([^/]+\/[^/?#]+)(?:\/|$)/i)?.[1]
+      ? entry.sourceUrl.match(/^https:\/\/(?:github|gitee)\.com\/([^/]+\/[^/?#]+)(?:\/|$)/i)?.[1]
       : undefined
   const repo = (typeof entry.repo === "string" ? entry.repo : source || "").replace(/^\/+|\/+$/g, "")
   if (!/^[\w.-]+\/[\w.-]+$/.test(repo) || repo.split("/").some((part) => /^\.+$/.test(part))) return null
@@ -149,6 +153,8 @@ export function createInstallResolver(request: Request) {
 
   async function findPackage(entry: RegistryEntry): Promise<string | null> {
     if (entry.installMethod === "directory") return null
+    // A same-named GitHub repository is not a release source for a Gitee project.
+    if (isGitee(entry)) return isHttpUrl(entry.package?.url) ? entry.package.url : null
     if (entry.downloadUrl || (entry.repo && entry.installMethod === "release")) {
       const repo = repository(entry)
       const url = entry.downloadUrl

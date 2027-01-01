@@ -1,4 +1,5 @@
 import { fetch, useEffect, useState } from "scripting"
+import { isRepositoryAvatar } from "./repositories"
 
 const limit = 4 * 1024 * 1024
 const webImage = (url: string) =>
@@ -63,7 +64,7 @@ export const icons = thumbnails(300, 32)
 export const avatars = thumbnails(
   160,
   48,
-  (url) => webImage(url) && /^https:\/\/avatars\d*\.githubusercontent\.com\//i.test(url),
+  (url) => webImage(url) && isRepositoryAvatar(url),
   4,
 )
 

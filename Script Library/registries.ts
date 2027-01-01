@@ -10,32 +10,36 @@ import {
 import { t } from "./i18n"
 import { storagePrefix } from "./settings"
 import { entryKey } from "./catalog"
+import { isGitee } from "./releases"
 import { readSnapshot, rememberSnapshot, removeSnapshot } from "./registryCache"
 
 const storageKey = storagePrefix + "registries.v1"
+const gitee = "https://raw.giteeusercontent.com/BlackkCCCat/scripting-unofficial/raw/registry/registry.json"
 type Source = { url: string; enabled: boolean; name?: string }
 type Row = Source & { data?: Registry; loading?: boolean; failed?: boolean }
-type StoredSources = { upstreamEnabled: boolean; custom: Source[] }
+type StoredSources = { upstreamEnabled: boolean; custom: Source[]; giteeRemoved?: boolean }
 
 function loadSources(): Source[] {
-  let saved: StoredSources | null = null
+  let saved: StoredSources | null
   try {
     saved = Storage.get<StoredSources>(storageKey)
   } catch {
-    // Keep the built-in registry available if local storage is unreadable.
+    // Do not request optional sources when their saved switches are unreadable.
+    return [{ url: upstream, enabled: true }]
   }
   // The upstream URL and priority are fixed. Only its switch is stored.
   const list: Source[] = [{ url: upstream, enabled: saved?.upstreamEnabled !== false }]
-  if (Array.isArray(saved?.custom)) {
-    const seen = new Set([upstream])
-    for (const item of saved.custom) {
-      const url = typeof item?.url === "string" && registryURL(item.url)
-      if (!url || seen.has(url)) continue
-      const name = typeof item.name === "string" ? item.name.trim() : undefined
-      list.push({ url, enabled: item.enabled !== false, name })
-      seen.add(url)
-    }
+  const seen = new Set([upstream])
+  const custom = Array.isArray(saved?.custom) ? saved.custom : []
+  for (const item of custom) {
+    const url = typeof item?.url === "string" && registryURL(item.url)
+    if (!url || seen.has(url)) continue
+    const name = typeof item.name === "string" ? item.name.trim() : undefined
+    list.push({ url, enabled: item.enabled !== false, name })
+    seen.add(url)
   }
+  // Respect earlier manual additions, including disabled ones, and keep their priority.
+  if (!saved?.giteeRemoved && !seen.has(gitee)) list.push({ url: gitee, enabled: true })
   return list
 }
 
@@ -68,7 +72,7 @@ function keepLatest(previous: Registry | undefined, next: Registry) {
 // Match mirrors by stable ID or source path. Unrelated projects may share a slug.
 function location(entry: RegistryEntry) {
   if (entry.repo) {
-    const host = /^https:\/\/gitee\.com\//i.test(entry.sourceUrl || "") ? "gitee" : "github"
+    const host = isGitee(entry) ? "gitee" : "github"
     return host + "/" + entry.repo.toLowerCase() + "/" + (entry.path || entry.originalSlug || entry.slug)
   }
   if (entry.package?.url) return entry.package.url
@@ -143,6 +147,7 @@ export function useRegistries() {
       if (next[0]?.url !== upstream) return false
       const config: StoredSources = {
         upstreamEnabled: next[0].enabled,
+        giteeRemoved: !next.some((row) => row.url === gitee),
         custom: next
           .slice(1)
           .map(({ url, enabled, name }) => (name ? { url, enabled, name } : { url, enabled })),

@@ -1,5 +1,5 @@
 import type { RegistryEntry } from "./registry"
-import { repository } from "./releases"
+import { isGitee, repository } from "./releases"
 
 export type CommunityRepo = {
   key: string
@@ -25,6 +25,10 @@ function count(value?: number) {
   return typeof value === "number" && Number.isSafeInteger(value) && value >= 0 ? value : undefined
 }
 
+export function isRepositoryAvatar(url: string) {
+  return /^https:\/\/(?:avatars\d*\.githubusercontent\.com\/|foruda\.gitee\.com\/avatar\/)/i.test(url)
+}
+
 // A repository's owner and each script's credited author can be different.
 export function groupRepositories(entries: RegistryEntry[]) {
   const byKey = new Map<string, CommunityRepo>()
@@ -34,7 +38,7 @@ export function groupRepositories(entries: RegistryEntry[]) {
     const path = repository(entry)
     if (!path) continue
     const [owner, name] = path.split("/")
-    const host = /^https:\/\/gitee\.com\//i.test(entry.sourceUrl || "") ? "gitee.com" : "github.com"
+    const host = isGitee(entry) ? "gitee.com" : "github.com"
     const key = host + "/" + (count(entry.repoId) || path.toLowerCase())
     let repo = byKey.get(key)
     if (!repo) {
@@ -54,12 +58,8 @@ export function groupRepositories(entries: RegistryEntry[]) {
     repo.forks ??= count(entry.repoForks)
     if (typeof entry.repoDescription === "string") repo.description ||= entry.repoDescription.trim()
     const url = entry.ownerAvatarUrl
-    if (
-      !repo.avatar &&
-      typeof url === "string" &&
-      /^https:\/\/avatars\d*\.githubusercontent\.com\//i.test(url)
-    ) {
-      repo.avatar = url + (url.includes("?") ? "&" : "?") + "s=160"
+    if (!repo.avatar && typeof url === "string" && isRepositoryAvatar(url)) {
+      repo.avatar = host === "gitee.com" ? url : url + (url.includes("?") ? "&" : "?") + "s=160"
     }
     // Registry dates are UTC. Approximate first listing by the earliest retained script.
     if (entry.addedAt && (!repo.added || entry.addedAt < repo.added)) repo.added = entry.addedAt
