@@ -31,6 +31,7 @@ type AccessChanges = {
 }
 
 export type RegistryEntry = {
+  registryOrigin?: { name: string; generatedAt?: string; key: string }
   id?: string
   originalSlug?: string
   status?: "ok" | "unavailable"
@@ -120,8 +121,9 @@ export type Registry = {
   scripts: RegistryEntry[]
 }
 
+export const upstream = "https://raw.githubusercontent.com/ScriptingApp/scripts/registry/registry.json"
 const REGISTRY_URLS = [
-  "https://raw.githubusercontent.com/ScriptingApp/scripts/registry/registry.json",
+  upstream,
   "https://github.com/ScriptingApp/scripts/releases/latest/download/registry.json",
 ]
 
@@ -132,7 +134,116 @@ function normalizeTrust(value: unknown): Trust {
   return "unverified"
 }
 
-function normalizeRegistry(input: unknown): Registry {
+export function registryURL(input: string) {
+  const url = input.trim()
+  if (url.length > 4096 || /[\\\s\u0000-\u001f\u007f#]/.test(url)) return null
+  const match = /^https:\/\/([a-z0-9.-]+)(?::(\d{1,5}))?([/?].*)?$/i.exec(url)
+  if (!match || !match[1].split(".").every((part) => /^[a-z0-9](?:[a-z0-9-]*[a-z0-9])?$/i.test(part)))
+    return null
+  const port = match[2] == null ? undefined : Number(match[2])
+  if (port !== undefined && (!port || port > 65535)) return null
+  const host = match[1].toLowerCase() + (port && port !== 443 ? ":" + port : "")
+  const path = match[3] || "/"
+  const result = "https://" + host + (path.startsWith("?") ? "/" : "") + path
+  return REGISTRY_URLS.includes(result) ? upstream : result
+}
+
+const numericFields = [
+  "repoStars",
+  "repoForks",
+  "repoId",
+  "fileCount",
+  "sourceSize",
+  "packageSize",
+  "totalDownloadCount",
+  "peakDownloadCount",
+  "downloadCount",
+  "downloadCount7d",
+  "downloadCount30d",
+] as const
+const textFields = [
+  "id",
+  "originalSlug",
+  "repo",
+  "path",
+  "ref",
+  "version",
+  "previousVersion",
+  "sourceUrl",
+  "downloadUrl",
+  "readmeUrl",
+  "changelogUrl",
+  "changelog",
+  "releaseNotes",
+  "releaseTag",
+  "license",
+  "minOSVersion",
+  "minScriptingVersion",
+  "lastCommitMessage",
+  "lastCommitUrl",
+  "lastCommitSha",
+  "commitSha",
+  "packageSha256",
+  "sha256",
+  "updatedAt",
+  "addedAt",
+  "versionUpdatedAt",
+  "changeDetectedAt",
+  "accessChangedAt",
+  "metadataUpdatedAt",
+  "installChangedAt",
+  "releasePublishedAt",
+  "downloadTrackedSince",
+] as const
+
+function stringMap(value: unknown) {
+  return (
+    value != null &&
+    typeof value === "object" &&
+    !Array.isArray(value) &&
+    Object.values(value).every((v) => v == null || typeof v === "string")
+  )
+}
+
+// Reject malformed fields before a third-party feed can break rendering for other sources.
+function validCustomEntry(entry: RegistryEntry) {
+  if (entry.localizedNames != null && !stringMap(entry.localizedNames)) return false
+  if (entry.summary === null) delete entry.summary
+  if (entry.summary != null && typeof entry.summary !== "string" && !stringMap(entry.summary)) return false
+  if (entry.author != null && !stringMap(entry.author)) return false
+  if (
+    entry.package != null &&
+    (typeof entry.package.url !== "string" ||
+      (entry.package.size != null && !Number.isFinite(entry.package.size)) ||
+      (entry.package.sha256 != null && typeof entry.package.sha256 !== "string"))
+  )
+    return false
+  const changes = entry.accessChanges
+  if (changes) {
+    for (const list of [
+      changes.permissionsAdded,
+      changes.permissionsRemoved,
+      changes.capabilitiesAdded,
+      changes.capabilitiesRemoved,
+    ]) {
+      if (list != null && (!Array.isArray(list) || list.some((v) => typeof v !== "string"))) return false
+    }
+  }
+  for (const key of numericFields) {
+    if (entry[key] != null && !Number.isFinite(entry[key])) return false
+  }
+  for (const key of textFields) {
+    if (entry[key] != null && typeof entry[key] !== "string") return false
+  }
+  return (
+    !entry.changeType ||
+    ["new", "major", "minor", "patch", "version", "rollback", "content", "metadata"].includes(
+      entry.changeType,
+    )
+  )
+}
+
+function normalizeRegistry(input: unknown, custom: boolean): Registry {
   if (!input || typeof input !== "object") {
     throw new Error("Invalid registry payload")
   }
@@ -140,7 +251,8 @@ function normalizeRegistry(input: unknown): Registry {
   if (raw.schemaVersion != null && raw.schemaVersion !== 1) {
     throw new Error("Unsupported registry version")
   }
-  const list: unknown[] = Array.isArray(raw.scripts) ? raw.scripts : []
+  const list = raw.scripts
+  if (!Array.isArray(list)) throw new Error("Missing or invalid scripts array")
   const scripts: RegistryEntry[] = []
   for (let i = 0; i < list.length; i++) {
     const item = list[i]
@@ -152,7 +264,10 @@ function normalizeRegistry(input: unknown): Registry {
     const entry = source as RegistryEntry
     entry.slug = slug
     entry.name = name
-    entry.trust = normalizeTrust(source.trust)
+    delete entry.registryOrigin
+    // A custom feed cannot grant official status or skip installation review.
+    entry.trust = custom ? "unverified" : normalizeTrust(source.trust)
+    if (custom && !validCustomEntry(entry)) continue
     for (const field of [
       "capabilities",
       "permissions",
@@ -177,25 +292,31 @@ function normalizeRegistry(input: unknown): Registry {
     }
     scripts.push(entry)
   }
-  const registry: Registry = {
+  // An empty custom feed is valid. A broken feed must not wipe a previous result,
+  // and the official branch still falls back to its release mirror when empty.
+  if (!scripts.length && (!custom || list.length > 0)) throw new Error("Registry contains no valid scripts")
+  return {
     schemaVersion: typeof raw.schemaVersion === "number" ? raw.schemaVersion : undefined,
     version: typeof raw.version === "number" ? raw.version : undefined,
     generatedAt: typeof raw.generatedAt === "string" ? raw.generatedAt : undefined,
     officialUpdatedAt: typeof raw.officialUpdatedAt === "string" ? raw.officialUpdatedAt : undefined,
     name: typeof raw.name === "string" ? raw.name : undefined,
     homepage: typeof raw.homepage === "string" ? raw.homepage : undefined,
-    discover: raw.discover && typeof raw.discover === "object" ? (raw.discover as RegistryDiscover) : undefined,
+    discover:
+      raw.discover && typeof raw.discover === "object" ? (raw.discover as RegistryDiscover) : undefined,
     scripts,
   }
-  return registry
 }
 
-export async function fetchRegistry(): Promise<Registry> {
+export async function fetchRegistry(address = upstream): Promise<Registry> {
+  const custom = address !== upstream
+  if (custom && !registryURL(address)) throw new Error("Invalid registry URL")
   let lastError: unknown = null
-  for (const url of REGISTRY_URLS) {
+  for (const url of custom ? [address] : REGISTRY_URLS) {
     try {
       const response = await fetch(url, {
         timeout: 8,
+        handleRedirect: custom ? async (request) => (registryURL(request.url) ? request : null) : undefined,
         headers: {
           Accept: "application/json",
           "Cache-Control": "no-cache",
@@ -204,12 +325,7 @@ export async function fetchRegistry(): Promise<Registry> {
       if (!response.ok) {
         throw new Error("HTTP " + String(response.status))
       }
-      const payload = await response.json()
-      const registry = normalizeRegistry(payload)
-      if (registry.scripts.length === 0) {
-        throw new Error("Registry contains no scripts")
-      }
-      return registry
+      return normalizeRegistry(await response.json(), custom)
     } catch (error) {
       lastError = error
     }

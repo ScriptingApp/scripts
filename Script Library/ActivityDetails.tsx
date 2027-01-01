@@ -157,7 +157,8 @@ export function DownloadFacts({ entry: e, asOf }: EntryProps & { asOf?: string }
     peak = e.peakDownloadCount
   const share =
     typeof total === "number" && total > 0 && peak != null && peak >= 0 && peak <= total ? peak / total : null
-  const days = (Date.parse(asOf || "") - Date.parse(e.downloadTrackedSince || "")) / 86400000
+  const registryDate = e.registryOrigin ? e.registryOrigin.generatedAt : asOf
+  const days = (Date.parse(registryDate || "") - Date.parse(e.downloadTrackedSince || "")) / 86400000
   const any = [total, peak, e.downloadCount, e.downloadCount7d, e.downloadCount30d].some((v) => v != null)
   return (
     <VStack alignment="leading" spacing={10}>
@@ -244,7 +245,7 @@ export function DownloadFacts({ entry: e, asOf }: EntryProps & { asOf?: string }
   )
 }
 
-export function timeline(e: RegistryEntry) {
+function timeline(e: RegistryEntry) {
   const items: { label: StringKey; stamp: string; detail?: string }[] = []
   function add(label: StringKey, stamp?: string, detail?: string) {
     if (stamp && Number.isFinite(Date.parse(stamp))) items.push({ label, stamp, detail })
@@ -564,6 +565,7 @@ export function Source({ entry: e, links }: EntryProps & { links: Links }) {
           label={t("author")}
           value={[e.author?.name, e.author?.github && "@" + e.author.github].filter(Boolean).join(" · ")}
         />
+        <Fact label={t("registry")} value={e.registryOrigin?.name} />
         <Fact label={t("tags")} value={e.tags?.join(" · ")} />
       </Group>
       <SectionTitle title={t("installInfoSection")} />

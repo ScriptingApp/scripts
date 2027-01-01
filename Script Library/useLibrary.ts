@@ -1,6 +1,7 @@
-import { useEffect, useMemo, useRef, useState } from "scripting"
+import { useEffect, useMemo, useState } from "scripting"
 import { currentLanguage, setLanguagePreference } from "./i18n"
-import { fetchRegistry, type Registry, type RegistryEntry } from "./registry"
+import type { Registry, RegistryEntry } from "./registry"
+import { useRegistries } from "./registries"
 import { groupRepositories } from "./repositories"
 import type { ZoomSource } from "./zoom"
 import { loadSettings, saveSettings, type LanguagePreference } from "./settings"
@@ -26,17 +27,12 @@ function useRepositoryBrowser(registry: Registry | null) {
   }
 }
 
-// Standalone and Home both start with the upstream registry. Keep the last successful
-// response in this session while refreshing, including when the release mirror lags.
 export function useLibrary() {
   const [settings, setSettings] = useState(loadSettings)
   const [showSettings, setShowSettings] = useState(false)
   const [selectedEntry, onOpen] = useState<RegistryEntry | null>(null)
-  const [registry, setRegistry] = useState<Registry | null>(null)
-  const [busy, setBusy] = useState(true)
-  const [error, setError] = useState<string | null>(null)
-  const pending = useRef(false)
-  const repos = useRepositoryBrowser(registry)
+  const feeds = useRegistries()
+  const repos = useRepositoryBrowser(feeds.registry)
 
   function onLanguageChange(language: LanguagePreference) {
     setLanguagePreference(language)
@@ -45,51 +41,16 @@ export function useLibrary() {
     saveSettings(next)
   }
 
-  async function onRefresh() {
-    if (pending.current) return
-    pending.current = true
-    setBusy(true)
-    setError(null)
-    try {
-      const next = await fetchRegistry()
-      setRegistry((current) => {
-        if (current?.version != null && next.version != null) {
-          if (next.version < current.version) return current
-          if (next.version === current.version) {
-            if (next.generatedAt === current.generatedAt) return current
-            if (
-              current.generatedAt &&
-              next.generatedAt &&
-              Date.parse(next.generatedAt) < Date.parse(current.generatedAt)
-            ) {
-              return current
-            }
-          }
-        }
-        return next
-      })
-    } catch (caught) {
-      setError(caught instanceof Error ? caught.message : String(caught))
-    } finally {
-      pending.current = false
-      setBusy(false)
-    }
-  }
-
-  useEffect(() => {
-    void onRefresh()
-  }, [])
-
   return {
-    registry,
+    ...feeds,
     repos,
-    busy,
-    error,
-    onRefresh,
     lang: currentLanguage(),
     settings,
     showSettings,
-    onSettingsChanged: setShowSettings,
+    onSettingsChanged: (visible: boolean) => {
+      if (visible) feeds.sources.sync()
+      setShowSettings(visible)
+    },
     onLanguageChange,
     selectedEntry,
     onOpen,
@@ -97,4 +58,5 @@ export function useLibrary() {
   }
 }
 
-export type Library = ReturnType<typeof useLibrary> & { registry: Registry; onDismiss?: () => void }
+export type LibraryState = ReturnType<typeof useLibrary>
+export type Library = LibraryState & { registry: Registry; onDismiss?: () => void }

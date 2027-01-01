@@ -27,7 +27,7 @@ import { CommunityBanner } from "../RepositoryCards"
 import { communityDestination } from "../RepositoryBrowser"
 import { OfficialBanner, Highlights, Rows, useOpen, type Catalog, type GroupName } from "../Browse"
 import { CardContainer, Carousel, type BrowseProps } from "../Cards"
-import { ScriptDetail, SettingsSheet } from "../components"
+import { ScriptDetail } from "../components"
 import { t } from "../i18n"
 import { useDebouncedQuery } from "../search"
 import { PageBackground } from "../PageBackground"
@@ -136,9 +136,9 @@ function Page({
           frame={full}
           padding={{ horizontal: 20, top: 5, bottom: 30 }}
         >
-          {l.error ? (
+          {l.failed ? (
             <Text font="footnote" foregroundStyle="systemOrange">
-              {t("loadFailedTitle") + " · " + t("loadFailedHint")}
+              {t("sourcesFailed")}
             </Text>
           ) : null}
           <>{children}</>
@@ -422,14 +422,7 @@ export function IOSLibraryTabs({
     )
   }
   return (
-    <ZStack
-      frame={{ maxWidth: "infinity", maxHeight: "infinity" }}
-      sheet={{
-        isPresented: l.showSettings,
-        onChanged: l.onSettingsChanged,
-        content: l.showSettings ? <SettingsSheet library={l} /> : <EmptyView />,
-      }}
-    >
+    <ZStack frame={{ maxWidth: "infinity", maxHeight: "infinity" }}>
       {home ? (
         content(homeTab)
       ) : (

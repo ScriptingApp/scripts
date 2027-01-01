@@ -23,7 +23,7 @@ import { CommunityBanner } from "../RepositoryCards"
 import { communityDestination, RepositoryBrowser } from "../RepositoryBrowser"
 import { OfficialBanner, Highlights, Rows, SearchBar, useOpen, type Catalog } from "../Browse"
 import { CardContainer, Carousel, SectionTitle, ScriptRow, type BrowseProps } from "../Cards"
-import { IconButton, ScriptDetail, SettingsSheet } from "../components"
+import { IconButton, ScriptDetail } from "../components"
 import { t, type StringKey } from "../i18n"
 import { isMac } from "../platform"
 import { useDebouncedQuery } from "../search"
@@ -457,9 +457,9 @@ export function MacLibraryView({
           ) : null}
         </HStack>
         {slim && input ? <VStack padding={{ horizontal: gridPadding }}>{input}</VStack> : null}
-        {l.error ? (
+        {l.failed ? (
           <Text font="footnote" foregroundStyle="systemOrange">
-            {t("loadFailedTitle") + " · " + l.error}
+            {t("sourcesFailed")}
           </Text>
         ) : null}
       </VStack>
@@ -544,31 +544,24 @@ export function MacLibraryView({
   return (
     <ZStack
       frame={{ maxWidth: "infinity", maxHeight: "infinity" }}
-      sheet={[
-        {
-          isPresented: l.showSettings,
-          onChanged: l.onSettingsChanged,
-          content: l.showSettings ? <SettingsSheet library={l} /> : <EmptyView />,
+      sheet={{
+        isPresented: isMac && !!entry,
+        onChanged: (visible) => {
+          if (!visible && isMac) l.onCloseDetail()
         },
-        {
-          isPresented: isMac && !!entry,
-          onChanged: (visible) => {
-            if (!visible && isMac) l.onCloseDetail()
-          },
-          content:
-            isMac && entry ? (
-              <MacDetailSheet
-                key={entryKey(entry)}
-                entry={entry}
-                lang={l.lang}
-                asOf={l.registry.generatedAt}
-                onClose={l.onCloseDetail}
-              />
-            ) : (
-              <EmptyView />
-            ),
-        },
-      ]}
+        content:
+          isMac && entry ? (
+            <MacDetailSheet
+              key={entryKey(entry)}
+              entry={entry}
+              lang={l.lang}
+              asOf={l.registry.generatedAt}
+              onClose={l.onCloseDetail}
+            />
+          ) : (
+            <EmptyView />
+          ),
+      }}
     >
       <PageBackground />
       <HStack spacing={0} alignment="top" frame={{ maxWidth: "infinity", maxHeight: "infinity" }}>
