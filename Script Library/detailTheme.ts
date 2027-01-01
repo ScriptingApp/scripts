@@ -1,12 +1,12 @@
 import { createContext, gradient, useContext, useMemo, useState, type Color } from "scripting"
-import { cachedIcon, type IconArtwork } from "./ScriptIcon"
+import { icons, type IconArtwork } from "./thumbnails"
 import { iconColor, type RegistryEntry } from "./registry"
 import { parseIconColor } from "./theme"
 
 const samples = new WeakMap<UIImage, string | null>()
 
 // Prefer the artwork over a white or transparent canvas. Reuse the icon's existing thumbnail.
-function artworkColor(image: UIImage): string | null {
+export function artworkColor(image: UIImage): string | null {
   const hit = samples.get(image)
   if (hit !== undefined) return hit
   let result: string | null = null
@@ -79,7 +79,7 @@ export function useDetailColors() {
 export function useIconTheme(entry: RegistryEntry) {
   const url = entry.icon?.image
   const [loaded, onArtwork] = useState<IconArtwork | null>(null)
-  const image = url ? (loaded?.url === url ? loaded.image : cachedIcon(url)) : null
+  const image = url ? (loaded?.url === url ? loaded.image : icons.get(url)) : null
   const base = (image && artworkColor(image)) || iconColor(entry)
   const colors = useMemo(() => detailTheme(base), [base])
   return { colors, onArtwork }

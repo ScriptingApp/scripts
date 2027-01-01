@@ -43,3 +43,27 @@ test("a cold launch fails explicitly when both upstream sources are offline", as
   await expect(fetchRegistry()).rejects.toThrow("Network unavailable")
   expect(calls).toEqual([branch, release])
 })
+
+const custom = "https://example.org/registry.json"
+
+test("an empty custom registry can be added and populated later", async () => {
+  responses.push(
+    Response.json({ scripts: [] }),
+    Response.json({ schemaVersion: 1, scripts: [{ ...entry, trust: "official" }] }),
+  )
+  expect((await fetchRegistry(custom)).scripts).toEqual([])
+  expect((await fetchRegistry(custom)).scripts).toEqual([entry])
+  expect(calls).toEqual([custom, custom])
+})
+
+test("invalid custom registries are not mistaken for empty ones", async () => {
+  const invalid = [
+    {}, [], { scripts: null }, { scripts: {} }, { scripts: [{}] },
+    { schemaVersion: 2, scripts: [] },
+  ]
+  for (const payload of invalid) {
+    responses.push(Response.json(payload))
+    await expect(fetchRegistry(custom)).rejects.toThrow()
+  }
+  expect(calls).toEqual(invalid.map(() => custom))
+})

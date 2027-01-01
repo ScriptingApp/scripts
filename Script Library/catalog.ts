@@ -12,7 +12,7 @@ export type Options = { order: Order; filters: Filter[] }
 export type Seen = Record<string, string>
 
 export function entryKey(e: RegistryEntry) {
-  return e.id || (e.repo || "official") + ":" + e.slug
+  return e.registryOrigin?.key || e.id || (e.repo || "official") + ":" + e.slug
 }
 
 export function revision(e: RegistryEntry) {

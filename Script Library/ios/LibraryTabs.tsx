@@ -23,9 +23,11 @@ import {
 } from "scripting"
 import { entryKey } from "../catalog"
 import { CatalogControls, useCatalog, useSearchResults } from "../CatalogView"
-import { Banner, Highlights, Rows, useOpen, type Catalog, type GroupName } from "../Browse"
+import { CommunityBanner } from "../RepositoryCards"
+import { communityDestination } from "../RepositoryBrowser"
+import { OfficialBanner, Highlights, Rows, useOpen, type Catalog, type GroupName } from "../Browse"
 import { CardContainer, Carousel, type BrowseProps } from "../Cards"
-import { ScriptDetail, SettingsSheet } from "../components"
+import { ScriptDetail } from "../components"
 import { t } from "../i18n"
 import { useDebouncedQuery } from "../search"
 import { PageBackground } from "../PageBackground"
@@ -128,10 +130,15 @@ function Page({
         }}
         navigationDestination={destination ?? detailDestination(page)}
       >
-        <VStack alignment="leading" spacing={17} frame={full} padding={{ horizontal: 20, top: 5, bottom: 30 }}>
-          {l.error ? (
+        <VStack
+          alignment="leading"
+          spacing={17}
+          frame={full}
+          padding={{ horizontal: 20, top: 5, bottom: 30 }}
+        >
+          {l.failed ? (
             <Text font="footnote" foregroundStyle="systemOrange">
-              {t("loadFailedTitle") + " · " + t("loadFailedHint")}
+              {t("sourcesFailed")}
             </Text>
           ) : null}
           <>{children}</>
@@ -315,17 +322,20 @@ export function IOSLibraryTabs({
   namespace?: NamespaceID
 }) {
   const home = !l.onDismiss
-  const [homeTab, setHomeTab] = useState(0)
-  const tab = useObservable(0)
-  const today = useObservable(!!l.selectedEntry),
+  const initialTab = l.repos.path ? 2 : 0
+  const [homeTab, setHomeTab] = useState(initialTab)
+  const tab = useObservable(initialTab)
+  const today = useObservable(!!l.selectedEntry && initialTab === 0),
     official = useObservable(false),
-    community = useObservable(false),
+    community = useObservable(!!l.selectedEntry && initialTab === 2),
     search = useObservable(false)
   const paths = [today, official, community, search]
-  const [detail, setDetail] = useState<{ tab: number; zoom?: ZoomSource }>({ tab: l.selectedEntry ? 0 : -1 })
+  const [detail, setDetail] = useState<{ tab: number; zoom?: ZoomSource }>({
+    tab: l.selectedEntry ? initialTab : -1,
+  })
   // Build a full catalog list only when its tab is visited. Keep its ScrollView
   // and navigation root mounted so leaving Search doesn't reset its position.
-  const [visited, setVisited] = useState(1)
+  const [visited, setVisited] = useState(1 | (1 << initialTab))
   useEffect(() => {
     if (home) return
     const mark = (i: number) => setVisited((bits) => bits | (1 << i))
@@ -351,13 +361,18 @@ export function IOSLibraryTabs({
   }
   const [currentTitle, currentSymbol] = tabs[homeTab]
   const menu = home ? (
-    <Menu label={<Image systemName={currentSymbol} accessibilityLabel={t("nav") + " · " + t(currentTitle)} />}>
+    <Menu
+      label={<Image systemName={currentSymbol} accessibilityLabel={t("nav") + " · " + t(currentTitle)} />}
+    >
       {tabs.map(([key, symbol], i) => (
         <Button
           key={key}
           title={t(key)}
           systemImage={homeTab === i ? "checkmark" : symbol}
-          action={() => setHomeTab(i)}
+          action={() => {
+            if (i !== 2 && l.repos.path) l.repos.close()
+            setHomeTab(i)
+          }}
         />
       ))}
     </Menu>
@@ -370,10 +385,26 @@ export function IOSLibraryTabs({
     if (i === 3) return <SearchPage {...page(3)} catalog={catalog} onOpen={open} />
     const first = i === 1
     const entries = first ? catalog.filteredOfficial : catalog.filteredCommunity
+    const props = page(i)
+    const destination = first
+      ? undefined
+      : communityDestination({
+          repos: l.repos,
+          lang: l.lang,
+          onOpen: open,
+          namespace,
+          seen: catalog.seen,
+          width,
+          detail: detailDestination(props),
+        })
     return (
-      <Page key={String(i)} {...page(i)}>
+      <Page key={String(i)} {...props} destination={destination}>
         <Heading label={t(first ? "officialTab" : "communityTab")} count={entries.length} />
-        <Banner official={first} />
+        {first ? (
+          <OfficialBanner />
+        ) : (
+          <CommunityBanner directory={l.repos.directory} namespace={namespace} open={l.repos.open} />
+        )}
         <CatalogControls catalog={catalog} count={entries.length} />
         {home || visited & (1 << i) ? (
           <CardContainer>
@@ -391,14 +422,7 @@ export function IOSLibraryTabs({
     )
   }
   return (
-    <ZStack
-      frame={{ maxWidth: "infinity", maxHeight: "infinity" }}
-      sheet={{
-        isPresented: l.showSettings,
-        onChanged: l.onSettingsChanged,
-        content: l.showSettings ? <SettingsSheet library={l} /> : <EmptyView />,
-      }}
-    >
+    <ZStack frame={{ maxWidth: "infinity", maxHeight: "infinity" }}>
       {home ? (
         content(homeTab)
       ) : (

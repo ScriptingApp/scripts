@@ -3,12 +3,12 @@ import {
   Device,
   Divider,
   EmptyView,
+  Group as MenuGroup,
   HStack,
   Image,
   Menu,
   NavigationStack,
   Picker,
-  ProgressView,
   Script,
   ScrollView,
   Spacer,
@@ -43,7 +43,8 @@ import { capabilityInfo, permissionInfo, accessSummary } from "./labels"
 import { displayName, displaySummary, type RegistryEntry } from "./registry"
 import { repository } from "./releases"
 import { useInstallLinks } from "./useInstallLinks"
-import type { Library } from "./useLibrary"
+import type { LibraryState } from "./useLibrary"
+import { RegistrySettings } from "./RegistrySettings"
 import { zoomTransition, type ZoomSource } from "./zoom"
 import { isMac } from "./platform"
 import {
@@ -540,16 +541,32 @@ export function ScriptDetail(props: Props) {
   )
 }
 
-export function SettingsSheet({ library: l }: { library: Library }) {
+export function SettingsSheet({ library: l }: { library: LibraryState }) {
   const options = [
     ["system", "langSystem"],
     ["zh", "langZh"],
     ["zh-Hant", "langZhHant"],
     ["en", "langEn"],
   ] as const
+  const current = l.settings.language
+  const language = t(options.find(([key]) => key === current)?.[1] ?? "langSystem")
+  const languageItems = options.map(([key, label]) => (
+    <Button
+      key={key}
+      title={t(label)}
+      systemImage={current === key ? "checkmark" : undefined}
+      action={() => l.onLanguageChange(key)}
+    />
+  ))
   const close = () => l.onSettingsChanged(false)
-  const count = l.registry.scripts.filter((e) => e.trust === "official").length
-  const app = l.registry.scripts.find((e) => e.trust === "official" && e.slug === "script-library")
+  const app = l.registry?.scripts.find((e) => e.trust === "official" && e.slug === "script-library") ?? {
+    name: t("title"),
+    slug: "script-library",
+    icon: {
+      symbol: Script.metadata?.icon || "books.vertical.fill",
+      color: typeof Script.metadata?.color === "string" ? Script.metadata.color : undefined,
+    },
+  }
   return (
     <NavigationStack
       presentationSizing={isMac ? "fitted" : undefined}
@@ -564,72 +581,33 @@ export function SettingsSheet({ library: l }: { library: Library }) {
         background={PAGE_BACKGROUND}
       >
         <VStack spacing={18} padding={20}>
-          {app ? <ScriptIcon entry={app} size={68} /> : null}
+          <ScriptIcon entry={app} size={68} />
           <Text font="title2" fontWeight="bold">
             {t("title")}
           </Text>
           <Text foregroundStyle="secondaryLabel">{t("version") + " " + (Script.metadata?.version || "—")}</Text>
-          <SectionTitle title={t("settingsLanguage")} />
-          <VStack spacing={0} background={panel()}>
-            {options.map(([key, label], i) => (
-              <VStack key={key} spacing={0}>
-                {i ? <Divider /> : null}
-                <Button buttonStyle="plain" action={() => l.onLanguageChange(key)}>
-                  <HStack
-                    padding={14}
-                    frame={full}
-                    contentShape="rect"
-                    foregroundStyle={l.settings.language === key ? accent : "label"}
-                  >
-                    <Text>{t(label)}</Text>
-                    <Spacer />
-                    {l.settings.language === key ? <Image systemName="checkmark" /> : null}
-                  </HStack>
-                </Button>
-              </VStack>
-            ))}
-          </VStack>
-          <SectionTitle title={t("registry")} />
-          <Group>
-            <Button
-              title="ScriptingApp/scripts"
-              systemImage="books.vertical"
-              buttonStyle="plain"
-              foregroundStyle={accent}
-              action={visit("https://github.com/ScriptingApp/scripts/tree/registry")}
-            />
-            {l.registry.version != null ? (
-              <Fact label={t("version")} value={String(l.registry.version)} />
-            ) : null}
-            <Fact label={t("updated")} value={formatDateTime(l.registry.generatedAt)} />
-            <Fact
-              label={t("listed", { count: l.registry.scripts.length })}
-              value={
-                t("officialTab") +
-                " " +
-                count +
-                "  ·  " +
-                t("communityTab") +
-                " " +
-                (l.registry.scripts.length - count)
-              }
-            />
-            {l.busy ? (
-              <ProgressView />
-            ) : (
-              <Button
-                title={t("refresh")}
-                systemImage="arrow.clockwise"
-                buttonStyle="plain"
-                foregroundStyle={accent}
-                action={l.onRefresh}
-              />
-            )}
-            {l.error ? <Text foregroundStyle="systemRed">{t("loadFailedTitle") + " · " + l.error}</Text> : null}
-          </Group>
-          <Text font="caption" foregroundStyle="secondaryLabel">
-            {t("thirdPartyHint")}
-          </Text>
+          <Menu
+            menuStyle="borderlessButton"
+            menuIndicator="hidden"
+            accessibilityLabel={t("settingsLanguage") + " · " + language}
+            contextMenu={{ menuItems: <MenuGroup>{languageItems}</MenuGroup> }}
+            label={
+              <HStack spacing={9} padding={14} frame={full} background={panel()} contentShape="rect">
+                <Image systemName="globe" foregroundStyle={accent} />
+                <Text foregroundStyle="label" fontWeight="medium">
+                  {t("settingsLanguage")}
+                </Text>
+                <Spacer minLength={0} />
+                <Text font="subheadline" foregroundStyle="secondaryLabel" lineLimit={1} minScaleFactor={0.8}>
+                  {language}
+                </Text>
+                <Image systemName="chevron.up.chevron.down" font="caption" foregroundStyle="secondaryLabel" />
+              </HStack>
+            }
+          >
+            {languageItems}
+          </Menu>
+          <RegistrySettings library={l} />
         </VStack>
       </ScrollView>
     </NavigationStack>

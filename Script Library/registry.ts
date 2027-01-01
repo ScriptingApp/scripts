@@ -1,5 +1,5 @@
-import { fetch } from "scripting"
-import { localize, type Lang } from "./i18n"
+import * as Scripting from "scripting"
+import { localize, t, type Lang } from "./i18n"
 
 type Trust = "official" | "community" | "unverified"
 
@@ -31,6 +31,7 @@ type AccessChanges = {
 }
 
 export type RegistryEntry = {
+  registryOrigin?: { name: string; generatedAt?: string; key: string }
   id?: string
   originalSlug?: string
   status?: "ok" | "unavailable"
@@ -72,6 +73,8 @@ export type RegistryEntry = {
   readmeUrl?: string
   changelogUrl?: string
   changelog?: string
+  repoId?: number
+  ownerAvatarUrl?: string
   repoForks?: number
   repoTopics?: string[]
   repoDescription?: string
@@ -118,8 +121,9 @@ export type Registry = {
   scripts: RegistryEntry[]
 }
 
+export const upstream = "https://raw.githubusercontent.com/ScriptingApp/scripts/registry/registry.json"
 const REGISTRY_URLS = [
-  "https://raw.githubusercontent.com/ScriptingApp/scripts/registry/registry.json",
+  upstream,
   "https://github.com/ScriptingApp/scripts/releases/latest/download/registry.json",
 ]
 
@@ -130,15 +134,132 @@ function normalizeTrust(value: unknown): Trust {
   return "unverified"
 }
 
-function normalizeRegistry(input: unknown): Registry {
-  if (!input || typeof input !== "object") {
-    throw new Error("Invalid registry payload")
+export function registryURL(input: string) {
+  const url = input.trim()
+  if (url.length > 4096 || /[\\\s\u0000-\u001f\u007f#]/.test(url)) return null
+  const match = /^https:\/\/([a-z0-9.-]+)(?::(\d{1,5}))?([/?].*)?$/i.exec(url)
+  if (!match || !match[1].split(".").every((part) => /^[a-z0-9](?:[a-z0-9-]*[a-z0-9])?$/i.test(part)))
+    return null
+  const port = match[2] == null ? undefined : Number(match[2])
+  if (port !== undefined && (!port || port > 65535)) return null
+  const host = match[1].toLowerCase() + (port && port !== 443 ? ":" + port : "")
+  const path = match[3] || "/"
+  const result = "https://" + host + (path.startsWith("?") ? "/" : "") + path
+  return REGISTRY_URLS.includes(result) ? upstream : result
+}
+
+const numericFields = [
+  "repoStars",
+  "repoForks",
+  "repoId",
+  "fileCount",
+  "sourceSize",
+  "packageSize",
+  "totalDownloadCount",
+  "peakDownloadCount",
+  "downloadCount",
+  "downloadCount7d",
+  "downloadCount30d",
+] as const
+const textFields = [
+  "id",
+  "originalSlug",
+  "repo",
+  "path",
+  "ref",
+  "version",
+  "previousVersion",
+  "sourceUrl",
+  "downloadUrl",
+  "readmeUrl",
+  "changelogUrl",
+  "changelog",
+  "releaseNotes",
+  "releaseTag",
+  "license",
+  "minOSVersion",
+  "minScriptingVersion",
+  "lastCommitMessage",
+  "lastCommitUrl",
+  "lastCommitSha",
+  "commitSha",
+  "packageSha256",
+  "sha256",
+  "updatedAt",
+  "addedAt",
+  "versionUpdatedAt",
+  "changeDetectedAt",
+  "accessChangedAt",
+  "metadataUpdatedAt",
+  "installChangedAt",
+  "releasePublishedAt",
+  "downloadTrackedSince",
+] as const
+
+function stringMap(value: unknown) {
+  return (
+    value != null &&
+    typeof value === "object" &&
+    !Array.isArray(value) &&
+    Object.values(value).every((v) => v == null || typeof v === "string")
+  )
+}
+
+// Reject malformed fields before a third-party feed can break rendering for other sources.
+function validCustomEntry(entry: RegistryEntry) {
+  if (entry.localizedNames != null && !stringMap(entry.localizedNames)) return false
+  if (entry.summary === null) delete entry.summary
+  if (entry.summary != null && typeof entry.summary !== "string" && !stringMap(entry.summary)) return false
+  if (entry.author != null && !stringMap(entry.author)) return false
+  if (
+    entry.package != null &&
+    (typeof entry.package.url !== "string" ||
+      (entry.package.size != null && !Number.isFinite(entry.package.size)) ||
+      (entry.package.sha256 != null && typeof entry.package.sha256 !== "string"))
+  )
+    return false
+  const changes = entry.accessChanges
+  if (changes) {
+    for (const list of [
+      changes.permissionsAdded,
+      changes.permissionsRemoved,
+      changes.capabilitiesAdded,
+      changes.capabilitiesRemoved,
+    ]) {
+      if (list != null && (!Array.isArray(list) || list.some((v) => typeof v !== "string"))) return false
+    }
+  }
+  for (const key of numericFields) {
+    if (entry[key] != null && !Number.isFinite(entry[key])) return false
+  }
+  for (const key of textFields) {
+    if (entry[key] != null && typeof entry[key] !== "string") return false
+  }
+  return (
+    !entry.changeType ||
+    ["new", "major", "minor", "patch", "version", "rollback", "content", "metadata"].includes(
+      entry.changeType,
+    )
+  )
+}
+
+export type RegistryTrace = {
+  signal: Scripting.AbortSignal
+  log: (message: string) => void
+}
+
+export function normalizeRegistry(input: unknown, custom: boolean, trace?: RegistryTrace): Registry {
+  if (!input || typeof input !== "object" || Array.isArray(input)) {
+    throw new Error(t("registryObject"))
   }
   const raw = input as Record<string, unknown>
   if (raw.schemaVersion != null && raw.schemaVersion !== 1) {
-    throw new Error("Unsupported registry version")
+    const value = typeof raw.schemaVersion === "number" ? raw.schemaVersion : typeof raw.schemaVersion
+    throw new Error(t("registrySchema", { value }))
   }
-  const list: unknown[] = Array.isArray(raw.scripts) ? raw.scripts : []
+  const list = raw.scripts
+  if (!Array.isArray(list)) throw new Error(t("registryArray"))
+  trace?.log("JSON · schemaVersion " + (raw.schemaVersion ?? "—") + " · scripts[" + list.length + "]")
   const scripts: RegistryEntry[] = []
   for (let i = 0; i < list.length; i++) {
     const item = list[i]
@@ -150,7 +271,10 @@ function normalizeRegistry(input: unknown): Registry {
     const entry = source as RegistryEntry
     entry.slug = slug
     entry.name = name
-    entry.trust = normalizeTrust(source.trust)
+    delete entry.registryOrigin
+    // A custom feed cannot grant official status or skip installation review.
+    entry.trust = custom ? "unverified" : normalizeTrust(source.trust)
+    if (custom && !validCustomEntry(entry)) continue
     for (const field of [
       "capabilities",
       "permissions",
@@ -175,40 +299,90 @@ function normalizeRegistry(input: unknown): Registry {
     }
     scripts.push(entry)
   }
-  const registry: Registry = {
+  // An empty custom feed is valid. A broken feed must not wipe a previous result,
+  // and the official branch still falls back to its release mirror when empty.
+  if (!scripts.length && (!custom || list.length > 0)) throw new Error(t("registryEntries"))
+  trace?.log(t("registryVerified", { valid: scripts.length, total: list.length }))
+  return {
     schemaVersion: typeof raw.schemaVersion === "number" ? raw.schemaVersion : undefined,
     version: typeof raw.version === "number" ? raw.version : undefined,
     generatedAt: typeof raw.generatedAt === "string" ? raw.generatedAt : undefined,
     officialUpdatedAt: typeof raw.officialUpdatedAt === "string" ? raw.officialUpdatedAt : undefined,
     name: typeof raw.name === "string" ? raw.name : undefined,
     homepage: typeof raw.homepage === "string" ? raw.homepage : undefined,
-    discover: raw.discover && typeof raw.discover === "object" ? (raw.discover as RegistryDiscover) : undefined,
+    discover:
+      raw.discover && typeof raw.discover === "object" ? (raw.discover as RegistryDiscover) : undefined,
     scripts,
   }
-  return registry
 }
 
-export async function fetchRegistry(): Promise<Registry> {
+// Public raw-file hosts can serve JSON as text/plain. Never include response
+// excerpts or signed redirect URLs in diagnostics.
+function parseCustomRegistry(body: string, trace?: RegistryTrace) {
+  trace?.log(t("registryBody", { count: body.length }))
+  const text = body.trim()
+  if (!text) throw new Error(t("registryBlank"))
+  if (/^(?:<!doctype\s+html|<html\b|<head\b|<body\b)/i.test(text)) throw new Error(t("registryHTML"))
+  let input: unknown
+  try {
+    input = JSON.parse(text)
+  } catch (error) {
+    const position = /(?:position \d+|line \d+ column \d+)/i.exec(String(error))
+    throw new Error(t("registryJSON") + (position ? " " + position[0] : ""))
+  }
+  return normalizeRegistry(input, true, trace)
+}
+
+function host(address: string) {
+  return /^https:\/\/([a-z0-9.-]+(?::\d+)?)(?:[/?#]|$)/i.exec(address)?.[1] || "—"
+}
+
+export async function fetchRegistry(address = upstream, trace?: RegistryTrace): Promise<Registry> {
+  const custom = address !== upstream
+  if (custom && !registryURL(address)) throw new Error("Invalid registry URL")
   let lastError: unknown = null
-  for (const url of REGISTRY_URLS) {
+  for (const url of custom ? [address] : REGISTRY_URLS) {
     try {
-      const response = await fetch(url, {
-        timeout: 8,
+      const timeout = 8
+      trace?.log(t("registryRequest", { host: host(url), timeout }))
+      // Scripting reports its ordinary timeout as a generic network error.
+      // A timed signal distinguishes it from other failures in the editor.
+      const { AbortSignal } = Scripting
+      const timed =
+        trace && typeof AbortSignal?.any === "function" && typeof AbortSignal.timeout === "function"
+      const response = await Scripting.fetch(url, {
+        timeout: timed ? undefined : timeout,
+        signal: timed
+          ? AbortSignal.any([trace.signal, AbortSignal.timeout(timeout * 1000)])
+          : trace?.signal,
+        handleRedirect: custom
+          ? async (request) => {
+              if (!registryURL(request.url)) {
+                trace?.log(t("registryRedirectBlocked"))
+                return null
+              }
+              trace?.log(t("registryRedirect", { host: host(request.url) }))
+              return request
+            }
+          : undefined,
         headers: {
           Accept: "application/json",
           "Cache-Control": "no-cache",
         },
       })
+      if (trace) {
+        const mime = (response.mimeType || response.headers?.get("content-type"))?.split(";")[0].trim()
+        const type = mime && /^[\w.+-]+\/[\w.+-]+$/.test(mime) ? mime : "—"
+        trace.log("HTTP " + response.status + " · " + host(response.url || url) + " · " + type)
+      }
       if (!response.ok) {
         throw new Error("HTTP " + String(response.status))
       }
-      const payload = await response.json()
-      const registry = normalizeRegistry(payload)
-      if (registry.scripts.length === 0) {
-        throw new Error("Registry contains no scripts")
-      }
-      return registry
+      return custom
+        ? parseCustomRegistry(await response.text(), trace)
+        : normalizeRegistry(await response.json(), false)
     } catch (error) {
+      if (custom) throw error
       lastError = error
     }
   }

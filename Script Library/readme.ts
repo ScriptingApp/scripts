@@ -1,10 +1,15 @@
 import type { RegistryEntry } from "./registry"
+import { isGitee } from "./releases"
 
 // Follow the README's branch so opening a document does not depend on the scan date.
 export function readmeLocation(entry: RegistryEntry) {
-  const match = entry.readmeUrl?.match(/^https:\/\/github\.com\/([\w.-]+\/[\w.-]+)\/blob\/([^/?#]+)\/([^?#]+)$/)
+  const web = entry.readmeUrl
+  if (!web) return null
+  const match = web.match(/^https:\/\/(github|gitee)\.com\/([\w.-]+\/[\w.-]+)\/blob\/([^/?#]+)\/([^?#]+)$/)
   if (!match) return null
-  const [, repo, branch, path] = match
+  const [, host, repo, branch, path] = match
+  const gitee = isGitee(entry) && entry.trust !== "official"
+  if (host !== (gitee ? "gitee" : "github")) return null
   const expected = entry.trust === "official" ? "ScriptingApp/scripts" : entry.repo
   if (repo.toLowerCase() !== expected?.toLowerCase()) return null
   try {
@@ -13,10 +18,13 @@ export function readmeLocation(entry: RegistryEntry) {
     if (!/^readme(?:\.md)?$/i.test(fields[fields.length - 1])) return null
     if (decodeURIComponent(branch).split("/").some(s => !s || /^\.{1,2}$/.test(s) || s.includes("\\"))) return null
   } catch { return null }
+  const rawBase = gitee
+    ? "https://raw.giteeusercontent.com/" + repo + "/raw/"
+    : "https://raw.githubusercontent.com/" + repo + "/"
   return {
-    raw: "https://raw.githubusercontent.com/" + repo + "/" + branch + "/" + path,
-    api: "https://api.github.com/repos/" + repo + "/contents/" + path + "?ref=" + branch,
-    web: entry.readmeUrl!,
+    raw: rawBase + branch + "/" + path,
+    api: gitee ? null : "https://api.github.com/repos/" + repo + "/contents/" + path + "?ref=" + branch,
+    web,
   }
 }
 
@@ -29,7 +37,7 @@ function resolve(target: string, image: boolean, location: Location) {
   if (!image && /^(?:http:\/\/|mailto:|#)/i.test(target)) return target
   if (!target || /^(?:[a-z][\w+.-]*:|\/\/)/i.test(target) || /[\\\x00-\x1f]/.test(target)) return "#"
   const base = (image ? location.raw : location.web).split("/")
-  const root = image ? 6 : 7
+  const root = base[2] === "raw.githubusercontent.com" ? 6 : 7
   base.pop()
   if (target.startsWith("/")) base.length = root
   for (const part of target.split("/")) {
@@ -137,13 +145,14 @@ export function createReadmeLoader(read: (url: string) => Promise<string>) {
     if (!location) throw new Error("Invalid README URL")
     // No persistence or cross-open cache. Use GitHub's contents API when raw is unreachable.
     for (const url of [location.raw, location.api]) {
+      if (!url) continue
       try {
         const text = await read(url)
         if (text.length > 512 * 1024 || /^\s*<(?:!doctype html|html\b)/i.test(text)) continue
         const blocks = prepareMarkdown(text, location)
         if (blocks.length) return blocks
       } catch {
-        // Both failures lead to the sheet's retry action.
+        // The sheet offers a retry when no source succeeds.
       }
     }
     throw new Error("README unavailable")

@@ -16,7 +16,7 @@ import { formatDateTime, formatSize, t, type StringKey, type Lang } from "./i18n
 import { accessSummary, capabilityInfo, permissionInfo } from "./labels"
 import type { RegistryEntry } from "./registry"
 import { copyToPasteboard, visit } from "./actions"
-import { repository } from "./releases"
+import { isGitee, repository } from "./releases"
 import { HistoryButton } from "./HistoryButton"
 import { ReadmeButton } from "./ReadmeSheet"
 import { SectionTitle } from "./Cards"
@@ -28,9 +28,10 @@ export type Links = ReturnType<typeof useInstallLinks>
 type EntryProps = { entry: RegistryEntry }
 export const version = (e: RegistryEntry) => (e.versionSource !== "fallback" && e.version) || t("undeclared")
 export const packageSize = (e: RegistryEntry) => formatSize(e.packageSize || e.package?.size)
-const github = (value?: string) => (value && /^https:\/\/github\.com\//i.test(value) ? value : undefined)
+const repositoryLink = (value?: string) =>
+  value && /^https:\/\/(?:github|gitee)\.com\//i.test(value) ? value : undefined
 export function source(e: RegistryEntry) {
-  const url = github(e.sourceUrl)
+  const url = repositoryLink(e.sourceUrl)
   if (url) return url
   const repo = repository(e)
   return repo ? "https://github.com/" + repo : undefined
@@ -112,7 +113,7 @@ function Copy({ value }: { value: string }) {
   )
 }
 export function HistoryLinks({ entry: e }: EntryProps) {
-  const url = github(e.lastCommitUrl)
+  const url = repositoryLink(e.lastCommitUrl)
   if (!url && !e.readmeUrl) return null
   return (
     <HStack spacing={10} frame={{ height: 44 }}>
@@ -157,7 +158,8 @@ export function DownloadFacts({ entry: e, asOf }: EntryProps & { asOf?: string }
     peak = e.peakDownloadCount
   const share =
     typeof total === "number" && total > 0 && peak != null && peak >= 0 && peak <= total ? peak / total : null
-  const days = (Date.parse(asOf || "") - Date.parse(e.downloadTrackedSince || "")) / 86400000
+  const registryDate = e.registryOrigin ? e.registryOrigin.generatedAt : asOf
+  const days = (Date.parse(registryDate || "") - Date.parse(e.downloadTrackedSince || "")) / 86400000
   const any = [total, peak, e.downloadCount, e.downloadCount7d, e.downloadCount30d].some((v) => v != null)
   return (
     <VStack alignment="leading" spacing={10}>
@@ -244,7 +246,7 @@ export function DownloadFacts({ entry: e, asOf }: EntryProps & { asOf?: string }
   )
 }
 
-export function timeline(e: RegistryEntry) {
+function timeline(e: RegistryEntry) {
   const items: { label: StringKey; stamp: string; detail?: string }[] = []
   function add(label: StringKey, stamp?: string, detail?: string) {
     if (stamp && Number.isFinite(Date.parse(stamp))) items.push({ label, stamp, detail })
@@ -281,7 +283,7 @@ export function timeline(e: RegistryEntry) {
 export function Timeline({ entry: e }: EntryProps) {
   const { accent } = useDetailColors()
   const items = timeline(e),
-    url = github(e.lastCommitUrl)
+    url = repositoryLink(e.lastCommitUrl)
   return (
     <VStack alignment="leading" spacing={9}>
       <SectionTitle
@@ -324,9 +326,75 @@ export function Timeline({ entry: e }: EntryProps) {
     </VStack>
   )
 }
+// Keep complete Markdown lines from the first section. A long opening paragraph
+// uses native line truncation so links and inline formatting are never cut in half.
+function notesExcerpt(markdown: string) {
+  const maxLength = 180
+  const lines = markdown.split("\n")
+  if (markdown.length <= maxLength && lines.length <= 4) return markdown
+  let length = 0
+  let body = 0
+  let visible = 0
+  for (const [index, line] of lines.entries()) {
+    length += line.length + (index ? 1 : 0)
+    const text = line.trim()
+    if (!text) continue
+    const heading = /^#{1,6}\s/.test(text)
+    const nextSection = heading && body > 0
+    if (length > maxLength || visible === 5 || body === 3 || nextSection || /^(```|~~~)/.test(text)) {
+      return body ? lines.slice(0, index).join("\n").trimEnd() : null
+    }
+    visible++
+    if (!heading) body++
+  }
+  return markdown
+}
+
+function RecentNotes({ notes }: { notes: string }) {
+  const { accent } = useDetailColors()
+  const [expanded, setExpanded] = useState(false)
+  const markdown = notes.replace(/^(#{1,6})(?=[\u3400-\u9fff])/, "$1 ")
+  const excerpt = notesExcerpt(markdown)
+  const content = expanded ? markdown : excerpt
+  return (
+    <>
+      {content ? (
+        <Markdown
+          content={content}
+          theme="basic"
+          background="clear"
+          frame={full}
+          useDefaultHighlighterTheme
+          textSelection
+        />
+      ) : (
+        <Text attributedString={markdown} lineLimit={4} frame={full} textSelection />
+      )}
+      {excerpt !== markdown ? (
+        <Button
+          buttonStyle="plain"
+          action={() => void withAnimation(Animation.easeOut(0.2), () => setExpanded((value) => !value))}
+        >
+          <HStack
+            spacing={5}
+            foregroundStyle={accent}
+            frame={{ maxWidth: "infinity", minHeight: 44 }}
+            contentShape="rect"
+          >
+            <Text font="subheadline" fontWeight="medium">
+              {t(expanded ? "collapseNotes" : "expandNotes")}
+            </Text>
+            <Image systemName={expanded ? "chevron.up" : "chevron.down"} font="caption" />
+          </HStack>
+        </Button>
+      ) : null}
+    </>
+  )
+}
+
 export function Recent({ entry: e }: EntryProps) {
   const { accent } = useDetailColors()
-  const log = github(e.changelogUrl),
+  const log = repositoryLink(e.changelogUrl),
     notes = e.changelog?.trim() || e.releaseNotes?.trim()
   const label =
     e.changeType && e.changeType !== "version"
@@ -360,16 +428,7 @@ export function Recent({ entry: e }: EntryProps) {
             {label}
           </Text>
         ) : null}
-        {notes ? (
-          <Markdown
-            content={notes.replace(/^(#{1,6})(?=[\u3400-\u9fff])/, "$1 ")}
-            theme="basic"
-            background="clear"
-            frame={full}
-            useDefaultHighlighterTheme
-            textSelection
-          />
-        ) : null}
+        {notes ? <RecentNotes notes={notes} /> : null}
         {e.lastCommitMessage && e.lastCommitMessage !== notes ? (
           <Text font="footnote" foregroundStyle="secondaryLabel" textSelection>
             {e.lastCommitMessage}
@@ -484,7 +543,7 @@ export function Source({ entry: e, links }: EntryProps & { links: Links }) {
       <SectionTitle
         actionColor={accent}
         title={t("repository")}
-        label={t("openGit")}
+        label={t("openGit", { platform: isGitee(e) ? "Gitee" : "GitHub" })}
         action={url ? visit(url) : undefined}
       />
       <Group>
@@ -507,6 +566,7 @@ export function Source({ entry: e, links }: EntryProps & { links: Links }) {
           label={t("author")}
           value={[e.author?.name, e.author?.github && "@" + e.author.github].filter(Boolean).join(" · ")}
         />
+        <Fact label={t("registry")} value={e.registryOrigin?.name} />
         <Fact label={t("tags")} value={e.tags?.join(" · ")} />
       </Group>
       <SectionTitle title={t("installInfoSection")} />

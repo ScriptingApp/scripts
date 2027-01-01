@@ -384,9 +384,13 @@ export function CardContainer({ children }: { children: VirtualNode }) {
 }
 
 export function scriptCard(entry: RegistryEntry) {
+  return tintedCard(iconColor(entry))
+}
+
+export function tintedCard(color: string) {
   return {
     glassEffect: rowSurface.glassEffect,
-    background: { style: palette(iconColor(entry)).row, shape: rowSurface.shape },
+    background: { style: palette(color).row, shape: rowSurface.shape },
   }
 }
 
