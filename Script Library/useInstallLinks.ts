@@ -43,12 +43,12 @@ export function useInstallLinks(entry: RegistryEntry) {
     }
   }, [session])
 
-  async function install() {
+  async function install(approved?: RegistryEntry) {
     if (session.installing) return
     session.installing = true
     try {
       const { scheme } = await session.resolve()
-      if (session.active) await launchInstall(entry, scheme)
+      if (session.active) await launchInstall(entry, scheme, approved)
     } finally {
       session.installing = false
     }

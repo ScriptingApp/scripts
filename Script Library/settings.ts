@@ -1,6 +1,6 @@
 export type LanguagePreference = "system" | "zh" | "zh-Hant" | "en"
 
-export type AppSettings = {
+type AppSettings = {
   language: LanguagePreference
 }
 

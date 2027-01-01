@@ -1,37 +1,78 @@
 import {
-  LazyVGrid, LazyVStack, Rectangle, VStack,
-  useEffect, useMemo, useState, type GridItem,
-} from "scripting";
-import { entryKey, type Order } from "../catalog";
-import type { Lang } from "../i18n";
-import type { RegistryEntry } from "../registry";
-import { columnSpacing, createGridWindow, gridPageHeight, rowsPerPage, rowSpacing } from "./gridWindow";
-import { MacScriptRow } from "./Cards";
+  LazyVGrid,
+  LazyVStack,
+  Rectangle,
+  VStack,
+  useEffect,
+  useMemo,
+  useState,
+  type GridItem,
+} from "scripting"
+import { entryKey, type Order } from "../catalog"
+import type { RegistryEntry } from "../registry"
+import {
+  columnSpacing,
+  createGridWindow,
+  gridPageHeight,
+  gridRowHeight,
+  rowsPerPage,
+  rowSpacing,
+} from "./gridWindow"
+import { ScriptRow, type BrowseProps } from "../Cards"
 
-export type GridProps = {
-  entries: RegistryEntry[];
-  order: Order;
-  lang: Lang;
-  onOpen: (entry: RegistryEntry) => void;
-};
+type GridProps = BrowseProps & {
+  entries: RegistryEntry[]
+  ranked?: boolean
+  search?: boolean
+  order: Order
+}
 
 type PageProps = GridProps & {
-  index: number;
-  layout: GridItem[];
-  pages: ReturnType<typeof createGridWindow>;
-};
+  index: number
+  layout: GridItem[]
+  pages: ReturnType<typeof createGridWindow>
+}
 
-function GridPage({ entries, lang, order, onOpen, index, layout, pages }: PageProps) {
-  const columns = layout.length;
-  const [active, setActive] = useState(() => pages.active(index));
-  useEffect(() => pages.subscribe(index, active, setActive), [pages, index]);
+function GridPage({
+  entries,
+  lang,
+  order,
+  onOpen,
+  namespace,
+  ranked,
+  search,
+  index,
+  layout,
+  pages,
+}: PageProps) {
+  const columns = layout.length
+  const [active, setActive] = useState(() => pages.active(index))
+  useEffect(() => pages.subscribe(index, active, setActive), [pages, index])
 
-  const pageSize = rowsPerPage * columns;
-  const start = index * pageSize;
-  const end = Math.min(start + pageSize, entries.length);
-  const cards = useMemo(() => active ? entries.slice(start, end).map(entry => (
-    <MacScriptRow key={entryKey(entry)} homeTab entry={entry} order={order} lang={lang} onOpen={onOpen} />
-  )) : null, [active, entries, start, end, order, lang, onOpen]);
+  const pageSize = rowsPerPage * columns
+  const start = index * pageSize
+  const end = Math.min(start + pageSize, entries.length)
+  const cards = useMemo(
+    () =>
+      active
+        ? entries
+            .slice(start, end)
+            .map((entry, offset) => (
+              <ScriptRow
+                gridHeight={gridRowHeight}
+                search={search}
+                rank={ranked ? start + offset + 1 : undefined}
+                key={entryKey(entry)}
+                entry={entry}
+                order={order}
+                lang={lang}
+                onOpen={onOpen}
+                namespace={namespace}
+              />
+            ))
+        : null,
+    [active, entries, start, end, order, lang, onOpen, namespace, ranked, search],
+  )
 
   return (
     <VStack
@@ -44,24 +85,33 @@ function GridPage({ entries, lang, order, onOpen, index, layout, pages }: PagePr
           {cards}
         </LazyVGrid>
       ) : (
-        <Rectangle fill="clear" frame={{ height: gridPageHeight(end - start, columns) }}
-          accessibilityHidden allowsHitTesting={false} />
+        <Rectangle
+          fill="clear"
+          frame={{ height: gridPageHeight(end - start, columns) }}
+          accessibilityHidden
+          allowsHitTesting={false}
+        />
       )}
     </VStack>
-  );
+  )
 }
 
 export function WindowedGrid({ columns, ...props }: GridProps & { columns: number }) {
-  const pages = useMemo(createGridWindow, []);
-  const layout = useMemo<GridItem[]>(() => Array.from({ length: columns }, () => ({
-    size: { type: "flexible", min: 0 }, spacing: columnSpacing,
-  })), [columns]);
-  const count = Math.ceil(props.entries.length / (columns * rowsPerPage));
+  const pages = useMemo(createGridWindow, [columns])
+  const layout = useMemo<GridItem[]>(
+    () =>
+      Array.from({ length: columns }, () => ({
+        size: { type: "flexible", min: 0 },
+        spacing: columnSpacing,
+      })),
+    [columns],
+  )
+  const count = Math.ceil(props.entries.length / (columns * rowsPerPage))
   return (
     <LazyVStack spacing={rowSpacing}>
       {Array.from({ length: count }, (_, index) => (
         <GridPage key={index} {...props} layout={layout} pages={pages} index={index} />
       ))}
     </LazyVStack>
-  );
+  )
 }

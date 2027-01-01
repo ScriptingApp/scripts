@@ -12,6 +12,7 @@ type LabelEntry = {
 }
 
 const CAPABILITIES: Record<string, LabelEntry> = {
+  alarm_live_activity: { zh: "闹钟实时活动", en: "Alarm Live Activity", symbol: "alarm.fill" },
   widget: { zh: "小组件", en: "Widget", symbol: "square.grid.2x2.fill" },
   app_intents: { zh: "App Intents", en: "App Intents", symbol: "wand.and.stars" },
   intent: { zh: "快捷指令", en: "Shortcuts", symbol: "square.and.arrow.up" },
@@ -33,11 +34,17 @@ const CAPABILITIES: Record<string, LabelEntry> = {
 }
 
 const PERMISSIONS: Record<string, LabelEntry> = {
+  cRuntime: { zh: "C 运行时", en: "C Runtime", symbol: "cpu" },
+  clipboard: { zh: "剪贴板", en: "Clipboard", symbol: "doc.on.clipboard" },
   fileSystem: { zh: "文件系统", en: "File System", symbol: "folder.fill" },
   cloudSharedData: { zh: "iCloud 共享数据", en: "iCloud Shared Data", symbol: "icloud.fill" },
   vpn: { zh: "VPN", en: "VPN", symbol: "network.badge.shield.half.filled" },
   localDevVPN: { zh: "本地开发 VPN", en: "Local Dev VPN", symbol: "network" },
-  pythonExecution: { zh: "Python 执行", en: "Python Execution", symbol: "chevron.left.forwardslash.chevron.right" },
+  pythonExecution: {
+    zh: "Python 执行",
+    en: "Python Execution",
+    symbol: "chevron.left.forwardslash.chevron.right",
+  },
   location: { zh: "位置", en: "Location", symbol: "location.fill" },
   shellExecution: { zh: "Shell 执行", en: "Shell Execution", symbol: "terminal.fill" },
   objcRuntime: { zh: "Objective-C 运行时", en: "Objective-C Runtime", symbol: "cpu" },
@@ -60,7 +67,10 @@ const PERMISSIONS: Record<string, LabelEntry> = {
 function resolve(map: Record<string, LabelEntry>, id: string, lang: Lang, fallbackSymbol: string): TagInfo {
   const entry = map[id]
   if (!entry) return { label: id, symbol: fallbackSymbol }
-  return { label: lang === "en" ? entry.en : lang === "zh-Hant" ? toTraditional(entry.zh) : entry.zh, symbol: entry.symbol }
+  return {
+    label: lang === "en" ? entry.en : lang === "zh-Hant" ? toTraditional(entry.zh) : entry.zh,
+    symbol: entry.symbol,
+  }
 }
 
 export function capabilityInfo(id: string, lang: Lang): TagInfo {
@@ -78,8 +88,8 @@ export function accessSummary(entry: import("./registry").RegistryEntry): string
   const lines: string[] = []
   for (const side of ["Added", "Removed"] as const) {
     const label = t(side === "Added" ? "addedAccess" : "removedAccess")
-    const permissions = changes[`permissions${side}`]?.map(id => permissionInfo(id, lang).label)
-    const capabilities = changes[`capabilities${side}`]?.map(id => capabilityInfo(id, lang).label)
+    const permissions = changes[`permissions${side}`]?.map((id) => permissionInfo(id, lang).label)
+    const capabilities = changes[`capabilities${side}`]?.map((id) => capabilityInfo(id, lang).label)
     if (permissions?.length) lines.push(label + " · " + t("permissions") + " · " + permissions.join(", "))
     if (capabilities?.length) lines.push(label + " · " + t("capabilities") + " · " + capabilities.join(", "))
   }

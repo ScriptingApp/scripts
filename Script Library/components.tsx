@@ -1,1234 +1,637 @@
-import { ActivityDetails } from "./ActivityDetails";
 import {
   Button,
+  Device,
   Divider,
   EmptyView,
-  FlowLayout,
   HStack,
   Image,
-  LabeledContent,
-  List,
   Menu,
   NavigationStack,
-  RoundedRectangle,
-  Rectangle,
-  ScrollView,
-  Section,
+  Picker,
+  ProgressView,
   Script,
+  ScrollView,
   Spacer,
   Text,
   VStack,
-  ZStack,
-  useState,
   type Color,
-  type DynamicShapeStyle,
-} from "scripting";
-
-import { openExternalUrl } from "./actions";
-import { useInstallLinks } from "./useInstallLinks";
-import type { InstallMethod } from "./releases";
-import { capabilityInfo, permissionInfo } from "./labels";
+  useRef,
+  useState,
+} from "scripting"
 import {
-  displayName,
-  displaySummary,
-  iconColor,
-  iconSymbol,
-  type RegistryEntry,
-} from "./registry";
+  Access,
+  DownloadFacts,
+  Fact,
+  Group,
+  HistoryLinks,
+  Recent,
+  Source,
+  Timeline,
+  methodLabel,
+  packageSize,
+  source,
+  version,
+  type Links,
+} from "./ActivityDetails"
+import { visit } from "./actions"
+import { SectionTitle, TrustBadge, Orbit } from "./Cards"
+import { ScriptIcon } from "./ScriptIcon"
+import { DetailColors, useDetailColors, useIconTheme, type DetailTheme } from "./detailTheme"
+import { PageBackground } from "./PageBackground"
+import { t, formatDateTime, type Lang } from "./i18n"
+import { capabilityInfo, permissionInfo, accessSummary } from "./labels"
+import { displayName, displaySummary, type RegistryEntry } from "./registry"
+import { repository } from "./releases"
+import { useInstallLinks } from "./useInstallLinks"
+import type { Library } from "./useLibrary"
+import { zoomTransition, type ZoomSource } from "./zoom"
+import { isMac } from "./platform"
 import {
-  t,
-  trustTone,
-  type Lang,
-  type StringKey,
-} from "./i18n";
-import type { AppSettings, LanguagePreference } from "./settings";
-import {
-  BLUE_CHIP_BACKGROUND,
-  ORANGE_CHIP_BACKGROUND,
-  PAGE_BACKGROUND,
-  primaryButtonTint,
-  primaryButtonStyle,
-  secondaryButtonStyle,
-  detailActionStyle,
+  accent,
+  full,
   glassSurface,
+  PAGE_BACKGROUND,
+  panel,
+  primaryButtonStyle,
   roundedShape,
-} from "./theme";
-import { isMac } from "./platform";
+  warning,
+  warm,
+} from "./theme"
 
-const LABEL_COLOR = "secondaryLabel" as unknown as Color;
-const BLUE = "systemBlue" as unknown as Color;
-const ORANGE = "systemOrange" as unknown as Color;
-
-export function TrustBadge(props: { trust: string; compact?: boolean }) {
-  const tone = trustTone(props.trust);
-  const color = tone.color as unknown as Color;
-  const background = tone.background as unknown as DynamicShapeStyle;
-  const compact = props.compact === true;
+type Props = {
+  entry: RegistryEntry
+  lang: Lang
+  asOf?: string
+  onClose?: () => void
+  wide?: boolean
+  zoom?: ZoomSource
+}
+const sections = [
+  { key: "overview", symbol: "doc.text" },
+  { key: "statistics", symbol: "chart.bar.fill" },
+  { key: "access", symbol: "hand.raised.fill" },
+  { key: "source", symbol: "chevron.left.forwardslash.chevron.right" },
+] as const
+export function IconButton({ title, symbol, action }: { title: string; symbol: string; action: () => void }) {
+  const d = isMac ? 34 : 40
   return (
-    <HStack
-      spacing={compact ? 0 : 3}
-      padding={compact ? 5 : { horizontal: 7, vertical: 3 }}
-      background={{ style: background, shape: "capsule" }}
-      accessibilityLabel={t(tone.labelKey)}
-    >
+    <Button buttonStyle="plain" action={action} accessibilityLabel={title}>
       <Image
-        systemName={tone.symbol}
-        font={compact ? 10 : 9}
-        foregroundStyle={color}
+        systemName={symbol}
+        font={isMac ? 15 : 18}
+        frame={{ width: d, height: d }}
+        contentShape="circle"
+        {...glassSurface(d / 2, true)}
       />
-      {!compact ? (
-        <Text
-          font="caption2"
-          fontWeight="semibold"
-          foregroundStyle={color}
-          lineLimit={1}
-        >
-          {t(tone.labelKey)}
+    </Button>
+  )
+}
+
+function Install({ action, tint, hidden = false }: { action: () => void; tint: Color; hidden?: boolean }) {
+  return (
+    <Button
+      action={action}
+      opacity={hidden ? 0 : 1}
+      allowsHitTesting={!hidden}
+      accessibilityHidden={hidden}
+      buttonStyle={primaryButtonStyle}
+      buttonBorderShape="capsule"
+      tint={tint}
+      accessibilityLabel={t("installShort")}
+    >
+      <HStack spacing={5} padding={{ vertical: 4, horizontal: 2 }}>
+        <Image systemName="arrow.down.to.line" font={14} />
+        <Text font={14} fontWeight="semibold" lineLimit={1} minScaleFactor={0.8}>
+          {t("installShort")}
         </Text>
-      ) : null}
-    </HStack>
-  );
+      </HStack>
+    </Button>
+  )
 }
-
-function IconTile(props: {
-  entry: RegistryEntry;
-  size: number;
-  radius: number;
-  symbolSize: number;
-}) {
-  const tint = iconColor(props.entry) as unknown as Color;
+function Approval({
+  entry: e,
+  lang,
+  links,
+  close,
+  colors,
+}: Props & { links: Links; close: () => void; colors: DetailTheme }) {
+  const { accent } = colors
+  const url = source(e)
+  const permissions = e.permissions?.map((id) => permissionInfo(id, lang).label).join(", ")
+  const change = accessSummary(e)
   return (
-    <HStack
-      alignment="center"
-      spacing={0}
-      frame={{ width: props.size, height: props.size }}
-      background={{ style: tint, shape: roundedShape(props.radius) }}
-      clipShape={roundedShape(props.radius)}
+    <ScrollView
+      presentationSizing={isMac ? "fitted" : undefined}
+      frame={isMac ? { width: 455, height: 550 } : { maxWidth: "infinity" }}
+      presentationDetents={[565, "large"]}
+      presentationDragIndicator="visible"
+      presentationBackground={colors.wash}
+      tint={accent}
     >
-      <Image
-        systemName={iconSymbol(props.entry)}
-        font={props.symbolSize}
-        foregroundStyle="white"
-      />
-    </HStack>
-  );
-}
-
-const INSTALL_BADGES = {
-  checking: { symbol: "hourglass", label: "installChecking" },
-  release: { symbol: "tag.fill", label: "installRelease" },
-  directory: { symbol: "folder.fill", label: "installDirectory" },
-  package: { symbol: "shippingbox.fill", label: "installPackage" },
-} as const;
-
-function InstallMethodBadge({ method }: { method: InstallMethod }) {
-  const { symbol, label } = INSTALL_BADGES[method];
-  const release = method === "release";
-  return (
-    <HStack
-      spacing={4}
-      padding={{ horizontal: 7, vertical: 3 }}
-      foregroundStyle={release ? "systemBlue" : "secondaryLabel"}
-      background={{
-        style: release ? BLUE_CHIP_BACKGROUND : "tertiarySystemFill",
-        shape: "capsule",
-      }}
-    >
-      <Image systemName={symbol} font={10} accessibilityHidden />
-      <Text font="caption2" fontWeight="semibold">{t(label)}</Text>
-    </HStack>
-  );
-}
-
-function InfoRow(props: {
-  icon?: string;
-  label: string;
-  installMethod?: InstallMethod;
-  value: string;
-  monospaced?: boolean;
-  padded?: boolean;
-  valueAlignment?: "leading" | "trailing";
-}) {
-  if (!props.value) return null;
-  const valueAlignment = props.valueAlignment ?? "trailing";
-  const label = (
-    <HStack spacing={8}>
-      {props.icon ? (
-        <Image
-          systemName={props.icon}
-          font={13}
-          foregroundStyle={LABEL_COLOR}
-          frame={{ width: 20 }}
-        />
-      ) : null}
-      <Text foregroundStyle={LABEL_COLOR}>{props.label}</Text>
-      {props.installMethod ? <InstallMethodBadge method={props.installMethod} /> : null}
-    </HStack>
-  );
-
-  if (valueAlignment === "leading") {
-    return (
-      <VStack
-        alignment="leading"
-        spacing={6}
-        padding={props.padded === false ? undefined : { vertical: 8 }}
-        frame={{ maxWidth: "infinity", alignment: "leading" }}
-      >
-        {label}
-        <Text
-          font={props.monospaced ? "caption" : "body"}
-          monospaced={props.monospaced}
-          multilineTextAlignment="leading"
-          lineLimit={3}
-          frame={{ maxWidth: "infinity", alignment: "leading" }}
-          textSelection
-        >
-          {props.value}
+      <VStack spacing={14} padding={20}>
+        <ScriptIcon entry={e} size={66} />
+        <Text font="title2" fontWeight="bold">
+          {t("installConfirm")}
         </Text>
-      </VStack>
-    );
-  }
-
-  return (
-    <LabeledContent
-      label={label}
-      padding={props.padded === false ? undefined : { vertical: 8 }}
-    >
-      <Text
-        font={props.monospaced ? "caption" : "body"}
-        monospaced={props.monospaced}
-        multilineTextAlignment={valueAlignment}
-        lineLimit={props.monospaced ? 1 : 3}
-        truncationMode={props.monospaced ? "middle" : undefined}
-        frame={{ maxWidth: "infinity", alignment: valueAlignment }}
-        textSelection
-      >
-        {props.value}
-      </Text>
-    </LabeledContent>
-  );
-}
-
-function TagChip(props: {
-  symbol: string;
-  label: string;
-  tone: "blue" | "orange";
-}) {
-  const orange = props.tone === "orange";
-  const color = orange ? ORANGE : BLUE;
-  const background = orange ? ORANGE_CHIP_BACKGROUND : BLUE_CHIP_BACKGROUND;
-  return (
-    <HStack
-      spacing={4}
-      padding={{ horizontal: 8, vertical: 5 }}
-      background={{ style: background, shape: "capsule" }}
-    >
-      <Image systemName={props.symbol} font={10} foregroundStyle={color} />
-      <Text font="caption2" fontWeight="medium" foregroundStyle={color}>
-        {props.label}
-      </Text>
-    </HStack>
-  );
-}
-
-function DetailHero(props: {
-  entry: RegistryEntry;
-  lang: Lang;
-  author: string;
-  onInstall: () => void;
-  showInstall: boolean;
-}) {
-  const trust = props.entry.trust || "unverified";
-  return (
-    <VStack
-      alignment="leading"
-      spacing={18}
-      padding={{ horizontal: 4, vertical: 12 }}
-      frame={{ maxWidth: "infinity", alignment: "leading" }}
-      listRowInsets={{ top: 0, bottom: 0, leading: 0, trailing: 0 }}
-      listRowSeparator="hidden"
-      listRowBackground={<EmptyView />}
-    >
-      <HStack spacing={16} alignment="center">
-        <IconTile entry={props.entry} size={92} radius={22} symbolSize={40} />
-        <VStack
-          alignment="leading"
-          spacing={7}
-          frame={{ maxWidth: "infinity", alignment: "leading" }}
-        >
-          <Text font="title2" fontWeight="bold" lineLimit={3}>
-            {displayName(props.entry, props.lang)}
-          </Text>
-          {props.author ? (
-            <Text
-              font="subheadline"
-              foregroundStyle={LABEL_COLOR}
-              lineLimit={2}
-            >
-              {props.author}
+        <Text font="headline">{displayName(e, lang) + "  ·  " + version(e)}</Text>
+        <Text font="subheadline" foregroundStyle="secondaryLabel" multilineTextAlignment="center">
+          {t("unverifiedConfirm")}
+        </Text>
+        <Group>
+          {url ? (
+            <Button action={visit(url)} buttonStyle="plain">
+              <HStack>
+                <Text foregroundStyle="secondaryLabel" font="subheadline">
+                  {t("repository")}
+                </Text>
+                <Spacer />
+                <Text font="subheadline" multilineTextAlignment="trailing">
+                  {repository(e) || url}
+                </Text>
+                <Image systemName="arrow.up.right" foregroundStyle={accent} />
+              </HStack>
+            </Button>
+          ) : null}
+          <Fact label={t("declared")} value={permissions || t("undeclared")} />
+          <Fact
+            label={t("installation")}
+            value={[methodLabel(links), links.method === "release" && packageSize(e)]
+              .filter(Boolean)
+              .join(" · ")}
+          />
+          {links.method !== "checking" && links.resource ? (
+            <Text textSelection font="caption" foregroundStyle="secondaryLabel">
+              {links.resource}
             </Text>
           ) : null}
-          <HStack spacing={7}>
-            <TrustBadge trust={trust} />
-            {props.entry.version && props.entry.versionSource !== "fallback" ? (
-              <Text font="caption" foregroundStyle={LABEL_COLOR}>
-                {"v" + props.entry.version}
-              </Text>
-            ) : null}
-          </HStack>
-        </VStack>
-        {props.showInstall ? (
-          <VStack
-            alignment="center"
-            frame={{ width: 48, height: 48, alignment: "center" }}
-            fixedSize={{ horizontal: true, vertical: true }}
-            layoutPriority={2}
-          >
-            <DetailHeroInstallButton action={props.onInstall} />
-          </VStack>
-        ) : null}
-      </HStack>
-    </VStack>
-  );
-}
-
-function DetailHeroInstallButton(props: { action: () => void }) {
-  return (
-    <Button
-      title={t("install")}
-      systemImage="icloud.and.arrow.down.fill"
-      labelStyle="iconOnly"
-      action={props.action}
-      buttonStyle={primaryButtonStyle}
-      buttonBorderShape="circle"
-      tint={primaryButtonTint}
-      controlSize="regular"
-      padding={0}
-      frame={{ width: 48, height: 48, alignment: "center" }}
-      fixedSize={{ horizontal: true, vertical: true }}
-      accessibilityLabel={t("install")}
-    />
-  );
-}
-
-function StickyInstallButton(props: { action: () => void }) {
-  return (
-    <Button
-      title={t("install")}
-      systemImage="icloud.and.arrow.down.fill"
-      labelStyle="iconOnly"
-      action={props.action}
-      buttonStyle={primaryButtonStyle}
-      buttonBorderShape="circle"
-      tint={primaryButtonTint}
-      controlSize="small"
-      padding={0}
-      frame={{ width: 40, height: 40, alignment: "center" }}
-      fixedSize={{ horizontal: true, vertical: true }}
-      accessibilityLabel={t("install")}
-    />
-  );
-}
-
-function TrustCallout(props: { entry: RegistryEntry }) {
-  const tone = trustTone(props.entry.trust || "unverified");
-  const color = tone.color as unknown as Color;
-  return (
-    <HStack
-      spacing={9}
-      padding={{ horizontal: 4, vertical: 5 }}
-      frame={{ maxWidth: "infinity", alignment: "leading" }}
-    >
-      <Image systemName={tone.symbol} font={15} foregroundStyle={color} />
-      <Text
-        font="subheadline"
-        foregroundStyle={color}
-        lineSpacing={1}
-        frame={{ maxWidth: "infinity", alignment: "leading" }}
-      >
-        {t(tone.noteKey)}
-      </Text>
-    </HStack>
-  );
-}
-
-function DetailSectionHeader(props: { title: string }) {
-  return (
-    <Text font="title3" fontWeight="semibold" padding={{ horizontal: 20 }}>
-      {props.title}
-    </Text>
-  );
-}
-
-function MacDetailActionLabel(props: { symbol: string; label: string }) {
-  return (
-    <HStack
-      spacing={8}
-      frame={{ maxWidth: "infinity", alignment: "center" }}
-      contentShape="rect"
-    >
-      <Image systemName={props.symbol} font="body" foregroundStyle="systemBlue" />
-      <Text font="body" foregroundStyle="systemBlue" lineLimit={1}>
-        {props.label}
-      </Text>
-    </HStack>
-  );
-}
-
-function MacDetailActionButton(props: {
-  symbol: string;
-  label: string;
-  action: () => void;
-}) {
-  return (
-    <Button
-      action={props.action}
-      buttonStyle="plain"
-      frame={{ width: 220, height: 40, alignment: "center" }}
-      contentShape="capsule"
-      {...glassSurface(20, false)}
-    >
-      <MacDetailActionLabel symbol={props.symbol} label={props.label} />
-    </Button>
-  );
-}
-
-function AccessSections({ entry, lang }: { entry: RegistryEntry; lang: Lang }) {
-  const groups = [
-    { title: "capabilities", items: entry.capabilities, info: capabilityInfo, tone: "blue" },
-    { title: "permissions", items: entry.permissions, info: permissionInfo, tone: "orange" },
-  ] as const;
-  return <>
-    {groups.map(group => group.items?.length ? (
-      <Section key={group.title} header={<DetailSectionHeader title={t(group.title)} />}
-        listRowInsets={{ top: 0, bottom: 0, leading: 0, trailing: 0 }}
-        listRowSeparator="hidden" listRowBackground={<EmptyView />}>
-        <VStack alignment="leading" padding={14} frame={{ maxWidth: "infinity", alignment: "leading" }}
-          {...glassSurface(18)}>
-          <FlowLayout spacing={8}>
-            {group.items.map(item => {
-              const info = group.info(item, lang);
-              return <TagChip key={item} symbol={info.symbol} label={info.label} tone={group.tone} />;
-            })}
-          </FlowLayout>
-        </VStack>
-      </Section>
-    ) : null)}
-  </>;
-}
-
-function detailMetadata(entry: RegistryEntry) {
-  const source = entry.sourceUrl || (entry.repo ? "https://github.com/" + entry.repo : null);
-  const author = [entry.author?.name, entry.author?.github && "@" + entry.author.github]
-    .filter(Boolean)
-    .join(" · ");
-  return { source, author };
-}
-
-function IOSScriptDetail(props: {
-  entry: RegistryEntry;
-  lang: Lang;
-}) {
-  const entry = props.entry;
-  const lang = props.lang;
-  const name = displayName(entry, lang);
-  const summary = displaySummary(entry, lang);
-  const { resource, scheme, method, copied, copyScheme, copyResource, install } =
-    useInstallLinks(entry);
-  const [showStickyInstall, setShowStickyInstall] = useState(false);
-  const { source, author } = detailMetadata(entry);
-
-  return (
-    <ZStack frame={{ maxWidth: "infinity", maxHeight: "infinity" }}>
-      <Rectangle
-        fill={PAGE_BACKGROUND}
-        frame={{ maxWidth: "infinity", maxHeight: "infinity" }}
-        ignoresSafeArea={{ regions: "container", edges: "all" }}
-      />
-      <List
-      navigationTitle={name}
-      navigationBarTitleDisplayMode="inline"
-      scrollContentBackground="hidden"
-      background={PAGE_BACKGROUND}
-      toolbarBackground={{
-        style: PAGE_BACKGROUND,
-        bars: ["navigationBar"],
-      }}
-      toolbarBackgroundVisibility={{
-        visibility: "visible",
-        bars: ["navigationBar"],
-      }}
-      onScrollGeometryChange={{
-        of: "contentOffset.y",
-        onChanged: (_oldY, newY) => {
-          // List content has a small native top offset even before the user
-          // scrolls. Wait until the first real scroll distance before moving
-          // the install action into the navigation bar.
-          const next = newY > 40;
-          setShowStickyInstall((previous) =>
-            previous === next ? previous : next,
-          );
-        },
-      }}
-      toolbar={showStickyInstall && entry.status !== "unavailable" ? {
-        topBarTrailing: <StickyInstallButton action={install} />,
-      } : undefined}
-      listStyle="plain"
-      contentMargins={{
-        edges: "horizontal",
-        insets: 20,
-        placement: "scrollContent",
-      }}
-      listSectionSpacing={18}
-    >
-      <Section
-        listRowInsets={{ top: 0, bottom: 0, leading: 0, trailing: 0 }}
-        listRowSeparator="hidden"
-        listRowBackground={<EmptyView />}
-      >
-        <DetailHero
-          entry={entry}
-          lang={lang}
-          author={author}
-          onInstall={install}
-          showInstall={!showStickyInstall && entry.status !== "unavailable"}
-        />
-      </Section>
-
-      <Section
-        listRowInsets={{ top: 0, bottom: 0, leading: 0, trailing: 0 }}
-        listRowSeparator="hidden"
-        listRowBackground={<EmptyView />}
-      >
-        <TrustCallout entry={entry} />
-      </Section>
-
-      {summary ? (
-        <Section
-          header={<DetailSectionHeader title={t("descriptionSection")} />}
-          listRowInsets={{ top: 0, bottom: 0, leading: 0, trailing: 0 }}
-          listRowSeparator="hidden"
-          listRowBackground={<EmptyView />}
-        >
-          <Text
-            font="body"
-            foregroundStyle="label"
-            lineSpacing={2}
-            listRowInsets={{ top: 0, bottom: 0, leading: 0, trailing: 0 }}
-            padding={{ horizontal: 2, vertical: 2 }}
-            textSelection
-          >
-            {summary}
-          </Text>
-        </Section>
-      ) : null}
-
-      <Section
-        header={<DetailSectionHeader title={t("activity")} />}
-        listRowInsets={{ top: 0, bottom: 0, leading: 0, trailing: 0 }}
-        listRowSeparator="hidden"
-        listRowBackground={<EmptyView />}
-      >
-        <ActivityDetails entry={entry} />
-      </Section>
-      <Section
-        header={<DetailSectionHeader title={t("metadataSection")} />}
-        listRowInsets={{ top: 0, bottom: 0, leading: 0, trailing: 0 }}
-        listRowSeparator="hidden"
-        listRowBackground={<EmptyView />}
-      >
-        <VStack
-          alignment="leading"
-          spacing={0}
-          padding={{ horizontal: 14, vertical: 4 }}
-          frame={{ maxWidth: "infinity", alignment: "leading" }}
-          {...glassSurface(18)}
-        >
-          {author ? (
-            <InfoRow icon="person.fill" label={t("author")} value={author} />
+          {change ? (
+            <Text font="footnote" foregroundStyle={warning}>
+              {change}
+            </Text>
           ) : null}
-          {author ? <Divider /> : null}
-          <InfoRow
-            icon="tag.fill"
-            label={t("version")}
-            value={entry.versionSource === "fallback" ? t("undeclared") : entry.version || "—"}
+          {e.changes?.authorChanged ? <Text foregroundStyle={warning}>{t("authorChanged")}</Text> : null}
+        </Group>
+        <Button
+          disabled={!links.scheme || links.method === "checking"}
+          buttonStyle={primaryButtonStyle}
+          buttonBorderShape="capsule"
+          tint={colors.button}
+          action={() => {
+            close()
+            void links.install(e)
+          }}
+        >
+          <HStack spacing={6} frame={{ maxWidth: "infinity", minHeight: 32 }}>
+            <Image systemName="arrow.down.to.line" />
+            <Text fontWeight="semibold">{t("continueInstall")}</Text>
+          </HStack>
+        </Button>
+        <Button buttonStyle="plain" foregroundStyle={accent} title={t("cancel")} action={close} />
+      </VStack>
+    </ScrollView>
+  )
+}
+function Facts({ entry: e }: { entry: RegistryEntry }) {
+  const fields: [string, string][] = [
+    [t("version"), version(e)],
+    [t("packageLabel"), packageSize(e) || "—"],
+    [
+      t(e.peakDownloadCount != null ? "featuredPeak" : "featuredCurrent"),
+      (e.peakDownloadCount ?? e.downloadCount)?.toLocaleString() || "—",
+    ],
+    [
+      t(e.updatedAtSource === "commit" ? "shortCommit" : "updated"),
+      e.updatedAt ? formatDateTime(e.updatedAt).slice(5, 10).replace("-", "/") : "—",
+    ],
+  ]
+  return (
+    <HStack spacing={5} padding={{ vertical: 15, horizontal: 8 }} background={panel()}>
+      {fields.map(([label, value], i) => (
+        <VStack key={i} spacing={8} frame={{ minWidth: 0, maxWidth: "infinity" }}>
+          <Text font="caption" foregroundStyle="secondaryLabel" lineLimit={1} minScaleFactor={0.72}>
+            {label}
+          </Text>
+          <Text font={16} fontWeight="semibold" lineLimit={1} minScaleFactor={0.64}>
+            {value}
+          </Text>
+        </VStack>
+      ))}
+    </HStack>
+  )
+}
+
+function MiniLink({
+  symbol,
+  label,
+  value,
+  action,
+}: {
+  symbol: string
+  label: string
+  value?: string
+  action: () => void
+}) {
+  const { accent } = useDetailColors()
+  return (
+    <Button action={action} buttonStyle="plain">
+      <HStack spacing={8} padding={{ horizontal: 14, vertical: 15 }} frame={full} contentShape="rect">
+        <Image systemName={symbol} foregroundStyle={accent} />
+        <Text font="subheadline" fontWeight="semibold" lineLimit={1} minScaleFactor={0.75}>
+          {label}
+        </Text>
+        <Spacer minLength={3} />
+        {value ? (
+          <Text font="caption" foregroundStyle="secondaryLabel" lineLimit={1} minScaleFactor={0.76}>
+            {value}
+          </Text>
+        ) : null}
+        <Image systemName="chevron.right" font="caption" foregroundStyle="secondaryLabel" />
+      </HStack>
+    </Button>
+  )
+}
+
+function Overview({ entry: e, lang, wide, asOf, change }: Props & { change: (section: number) => void }) {
+  const { accent } = useDetailColors()
+  const summary = displaySummary(e, lang)
+  const aliases = [
+    ...(e.permissions || []).map((p) => permissionInfo(p, lang).label),
+    ...(e.capabilities || []).map((c) => capabilityInfo(c, lang).label),
+  ]
+  const inspect = (
+    <VStack spacing={0} background={panel()}>
+      {!wide ? (
+        <>
+          <MiniLink
+            symbol="hand.raised.fill"
+            label={t("accessTitle")}
+            value={aliases.join(" · ") || t("undeclared")}
+            action={() => change(2)}
           />
           <Divider />
-          <InfoRow
-            icon="number"
-            label={t("slug")}
-            value={entry.slug}
-            monospaced
-          />
-          {entry.repo ? <Divider /> : null}
-          {entry.repo ? (
-            <InfoRow
-              icon="chevron.left.forwardslash.chevron.right"
-              label={t("repository")}
-              value={entry.repo}
-              monospaced
-            />
-          ) : null}
-          {typeof entry.repoStars === "number" ? <Divider /> : null}
-          {typeof entry.repoStars === "number" ? (
-            <InfoRow
-              icon="star.fill"
-              label={t("stars")}
-              value={String(entry.repoStars)}
-            />
-          ) : null}
-          {entry.license ? <Divider /> : null}
-          {entry.license ? (
-            <InfoRow
-              icon="doc.text.fill"
-              label={t("license")}
-              value={entry.license}
-            />
-          ) : null}
-        </VStack>
-      </Section>
-
-      <AccessSections entry={entry} lang={lang} />
-
-      {scheme || source ? (
-        <Section
-          header={<DetailSectionHeader title={t("installInfoSection")} />}
-          listRowInsets={{ top: 0, bottom: 0, leading: 0, trailing: 0 }}
-          listRowSeparator="hidden"
-          listRowBackground={<EmptyView />}
-        >
-          <VStack
-            alignment="leading"
-            spacing={10}
-            padding={{ horizontal: 14, vertical: 14 }}
-            frame={{ maxWidth: "infinity", alignment: "leading" }}
-            {...glassSurface(18)}
-          >
-            <HStack spacing={10}>
-              {scheme || resource ? (
-                <Menu
-                  title={copied ? t("copied") : t("copyLinkShort")}
-                  systemImage={copied ? "checkmark" : "doc.on.doc"}
-                  {...detailActionStyle}
-                  frame={{ maxWidth: "infinity" }}
-                >
-                  {resource ? (
-                    <Button
-                      title={t("copyInstallResource")}
-                      systemImage="shippingbox"
-                      action={() => {
-                        void copyResource();
-                      }}
-                    />
-                  ) : null}
-                  {scheme ? (
-                    <Button
-                      title={t("copyInstallScheme")}
-                      systemImage="link"
-                      action={() => {
-                        void copyScheme();
-                      }}
-                    />
-                  ) : null}
-                </Menu>
-              ) : null}
-              {source ? (
-                <Button
-                  title={t("openSource")}
-                  systemImage="safari"
-                  action={() => { void openExternalUrl(source); }}
-                  {...detailActionStyle}
-                  frame={{ maxWidth: "infinity" }}
-                />
-              ) : null}
-            </HStack>
-            {resource ? (
-              <InfoRow
-                icon="shippingbox"
-                label={t("installResourceLabel")}
-                installMethod={method}
-                value={resource}
-                monospaced
-                valueAlignment="leading"
-              />
-            ) : null}
-            {scheme ? (
-              <InfoRow
-                icon="link"
-                label={t("urlSchemeLabel")}
-                value={scheme}
-                monospaced
-                valueAlignment="leading"
-              />
-            ) : null}
-          </VStack>
-        </Section>
+        </>
       ) : null}
-
-      </List>
-    </ZStack>
-  );
+      <MiniLink
+        symbol="chevron.left.forwardslash.chevron.right"
+        label={t("repository")}
+        value={repository(e) || undefined}
+        action={() => change(3)}
+      />
+      {wide ? (
+        <>
+          <Divider />
+          <MiniLink
+            symbol="shippingbox"
+            label={t("installInfoSection")}
+            value={e.releaseTag}
+            action={() => change(3)}
+          />
+        </>
+      ) : null}
+    </VStack>
+  )
+  if (wide)
+    return (
+      <HStack alignment="top" spacing={18}>
+        <VStack alignment="leading" spacing={20} frame={full}>
+          <DownloadFacts entry={e} asOf={asOf} />
+          <Recent entry={e} />
+          <Button
+            title={t("history")}
+            systemImage="clock"
+            buttonStyle="plain"
+            foregroundStyle={accent}
+            action={() => change(1)}
+          />
+        </VStack>
+        <VStack alignment="leading" spacing={14} frame={full}>
+          <Access entry={e} lang={lang} compact={() => change(2)} />
+          <SectionTitle actionColor={accent} title={t("sourceTitle")} action={() => change(3)} />
+          {inspect}
+          {summary ? (
+            <>
+              <SectionTitle title={t("descriptionSection")} />
+              <Text textSelection foregroundStyle="secondaryLabel">
+                {summary}
+              </Text>
+            </>
+          ) : null}
+          <Facts entry={e} />
+        </VStack>
+      </HStack>
+    )
+  return (
+    <VStack alignment="leading" spacing={15}>
+      {summary ? (
+        <>
+          <SectionTitle title={t("descriptionSection")} />
+          <Text textSelection font="body" foregroundStyle="secondaryLabel">
+            {summary}
+          </Text>
+        </>
+      ) : null}
+      <HistoryLinks entry={e} />
+      {e.accessChangedAt ? (
+        <Button
+          title={t("accessUpdates") + " · " + formatDateTime(e.accessChangedAt).slice(0, 10)}
+          systemImage="exclamationmark.shield"
+          buttonStyle="plain"
+          foregroundStyle={warning}
+          action={() => change(2)}
+        />
+      ) : null}
+      <Recent entry={e} />
+      {inspect}
+    </VStack>
+  )
 }
 
-function MacScriptDetail(props: {
-  entry: RegistryEntry;
-  lang: Lang;
-  onClose?: () => void;
-}) {
-  const entry = props.entry;
-  const name = displayName(entry, props.lang);
-  const summary = displaySummary(entry, props.lang);
-  const { resource, scheme, method, copied, copyScheme, copyResource, install } =
-    useInstallLinks(entry);
-  const { source, author } = detailMetadata(entry);
-
+export function ScriptDetail(props: Props) {
+  const { entry: e, lang, wide, onClose } = props
+  const { colors, onArtwork } = useIconTheme(e)
+  const { accent, selected } = colors
+  const [section, change] = useState(0)
+  const [review, setReview] = useState(false)
+  const [compact, setCompact] = useState(false)
+  const headerVisible = useRef<boolean | null>(null)
+  function onHeaderVisibility(visible: boolean) {
+    // A zoom can report a hidden header before the first visible frame.
+    if (headerVisible.current === visible || (headerVisible.current === null && !visible)) return
+    const first = headerVisible.current === null
+    headerVisible.current = visible
+    if (!first) void withAnimation(Animation.easeOut(0.2), () => setCompact(!visible))
+  }
+  const links = useInstallLinks(e)
+  const name = displayName(e, lang),
+    official = e.trust === "official",
+    unavailable = e.status === "unavailable"
+  const note = unavailable ? t("unavailable") : t(official ? "trustOfficialNote" : "thirdPartyHint")
+  const trigger = () => {
+    if (unavailable) return
+    if (!links.scheme || official) void links.install()
+    else setReview(true)
+  }
+  const url = source(e)
+  const menu = (
+    <Menu
+      menuStyle={onClose ? "borderlessButton" : undefined}
+      menuIndicator="hidden"
+      label={
+        <Image
+          systemName="ellipsis"
+          {...(onClose ? { frame: { width: 34, height: 34 }, ...glassSurface(17, true) } : {})}
+          accessibilityLabel={t("moreInfo")}
+        />
+      }
+    >
+      {sections.map(({ key, symbol }, i) => (
+        <Button
+          key={key}
+          title={t(key)}
+          systemImage={section === i ? "checkmark" : symbol}
+          action={() => change(i)}
+        />
+      ))}
+      {url || links.resource || links.scheme ? <Divider /> : null}
+      {url ? (
+        <Button title={t("openSource")} systemImage="arrow.up.right" action={visit(url)} />
+      ) : null}
+      {links.resource ? (
+        <Button title={t("copyInstallResource")} systemImage="doc.on.doc" action={links.copyResource} />
+      ) : null}
+      {links.scheme ? (
+        <Button title={t("copyInstallScheme")} systemImage="link" action={links.copyScheme} />
+      ) : null}
+    </Menu>
+  )
+  const form = (
+    <Picker title={t("inspect")} value={section} onChanged={change} pickerStyle="segmented" labelsHidden>
+      {sections.map(({ key }, i) => (
+        <Text key={key} tag={i}>
+          {t(key)}
+        </Text>
+      ))}
+    </Picker>
+  )
+  const sticky = compact && !unavailable ? <Install action={trigger} tint={colors.button} /> : menu
   return (
-    <NavigationStack
-      presentationSizing="fitted"
-      presentationBackground={PAGE_BACKGROUND}
-      navigationContainerBackground={PAGE_BACKGROUND}
-      background={PAGE_BACKGROUND}
-      navigationBarVisibility="hidden"
-      toolbarBackgroundVisibility={{
-        visibility: "hidden",
-        bars: ["navigationBar", "bottomBar"],
+    <VStack
+      spacing={0}
+      frame={{ maxHeight: "infinity", maxWidth: "infinity" }}
+      tint={accent}
+      background={onClose ? <PageBackground wash={colors.wash} /> : undefined}
+      navigationTransition={zoomTransition(props.zoom)}
+      navigationBarVisibility={isMac ? undefined : onClose ? "hidden" : "visible"}
+      navigationContainerBackground={onClose ? undefined : <PageBackground wash={colors.wash} />}
+      navigationTitle={onClose ? undefined : compact ? name : t("inspect")}
+      navigationBarTitleDisplayMode={isMac ? undefined : "inline"}
+      toolbarBackgroundVisibility={isMac ? undefined : { visibility: "hidden", bars: ["navigationBar"] }}
+      toolbar={!onClose ? { topBarTrailing: sticky } : undefined}
+      sheet={{
+        isPresented: review,
+        onChanged: setReview,
+        content: review ? (
+          <Approval {...props} colors={colors} links={links} close={() => setReview(false)} />
+        ) : (
+          <EmptyView />
+        ),
       }}
     >
-      <ZStack frame={{ width: 540, height: 520 }}>
-        <Rectangle
-          fill={PAGE_BACKGROUND}
-          frame={{ maxWidth: "infinity", maxHeight: "infinity" }}
-          ignoresSafeArea={{ regions: "container", edges: "all" }}
-          allowsHitTesting={false}
-        />
-        <VStack spacing={0} frame={{ maxWidth: "infinity", maxHeight: "infinity" }}>
-          <HStack
-            spacing={12}
-            padding={{ horizontal: 22, vertical: 16 }}
-            frame={{ maxWidth: "infinity", alignment: "leading" }}
+      {onClose ? (
+        <HStack spacing={9} padding={{ vertical: 9, horizontal: 14 }}>
+          <IconButton title={t("close")} symbol={isMac ? "xmark" : "chevron.left"} action={onClose} />
+          <Spacer minLength={0} />
+          {compact ? <ScriptIcon entry={e} size={30} /> : null}
+          <Text font="headline" lineLimit={1}>
+            {compact ? name : t("inspect")}
+          </Text>
+          <Spacer minLength={0} />
+          {sticky}
+        </HStack>
+      ) : null}
+      <ScrollView scrollContentBackground="hidden" frame={{ maxHeight: "infinity", maxWidth: "infinity" }}>
+        <DetailColors.Provider value={colors}>
+          <VStack
+            spacing={17}
+            alignment="leading"
+            padding={{ horizontal: isMac ? 15 : 19, top: 14, bottom: 32 }}
+            frame={full}
           >
-            <Text font="title2" fontWeight="bold" lineLimit={1}>
-              {name}
-            </Text>
-            <Spacer />
-            {props.onClose ? (
-              <Button
-                label={
-                  <Image
-                    systemName="xmark"
-                    font={17}
-                    foregroundStyle="label"
-                    frame={{ width: 20, height: 20 }}
-                  />
-                }
-                action={props.onClose}
-                buttonStyle={secondaryButtonStyle}
-                buttonBorderShape="circle"
-                controlSize="regular"
-                padding={0}
-                frame={{ width: 42, height: 42, alignment: "center" }}
-                fixedSize={{ horizontal: true, vertical: true }}
-                accessibilityLabel={t("close")}
-              />
-            ) : null}
-          </HStack>
-          <List
-            frame={{ maxWidth: "infinity", maxHeight: "infinity" }}
-            scrollContentBackground="hidden"
-            background={PAGE_BACKGROUND}
-            navigationBarVisibility="hidden"
-            toolbarBackgroundVisibility={{
-              visibility: "hidden",
-              bars: ["navigationBar", "bottomBar"],
-            }}
-          >
-            <Section
-              listRowInsets={{ top: 0, bottom: 0, leading: 0, trailing: 0 }}
-              listRowSeparator="hidden"
-              listRowBackground={<EmptyView />}
+            <HStack
+              onScrollVisibilityChange={{ threshold: 0.45, onChanged: onHeaderVisibility }}
+              spacing={wide ? 23 : 12}
+              padding={wide ? 20 : 0}
+              frame={full}
+              background={wide ? { style: colors.cover, shape: roundedShape(22) } : undefined}
+              clipShape={roundedShape(wide ? 22 : 0)}
             >
-              <VStack
-                alignment="leading"
-                padding={14}
-                frame={{ maxWidth: "infinity", alignment: "leading" }}
-                {...glassSurface(20, false, "clear")}
-              >
-                <DetailHero
-                  entry={entry}
-                  lang={props.lang}
-                  author={author}
-                  onInstall={install}
-                  showInstall={entry.status !== "unavailable"}
+              {wide ? (
+                <Orbit entry={e} size={108} onArtwork={onArtwork} />
+              ) : (
+                <ScriptIcon
+                  onArtwork={onArtwork}
+                  entry={e}
+                  size={isMac ? 72 : (Device.sceneBounds?.width ?? Device.screen.width) < 370 ? 62 : 82}
                 />
-              </VStack>
-            </Section>
-
-            {summary ? (
-              <Section
-                header={<DetailSectionHeader title={t("descriptionSection")} />}
-                listRowInsets={{ top: 0, bottom: 0, leading: 0, trailing: 0 }}
-                listRowSeparator="hidden"
-                listRowBackground={<EmptyView />}
-              >
-                <VStack
-                  alignment="leading"
-                  padding={16}
-                  frame={{ maxWidth: "infinity", alignment: "leading" }}
-                  {...glassSurface(18, false, "clear")}
-                >
-                  <Text font="body" lineSpacing={2} textSelection>
-                    {summary}
-                  </Text>
-                </VStack>
-              </Section>
-            ) : null}
-
-            <Section
-              listRowInsets={{ top: 0, bottom: 0, leading: 0, trailing: 0 }}
-              listRowSeparator="hidden"
-              listRowBackground={<EmptyView />}
-            >
-              <VStack
-                alignment="leading"
-                padding={14}
-                frame={{ maxWidth: "infinity", alignment: "leading" }}
-                {...glassSurface(18, false, "clear")}
-              >
-                <TrustCallout entry={entry} />
-              </VStack>
-            </Section>
-
-            <Section
-              header={<DetailSectionHeader title={t("installInfoSection")} />}
-              listRowInsets={{ top: 0, bottom: 0, leading: 0, trailing: 0 }}
-              listRowSeparator="hidden"
-              listRowBackground={<EmptyView />}
-            >
-              <VStack
-                alignment="leading"
-                spacing={12}
-                padding={14}
-                frame={{ maxWidth: "infinity", alignment: "leading" }}
-                {...glassSurface(18, false, "clear")}
-              >
-                <HStack spacing={10}>
-                  {scheme || resource ? (
-                    <Menu
-                      label={
-                        <MacDetailActionLabel
-                          symbol={copied ? "checkmark" : "doc.on.doc"}
-                          label={copied ? t("copied") : t("copyLinkShort")}
-                        />
-                      }
-                      buttonStyle="plain"
-                      frame={{ width: 220, height: 40, alignment: "center" }}
-                      contentShape="capsule"
-                      {...glassSurface(20, false)}
-                      menuIndicator="hidden"
-                    >
-                      {resource ? (
-                        <Button
-                          title={t("copyInstallResource")}
-                          systemImage="shippingbox"
-                          action={() => {
-                            void copyResource();
-                          }}
-                        />
-                      ) : null}
-                      {scheme ? (
-                        <Button
-                          title={t("copyInstallScheme")}
-                          systemImage="link"
-                          action={() => {
-                            void copyScheme();
-                          }}
-                        />
-                      ) : null}
-                    </Menu>
-                  ) : null}
-                  {source ? (
-                    <MacDetailActionButton
-                      symbol="safari"
-                      label={t("openSource")}
-                      action={() => {
-                        void openExternalUrl(source);
-                      }}
-                    />
-                  ) : null}
-                </HStack>
-                {resource ? (
-                  <InfoRow
-                    icon="shippingbox"
-                    label={t("installResourceLabel")}
-                    installMethod={method}
-                    value={resource}
-                    monospaced
-                    valueAlignment="leading"
-                    padded={false}
-                  />
-                ) : null}
-                {scheme ? (
-                  <InfoRow
-                    icon="link"
-                    label={t("urlSchemeLabel")}
-                    value={scheme}
-                    monospaced
-                    valueAlignment="leading"
-                    padded={false}
-                  />
-                ) : null}
-              </VStack>
-            </Section>
-            <Section
-              header={<Text>{t("activity")}</Text>}
-              listRowInsets={{ top: 0, bottom: 0, leading: 0, trailing: 0 }}
-              listRowSeparator="hidden"
-              listRowBackground={<EmptyView />}
-            >
-              <ActivityDetails entry={entry} />
-            </Section>
-            <Section
-              header={<Text>{t("metadataSection")}</Text>}
-              listRowInsets={{ top: 0, bottom: 0, leading: 0, trailing: 0 }}
-              listRowSeparator="hidden"
-              listRowBackground={<EmptyView />}
-            >
-              <VStack
-                alignment="leading"
-                spacing={0}
-                padding={{ horizontal: 14, vertical: 6 }}
-                frame={{ maxWidth: "infinity", alignment: "leading" }}
-                {...glassSurface(18, false, "clear")}
-              >
-                {author ? (
-                  <InfoRow
-                    icon="person.fill"
-                    label={t("author")}
-                    value={author}
-                    padded={false}
-                  />
-                ) : null}
-                <InfoRow
-                  icon="tag.fill"
-                  label={t("version")}
-                  value={entry.versionSource === "fallback" ? t("undeclared") : entry.version || "—"}
-                  padded={false}
-                />
-                <InfoRow
-                  icon="number"
-                  label={t("slug")}
-                  value={entry.slug}
-                  monospaced
-                  padded={false}
-                />
-                {entry.repo ? (
-                  <InfoRow
-                    icon="chevron.left.forwardslash.chevron.right"
-                    label={t("repository")}
-                    value={entry.repo}
-                    monospaced
-                    padded={false}
-                  />
-                ) : null}
-                {typeof entry.repoStars === "number" ? (
-                  <InfoRow
-                    icon="star.fill"
-                    label={t("stars")}
-                    value={String(entry.repoStars)}
-                    padded={false}
-                  />
-                ) : null}
-                {entry.license ? (
-                  <InfoRow
-                    icon="doc.text.fill"
-                    label={t("license")}
-                    value={entry.license}
-                    padded={false}
-                  />
-                ) : null}
-              </VStack>
-            </Section>
-            <AccessSections entry={entry} lang={props.lang} />
-          </List>
-        </VStack>
-      </ZStack>
-    </NavigationStack>
-  );
-}
-
-export function ScriptDetail(props: {
-  entry: RegistryEntry;
-  lang: Lang;
-  onClose?: () => void;
-}) {
-  return isMac ? (
-    <MacScriptDetail {...props} />
-  ) : (
-    <IOSScriptDetail entry={props.entry} lang={props.lang} />
-  );
-}
-
-const LANGUAGE_OPTIONS: { id: LanguagePreference; labelKey: StringKey }[] = [
-  { id: "system", labelKey: "langSystem" },
-  { id: "zh", labelKey: "langZh" },
-  { id: "zh-Hant", labelKey: "langZhHant" },
-  { id: "en", labelKey: "langEn" },
-];
-
-export function SettingsSheet(props: {
-  settings: AppSettings;
-  onLanguageChange: (pref: LanguagePreference) => void;
-  onClose: () => void;
-}) {
-  const activeLangOption =
-    LANGUAGE_OPTIONS.find(function (option) {
-      return option.id === props.settings.language;
-    }) ?? LANGUAGE_OPTIONS[0];
-  const version = Script.metadata?.version || "—";
-  const registrySource = "ScriptingApp/scripts · registry.json";
-  if (isMac) {
-    return (
-      <NavigationStack
-        presentationSizing="fitted"
-        presentationBackground={PAGE_BACKGROUND}
-        navigationContainerBackground={PAGE_BACKGROUND}
-        background={PAGE_BACKGROUND}
-        navigationBarVisibility="hidden"
-        toolbarBackgroundVisibility={{
-          visibility: "hidden",
-          bars: ["navigationBar", "bottomBar"],
-        }}
-      >
-        <ZStack frame={{ maxWidth: "infinity", maxHeight: "infinity" }}>
-          <Rectangle
-            fill={PAGE_BACKGROUND}
-            frame={{ maxWidth: "infinity", maxHeight: "infinity" }}
-            ignoresSafeArea={{ regions: "container", edges: "all" }}
-            allowsHitTesting={false}
-          />
-          <ScrollView
-            frame={{ width: 520, height: 360 }}
-            background={PAGE_BACKGROUND}
-            scrollContentBackground="hidden"
-            navigationBarVisibility="hidden"
-            toolbarBackgroundVisibility={{
-              visibility: "hidden",
-              bars: ["navigationBar", "bottomBar"],
-            }}
-          >
-            <VStack
-              alignment="leading"
-              spacing={16}
-              padding={{ horizontal: 20, vertical: 18 }}
-              frame={{
-                width: 520,
-                minHeight: 360,
-                alignment: "topLeading",
-              }}
-              background={PAGE_BACKGROUND}
-            >
-              <Text font="title2" fontWeight="bold">
-                {t("settingsTitle")}
-              </Text>
-              <Text font="headline">{t("settingsGeneralSection")}</Text>
-              <VStack
-                alignment="leading"
-                padding={16}
-                frame={{ maxWidth: "infinity", alignment: "leading" }}
-                {...glassSurface(16, false)}
-              >
-                <HStack spacing={12} frame={{ maxWidth: "infinity" }}>
-                  <ZStack frame={{ width: 28, height: 28 }}>
-                    <RoundedRectangle
-                      cornerRadius={7}
-                      style="continuous"
-                      fill="systemBlue"
-                      frame={{ width: 28, height: 28 }}
-                    />
-                    <Image
-                      systemName="globe"
-                      font="caption"
-                      fontWeight="semibold"
-                      foregroundStyle="white"
-                    />
-                  </ZStack>
-                  <Text
-                    font="body"
-                    foregroundStyle="label"
-                    frame={{ maxWidth: "infinity", alignment: "leading" }}
-                  >
-                    {t("settingsLanguage")}
-                  </Text>
-                  <Menu
-                    label={
-                      <HStack spacing={4} contentShape="rect">
-                        <Text font="body" foregroundStyle="secondaryLabel">
-                          {t(activeLangOption.labelKey)}
-                        </Text>
-                      </HStack>
-                    }
-                  >
-                    {LANGUAGE_OPTIONS.map(function (option) {
-                      return (
-                        <Button
-                          key={option.id}
-                          title={t(option.labelKey)}
-                          systemImage={
-                            props.settings.language === option.id
-                              ? "checkmark"
-                              : undefined
-                          }
-                          action={() => props.onLanguageChange(option.id)}
-                        />
-                      );
-                    })}
-                  </Menu>
-                </HStack>
-              </VStack>
-
-              <Text font="headline">{t("settingsAboutSection")}</Text>
-              <VStack
-                alignment="leading"
-                spacing={10}
-                padding={16}
-                frame={{ maxWidth: "infinity", alignment: "leading" }}
-                {...glassSurface(16, false)}
-              >
-                <LabeledContent
-                  label={
-                    <Text foregroundStyle="secondaryLabel">
-                      {t("settingsRegistrySource")}
-                    </Text>
-                  }
-                >
-                  <Text
-                    font="caption"
-                    foregroundStyle="secondaryLabel"
-                    multilineTextAlignment="trailing"
-                    lineLimit={2}
-                  >
-                    {registrySource}
-                  </Text>
-                </LabeledContent>
-                <Text font="caption" foregroundStyle="secondaryLabel">
-                  {t("settingsAboutFooter", { version })}
+              )}
+              <VStack alignment="leading" spacing={7} frame={full} foregroundStyle={wide ? "white" : "label"}>
+                <Text font="title2" fontWeight="bold" lineLimit={2} minScaleFactor={0.69}>
+                  {name}
                 </Text>
+                <HStack spacing={5}>
+                  <Text font="subheadline" lineLimit={1} minScaleFactor={0.76}>
+                    {e.author?.name || t("communityFallback")}
+                  </Text>
+                  <TrustBadge entry={e} />
+                </HStack>
+                <Text font="footnote" lineLimit={2} foregroundStyle={wide ? "white" : "secondaryLabel"}>
+                  {unavailable
+                    ? t("unavailable")
+                    : [wide && version(e), methodLabel(links), wide && packageSize(e)]
+                        .filter(Boolean)
+                        .join("  ·  ")}
+                </Text>
+                {wide ? (
+                  <>
+                    <Text font="subheadline" lineLimit={2}>
+                      {displaySummary(e, lang)}
+                    </Text>
+                    <HistoryLinks entry={e} />
+                  </>
+                ) : null}
               </VStack>
-              <Spacer />
+              {!unavailable ? <Install action={trigger} tint={colors.button} hidden={compact} /> : null}
+            </HStack>
+            {!wide ? <Facts entry={e} /> : null}
+            <Button buttonStyle="plain" action={() => change(3)}>
               <HStack
-                frame={{ maxWidth: "infinity", alignment: "trailing" }}
-                alignment="center"
+                spacing={9}
+                foregroundStyle={official && !unavailable ? accent : warning}
+                padding={13}
+                frame={full}
+                background={{ style: official && !unavailable ? selected : warm, shape: roundedShape(15) }}
               >
-                <Button
-                  title={t("done")}
-                  action={props.onClose}
-                  fontWeight="semibold"
+                <Image
+                  systemName={official && !unavailable ? "checkmark.seal.fill" : "exclamationmark.shield.fill"}
                 />
+                <Text font="footnote" fontWeight="medium" frame={full}>
+                  {note}
+                </Text>
+                <Image systemName="chevron.right" font="caption" />
               </HStack>
-            </VStack>
-          </ScrollView>
-        </ZStack>
-      </NavigationStack>
-    );
-  }
+            </Button>
+            {form}
+            {section === 0 ? (
+              <Overview {...props} change={change} />
+            ) : section === 1 ? (
+              <>
+                <DownloadFacts entry={e} asOf={props.asOf} />
+                <Timeline entry={e} />
+              </>
+            ) : section === 2 ? (
+              <Access entry={e} lang={lang} />
+            ) : (
+              <Source entry={e} links={links} />
+            )}
+          </VStack>
+        </DetailColors.Provider>
+      </ScrollView>
+    </VStack>
+  )
+}
+
+export function SettingsSheet({ library: l }: { library: Library }) {
+  const options = [
+    ["system", "langSystem"],
+    ["zh", "langZh"],
+    ["zh-Hant", "langZhHant"],
+    ["en", "langEn"],
+  ] as const
+  const close = () => l.onSettingsChanged(false)
+  const count = l.registry.scripts.filter((e) => e.trust === "official").length
+  const app = l.registry.scripts.find((e) => e.trust === "official" && e.slug === "script-library")
   return (
-    <NavigationStack>
-      <List
-        listStyle="insetGroup"
+    <NavigationStack
+      presentationSizing={isMac ? "fitted" : undefined}
+      presentationDetents={["large"]}
+      presentationBackground={PAGE_BACKGROUND}
+    >
+      <ScrollView
         navigationTitle={t("settingsTitle")}
         navigationBarTitleDisplayMode="inline"
-        presentationDetents={["medium", "large"]}
-        presentationDragIndicator="visible"
-        toolbar={{
-          confirmationAction: (
-            <Button
-              title={t("done")}
-              action={props.onClose}
-              fontWeight="semibold"
-            />
-          ),
-        }}
+        frame={isMac ? { width: 460, height: 560 } : { maxWidth: "infinity" }}
+        toolbar={{ confirmationAction: <Button title={t("done")} action={close} /> }}
+        background={PAGE_BACKGROUND}
       >
-        <Section header={<Text>{t("settingsGeneralSection")}</Text>}>
-          <HStack spacing={12} padding={{ vertical: 2 }}>
-            <ZStack frame={{ width: 28, height: 28 }}>
-              <RoundedRectangle
-                cornerRadius={7}
-                style="continuous"
-                fill="systemBlue"
-                frame={{ width: 28, height: 28 }}
-              />
-              <Image
-                systemName="globe"
-                font="caption"
-                fontWeight="semibold"
-                foregroundStyle="white"
-              />
-            </ZStack>
-            <Text
-              font="body"
-              foregroundStyle="label"
-              frame={{ maxWidth: "infinity", alignment: "leading" }}
-            >
-              {t("settingsLanguage")}
-            </Text>
-            <Menu
-              label={
-                <HStack spacing={4}>
-                  <Text font="body" foregroundStyle="secondaryLabel">
-                    {t(activeLangOption.labelKey)}
-                  </Text>
-                  <Image
-                    systemName="chevron.up.chevron.down"
-                    font="caption2"
-                    foregroundStyle="tertiaryLabel"
-                  />
-                </HStack>
+        <VStack spacing={18} padding={20}>
+          {app ? <ScriptIcon entry={app} size={68} /> : null}
+          <Text font="title2" fontWeight="bold">
+            {t("title")}
+          </Text>
+          <Text foregroundStyle="secondaryLabel">{t("version") + " " + (Script.metadata?.version || "—")}</Text>
+          <SectionTitle title={t("settingsLanguage")} />
+          <VStack spacing={0} background={panel()}>
+            {options.map(([key, label], i) => (
+              <VStack key={key} spacing={0}>
+                {i ? <Divider /> : null}
+                <Button buttonStyle="plain" action={() => l.onLanguageChange(key)}>
+                  <HStack
+                    padding={14}
+                    frame={full}
+                    contentShape="rect"
+                    foregroundStyle={l.settings.language === key ? accent : "label"}
+                  >
+                    <Text>{t(label)}</Text>
+                    <Spacer />
+                    {l.settings.language === key ? <Image systemName="checkmark" /> : null}
+                  </HStack>
+                </Button>
+              </VStack>
+            ))}
+          </VStack>
+          <SectionTitle title={t("registry")} />
+          <Group>
+            <Button
+              title="ScriptingApp/scripts"
+              systemImage="books.vertical"
+              buttonStyle="plain"
+              foregroundStyle={accent}
+              action={visit("https://github.com/ScriptingApp/scripts/tree/registry")}
+            />
+            {l.registry.version != null ? (
+              <Fact label={t("version")} value={String(l.registry.version)} />
+            ) : null}
+            <Fact label={t("updated")} value={formatDateTime(l.registry.generatedAt)} />
+            <Fact
+              label={t("listed", { count: l.registry.scripts.length })}
+              value={
+                t("officialTab") +
+                " " +
+                count +
+                "  ·  " +
+                t("communityTab") +
+                " " +
+                (l.registry.scripts.length - count)
               }
-            >
-              {LANGUAGE_OPTIONS.map(function (option) {
-                return (
-                  <Button
-                    key={option.id}
-                    title={t(option.labelKey)}
-                    systemImage={
-                      props.settings.language === option.id
-                        ? "checkmark"
-                        : undefined
-                    }
-                    action={() => props.onLanguageChange(option.id)}
-                  />
-                );
-              })}
-            </Menu>
-          </HStack>
-        </Section>
-        <Section
-          header={<Text>{t("settingsAboutSection")}</Text>}
-          footer={
-            <Text font="caption" foregroundStyle="secondaryLabel">
-              {t("settingsAboutFooter", { version })}
-            </Text>
-          }
-        >
-          <LabeledContent
-            label={
-              <Text foregroundStyle="secondaryLabel">
-                {t("settingsRegistrySource")}
-              </Text>
-            }
-          >
-            <Text
-              font="caption"
-              foregroundStyle="secondaryLabel"
-              multilineTextAlignment="trailing"
-              lineLimit={2}
-            >
-              {registrySource}
-            </Text>
-          </LabeledContent>
-        </Section>
-      </List>
+            />
+            {l.busy ? (
+              <ProgressView />
+            ) : (
+              <Button
+                title={t("refresh")}
+                systemImage="arrow.clockwise"
+                buttonStyle="plain"
+                foregroundStyle={accent}
+                action={l.onRefresh}
+              />
+            )}
+            {l.error ? <Text foregroundStyle="systemRed">{t("loadFailedTitle") + " · " + l.error}</Text> : null}
+          </Group>
+          <Text font="caption" foregroundStyle="secondaryLabel">
+            {t("thirdPartyHint")}
+          </Text>
+        </VStack>
+      </ScrollView>
     </NavigationStack>
-  );
+  )
 }

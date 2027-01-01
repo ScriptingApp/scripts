@@ -1,311 +1,586 @@
-import { entryKey } from "../catalog";
-import { CatalogControls, useCatalog, useRowWindow } from "../CatalogView";
 import {
   Button,
+  Divider,
   EmptyView,
-  GlassEffectContainer,
-  LazyVGrid,
+  HStack,
+  Image,
   LazyVStack,
+  Menu,
+  NavigationStack,
   ProgressView,
-  Rectangle,
   ScrollView,
+  Spacer,
   Text,
-  useCallback,
-  useMemo,
-  useObservable,
-  useRef,
-  type VirtualNode,
+  TextField,
   VStack,
   ZStack,
-} from "scripting";
+  useState,
+  type CommonViewProps,
+  type VirtualNode,
+} from "scripting"
+import { entryKey, type Filter } from "../catalog"
+import { CatalogControls, useCatalog } from "../CatalogView"
+import { Banner, Highlights, Rows, useOpen, type Catalog } from "../Browse"
+import { CardContainer, Carousel, SectionTitle, ScriptRow, type BrowseProps } from "../Cards"
+import { IconButton, ScriptDetail, SettingsSheet } from "../components"
+import { t, type StringKey } from "../i18n"
+import { isMac } from "../platform"
+import { useDebouncedQuery } from "../search"
+import { PageBackground } from "../PageBackground"
+import { accent, full, panel, roundedShape, selected, glassSurface } from "../theme"
+import type { Library } from "../useLibrary"
+import { zoomSource, zoomTransition, type ZoomSource } from "../zoom"
+import { MacDetailSheet } from "./DetailWindow"
+import { TopCard } from "./Cards"
+import { columnCount, gridPadding } from "./gridWindow"
+import { WindowedGrid } from "./WindowedGrid"
+import type { RegistryEntry } from "../registry"
 
-import { ScriptDetail, SettingsSheet } from "../components";
-import type { Registry, RegistryEntry } from "../registry";
-import { t, type Lang } from "../i18n";
-import type { AppSettings, LanguagePreference } from "../settings";
-import { PAGE_BACKGROUND, supportsLiquidGlass } from "../theme";
-import {
-  MacFeaturedScroller,
-  MacOverviewCard,
-  MacScriptRow,
-  MacSummaryCard,
-} from "./Cards";
-import { gridPadding, minColumnWidth, rowSpacing } from "./gridWindow";
-import { WindowedGrid, type GridProps } from "./WindowedGrid";
-import { useDebouncedQuery } from "../search";
+const categories = ["discover", "officialTab", "communityTab", "combined"] as const
+const shortcuts = ["weekly", "versionUpdates", "newest", "unread"] as const
+const quickFilters = [
+  "accessUpdates",
+  "hasDocs",
+  "widgets",
+  "mac",
+  "chinese",
+] as const satisfies readonly Filter[]
+const destinations = [...categories, ...shortcuts, ...quickFilters] as const
+type Section = (typeof destinations)[number]
+const symbols: Record<Section, string> = {
+  discover: "sparkles",
+  officialTab: "checkmark.seal.fill",
+  communityTab: "person.2.fill",
+  combined: "square.grid.2x2",
+  weekly: "flame.fill",
+  versionUpdates: "arrow.up.circle.fill",
+  newest: "square.stack.3d.up.fill",
+  unread: "bell.badge",
+  accessUpdates: "hand.raised.fill",
+  hasDocs: "book",
+  widgets: "rectangle.3.group",
+  mac: "desktopcomputer",
+  chinese: "globe",
+}
+type NavigationProps = { page: Section; go: (next: Section, zoom?: ZoomSource) => void }
+type LayoutProps = NavigationProps & { library: Library; catalog: Catalog }
+type ContentProps = LayoutProps & BrowseProps & { width: number; query: string }
 
-type MacPageProps = {
-  lang: Lang;
-  loading: boolean;
-  busy: boolean;
-  onRefresh: () => Promise<void>;
-  onDismiss?: () => void;
-  selectedEntry: RegistryEntry | null;
-  onCloseDetail: () => void;
-  settings: AppSettings;
-  showSettings: boolean;
-  onSettingsChanged: (value: boolean) => void;
-  onLanguageChange: (preference: LanguagePreference) => void;
-};
-
-type MacLibraryViewProps = MacPageProps & {
-  registry: Registry | null;
-  error: string | null;
-  onOpen: (entry: RegistryEntry) => void;
-  homeColumns?: number;
-};
-
-type DetailPath = {
-  readonly value: boolean;
-  setValue: (value: boolean) => void;
-};
-
-function MacRows({ homeColumns, ...props }: GridProps & { homeColumns?: number }) {
-  if (homeColumns && props.entries.length > 24) {
-    return <WindowedGrid columns={homeColumns} {...props} />;
-  }
-  return <PagedGrid {...props} homeTab={homeColumns != null} />;
+export function layout(width: number, mac: boolean) {
+  const sidebar = mac && width >= 755 ? 202 : 0
+  return { sidebar, browser: width - sidebar }
 }
 
-function PagedGrid(props: GridProps & { homeTab: boolean }) {
-  const { entries, order, lang, onOpen, homeTab } = props;
-  const { rows, more } = useRowWindow(entries);
-  // Pagination appends to the visible prefix. Only create nodes for new entries.
-  const cardFor = useMemo(() => {
-    const cards = new WeakMap<RegistryEntry, VirtualNode>();
-    return (entry: RegistryEntry) => {
-      let card = cards.get(entry);
-      if (!card) {
-        card = <MacScriptRow key={entryKey(entry)} homeTab={homeTab} entry={entry} order={order} lang={lang} onOpen={onOpen} />;
-        cards.set(entry, card);
+function NavMenu({ page, go, home, searching }: NavigationProps & { home: boolean; searching: boolean }) {
+  return (
+    <Menu
+      menuStyle="borderlessButton"
+      menuIndicator="hidden"
+      label={
+        <Image
+          systemName={home ? (searching ? "magnifyingglass" : symbols[page]) : "sidebar.left"}
+          accessibilityLabel={home ? t("nav") + " · " + t(searching ? "search" : page) : t("nav")}
+          frame={{ width: 34, height: 34 }}
+          {...glassSurface(17, true)}
+        />
       }
-      return card;
-    };
-  }, [order, lang, onOpen, homeTab]);
-  return (
-    <LazyVGrid
-      columns={[{ size: { type: "adaptive", min: minColumnWidth } }]}
-      spacing={rowSpacing}
     >
-      {rows.map(cardFor)}
-      {more ? <Button key={"next-" + rows.length} title={t("showMore")} onAppear={more} action={more} /> : null}
-    </LazyVGrid>
-  );
+      {destinations.map((key) => (
+        <Button
+          key={key}
+          title={t(key)}
+          systemImage={key === page ? "checkmark" : symbols[key]}
+          action={() => go(key)}
+        />
+      ))}
+    </Menu>
+  )
 }
 
-function MacSectionHeading(props: { title: string; count?: number }) {
+function Rail({ library: l, catalog, go, page }: LayoutProps) {
+  const n = l.registry.scripts.length,
+    official = catalog.officialCount
+  function option(key: Section) {
+    const active = key === page,
+      count = key === "officialTab" ? official : key === "communityTab" ? n - official : null
+    return (
+      <Button key={key} buttonStyle="plain" action={() => go(key)}>
+        <HStack
+          spacing={9}
+          padding={10}
+          frame={full}
+          foregroundStyle={active ? accent : "label"}
+          background={active ? { style: selected, shape: roundedShape(12) } : undefined}
+          contentShape="rect"
+        >
+          <Image systemName={symbols[key]} font={15} frame={{ width: 20 }} />
+          <Text font={14} fontWeight="medium" lineLimit={2}>
+            {t(key)}
+          </Text>
+          {count != null ? (
+            <>
+              <Spacer minLength={1} />
+              <Text font="caption" foregroundStyle="secondaryLabel">
+                {String(count)}
+              </Text>
+            </>
+          ) : null}
+        </HStack>
+      </Button>
+    )
+  }
   return (
-    <Text font="title3" fontWeight="bold" padding={{ top: 12 }}>
-      {typeof props.count === "number"
-        ? props.title + "  ·  " + String(props.count)
-        : props.title}
-    </Text>
-  );
+    <VStack
+      spacing={10}
+      padding={10}
+      frame={{ maxHeight: "infinity" }}
+      background={{ style: { light: "#F9F9FD", dark: "#191A27" }, shape: roundedShape(21) }}
+    >
+      <HStack spacing={10} padding={{ vertical: 14, horizontal: 5 }} frame={full}>
+        <Image
+          systemName="books.vertical.fill"
+          foregroundStyle="white"
+          font={23}
+          frame={{ width: 42, height: 42 }}
+          background={{ style: "#5856D6", shape: roundedShape(11) }}
+        />
+        <VStack alignment="leading" spacing={3}>
+          <Text font="headline">{t("title")}</Text>
+          <Text font="caption" foregroundStyle="secondaryLabel">
+            {t("listed", { count: n })}
+          </Text>
+        </VStack>
+      </HStack>
+      <ScrollView>
+        <VStack spacing={4} alignment="leading" frame={full}>
+          {categories.map(option)}
+          <Text font="caption" foregroundStyle="secondaryLabel" padding={9}>
+            {t("quickLinks")}
+          </Text>
+          {shortcuts.map(option)}
+          {option("accessUpdates")}
+          <Divider />
+          <Text font="caption" foregroundStyle="secondaryLabel" padding={9}>
+            {t("byFilter")}
+          </Text>
+          {quickFilters.slice(1).map(option)}
+        </VStack>
+      </ScrollView>
+      <Divider />
+      <Button buttonStyle="plain" action={() => l.onSettingsChanged(true)}>
+        <HStack padding={8} frame={full}>
+          <Image systemName="gearshape" />
+          <Text>{t("settingsTitle")}</Text>
+        </HStack>
+      </Button>
+    </VStack>
+  )
 }
 
-function MacPage(props: MacPageProps & {
-  searchField: Observable<string>;
-  detailPath: DetailPath;
-  children: (VirtualNode | null)[];
+function Discover({ catalog, lang, width, onOpen, go, namespace }: ContentProps) {
+  const browsing = { lang, onOpen, namespace },
+    split = width >= 570
+  function list(title: StringKey, items: RegistryEntry[], next: Section, order = catalog.options.order) {
+    return (
+      <VStack alignment="leading" spacing={8} frame={full}>
+        <SectionTitle
+          title={t(title)}
+          zoom={zoomSource(namespace, "all/" + next)}
+          action={(source) => go(next, source)}
+        />
+        <VStack spacing={8}>
+          {items.slice(0, 4).map((entry) => (
+            <ScriptRow
+              key={entryKey(entry)}
+              {...browsing}
+              entry={entry}
+              order={order}
+              scope={"today/" + next}
+            />
+          ))}
+          {!items.length ? (
+            <Text padding={13} foregroundStyle="secondaryLabel">
+              {t("noResults")}
+            </Text>
+          ) : null}
+        </VStack>
+      </VStack>
+    )
+  }
+  const top = catalog.highlights.find((g) => g.title === "weekly")!
+  const lists = (
+    <>
+      {list("sectionOfficial", catalog.filteredOfficial, "officialTab")}
+      {list("communityTab", catalog.filteredCommunity, "communityTab")}
+    </>
+  )
+  return (
+    <VStack spacing={18} alignment="leading" frame={full}>
+      <Carousel entries={catalog.featured} width={width} inset={gridPadding} {...browsing} />
+      <CardContainer>
+        <VStack spacing={18} alignment="leading" frame={full}>
+          {split ? (
+            <>
+              {top.entries.length ? (
+                <VStack spacing={9}>
+                  <SectionTitle
+                    title={t("weekly")}
+                    subtitle={t("increment")}
+                    zoom={zoomSource(namespace, "all/weekly")}
+                    action={(source) => go("weekly", source)}
+                  />
+                  <HStack spacing={12}>
+                    {top.entries.slice(0, 3).map((entry, i) => (
+                      <TopCard key={entryKey(entry)} {...browsing} entry={entry} rank={i + 1} />
+                    ))}
+                  </HStack>
+                </VStack>
+              ) : null}
+              <HStack alignment="top" spacing={16}>
+                {lists}
+              </HStack>
+              {catalog.highlights.map((g) =>
+                g.title !== "weekly" && g.entries.length ? (
+                  <Fragment key={g.title}>{list(g.title, g.entries, g.title, g.order)}</Fragment>
+                ) : null,
+              )}
+            </>
+          ) : (
+            <>
+              <Highlights {...browsing} catalog={catalog} more={go} />
+              {lists}
+            </>
+          )}
+        </VStack>
+      </CardContainer>
+    </VStack>
+  )
+}
+
+function Results(props: ContentProps) {
+  const { catalog: c, page, query, namespace, lang, onOpen, width } = props
+  const group = !query ? c.highlights.find((g) => g.title === page) : undefined
+  const official = page === "officialTab",
+    community = page === "communityTab"
+  const entries =
+    group?.entries ?? (official ? c.filteredOfficial : community ? c.filteredCommunity : c.filteredAll)
+  const order = group?.order || c.options.order
+  const cols = columnCount(width + gridPadding * 2)
+  return (
+    <LazyVStack alignment="leading" spacing={12} frame={full}>
+      {!query && (official || community) ? <Banner official={official} /> : null}
+      {group ? (
+        <Text font="subheadline" foregroundStyle="secondaryLabel">
+          {t("listed", { count: entries.length })}
+        </Text>
+      ) : (
+        <CatalogControls catalog={c} count={entries.length} />
+      )}
+      {cols === 1 ? (
+        <Rows
+          lang={lang}
+          onOpen={onOpen}
+          entries={entries}
+          order={order}
+          search={!!query}
+          namespace={namespace}
+          rank={group?.title === "weekly"}
+        />
+      ) : !entries.length ? (
+        <Text foregroundStyle="secondaryLabel">{t("noResults")}</Text>
+      ) : (
+        <WindowedGrid
+          key={JSON.stringify([cols, query, c.options, order])}
+          lang={lang}
+          onOpen={onOpen}
+          entries={entries}
+          order={order}
+          columns={cols}
+          search={!!query}
+          ranked={group?.title === "weekly"}
+          namespace={namespace}
+        />
+      )}
+    </LazyVStack>
+  )
+}
+
+function BrowserPage({
+  children,
+  destination,
+  zoom,
+  header,
+  footer,
+}: {
+  children: VirtualNode
+  destination?: CommonViewProps["navigationDestination"]
+  zoom?: ZoomSource
+  header: VirtualNode
+  footer?: VirtualNode
 }) {
-  const content = (
-    <ScrollView>
-      <LazyVStack alignment="leading" spacing={12} padding={gridPadding}>
-        {props.children}
-      </LazyVStack>
-    </ScrollView>
-  );
+  return (
+    <VStack
+      spacing={10}
+      frame={{ maxWidth: "infinity", maxHeight: "infinity", alignment: "topLeading" }}
+      navigationTransition={zoomTransition(zoom)}
+      navigationTitle={isMac ? t("title") : undefined}
+      navigationContainerBackground="clear"
+      navigationBarVisibility={isMac ? undefined : "hidden"}
+    >
+      {header}
+      <ScrollView
+        scrollContentBackground="hidden"
+        defaultScrollAnchor="top"
+        navigationDestination={destination}
+      >
+        <LazyVStack alignment="leading" spacing={14} padding={gridPadding}>
+          {children}
+        </LazyVStack>
+      </ScrollView>
+      {footer}
+    </VStack>
+  )
+}
+
+type Route = { page: Section; fromToday: boolean; zoom?: ZoomSource }
+
+export function MacLibraryView({
+  library: l,
+  width,
+  namespace,
+}: {
+  library: Library
+  width: number
+  namespace?: NamespaceID
+}) {
+  const [{ page, fromToday, zoom }, setRoute] = useState<Route>({ page: "discover", fromToday: false })
+  const [detailZoom, setDetailZoom] = useState<ZoomSource | undefined>(undefined)
+  const { field, query } = useDebouncedQuery()
+  const catalog = useCatalog(l.registry.scripts, l.lang, query, !!l.selectedEntry)
+  const open = useOpen(catalog.visit, (entry, source) => {
+    if (!isMac) setDetailZoom(source)
+    l.onOpen(entry)
+  })
+  const { sidebar, browser } = layout(width, isMac)
+  const slim = browser < 510
+  const quickFilter = quickFilters.find((key) => key === page)
+  function go(next: Section) {
+    if (field.value) field.setValue("")
+    const choice = quickFilters.find((k) => k === next)
+    if (choice) catalog.update({ order: catalog.options.order, filters: [choice] })
+    else if (
+      quickFilter &&
+      catalog.options.filters.length === 1 &&
+      catalog.options.filters[0] === quickFilter
+    ) {
+      catalog.update({ ...catalog.options, filters: [] })
+    }
+    setRoute({ page: next, fromToday: false })
+  }
+  const content = {
+    library: l,
+    lang: l.lang,
+    catalog,
+    go,
+    page,
+    query,
+    onOpen: open,
+    namespace,
+    width: browser - 2 * gridPadding,
+  }
+  // On Mac, "See All" and the sidebar select the same pane. A native push
+  // would leave a second back button and cover subsequent sidebar selections.
+  const pushResults = !isMac && fromToday
+  const atHome = pushResults || (page === "discover" && !query)
+  const resultsKey = query ? "query-" + query : page
+  const name = query
+    ? t("search")
+    : quickFilter && !catalog.options.filters.includes(quickFilter)
+      ? t("combined")
+      : t(page)
+  const input = (
+    <HStack
+      spacing={7}
+      padding={{ horizontal: 12, vertical: 9 }}
+      frame={{ maxWidth: slim ? "infinity" : 310 }}
+      background={panel(20)}
+    >
+      <Image systemName="magnifyingglass" foregroundStyle="secondaryLabel" />
+      <TextField title={t("searchPrompt")} value={field} textFieldStyle="plain" frame={full} />
+      {query ? (
+        <Button
+          buttonStyle="plain"
+          title=""
+          systemImage="xmark.circle.fill"
+          accessibilityLabel={t("cancel")}
+          action={() => field.setValue("")}
+        />
+      ) : null}
+    </HStack>
+  )
+  function header(back: boolean) {
+    const showDiscover = !back && fromToday
+    return (
+      <VStack spacing={10}>
+        <HStack spacing={8} padding={{ horizontal: gridPadding, top: 14 }}>
+          {back ? (
+            <IconButton
+              title={t(isMac ? "discover" : "todayTab")}
+              symbol="chevron.left"
+              action={() => go("discover")}
+            />
+          ) : l.onDismiss ? (
+            <IconButton title={t("close")} symbol="xmark" action={l.onDismiss} />
+          ) : null}
+          {!sidebar ? (
+            <NavMenu
+              page={showDiscover ? "discover" : page}
+              go={go}
+              home={!isMac && !l.onDismiss}
+              searching={!!query}
+            />
+          ) : null}
+          <Text font={slim ? 19 : 24} fontWeight="bold" lineLimit={1} minScaleFactor={0.7}>
+            {showDiscover ? t("discover") : name}
+          </Text>
+          <Spacer minLength={1} />
+          {!slim ? input : null}
+          {l.busy ? (
+            <ProgressView />
+          ) : (
+            <IconButton symbol="arrow.clockwise" title={t("refresh")} action={l.onRefresh} />
+          )}
+          {!sidebar ? (
+            <IconButton
+              symbol="gearshape"
+              title={t("settingsTitle")}
+              action={() => l.onSettingsChanged(true)}
+            />
+          ) : null}
+        </HStack>
+        {slim ? <VStack padding={{ horizontal: gridPadding }}>{input}</VStack> : null}
+        {l.error ? (
+          <Text font="footnote" foregroundStyle="systemOrange">
+            {t("loadFailedTitle") + " · " + l.error}
+          </Text>
+        ) : null}
+      </VStack>
+    )
+  }
+  const footer =
+    !isMac && l.onDismiss ? (
+      <HStack padding={5} {...glassSurface(30)}>
+        {categories.slice(0, 3).map((key) => (
+          <Button key={key} buttonStyle="plain" action={() => go(key)}>
+            <VStack
+              spacing={3}
+              padding={{ vertical: 6 }}
+              frame={{ maxWidth: "infinity" }}
+              background={page === key ? { style: selected, shape: "capsule" } : undefined}
+              foregroundStyle={page === key ? accent : "label"}
+            >
+              <Image systemName={symbols[key]} font={16} />
+              <Text font="caption">{t(key === "discover" ? "todayTab" : key)}</Text>
+            </VStack>
+          </Button>
+        ))}
+      </HStack>
+    ) : undefined
+  const entry = l.selectedEntry
+  const detail: CommonViewProps["navigationDestination"] = isMac
+    ? undefined
+    : {
+        isPresented: !!entry,
+        onChanged: (visible) => {
+          if (!visible) l.onCloseDetail()
+        },
+        content: entry ? (
+          <ScriptDetail
+            key={entryKey(entry)}
+            entry={entry}
+            lang={l.lang}
+            asOf={l.registry.generatedAt}
+            wide={browser >= 755}
+            zoom={detailZoom}
+            onClose={l.onCloseDetail}
+          />
+        ) : (
+          <EmptyView />
+        ),
+      }
+  const results = (
+    <CardContainer>
+      <Results {...content} />
+    </CardContainer>
+  )
+  const destination: CommonViewProps["navigationDestination"] = pushResults
+    ? {
+        isPresented: true,
+        onChanged: (visible) => {
+          if (!visible) go("discover")
+        },
+        content: (
+          <BrowserPage key={resultsKey} header={header(true)} footer={footer} zoom={zoom} destination={detail}>
+            {results}
+          </BrowserPage>
+        ),
+      }
+    : detail
   return (
     <ZStack
       frame={{ maxWidth: "infinity", maxHeight: "infinity" }}
-      navigationTitle={t("title")}
-      navigationBarTitleDisplayMode="large"
-      toolbarBackground={{
-        style: PAGE_BACKGROUND,
-        bars: ["navigationBar"],
-      }}
-      toolbarBackgroundVisibility={{
-        visibility: "visible",
-        bars: ["navigationBar"],
-      }}
-      searchable={{
-        value: props.searchField,
-        placement: "toolbar",
-        prompt: t("searchPrompt"),
-      }}
-      toolbar={{
-        topBarLeading: props.onDismiss ? (
-          <Button
-            title={t("close")}
-            systemImage="xmark"
-            action={props.onDismiss}
-          />
-        ) : undefined,
-        topBarTrailing: [
-          <Button
-            key="settings"
-            title={t("settingsTitle")}
-            systemImage="gearshape"
-            action={() => props.onSettingsChanged(true)}
-          />,
-          props.busy && !props.loading ? (
-            <ProgressView
-              key="busy"
-              progressViewStyle="circular"
-              controlSize="small"
-              accessibilityLabel={t("loading")}
-            />
-          ) : (
-            <Button
-              key="refresh"
-              title={t("refresh")}
-              systemImage="arrow.clockwise"
-              disabled={props.busy}
-              action={() => {
-                void props.onRefresh();
-              }}
-            />
-          ),
-        ],
-      }}
       sheet={[
         {
-          isPresented: props.showSettings,
-          onChanged: props.onSettingsChanged,
-          content: (
-            <SettingsSheet
-              settings={props.settings}
-              onLanguageChange={props.onLanguageChange}
-              onClose={() => props.onSettingsChanged(false)}
-            />
-          ),
+          isPresented: l.showSettings,
+          onChanged: l.onSettingsChanged,
+          content: l.showSettings ? <SettingsSheet library={l} /> : <EmptyView />,
         },
         {
-          isPresented: props.detailPath.value,
-          onChanged: (value: boolean) => {
-            props.detailPath.setValue(value);
-            if (!value) props.onCloseDetail();
+          isPresented: isMac && !!entry,
+          onChanged: (visible) => {
+            if (!visible && isMac) l.onCloseDetail()
           },
-          content: props.selectedEntry ? (
-            <ScriptDetail
-              entry={props.selectedEntry}
-              lang={props.lang}
-              onClose={() => {
-                props.detailPath.setValue(false);
-                props.onCloseDetail();
-              }}
-            />
-          ) : (
-            <EmptyView />
-          ),
+          content:
+            isMac && entry ? (
+              <MacDetailSheet
+                key={entryKey(entry)}
+                entry={entry}
+                lang={l.lang}
+                asOf={l.registry.generatedAt}
+                onClose={l.onCloseDetail}
+              />
+            ) : (
+              <EmptyView />
+            ),
         },
       ]}
     >
-      <Rectangle
-        fill={PAGE_BACKGROUND}
-        ignoresSafeArea={{ regions: "container", edges: "all" }}
-        allowsHitTesting={false}
-      />
-      {props.loading ? (
-        <VStack alignment="center" spacing={10}>
-          <ProgressView progressViewStyle="circular" controlSize="regular" />
-          <Text font="headline" foregroundStyle="secondaryLabel">{t("loading")}</Text>
-        </VStack>
-      ) : supportsLiquidGlass ? (
-        <GlassEffectContainer spacing={0}>{content}</GlassEffectContainer>
-      ) : content}
+      <PageBackground />
+      <HStack spacing={0} alignment="top" frame={{ maxWidth: "infinity", maxHeight: "infinity" }}>
+        {sidebar ? (
+          <VStack padding={9} frame={{ width: sidebar }}>
+            <Rail {...content} />
+          </VStack>
+        ) : null}
+
+        <NavigationStack>
+          <BrowserPage
+            key={atHome ? "discover" : resultsKey}
+            header={header(isMac && fromToday)}
+            footer={footer}
+            destination={destination}
+          >
+            {atHome ? (
+              <Discover
+                {...content}
+                go={(next, source) => setRoute({ page: next, fromToday: true, zoom: source })}
+              />
+            ) : (
+              results
+            )}
+          </BrowserPage>
+        </NavigationStack>
+      </HStack>
     </ZStack>
-  );
-}
-
-export function MacLibraryView(props: MacLibraryViewProps) {
-  const libraryDetailPath = useObservable<boolean>(false);
-  const scripts = useMemo(
-    () => props.registry?.scripts || [],
-    [props.registry],
-  );
-  const { field, query } = useDebouncedQuery();
-  const catalog = useCatalog(scripts, props.lang, query);
-  const { filteredAll, filteredOfficial, filteredCommunity, officialCount, featured, highlights } = catalog;
-
-  // Keep card handlers stable while recording visits against the latest catalog.
-  const visit = useRef(catalog.visit);
-  visit.current = catalog.visit;
-  const { onOpen } = props;
-  const openEntry = useCallback((entry: RegistryEntry) => {
-    visit.current(entry);
-    onOpen(entry);
-    libraryDetailPath.setValue(true);
-  }, [onOpen, libraryDetailPath]);
-  const gridProps = { homeColumns: props.homeColumns, lang: props.lang, onOpen: openEntry };
-
-  return (
-    <MacPage
-      searchField={field}
-      selectedEntry={props.selectedEntry}
-      detailPath={libraryDetailPath}
-      lang={props.lang}
-      onDismiss={props.onDismiss}
-      onCloseDetail={props.onCloseDetail}
-      loading={props.loading}
-      busy={props.busy}
-      onRefresh={props.onRefresh}
-      onSettingsChanged={props.onSettingsChanged}
-      settings={props.settings}
-      showSettings={props.showSettings}
-      onLanguageChange={props.onLanguageChange}
-    >
-      {props.error ? (
-        <Text foregroundStyle="systemRed">{t("loadFailedTitle") + " · " + props.error}</Text>
-      ) : null}
-      {props.registry ? (
-        <>
-          <MacOverviewCard
-            total={scripts.length}
-            official={officialCount}
-            community={scripts.length - officialCount}
-          />
-
-          <MacSectionHeading title={t("featuredSection")} />
-          <MacFeaturedScroller entries={featured} lang={props.lang} onOpen={openEntry} />
-
-          {!query && !catalog.options.filters.length ? highlights.map(group => group.entries.length ? (
-            <Fragment key={group.title}>
-              <MacSectionHeading title={t(group.title)} />
-              <MacRows {...gridProps} entries={group.entries} order={group.order} />
-            </Fragment>
-          ) : null) : null}
-          <CatalogControls catalog={catalog} count={filteredAll.length} />
-
-          <MacSectionHeading title={t("sectionOfficial")} count={filteredOfficial.length} />
-          <MacSummaryCard
-            title={t("sectionOfficial")}
-            subtitle={t("officialFooter")}
-            count={filteredOfficial.length}
-            symbol="checkmark.seal.fill"
-            tint="systemBlue"
-          />
-          {filteredOfficial.length > 0 ? (
-            <MacRows {...gridProps} entries={filteredOfficial} order={catalog.options.order} />
-          ) : (
-            <Text foregroundStyle="secondaryLabel">{t("noResults")}</Text>
-          )}
-
-          <MacSectionHeading title={t("sectionUnverified")} count={filteredCommunity.length} />
-          <MacSummaryCard
-            title={t("sectionUnverified")}
-            subtitle={t("unverifiedFooter")}
-            count={filteredCommunity.length}
-            symbol="person.2.fill"
-            tint="systemOrange"
-          />
-          {filteredCommunity.length > 0 ? (
-            <MacRows {...gridProps} entries={filteredCommunity} order={catalog.options.order} />
-          ) : (
-            <Text foregroundStyle="secondaryLabel">{t("noResults")}</Text>
-          )}
-        </>
-      ) : null}
-    </MacPage>
-  );
+  )
 }

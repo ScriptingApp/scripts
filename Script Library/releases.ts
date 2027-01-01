@@ -4,7 +4,7 @@ import type { RegistryEntry } from "./registry"
 type Request = (url: string, init: RequestInit) => Promise<Response>
 type Release = { published: string; assets: Map<string, string | null> }
 
-export type InstallMethod = "checking" | "release" | "directory" | "package"
+type InstallMethod = "checking" | "release" | "directory" | "package"
 
 // Undefined while resolving, null when the entry has no install resource.
 export function installMethod(resource: string | null | undefined): InstallMethod | undefined {
@@ -52,7 +52,7 @@ function cachedLookup<T>(load: (key: string) => Promise<T | null>) {
   }
 }
 
-function repository(entry: RegistryEntry): string | null {
+export function repository(entry: RegistryEntry): string | null {
   const source =
     typeof entry.sourceUrl === "string"
       ? entry.sourceUrl.match(/^https:\/\/github\.com\/([^/]+\/[^/?#]+)(?:\/|$)/i)?.[1]
