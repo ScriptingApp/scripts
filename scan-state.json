@@ -204,14 +204,14 @@
       "releasePublishedAt": "2026-12-26T15:11:47Z",
       "downloadUrl": "https://github.com/StarYunLee/Scripting/releases/download/ai-usage-v26.1226.1/AI-Usage.scripting",
       "packageSize": 19288288,
-      "downloadCount": 66,
+      "downloadCount": 72,
       "releaseAssetId": 947077276,
       "packageSha256": "6af3afcb644332463ce56cbb1d66db6cac638a4fd4a6a9961d1b423ed9c2ee99",
-      "peakDownloadCount": 66,
-      "totalDownloadCount": 79,
+      "peakDownloadCount": 72,
+      "totalDownloadCount": 85,
       "downloadTrackedSince": "2026-12-26T07:12:07Z",
-      "downloadCount7d": 66,
-      "downloadCount30d": 66
+      "downloadCount7d": 72,
+      "downloadCount30d": 72
     },
     "github:1328565147:github-stars": {
       "slug": "github-stars",
@@ -293,14 +293,14 @@
       "releasePublishedAt": "2026-12-26T15:11:54Z",
       "downloadUrl": "https://github.com/StarYunLee/Scripting/releases/download/github-stars-v26.1226.1/GitHub-Stars.scripting",
       "packageSize": 953763,
-      "downloadCount": 15,
+      "downloadCount": 16,
       "releaseAssetId": 947079007,
       "packageSha256": "3580433366e79718bf2878cbef8cc1d19cd322420106c388755b839382c52ca7",
-      "peakDownloadCount": 15,
-      "totalDownloadCount": 15,
+      "peakDownloadCount": 16,
+      "totalDownloadCount": 16,
       "downloadTrackedSince": "2026-12-26T19:04:19Z",
-      "downloadCount7d": 12,
-      "downloadCount30d": 12
+      "downloadCount7d": 13,
+      "downloadCount30d": 13
     },
     "github:1328565147:icon-library": {
       "slug": "icon-library",
@@ -467,14 +467,14 @@
       "releasePublishedAt": "2026-12-26T15:11:44Z",
       "downloadUrl": "https://github.com/StarYunLee/Scripting/releases/download/itemory-v26.1226.1/Itemory.scripting",
       "packageSize": 1681698,
-      "downloadCount": 24,
+      "downloadCount": 26,
       "releaseAssetId": 947075985,
       "packageSha256": "d7575ae881b12363cb180f5ac65770b9a7b0fa2a7818054489dd9c63b883e605",
-      "peakDownloadCount": 24,
-      "totalDownloadCount": 32,
+      "peakDownloadCount": 26,
+      "totalDownloadCount": 34,
       "downloadTrackedSince": "2026-12-26T07:12:07Z",
-      "downloadCount7d": 25,
-      "downloadCount30d": 25
+      "downloadCount7d": 27,
+      "downloadCount30d": 27
     },
     "github:1142299333:blackcccat-ai-dashboard": {
       "slug": "blackcccat-ai-dashboard",
@@ -562,14 +562,14 @@
       "releasePublishedAt": "2026-12-19T13:42:51Z",
       "downloadUrl": "https://github.com/BlackCCCat/Scripting-Scripts/releases/download/latest/AI-Dashboard.scripting",
       "packageSize": 1006542,
-      "downloadCount": 68,
+      "downloadCount": 78,
       "releaseAssetId": 982050335,
       "packageSha256": "4d05fa1a90ed50806be7fd856bab9a8ceda787d05f889f9df6ac9adfa7ea31ad",
       "peakDownloadCount": 1757,
-      "totalDownloadCount": 1825,
+      "totalDownloadCount": 1835,
       "downloadTrackedSince": "2026-12-26T07:12:07Z",
-      "downloadCount7d": 1640,
-      "downloadCount30d": 1640
+      "downloadCount7d": 1650,
+      "downloadCount30d": 1650
     },
     "github:1142299333:blackcccat-audiovolume": {
       "slug": "blackcccat-audiovolume",
@@ -824,14 +824,14 @@
       "releasePublishedAt": "2026-12-19T13:42:51Z",
       "downloadUrl": "https://github.com/BlackCCCat/Scripting-Scripts/releases/download/latest/CAIS.scripting",
       "packageSize": 206278,
-      "downloadCount": 147,
+      "downloadCount": 149,
       "releaseAssetId": 908956117,
       "packageSha256": "9f11db416c3c41a862c0fb821ba55d3333698a9afe32828edabd3a039b8a7067",
-      "peakDownloadCount": 147,
-      "totalDownloadCount": 147,
+      "peakDownloadCount": 149,
+      "totalDownloadCount": 149,
       "downloadTrackedSince": "2026-12-26T07:12:07Z",
-      "downloadCount7d": 112,
-      "downloadCount30d": 112
+      "downloadCount7d": 114,
+      "downloadCount30d": 114
     },
     "github:1142299333:blackcccat-calendar-pomodoro": {
       "slug": "blackcccat-calendar-pomodoro",
@@ -924,14 +924,14 @@
       "releasePublishedAt": "2026-12-19T13:42:51Z",
       "downloadUrl": "https://github.com/BlackCCCat/Scripting-Scripts/releases/download/latest/Calendar-Pomodoro.scripting",
       "packageSize": 65375,
-      "downloadCount": 44,
+      "downloadCount": 45,
       "releaseAssetId": 966234156,
       "packageSha256": "061797f54c0c0a63ade1ad6a8d0c5caecf9db5de480155c40297ddc96964478c",
       "peakDownloadCount": 60,
-      "totalDownloadCount": 108,
+      "totalDownloadCount": 109,
       "downloadTrackedSince": "2026-12-26T07:12:07Z",
-      "downloadCount7d": 56,
-      "downloadCount30d": 56
+      "downloadCount7d": 57,
+      "downloadCount30d": 57
     },
     "github:1142299333:blackcccat-custom-alarm": {
       "slug": "blackcccat-custom-alarm",
@@ -1012,14 +1012,14 @@
       "releasePublishedAt": "2026-12-19T13:42:51Z",
       "downloadUrl": "https://github.com/BlackCCCat/Scripting-Scripts/releases/download/latest/Custom-Alarm.scripting",
       "packageSize": 55107,
-      "downloadCount": 85,
+      "downloadCount": 86,
       "releaseAssetId": 908956126,
       "packageSha256": "1ae5fcdc7379b5ad43b0411213a97fbd4145670b0cd8a1cc45b2723a39106e55",
-      "peakDownloadCount": 85,
-      "totalDownloadCount": 85,
+      "peakDownloadCount": 86,
+      "totalDownloadCount": 86,
       "downloadTrackedSince": "2026-12-26T07:12:07Z",
-      "downloadCount7d": 68,
-      "downloadCount30d": 68
+      "downloadCount7d": 69,
+      "downloadCount30d": 69
     },
     "github:1142299333:blackcccat-device-toolbox": {
       "slug": "blackcccat-device-toolbox",
@@ -1123,14 +1123,14 @@
       "releasePublishedAt": "2026-12-19T13:42:51Z",
       "downloadUrl": "https://github.com/BlackCCCat/Scripting-Scripts/releases/download/latest/Device-Toolbox.scripting",
       "packageSize": 468687,
-      "downloadCount": 576,
+      "downloadCount": 582,
       "releaseAssetId": 908956181,
       "packageSha256": "a44af6f8d2e93a23a68585510f38942ed539c9b2971d52587fd1dba1a7643ee8",
-      "peakDownloadCount": 576,
-      "totalDownloadCount": 576,
+      "peakDownloadCount": 582,
+      "totalDownloadCount": 582,
       "downloadTrackedSince": "2026-12-26T07:12:07Z",
-      "downloadCount7d": 337,
-      "downloadCount30d": 337
+      "downloadCount7d": 343,
+      "downloadCount30d": 343
     },
     "github:1142299333:blackcccat-filestore": {
       "slug": "blackcccat-filestore",
@@ -1219,14 +1219,14 @@
       "releasePublishedAt": "2026-12-19T13:42:51Z",
       "downloadUrl": "https://github.com/BlackCCCat/Scripting-Scripts/releases/download/latest/FileStore.scripting",
       "packageSize": 192190,
-      "downloadCount": 371,
+      "downloadCount": 375,
       "releaseAssetId": 908956183,
       "packageSha256": "7af5995d8458243680a5a7c75953489d2cc79db0399d466f7377d9e73afa713b",
-      "peakDownloadCount": 371,
-      "totalDownloadCount": 371,
+      "peakDownloadCount": 375,
+      "totalDownloadCount": 375,
       "downloadTrackedSince": "2026-12-26T07:12:07Z",
-      "downloadCount7d": 215,
-      "downloadCount30d": 215
+      "downloadCount7d": 219,
+      "downloadCount30d": 219
     },
     "github:1142299333:blackcccat-fonts-installer": {
       "slug": "blackcccat-fonts-installer",
@@ -1298,14 +1298,14 @@
       "releasePublishedAt": "2026-12-19T13:42:51Z",
       "downloadUrl": "https://github.com/BlackCCCat/Scripting-Scripts/releases/download/latest/Fonts-Installer.scripting",
       "packageSize": 992251,
-      "downloadCount": 1420,
+      "downloadCount": 1423,
       "releaseAssetId": 908956187,
       "packageSha256": "018282f80b47c4f09f7903cfdf2138b93b7dc0b4a73243cec3ef4322d2a3e5b3",
-      "peakDownloadCount": 1420,
-      "totalDownloadCount": 1420,
+      "peakDownloadCount": 1423,
+      "totalDownloadCount": 1423,
       "downloadTrackedSince": "2026-12-26T07:12:07Z",
-      "downloadCount7d": 1247,
-      "downloadCount30d": 1247
+      "downloadCount7d": 1250,
+      "downloadCount30d": 1250
     },
     "github:1142299333:blackcccat-gas-info": {
       "slug": "blackcccat-gas-info",
@@ -1377,14 +1377,14 @@
       "releasePublishedAt": "2026-12-19T13:42:51Z",
       "downloadUrl": "https://github.com/BlackCCCat/Scripting-Scripts/releases/download/latest/Gas-Info.scripting",
       "packageSize": 49504,
-      "downloadCount": 269,
+      "downloadCount": 275,
       "releaseAssetId": 908956186,
       "packageSha256": "44d1df75900a9d58249d57e718ad82078ee5241509d765cd2f9dabb258d4e9d4",
-      "peakDownloadCount": 269,
-      "totalDownloadCount": 269,
+      "peakDownloadCount": 275,
+      "totalDownloadCount": 275,
       "downloadTrackedSince": "2026-12-26T07:12:07Z",
-      "downloadCount7d": 170,
-      "downloadCount30d": 170
+      "downloadCount7d": 176,
+      "downloadCount30d": 176
     },
     "github:1142299333:blackcccat-loopback": {
       "slug": "blackcccat-loopback",
@@ -1483,14 +1483,14 @@
       "releasePublishedAt": "2026-12-19T13:42:51Z",
       "downloadUrl": "https://github.com/BlackCCCat/Scripting-Scripts/releases/download/latest/Loopback.scripting",
       "packageSize": 382308,
-      "downloadCount": 227,
+      "downloadCount": 234,
       "releaseAssetId": 944298780,
       "packageSha256": "85b9b82294cca5096cc9b5b407cdcfacbc7a9b455639d7cc891e17af30c7b1f3",
-      "peakDownloadCount": 227,
-      "totalDownloadCount": 227,
+      "peakDownloadCount": 234,
+      "totalDownloadCount": 234,
       "downloadTrackedSince": "2026-12-26T07:12:07Z",
-      "downloadCount7d": 222,
-      "downloadCount30d": 222
+      "downloadCount7d": 229,
+      "downloadCount30d": 229
     },
     "github:1142299333:blackcccat-media-downloader": {
       "slug": "blackcccat-media-downloader",
@@ -1575,14 +1575,14 @@
       "releasePublishedAt": "2026-12-19T13:42:51Z",
       "downloadUrl": "https://github.com/BlackCCCat/Scripting-Scripts/releases/download/latest/Media-Downloader.scripting",
       "packageSize": 67667,
-      "downloadCount": 271,
+      "downloadCount": 275,
       "releaseAssetId": 918765469,
       "packageSha256": "d2a5ecdc6599a9c311f8970e8520c7bfbe5ff90cb15ca7263bf908962ba0d96f",
-      "peakDownloadCount": 271,
-      "totalDownloadCount": 271,
+      "peakDownloadCount": 275,
+      "totalDownloadCount": 275,
       "downloadTrackedSince": "2026-12-26T07:12:07Z",
-      "downloadCount7d": 187,
-      "downloadCount30d": 187
+      "downloadCount7d": 191,
+      "downloadCount30d": 191
     },
     "github:1142299333:blackcccat-memory-days": {
       "slug": "blackcccat-memory-days",
@@ -1663,14 +1663,14 @@
       "releasePublishedAt": "2026-12-19T13:42:51Z",
       "downloadUrl": "https://github.com/BlackCCCat/Scripting-Scripts/releases/download/latest/Memory-Days.scripting",
       "packageSize": 70732,
-      "downloadCount": 83,
+      "downloadCount": 85,
       "releaseAssetId": 908956240,
       "packageSha256": "2485b07c3e35165f3fa1b6b25b5f6b4af53b46bcd4833c0461dd0248e4a9c8ef",
-      "peakDownloadCount": 83,
-      "totalDownloadCount": 83,
+      "peakDownloadCount": 85,
+      "totalDownloadCount": 85,
       "downloadTrackedSince": "2026-12-26T07:12:07Z",
-      "downloadCount7d": 61,
-      "downloadCount30d": 61
+      "downloadCount7d": 63,
+      "downloadCount30d": 63
     },
     "github:1142299333:blackcccat-pdfhelper": {
       "slug": "blackcccat-pdfhelper",
@@ -1740,14 +1740,14 @@
       "releasePublishedAt": "2026-12-19T13:42:51Z",
       "downloadUrl": "https://github.com/BlackCCCat/Scripting-Scripts/releases/download/latest/PDFHelper.scripting",
       "packageSize": 30697,
-      "downloadCount": 140,
+      "downloadCount": 142,
       "releaseAssetId": 908956233,
       "packageSha256": "7253e806e84cd004f2372d7a09e07c5a9e33fcb475684fd84b50b26648007a58",
-      "peakDownloadCount": 140,
-      "totalDownloadCount": 140,
+      "peakDownloadCount": 142,
+      "totalDownloadCount": 142,
       "downloadTrackedSince": "2026-12-26T07:12:07Z",
-      "downloadCount7d": 76,
-      "downloadCount30d": 76
+      "downloadCount7d": 78,
+      "downloadCount30d": 78
     },
     "github:1142299333:blackcccat-package-helper": {
       "slug": "blackcccat-package-helper",
@@ -1821,14 +1821,14 @@
       "releasePublishedAt": "2026-12-19T13:42:51Z",
       "downloadUrl": "https://github.com/BlackCCCat/Scripting-Scripts/releases/download/latest/Package-Helper.scripting",
       "packageSize": 27588,
-      "downloadCount": 1438,
+      "downloadCount": 1449,
       "releaseAssetId": 908956235,
       "packageSha256": "6589b5ee664807304bf323dbaef2b784e5f5768742207a71faa8b83c248381ed",
-      "peakDownloadCount": 1438,
-      "totalDownloadCount": 1438,
+      "peakDownloadCount": 1449,
+      "totalDownloadCount": 1449,
       "downloadTrackedSince": "2026-12-26T07:12:07Z",
-      "downloadCount7d": 1283,
-      "downloadCount30d": 1283
+      "downloadCount7d": 1294,
+      "downloadCount30d": 1294
     },
     "github:1142299333:blackcccat-password-generator": {
       "slug": "blackcccat-password-generator",
@@ -1908,14 +1908,14 @@
       "releasePublishedAt": "2026-12-19T13:42:51Z",
       "downloadUrl": "https://github.com/BlackCCCat/Scripting-Scripts/releases/download/latest/Password-Generator.scripting",
       "packageSize": 17035,
-      "downloadCount": 56,
+      "downloadCount": 57,
       "releaseAssetId": 908956236,
       "packageSha256": "95242fed3da80472c8c6c78b3ac2be39470d633f6b9dfd1644b71dfcf3933772",
-      "peakDownloadCount": 56,
-      "totalDownloadCount": 56,
+      "peakDownloadCount": 57,
+      "totalDownloadCount": 57,
       "downloadTrackedSince": "2026-12-26T07:12:07Z",
-      "downloadCount7d": 33,
-      "downloadCount30d": 33
+      "downloadCount7d": 34,
+      "downloadCount30d": 34
     },
     "github:1142299333:blackcccat-photoslide": {
       "slug": "blackcccat-photoslide",
@@ -1992,14 +1992,14 @@
       "releasePublishedAt": "2026-12-19T13:42:51Z",
       "downloadUrl": "https://github.com/BlackCCCat/Scripting-Scripts/releases/download/latest/PhotoSlide.scripting",
       "packageSize": 24407,
-      "downloadCount": 101,
+      "downloadCount": 102,
       "releaseAssetId": 908956274,
       "packageSha256": "28561e5d886619b3f4cde79d7797046d3f23eca24041d2eb1bb52cbb5aabc2b4",
-      "peakDownloadCount": 101,
-      "totalDownloadCount": 101,
+      "peakDownloadCount": 102,
+      "totalDownloadCount": 102,
       "downloadTrackedSince": "2026-12-26T07:12:07Z",
-      "downloadCount7d": 56,
-      "downloadCount30d": 56
+      "downloadCount7d": 57,
+      "downloadCount30d": 57
     },
     "github:1142299333:blackcccat-regex-tester": {
       "slug": "blackcccat-regex-tester",
@@ -2070,14 +2070,14 @@
       "releasePublishedAt": "2026-12-19T13:42:51Z",
       "downloadUrl": "https://github.com/BlackCCCat/Scripting-Scripts/releases/download/latest/Regex-Tester.scripting",
       "packageSize": 22672,
-      "downloadCount": 178,
+      "downloadCount": 179,
       "releaseAssetId": 908956279,
       "packageSha256": "e3cd38aa43616d80aec81c42a73f80571349d1502dcd8bcb6bf5950282161ed6",
-      "peakDownloadCount": 178,
-      "totalDownloadCount": 178,
+      "peakDownloadCount": 179,
+      "totalDownloadCount": 179,
       "downloadTrackedSince": "2026-12-26T07:12:07Z",
-      "downloadCount7d": 70,
-      "downloadCount30d": 70
+      "downloadCount7d": 71,
+      "downloadCount30d": 71
     },
     "github:1142299333:blackcccat-rime-wanxiang-updater": {
       "slug": "blackcccat-rime-wanxiang-updater",
@@ -2150,14 +2150,14 @@
       "releasePublishedAt": "2026-12-19T13:42:51Z",
       "downloadUrl": "https://github.com/BlackCCCat/Scripting-Scripts/releases/download/latest/Rime-Wanxiang-Updater.scripting",
       "packageSize": 72708,
-      "downloadCount": 126,
+      "downloadCount": 128,
       "releaseAssetId": 908956284,
       "packageSha256": "8baa819856ca7f2709d7d814c146901fd9ded8f752b4c677cf2d91861f3f4a14",
-      "peakDownloadCount": 126,
-      "totalDownloadCount": 126,
+      "peakDownloadCount": 128,
+      "totalDownloadCount": 128,
       "downloadTrackedSince": "2026-12-26T07:12:07Z",
-      "downloadCount7d": 60,
-      "downloadCount30d": 60
+      "downloadCount7d": 62,
+      "downloadCount30d": 62
     },
     "github:1142299333:blackcccat-scripting-rime-keyboard": {
       "slug": "blackcccat-scripting-rime-keyboard",
@@ -2232,14 +2232,14 @@
       "releasePublishedAt": "2026-12-19T13:42:51Z",
       "downloadUrl": "https://github.com/BlackCCCat/Scripting-Scripts/releases/download/latest/Scripting-Rime-Keyboard.scripting",
       "packageSize": 107805,
-      "downloadCount": 56,
+      "downloadCount": 58,
       "releaseAssetId": 962136152,
       "packageSha256": "faeeab332edc79759fb5729d37a7bd05ea0039802e22db8f9acc3d17dd26aa69",
       "peakDownloadCount": 1303,
-      "totalDownloadCount": 1361,
+      "totalDownloadCount": 1363,
       "downloadTrackedSince": "2026-12-26T07:12:07Z",
-      "downloadCount7d": 1197,
-      "downloadCount30d": 1197
+      "downloadCount7d": 1199,
+      "downloadCount30d": 1199
     },
     "github:1142299333:blackcccat-scriptingport": {
       "slug": "blackcccat-scriptingport",
@@ -2402,14 +2402,14 @@
       "releasePublishedAt": "2026-12-19T13:42:51Z",
       "downloadUrl": "https://github.com/BlackCCCat/Scripting-Scripts/releases/download/latest/Sleep-Tracker.scripting",
       "packageSize": 1001817,
-      "downloadCount": 93,
+      "downloadCount": 95,
       "releaseAssetId": 940156132,
       "packageSha256": "22a7221c38f2cde7d2a5a3c011ec966d4c709ee4990781132fa7921d7e5ad83b",
-      "peakDownloadCount": 93,
-      "totalDownloadCount": 93,
+      "peakDownloadCount": 95,
+      "totalDownloadCount": 95,
       "downloadTrackedSince": "2026-12-26T07:12:07Z",
-      "downloadCount7d": 81,
-      "downloadCount30d": 81
+      "downloadCount7d": 83,
+      "downloadCount30d": 83
     },
     "github:1142299333:blackcccat-surge-module-manager": {
       "slug": "blackcccat-surge-module-manager",
@@ -2487,14 +2487,14 @@
       "releasePublishedAt": "2026-12-19T13:42:51Z",
       "downloadUrl": "https://github.com/BlackCCCat/Scripting-Scripts/releases/download/latest/Surge-Module-Manager.scripting",
       "packageSize": 537250,
-      "downloadCount": 104,
+      "downloadCount": 108,
       "releaseAssetId": 941692964,
       "packageSha256": "bc39b98b7c0f9382b7666a58dff3938d4d437108e9eb9f6b1713594e0ec2d90b",
-      "peakDownloadCount": 104,
-      "totalDownloadCount": 104,
+      "peakDownloadCount": 108,
+      "totalDownloadCount": 108,
       "downloadTrackedSince": "2026-12-26T07:12:07Z",
-      "downloadCount7d": 102,
-      "downloadCount30d": 102
+      "downloadCount7d": 106,
+      "downloadCount30d": 106
     },
     "github:1142299333:blackcccat-sysinfo": {
       "slug": "blackcccat-sysinfo",
@@ -2652,14 +2652,14 @@
       "releasePublishedAt": "2026-12-19T13:42:51Z",
       "downloadUrl": "https://github.com/BlackCCCat/Scripting-Scripts/releases/download/latest/TG-Stickers-Keyboard.scripting",
       "packageSize": 26120,
-      "downloadCount": 200,
+      "downloadCount": 206,
       "releaseAssetId": 908956315,
       "packageSha256": "6d6c959728b492e8e61798b0523ac26e0e333ef90475666e63a293c4ecfc3af3",
-      "peakDownloadCount": 200,
-      "totalDownloadCount": 200,
+      "peakDownloadCount": 206,
+      "totalDownloadCount": 206,
       "downloadTrackedSince": "2026-12-26T07:12:07Z",
-      "downloadCount7d": 153,
-      "downloadCount30d": 153
+      "downloadCount7d": 159,
+      "downloadCount30d": 159
     },
     "github:1142299333:blackcccat-translator": {
       "slug": "blackcccat-translator",
@@ -2741,14 +2741,14 @@
       "releasePublishedAt": "2026-12-19T13:42:51Z",
       "downloadUrl": "https://github.com/BlackCCCat/Scripting-Scripts/releases/download/latest/Translator.scripting",
       "packageSize": 318870,
-      "downloadCount": 178,
+      "downloadCount": 192,
       "releaseAssetId": 975929443,
       "packageSha256": "6e532e535ff1b71e74e9763c7f1522121193ad635d2d6dfa3b9847db163e16f8",
-      "peakDownloadCount": 178,
-      "totalDownloadCount": 262,
+      "peakDownloadCount": 192,
+      "totalDownloadCount": 276,
       "downloadTrackedSince": "2026-12-26T07:12:07Z",
-      "downloadCount7d": 249,
-      "downloadCount30d": 249
+      "downloadCount7d": 263,
+      "downloadCount30d": 263
     },
     "github:1142299333:blackcccat-wloc": {
       "slug": "blackcccat-wloc",
@@ -2850,14 +2850,14 @@
       "releasePublishedAt": "2026-12-19T13:42:51Z",
       "downloadUrl": "https://github.com/BlackCCCat/Scripting-Scripts/releases/download/latest/WLOC.scripting",
       "packageSize": 146038,
-      "downloadCount": 195,
+      "downloadCount": 198,
       "releaseAssetId": 966089796,
       "packageSha256": "82fe3d264177431fd74f32c0919fc360f976f27eae7a5555d50f4b8a4815cd80",
-      "peakDownloadCount": 195,
-      "totalDownloadCount": 313,
+      "peakDownloadCount": 198,
+      "totalDownloadCount": 316,
       "downloadTrackedSince": "2026-12-26T07:12:07Z",
-      "downloadCount7d": 255,
-      "downloadCount30d": 255
+      "downloadCount7d": 258,
+      "downloadCount30d": 258
     },
     "github:1142299333:blackcccat-workbuddy2api": {
       "slug": "blackcccat-workbuddy2api",
@@ -2933,14 +2933,14 @@
       "releasePublishedAt": "2026-12-19T13:42:51Z",
       "downloadUrl": "https://github.com/BlackCCCat/Scripting-Scripts/releases/download/latest/Workbuddy2API.scripting",
       "packageSize": 136526,
-      "downloadCount": 60,
+      "downloadCount": 63,
       "releaseAssetId": 975929436,
       "packageSha256": "1b3804f1572294b96748a02f7b0224d87d84bfa56955ab33ed9eebff2ef291fc",
       "peakDownloadCount": 268,
-      "totalDownloadCount": 328,
+      "totalDownloadCount": 331,
       "downloadTrackedSince": "2026-12-26T07:12:07Z",
-      "downloadCount7d": 194,
-      "downloadCount30d": 194
+      "downloadCount7d": 197,
+      "downloadCount30d": 197
     },
     "github:1142299333:blackcccat-zdict": {
       "slug": "blackcccat-zdict",
@@ -3017,14 +3017,14 @@
       "releasePublishedAt": "2026-12-19T13:42:51Z",
       "downloadUrl": "https://github.com/BlackCCCat/Scripting-Scripts/releases/download/latest/ZDict.scripting",
       "packageSize": 23453,
-      "downloadCount": 214,
+      "downloadCount": 216,
       "releaseAssetId": 908956362,
       "packageSha256": "f4d2e03d36fdb424df84aa746332f6382b7674308ae0b83eb1efb5ef17dfc7d3",
-      "peakDownloadCount": 214,
-      "totalDownloadCount": 214,
+      "peakDownloadCount": 216,
+      "totalDownloadCount": 216,
       "downloadTrackedSince": "2026-12-26T07:12:07Z",
-      "downloadCount7d": 141,
-      "downloadCount30d": 141
+      "downloadCount7d": 143,
+      "downloadCount30d": 143
     },
     "github:1040542432:app-store-region": {
       "slug": "app-store-region",
@@ -7683,14 +7683,14 @@
       "releasePublishedAt": "2026-12-24T13:33:25Z",
       "downloadUrl": "https://github.com/worldhellotravel1999-hue/Scripting/releases/download/latest/tg-client.scripting",
       "packageSize": 1577705,
-      "downloadCount": 35,
+      "downloadCount": 37,
       "releaseAssetId": 934921101,
       "packageSha256": "9acd9aabb0028df95bfa6e0e475bdb1949c7be473a25991e9efbba595445f6fe",
-      "peakDownloadCount": 35,
-      "totalDownloadCount": 35,
+      "peakDownloadCount": 37,
+      "totalDownloadCount": 37,
       "downloadTrackedSince": "2026-12-26T07:12:07Z",
-      "downloadCount7d": 34,
-      "downloadCount30d": 34
+      "downloadCount7d": 36,
+      "downloadCount30d": 36
     },
     "github:1394835064:translate": {
       "slug": "translate",
@@ -7795,14 +7795,14 @@
       "releasePublishedAt": "2026-12-24T13:33:25Z",
       "downloadUrl": "https://github.com/worldhellotravel1999-hue/Scripting/releases/download/latest/translate.scripting",
       "packageSize": 350427,
-      "downloadCount": 24,
+      "downloadCount": 26,
       "releaseAssetId": 934921091,
       "packageSha256": "a3256ae93f2498671eaf3974a5ed54722a483234b925f639c697a9ffa29848c3",
-      "peakDownloadCount": 24,
-      "totalDownloadCount": 24,
+      "peakDownloadCount": 26,
+      "totalDownloadCount": 26,
       "downloadTrackedSince": "2026-12-26T07:12:07Z",
-      "downloadCount7d": 22,
-      "downloadCount30d": 22
+      "downloadCount7d": 24,
+      "downloadCount30d": 24
     },
     "github:1394835064:workfree": {
       "slug": "workfree",
@@ -7885,14 +7885,14 @@
       "releasePublishedAt": "2026-12-24T13:33:25Z",
       "downloadUrl": "https://github.com/worldhellotravel1999-hue/Scripting/releases/download/latest/workfree.scripting",
       "packageSize": 432243,
-      "downloadCount": 91,
+      "downloadCount": 96,
       "releaseAssetId": 934921095,
       "packageSha256": "788c7ee028ea946a67183ece81f872c298d0b49a78a0857c89f9e069c8d69d42",
-      "peakDownloadCount": 91,
-      "totalDownloadCount": 91,
+      "peakDownloadCount": 96,
+      "totalDownloadCount": 96,
       "downloadTrackedSince": "2026-12-26T07:12:07Z",
-      "downloadCount7d": 90,
-      "downloadCount30d": 90
+      "downloadCount7d": 95,
+      "downloadCount30d": 95
     },
     "github:1329416068:bmw-companion-scriptingapp": {
       "slug": "bmw-companion-scriptingapp",
@@ -8134,14 +8134,14 @@
       "releasePublishedAt": "2026-12-28T00:25:30Z",
       "downloadUrl": "https://github.com/KyleNiu0x00/Scripting/releases/download/scripts-52194756045-1/weather-calendar-data.scripting",
       "packageSize": 38955,
-      "downloadCount": 376,
+      "downloadCount": 383,
       "releaseAssetId": 955238274,
       "packageSha256": "24a27dcee93800427ef3566d77d115002976cf082a22e3cf58ad196c9a1ac595",
-      "peakDownloadCount": 376,
-      "totalDownloadCount": 447,
+      "peakDownloadCount": 383,
+      "totalDownloadCount": 454,
       "downloadTrackedSince": "2026-12-26T07:12:07Z",
-      "downloadCount7d": 443,
-      "downloadCount30d": 443
+      "downloadCount7d": 450,
+      "downloadCount30d": 450
     },
     "github:1483711027:shift-calendar": {
       "slug": "shift-calendar",
@@ -8314,14 +8314,14 @@
       "releasePublishedAt": "2026-12-28T00:25:30Z",
       "downloadUrl": "https://github.com/KyleNiu0x00/Scripting/releases/download/scripts-52194756045-1/little-decision.scripting",
       "packageSize": 64163,
-      "downloadCount": 28,
+      "downloadCount": 29,
       "releaseAssetId": 955238275,
       "packageSha256": "9087f7d485c484cc9bcb6de9929ef91972578724ad4d9704c15375313da2cee1",
-      "peakDownloadCount": 137,
-      "totalDownloadCount": 175,
+      "peakDownloadCount": 154,
+      "totalDownloadCount": 193,
       "downloadTrackedSince": "2026-12-26T07:12:07Z",
-      "downloadCount7d": 173,
-      "downloadCount30d": 173
+      "downloadCount7d": 191,
+      "downloadCount30d": 191
     },
     "github:1483711027:little-games": {
       "slug": "little-games",
@@ -8406,14 +8406,14 @@
       "releasePublishedAt": "2026-12-28T00:25:30Z",
       "downloadUrl": "https://github.com/KyleNiu0x00/Scripting/releases/download/scripts-52194756045-1/little-games.scripting",
       "packageSize": 144736,
-      "downloadCount": 124,
+      "downloadCount": 126,
       "releaseAssetId": 955238281,
       "packageSha256": "51a67afbc98d5cf87cfe78c270f1faffb915671e81bc49e2d2692ca0924f6a35",
-      "peakDownloadCount": 141,
-      "totalDownloadCount": 296,
+      "peakDownloadCount": 158,
+      "totalDownloadCount": 315,
       "downloadTrackedSince": "2026-12-26T07:12:07Z",
-      "downloadCount7d": 291,
-      "downloadCount30d": 291
+      "downloadCount7d": 310,
+      "downloadCount30d": 310
     },
     "github:1511094533:sngxnes": {
       "slug": "sngxnes",
@@ -8480,11 +8480,11 @@
       "repoCreatedAt": "2026-12-25T07:41:50Z",
       "repoPushedAt": "2026-12-25T11:49:48Z",
       "ownerAvatarUrl": "https://avatars.githubusercontent.com/u/89952226?v=4",
-      "peakDownloadCount": 436,
-      "totalDownloadCount": 482,
+      "peakDownloadCount": 437,
+      "totalDownloadCount": 483,
       "downloadTrackedSince": "2026-12-31T17:51:40Z",
-      "downloadCount7d": 25,
-      "downloadCount30d": 25
+      "downloadCount7d": 26,
+      "downloadCount30d": 26
     },
     "github:1501373888:vplayer": {
       "slug": "vplayer",
@@ -8636,11 +8636,11 @@
       "downloadCount": 5,
       "releaseAssetId": 981900114,
       "packageSha256": "9f4f67cfeee0a31466937557d6961f69a8563683f4ff80f7a344d96a75f58b85",
-      "peakDownloadCount": 135,
-      "totalDownloadCount": 140,
+      "peakDownloadCount": 136,
+      "totalDownloadCount": 141,
       "downloadTrackedSince": "2026-12-26T07:12:07Z",
-      "downloadCount7d": 134,
-      "downloadCount30d": 134
+      "downloadCount7d": 135,
+      "downloadCount30d": 135
     },
     "github:1305375351:qinglong": {
       "slug": "qinglong",
@@ -8721,11 +8721,11 @@
       "downloadCount": 2,
       "releaseAssetId": 981900110,
       "packageSha256": "78d8835bf35b057cecb31984bc6f280af3c76a7a450a324f934fd02070d01b37",
-      "peakDownloadCount": 52,
-      "totalDownloadCount": 54,
+      "peakDownloadCount": 54,
+      "totalDownloadCount": 56,
       "downloadTrackedSince": "2026-12-26T07:12:07Z",
-      "downloadCount7d": 43,
-      "downloadCount30d": 43
+      "downloadCount7d": 45,
+      "downloadCount30d": 45
     },
     "github:1305375351:qqmusic": {
       "slug": "qqmusic",
@@ -9005,11 +9005,11 @@
       "downloadCount": 1,
       "releaseAssetId": 981900111,
       "packageSha256": "9c0b937b79fe93726cbdee15db1b1936b0888009a86a7a7d6d83ab1f9be7be74",
-      "peakDownloadCount": 118,
-      "totalDownloadCount": 119,
+      "peakDownloadCount": 120,
+      "totalDownloadCount": 121,
       "downloadTrackedSince": "2026-12-26T07:12:07Z",
-      "downloadCount7d": 103,
-      "downloadCount30d": 103
+      "downloadCount7d": 105,
+      "downloadCount30d": 105
     },
     "github:1305375351:posthouse": {
       "slug": "posthouse",
@@ -9353,7 +9353,7 @@
       ],
       "repoArchived": false,
       "repoCreatedAt": "2026-12-24T03:26:47Z",
-      "repoPushedAt": "2026-12-31T19:26:14Z",
+      "repoPushedAt": "2027-01-01T19:26:18Z",
       "ownerAvatarUrl": "https://avatars.githubusercontent.com/u/118787336?v=4",
       "repoHomepage": "https://www.scripting.fun/",
       "homepage": "https://www.scripting.fun/",
@@ -9361,14 +9361,14 @@
       "releasePublishedAt": "2026-12-31T11:20:38Z",
       "downloadUrl": "https://github.com/fanbuz/oh-my-scripting/releases/download/packages-20/price-gap.scripting",
       "packageSize": 43462,
-      "downloadCount": 108,
+      "downloadCount": 116,
       "releaseAssetId": 977633334,
       "packageSha256": "0286fd6211ddee6215b15ee44d1dce29c3669de4b51d438976d00e819708eb83",
       "peakDownloadCount": 168,
-      "totalDownloadCount": 494,
+      "totalDownloadCount": 506,
       "downloadTrackedSince": "2026-12-29T02:19:16Z",
-      "downloadCount7d": 493,
-      "downloadCount30d": 493
+      "downloadCount7d": 505,
+      "downloadCount30d": 505
     },
     "github:1509552130:day-off": {
       "slug": "day-off",
@@ -9451,7 +9451,7 @@
       ],
       "repoArchived": false,
       "repoCreatedAt": "2026-12-24T03:26:47Z",
-      "repoPushedAt": "2026-12-31T19:26:14Z",
+      "repoPushedAt": "2027-01-01T19:26:18Z",
       "ownerAvatarUrl": "https://avatars.githubusercontent.com/u/118787336?v=4",
       "repoHomepage": "https://www.scripting.fun/",
       "homepage": "https://www.scripting.fun/",
@@ -10559,11 +10559,11 @@
       "repoCreatedAt": "2026-10-19T05:04:05Z",
       "repoPushedAt": "2026-12-30T06:27:04Z",
       "ownerAvatarUrl": "https://avatars.githubusercontent.com/u/139056833?v=4",
-      "peakDownloadCount": 2323,
-      "totalDownloadCount": 2785,
+      "peakDownloadCount": 2325,
+      "totalDownloadCount": 2787,
       "downloadTrackedSince": "2026-12-26T07:12:07Z",
-      "downloadCount7d": 42,
-      "downloadCount30d": 42
+      "downloadCount7d": 44,
+      "downloadCount30d": 44
     },
     "github:1425132620:delta-gba": {
       "slug": "delta-gba",
@@ -10810,15 +10810,15 @@
       "releasePublishedAt": "2026-12-31T14:35:50Z",
       "downloadUrl": "https://github.com/Mayntya/asmr-one-scripting/releases/download/v2.6.1/ASMR-One.scripting",
       "packageSize": 185986,
-      "downloadCount": 332,
+      "downloadCount": 359,
       "releaseAssetId": 978529497,
       "packageSha256": "79706189a50ed78cd81454caf899126dedc6085408209d29d739c80e0a007da4",
       "releaseNotes": "## v2.6.1 · 全站 Liquid Glass 设计语言与弹簧过渡动效\n\n### ✨ 视觉与动效升级\n- **滑动式 Liquid Glass 分段切换条**（`ui/parts.tsx`）\n  - 重构 `SegmentedBar`：外轨采用真液态玻璃材质，内部单枚持久化胶囊滑块随弹簧物理曲线（`Animation.spring`）平滑滑动，告别 0ms 硬切\n  - 全面应用于首页「精选 / 分类 / 全部」、「新作速递 / 高分口碑」、资料库「作品 / 标签 / CV」、收听报告「单曲循环 / 作品时长」与「标签 / 声优 / 社团」\n- **内容交叉过渡与交互弹簧反馈**\n  - 首页三频道与资料库切换加入 `Transition.opacity().combined(Transition.scale(0.985))` 柔和缩放淡入淡出\n  - 详情页音频版本/目录切换、收听报告「口味分布」与 24 小时柱状图选中、收藏心形按钮及外观模式/色调选择均接入弹簧/平滑过渡动画\n- **macOS 悬浮液态玻璃侧栏**（`index.tsx`）\n  - 撤掉生硬的竖线分隔，改为悬浮在柔和底景上的圆角 `22pt` Liquid Glass 侧栏轨，支持弹簧展开/收起与选中态玻璃高亮\n- **全站控件层液态玻璃化**\n  - 新增 `glassTint` / `glassE",
       "peakDownloadCount": 9343,
-      "totalDownloadCount": 20887,
+      "totalDownloadCount": 20917,
       "downloadTrackedSince": "2026-12-26T07:12:07Z",
-      "downloadCount7d": 2772,
-      "downloadCount30d": 2772
+      "downloadCount7d": 2802,
+      "downloadCount30d": 2802
     },
     "github:1509805460:muse-panel-share": {
       "slug": "muse-panel-share",
@@ -11044,15 +11044,15 @@
       "releasePublishedAt": "2026-12-27T04:19:10Z",
       "downloadUrl": "https://github.com/unmime/scripting-ip-status/releases/download/v1.1.1/ip-status-v1.1.1.scripting",
       "packageSize": 44881,
-      "downloadCount": 128,
+      "downloadCount": 131,
       "releaseAssetId": 950259187,
       "packageSha256": "00cf6d8697b86f5845594bad7cd5c7f8fa36c6b3ca5b7ddb091a25008d6b0295",
       "releaseNotes": "## 下载与导入\n\n在下方 Assets 下载 **ip-status-v1.1.1.scripting**。在 iPhone 的「文件」App 中长按下载的文件，选择「打开方式」→「Scripting」，确认导入后运行「IP 状态」。无需解压。\n\n## 本次更新\n\n- 优先使用主站探测 IPv4，主站响应慢或失败时再启用备用站。\n- 复用评分缓存时重新确认 IPv4 和 IPv6，避免显示已失效的地址。\n- 按出口地址匹配风险分和归属信息，避免混用不同 IP 的结果。\n- 区分部分数据源可用、仅获取出口和使用缓存等状态，减少连续刷新时旧结果覆盖新结果的情况。",
-      "peakDownloadCount": 128,
-      "totalDownloadCount": 128,
+      "peakDownloadCount": 131,
+      "totalDownloadCount": 131,
       "downloadTrackedSince": "2026-12-27T09:22:06Z",
-      "downloadCount7d": 126,
-      "downloadCount30d": 126
+      "downloadCount7d": 129,
+      "downloadCount30d": 129
     },
     "github:1508466775:fitness-widget": {
       "slug": "fitness-widget",
@@ -11107,16 +11107,6 @@
       "hasChangelog": false,
       "status": "ok",
       "commitSha": "1158b9caf4f981a5650bb3e71abc6dcefb10458f",
-      "repoStars": 0,
-      "repoForks": 0,
-      "repoDescription": "",
-      "repoTopics": [
-        "scripting-script"
-      ],
-      "repoArchived": false,
-      "repoCreatedAt": "2026-12-23T10:06:27Z",
-      "repoPushedAt": "2027-01-01T12:12:45Z",
-      "ownerAvatarUrl": "https://avatars.githubusercontent.com/u/127399563?v=4",
       "versionUpdatedAt": "2026-12-31T07:53:24Z",
       "previousVersion": "1.2.0",
       "metadataUpdatedAt": "2026-12-24T15:04:29Z",
@@ -11127,7 +11117,17 @@
       "lastCommitMessage": "Update lib/views.tsx",
       "lastCommitUrl": "https://github.com/xiaowen13d/scripting/commit/23e886d6b6cc45a49b813d19bce37b2417aa0aed",
       "updatedAtSource": "commit",
-      "installMethod": "directory"
+      "installMethod": "directory",
+      "repoStars": 0,
+      "repoForks": 0,
+      "repoDescription": "",
+      "repoTopics": [
+        "scripting-script"
+      ],
+      "repoArchived": false,
+      "repoCreatedAt": "2026-12-23T10:06:27Z",
+      "repoPushedAt": "2027-01-01T12:12:45Z",
+      "ownerAvatarUrl": "https://avatars.githubusercontent.com/u/127399563?v=4"
     },
     "github:1508466775:weather-widget": {
       "slug": "weather-widget",
@@ -11185,16 +11185,6 @@
       "hasChangelog": false,
       "status": "ok",
       "commitSha": "1158b9caf4f981a5650bb3e71abc6dcefb10458f",
-      "repoStars": 0,
-      "repoForks": 0,
-      "repoDescription": "",
-      "repoTopics": [
-        "scripting-script"
-      ],
-      "repoArchived": false,
-      "repoCreatedAt": "2026-12-23T10:06:27Z",
-      "repoPushedAt": "2027-01-01T12:12:45Z",
-      "ownerAvatarUrl": "https://avatars.githubusercontent.com/u/127399563?v=4",
       "versionUpdatedAt": "2026-12-31T07:53:24Z",
       "previousVersion": "1.8.0",
       "metadataUpdatedAt": "2026-12-31T07:53:24Z",
@@ -11205,7 +11195,17 @@
       "lastCommitMessage": "WeatherWidget 1.8.2: 15-minute refresh, faster widget render, map cache cleanup",
       "lastCommitUrl": "https://github.com/xiaowen13d/scripting/commit/0b6d6fdadbd30f89d03fc7d3f06d855345baa44d",
       "updatedAtSource": "commit",
-      "installMethod": "directory"
+      "installMethod": "directory",
+      "repoStars": 0,
+      "repoForks": 0,
+      "repoDescription": "",
+      "repoTopics": [
+        "scripting-script"
+      ],
+      "repoArchived": false,
+      "repoCreatedAt": "2026-12-23T10:06:27Z",
+      "repoPushedAt": "2027-01-01T12:12:45Z",
+      "ownerAvatarUrl": "https://avatars.githubusercontent.com/u/127399563?v=4"
     },
     "github:1508466775:xuipulse": {
       "slug": "xuipulse",
@@ -11263,16 +11263,6 @@
       "hasChangelog": false,
       "status": "ok",
       "commitSha": "1158b9caf4f981a5650bb3e71abc6dcefb10458f",
-      "repoStars": 0,
-      "repoForks": 0,
-      "repoDescription": "",
-      "repoTopics": [
-        "scripting-script"
-      ],
-      "repoArchived": false,
-      "repoCreatedAt": "2026-12-23T10:06:27Z",
-      "repoPushedAt": "2027-01-01T12:12:45Z",
-      "ownerAvatarUrl": "https://avatars.githubusercontent.com/u/127399563?v=4",
       "versionUpdatedAt": "2026-12-26T07:12:07Z",
       "previousVersion": "2.7.4",
       "metadataUpdatedAt": "2026-12-26T07:12:07Z",
@@ -11283,7 +11273,17 @@
       "lastCommitMessage": "README: fix GoodWidget row, add preview column",
       "lastCommitUrl": "https://github.com/xiaowen13d/scripting/commit/22d602afdea3d79bf0f6da62371e79e77cb5bd55",
       "updatedAtSource": "commit",
-      "installMethod": "directory"
+      "installMethod": "directory",
+      "repoStars": 0,
+      "repoForks": 0,
+      "repoDescription": "",
+      "repoTopics": [
+        "scripting-script"
+      ],
+      "repoArchived": false,
+      "repoCreatedAt": "2026-12-23T10:06:27Z",
+      "repoPushedAt": "2027-01-01T12:12:45Z",
+      "ownerAvatarUrl": "https://avatars.githubusercontent.com/u/127399563?v=4"
     },
     "github:1505552144:json-workbench": {
       "slug": "json-workbench",
@@ -12113,14 +12113,14 @@
       "releasePublishedAt": "2026-12-25T08:46:41Z",
       "downloadUrl": "https://github.com/zpiz/scripting/releases/download/v2.5.2/family-device-dashboard.scripting",
       "packageSize": 20383,
-      "downloadCount": 41,
+      "downloadCount": 42,
       "releaseAssetId": 939557552,
       "packageSha256": "0bbf6520bdc878bf3bfa1e185e24cb5aedff0de11da60ce5cc55a737e8802b14",
-      "peakDownloadCount": 41,
-      "totalDownloadCount": 44,
+      "peakDownloadCount": 42,
+      "totalDownloadCount": 45,
       "downloadTrackedSince": "2026-12-26T07:12:07Z",
-      "downloadCount7d": 33,
-      "downloadCount30d": 33
+      "downloadCount7d": 34,
+      "downloadCount30d": 34
     },
     "github:1497526669:a-share-index-dashboard": {
       "slug": "a-share-index-dashboard",
@@ -12426,11 +12426,11 @@
       "downloadCount": 34,
       "releaseAssetId": 955238273,
       "packageSha256": "dfdabd19da71947f1723b77feec011441cbbdeb7e57ec9d41c4cd4cc27c014ab",
-      "peakDownloadCount": 137,
-      "totalDownloadCount": 186,
+      "peakDownloadCount": 154,
+      "totalDownloadCount": 203,
       "downloadTrackedSince": "2026-12-27T02:28:06Z",
-      "downloadCount7d": 181,
-      "downloadCount30d": 181
+      "downloadCount7d": 198,
+      "downloadCount30d": 198
     },
     "github:1508466775:good-widget": {
       "slug": "good-widget",
@@ -12484,16 +12484,6 @@
       "hasChangelog": false,
       "status": "ok",
       "commitSha": "1158b9caf4f981a5650bb3e71abc6dcefb10458f",
-      "repoStars": 0,
-      "repoForks": 0,
-      "repoDescription": "",
-      "repoTopics": [
-        "scripting-script"
-      ],
-      "repoArchived": false,
-      "repoCreatedAt": "2026-12-23T10:06:27Z",
-      "repoPushedAt": "2027-01-01T12:12:45Z",
-      "ownerAvatarUrl": "https://avatars.githubusercontent.com/u/127399563?v=4",
       "versionUpdatedAt": "2026-12-31T07:53:24Z",
       "previousVersion": "1.4.11",
       "metadataUpdatedAt": "2027-01-01T19:00:13Z",
@@ -12504,7 +12494,17 @@
       "lastCommitSha": "1158b9caf4f981a5650bb3e71abc6dcefb10458f",
       "lastCommitMessage": "Fix GoodWidget script.json permissions null to empty array",
       "lastCommitUrl": "https://github.com/xiaowen13d/scripting/commit/1158b9caf4f981a5650bb3e71abc6dcefb10458f",
-      "installMethod": "directory"
+      "installMethod": "directory",
+      "repoStars": 0,
+      "repoForks": 0,
+      "repoDescription": "",
+      "repoTopics": [
+        "scripting-script"
+      ],
+      "repoArchived": false,
+      "repoCreatedAt": "2026-12-23T10:06:27Z",
+      "repoPushedAt": "2027-01-01T12:12:45Z",
+      "ownerAvatarUrl": "https://avatars.githubusercontent.com/u/127399563?v=4"
     },
     "github:1424266276:amrip": {
       "slug": "amrip",
@@ -12816,7 +12816,7 @@
       ],
       "repoArchived": false,
       "repoCreatedAt": "2026-12-24T03:26:47Z",
-      "repoPushedAt": "2026-12-31T19:26:14Z",
+      "repoPushedAt": "2027-01-01T19:26:18Z",
       "ownerAvatarUrl": "https://avatars.githubusercontent.com/u/118787336?v=4",
       "repoHomepage": "https://www.scripting.fun/",
       "homepage": "https://www.scripting.fun/",
@@ -12824,14 +12824,14 @@
       "releasePublishedAt": "2026-12-31T11:20:38Z",
       "downloadUrl": "https://github.com/fanbuz/oh-my-scripting/releases/download/packages-20/loon-panel-plus.scripting",
       "packageSize": 100162,
-      "downloadCount": 265,
+      "downloadCount": 278,
       "releaseAssetId": 977633333,
       "packageSha256": "6a8f8c794ad75143891d7bb32ae7c31a69c04a1221966040d7bd0561db8da487",
       "peakDownloadCount": 392,
-      "totalDownloadCount": 1004,
+      "totalDownloadCount": 1019,
       "downloadTrackedSince": "2026-12-29T02:19:16Z",
-      "downloadCount7d": 1001,
-      "downloadCount30d": 1001
+      "downloadCount7d": 1016,
+      "downloadCount30d": 1016
     },
     "github:1515854939:jide": {
       "slug": "jide",
@@ -12995,7 +12995,7 @@
       ],
       "repoArchived": false,
       "repoCreatedAt": "2026-12-24T03:26:47Z",
-      "repoPushedAt": "2026-12-31T19:26:14Z",
+      "repoPushedAt": "2027-01-01T19:26:18Z",
       "ownerAvatarUrl": "https://avatars.githubusercontent.com/u/118787336?v=4",
       "repoHomepage": "https://www.scripting.fun/",
       "homepage": "https://www.scripting.fun/",
@@ -13003,14 +13003,14 @@
       "releasePublishedAt": "2026-12-31T11:20:38Z",
       "downloadUrl": "https://github.com/fanbuz/oh-my-scripting/releases/download/packages-20/script-hub.scripting",
       "packageSize": 108739,
-      "downloadCount": 265,
+      "downloadCount": 279,
       "releaseAssetId": 977633325,
       "packageSha256": "e6a936fcac0d8987915495b688c543e79b15301e4be9065813ae0cd2d4414d17",
-      "peakDownloadCount": 1588,
-      "totalDownloadCount": 2445,
+      "peakDownloadCount": 1627,
+      "totalDownloadCount": 2509,
       "downloadTrackedSince": "2026-12-29T09:57:23Z",
-      "downloadCount7d": 2441,
-      "downloadCount30d": 2441
+      "downloadCount7d": 2505,
+      "downloadCount30d": 2505
     },
     "github:1509552130:wall-gallery": {
       "slug": "wall-gallery",
@@ -13097,7 +13097,7 @@
       ],
       "repoArchived": false,
       "repoCreatedAt": "2026-12-24T03:26:47Z",
-      "repoPushedAt": "2026-12-31T19:26:14Z",
+      "repoPushedAt": "2027-01-01T19:26:18Z",
       "ownerAvatarUrl": "https://avatars.githubusercontent.com/u/118787336?v=4",
       "repoHomepage": "https://www.scripting.fun/",
       "homepage": "https://www.scripting.fun/",
@@ -13316,6 +13316,15 @@
       "hasChangelog": false,
       "status": "ok",
       "commitSha": "1158b9caf4f981a5650bb3e71abc6dcefb10458f",
+      "metadataUpdatedAt": "2026-12-31T17:51:40Z",
+      "changeType": "new",
+      "changeDetectedAt": "2026-12-31T17:51:40Z",
+      "changes": {},
+      "lastCommitSha": "90b4c6590eba925612375bbc6056140bb05bf379",
+      "lastCommitMessage": "GlassWidget v1.3.0: 更新天气详情页、预报温度条和使用说明",
+      "lastCommitUrl": "https://github.com/xiaowen13d/scripting/commit/90b4c6590eba925612375bbc6056140bb05bf379",
+      "updatedAtSource": "commit",
+      "installMethod": "directory",
       "repoStars": 0,
       "repoForks": 0,
       "repoDescription": "",
@@ -13325,16 +13334,7 @@
       "repoArchived": false,
       "repoCreatedAt": "2026-12-23T10:06:27Z",
       "repoPushedAt": "2027-01-01T12:12:45Z",
-      "ownerAvatarUrl": "https://avatars.githubusercontent.com/u/127399563?v=4",
-      "metadataUpdatedAt": "2026-12-31T17:51:40Z",
-      "changeType": "new",
-      "changeDetectedAt": "2026-12-31T17:51:40Z",
-      "changes": {},
-      "lastCommitSha": "90b4c6590eba925612375bbc6056140bb05bf379",
-      "lastCommitMessage": "GlassWidget v1.3.0: 更新天气详情页、预报温度条和使用说明",
-      "lastCommitUrl": "https://github.com/xiaowen13d/scripting/commit/90b4c6590eba925612375bbc6056140bb05bf379",
-      "updatedAtSource": "commit",
-      "installMethod": "directory"
+      "ownerAvatarUrl": "https://avatars.githubusercontent.com/u/127399563?v=4"
     }
   },
   "repos": {
@@ -13354,8 +13354,8 @@
         }
       ],
       "status": "ok",
-      "lastSeenAt": "2027-01-01T19:00:13Z",
-      "lastSuccessfulScanAt": "2027-01-01T19:00:13Z",
+      "lastSeenAt": "2027-01-02T00:38:25Z",
+      "lastSuccessfulScanAt": "2027-01-02T00:38:25Z",
       "consecutiveFailures": 0
     },
     "1142299333": {
@@ -13374,8 +13374,8 @@
         }
       ],
       "status": "ok",
-      "lastSeenAt": "2027-01-01T19:00:13Z",
-      "lastSuccessfulScanAt": "2027-01-01T19:00:13Z",
+      "lastSeenAt": "2027-01-02T00:38:25Z",
+      "lastSuccessfulScanAt": "2027-01-02T00:38:25Z",
       "consecutiveFailures": 0
     },
     "1040542432": {
@@ -13394,8 +13394,8 @@
         }
       ],
       "status": "ok",
-      "lastSeenAt": "2027-01-01T19:00:13Z",
-      "lastSuccessfulScanAt": "2027-01-01T19:00:13Z",
+      "lastSeenAt": "2027-01-02T00:38:25Z",
+      "lastSuccessfulScanAt": "2027-01-02T00:38:25Z",
       "consecutiveFailures": 0
     },
     "1336900350": {
@@ -13408,8 +13408,8 @@
         null
       ],
       "status": "ok",
-      "lastSeenAt": "2027-01-01T19:00:13Z",
-      "lastSuccessfulScanAt": "2027-01-01T19:00:13Z",
+      "lastSeenAt": "2027-01-02T00:38:25Z",
+      "lastSuccessfulScanAt": "2027-01-02T00:38:25Z",
       "consecutiveFailures": 0
     },
     "1252888544": {
@@ -13428,8 +13428,8 @@
         }
       ],
       "status": "ok",
-      "lastSeenAt": "2027-01-01T19:00:13Z",
-      "lastSuccessfulScanAt": "2027-01-01T19:00:13Z",
+      "lastSeenAt": "2027-01-02T00:38:25Z",
+      "lastSuccessfulScanAt": "2027-01-02T00:38:25Z",
       "consecutiveFailures": 0
     },
     "1394835064": {
@@ -13442,8 +13442,8 @@
         null
       ],
       "status": "ok",
-      "lastSeenAt": "2027-01-01T19:00:13Z",
-      "lastSuccessfulScanAt": "2027-01-01T19:00:13Z",
+      "lastSeenAt": "2027-01-02T00:38:25Z",
+      "lastSuccessfulScanAt": "2027-01-02T00:38:25Z",
       "consecutiveFailures": 0
     },
     "1329416068": {
@@ -13464,10 +13464,10 @@
       "status": "unavailable",
       "lastSeenAt": "2027-01-01T11:29:11Z",
       "lastSuccessfulScanAt": "2027-01-01T11:29:11Z",
-      "consecutiveFailures": 1,
+      "consecutiveFailures": 2,
       "lastError": "missing from topic search",
       "missingSince": "2027-01-01T19:00:13Z",
-      "misses": 1
+      "misses": 2
     },
     "1328717616": {
       "name": "chaoscard/Scripting",
@@ -13485,8 +13485,8 @@
         }
       ],
       "status": "ok",
-      "lastSeenAt": "2027-01-01T19:00:13Z",
-      "lastSuccessfulScanAt": "2027-01-01T19:00:13Z",
+      "lastSeenAt": "2027-01-02T00:38:25Z",
+      "lastSuccessfulScanAt": "2027-01-02T00:38:25Z",
       "consecutiveFailures": 0
     },
     "1483711027": {
@@ -13505,8 +13505,8 @@
         }
       ],
       "status": "ok",
-      "lastSeenAt": "2027-01-01T19:00:13Z",
-      "lastSuccessfulScanAt": "2027-01-01T19:00:13Z",
+      "lastSeenAt": "2027-01-02T00:38:25Z",
+      "lastSuccessfulScanAt": "2027-01-02T00:38:25Z",
       "consecutiveFailures": 0
     },
     "1511094533": {
@@ -13525,8 +13525,8 @@
         }
       ],
       "status": "ok",
-      "lastSeenAt": "2027-01-01T19:00:13Z",
-      "lastSuccessfulScanAt": "2027-01-01T19:00:13Z",
+      "lastSeenAt": "2027-01-02T00:38:25Z",
+      "lastSuccessfulScanAt": "2027-01-02T00:38:25Z",
       "consecutiveFailures": 0
     },
     "1501373888": {
@@ -13545,8 +13545,8 @@
         }
       ],
       "status": "ok",
-      "lastSeenAt": "2027-01-01T19:00:13Z",
-      "lastSuccessfulScanAt": "2027-01-01T19:00:13Z",
+      "lastSeenAt": "2027-01-02T00:38:25Z",
+      "lastSuccessfulScanAt": "2027-01-02T00:38:25Z",
       "consecutiveFailures": 0
     },
     "1305375351": {
@@ -13565,8 +13565,8 @@
         }
       ],
       "status": "ok",
-      "lastSeenAt": "2027-01-01T19:00:13Z",
-      "lastSuccessfulScanAt": "2027-01-01T19:00:13Z",
+      "lastSeenAt": "2027-01-02T00:38:25Z",
+      "lastSuccessfulScanAt": "2027-01-02T00:38:25Z",
       "consecutiveFailures": 0
     },
     "1359841348": {
@@ -13579,8 +13579,8 @@
         null
       ],
       "status": "ok",
-      "lastSeenAt": "2027-01-01T19:00:13Z",
-      "lastSuccessfulScanAt": "2027-01-01T19:00:13Z",
+      "lastSeenAt": "2027-01-02T00:38:25Z",
+      "lastSuccessfulScanAt": "2027-01-02T00:38:25Z",
       "consecutiveFailures": 0
     },
     "1509552130": {
@@ -13599,8 +13599,8 @@
         }
       ],
       "status": "ok",
-      "lastSeenAt": "2027-01-01T19:00:13Z",
-      "lastSuccessfulScanAt": "2027-01-01T19:00:13Z",
+      "lastSeenAt": "2027-01-02T00:38:25Z",
+      "lastSuccessfulScanAt": "2027-01-02T00:38:25Z",
       "consecutiveFailures": 0
     },
     "1500986425": {
@@ -13619,8 +13619,8 @@
         }
       ],
       "status": "ok",
-      "lastSeenAt": "2027-01-01T19:00:13Z",
-      "lastSuccessfulScanAt": "2027-01-01T19:00:13Z",
+      "lastSeenAt": "2027-01-02T00:38:25Z",
+      "lastSuccessfulScanAt": "2027-01-02T00:38:25Z",
       "consecutiveFailures": 0
     },
     "1505535205": {
@@ -13633,8 +13633,8 @@
         null
       ],
       "status": "ok",
-      "lastSeenAt": "2027-01-01T19:00:13Z",
-      "lastSuccessfulScanAt": "2027-01-01T19:00:13Z",
+      "lastSeenAt": "2027-01-02T00:38:25Z",
+      "lastSuccessfulScanAt": "2027-01-02T00:38:25Z",
       "consecutiveFailures": 0
     },
     "1505870347": {
@@ -13647,8 +13647,8 @@
         null
       ],
       "status": "ok",
-      "lastSeenAt": "2027-01-01T19:00:13Z",
-      "lastSuccessfulScanAt": "2027-01-01T19:00:13Z",
+      "lastSeenAt": "2027-01-02T00:38:25Z",
+      "lastSuccessfulScanAt": "2027-01-02T00:38:25Z",
       "consecutiveFailures": 0
     },
     "1425132620": {
@@ -13661,8 +13661,8 @@
         null
       ],
       "status": "ok",
-      "lastSeenAt": "2027-01-01T19:00:13Z",
-      "lastSuccessfulScanAt": "2027-01-01T19:00:13Z",
+      "lastSeenAt": "2027-01-02T00:38:25Z",
+      "lastSuccessfulScanAt": "2027-01-02T00:38:25Z",
       "consecutiveFailures": 0
     },
     "1428382172": {
@@ -13681,8 +13681,8 @@
         }
       ],
       "status": "ok",
-      "lastSeenAt": "2027-01-01T19:00:13Z",
-      "lastSuccessfulScanAt": "2027-01-01T19:00:13Z",
+      "lastSeenAt": "2027-01-02T00:38:25Z",
+      "lastSuccessfulScanAt": "2027-01-02T00:38:25Z",
       "consecutiveFailures": 0
     },
     "1509805460": {
@@ -13701,8 +13701,8 @@
         }
       ],
       "status": "ok",
-      "lastSeenAt": "2027-01-01T19:00:13Z",
-      "lastSuccessfulScanAt": "2027-01-01T19:00:13Z",
+      "lastSeenAt": "2027-01-02T00:38:25Z",
+      "lastSuccessfulScanAt": "2027-01-02T00:38:25Z",
       "consecutiveFailures": 0
     },
     "1511333937": {
@@ -13721,8 +13721,8 @@
         }
       ],
       "status": "ok",
-      "lastSeenAt": "2027-01-01T19:00:13Z",
-      "lastSuccessfulScanAt": "2027-01-01T19:00:13Z",
+      "lastSeenAt": "2027-01-02T00:38:25Z",
+      "lastSuccessfulScanAt": "2027-01-02T00:38:25Z",
       "consecutiveFailures": 0
     },
     "1510928054": {
@@ -13741,8 +13741,8 @@
         }
       ],
       "status": "ok",
-      "lastSeenAt": "2027-01-01T19:00:13Z",
-      "lastSuccessfulScanAt": "2027-01-01T19:00:13Z",
+      "lastSeenAt": "2027-01-02T00:38:25Z",
+      "lastSuccessfulScanAt": "2027-01-02T00:38:25Z",
       "consecutiveFailures": 0
     },
     "1508466775": {
@@ -13755,8 +13755,8 @@
         null
       ],
       "status": "ok",
-      "lastSeenAt": "2027-01-01T19:00:13Z",
-      "lastSuccessfulScanAt": "2027-01-01T19:00:13Z",
+      "lastSeenAt": "2027-01-02T00:38:25Z",
+      "lastSuccessfulScanAt": "2027-01-02T00:38:25Z",
       "consecutiveFailures": 0
     },
     "1505552144": {
@@ -13775,8 +13775,8 @@
         }
       ],
       "status": "ok",
-      "lastSeenAt": "2027-01-01T19:00:13Z",
-      "lastSuccessfulScanAt": "2027-01-01T19:00:13Z",
+      "lastSeenAt": "2027-01-02T00:38:25Z",
+      "lastSuccessfulScanAt": "2027-01-02T00:38:25Z",
       "consecutiveFailures": 0
     },
     "1511368641": {
@@ -13795,8 +13795,8 @@
         }
       ],
       "status": "ok",
-      "lastSeenAt": "2027-01-01T19:00:13Z",
-      "lastSuccessfulScanAt": "2027-01-01T19:00:13Z",
+      "lastSeenAt": "2027-01-02T00:38:25Z",
+      "lastSuccessfulScanAt": "2027-01-02T00:38:25Z",
       "consecutiveFailures": 0
     },
     "1424266276": {
@@ -13815,8 +13815,8 @@
         }
       ],
       "status": "ok",
-      "lastSeenAt": "2027-01-01T19:00:13Z",
-      "lastSuccessfulScanAt": "2027-01-01T19:00:13Z",
+      "lastSeenAt": "2027-01-02T00:38:25Z",
+      "lastSuccessfulScanAt": "2027-01-02T00:38:25Z",
       "consecutiveFailures": 0
     },
     "1497526669": {
@@ -13835,8 +13835,8 @@
         }
       ],
       "status": "ok",
-      "lastSeenAt": "2027-01-01T19:00:13Z",
-      "lastSuccessfulScanAt": "2027-01-01T19:00:13Z",
+      "lastSeenAt": "2027-01-02T00:38:25Z",
+      "lastSuccessfulScanAt": "2027-01-02T00:38:25Z",
       "consecutiveFailures": 0
     },
     "hamletroyophelia/vtuber-scripting": {
@@ -13862,8 +13862,8 @@
         }
       ],
       "status": "ok",
-      "lastSeenAt": "2027-01-01T19:00:13Z",
-      "lastSuccessfulScanAt": "2027-01-01T19:00:13Z",
+      "lastSeenAt": "2027-01-02T00:38:25Z",
+      "lastSuccessfulScanAt": "2027-01-02T00:38:25Z",
       "consecutiveFailures": 0
     },
     "1515854939": {
@@ -13882,8 +13882,8 @@
         }
       ],
       "status": "ok",
-      "lastSeenAt": "2027-01-01T19:00:13Z",
-      "lastSuccessfulScanAt": "2027-01-01T19:00:13Z",
+      "lastSeenAt": "2027-01-02T00:38:25Z",
+      "lastSuccessfulScanAt": "2027-01-02T00:38:25Z",
       "consecutiveFailures": 0
     },
     "1334189652": {
@@ -13902,53 +13902,55 @@
         }
       ],
       "status": "ok",
-      "lastSeenAt": "2027-01-01T19:00:13Z",
-      "lastSuccessfulScanAt": "2027-01-01T19:00:13Z",
+      "lastSeenAt": "2027-01-02T00:38:25Z",
+      "lastSuccessfulScanAt": "2027-01-02T00:38:25Z",
       "consecutiveFailures": 0
     }
   },
   "downloadStats": {
     "official:apply-scripting-testflight": {
       "since": "2026-12-31T09:59:17Z",
-      "last": "2027-01-01T19:00:13Z",
+      "last": "2027-01-02T00:38:25Z",
       "counts": {
         "976057529": 1,
         "965523616": 31,
         "965046361": 1,
         "977266310": 9,
         "981800158": 15,
-        "984957859": 3
+        "984957859": 9
       },
       "deltas": {
         "2026-12-31T17:51:40Z": 6,
         "2026-12-31T22:52:20Z": 3,
         "2027-01-01T11:29:11Z": 6,
         "2027-01-01T17:25:54Z": 9,
-        "2027-01-01T19:00:13Z": 3
+        "2027-01-01T19:00:13Z": 3,
+        "2027-01-02T00:38:25Z": 6
       }
     },
     "official:baby-feed-tracker": {
       "since": "2026-12-31T09:59:17Z",
-      "last": "2027-01-01T19:00:13Z",
+      "last": "2027-01-02T00:38:25Z",
       "counts": {
         "976057525": 2,
         "965523619": 19,
         "965046381": 1,
         "977266308": 8,
         "981800155": 6,
-        "984957866": 1
+        "984957866": 2
       },
       "deltas": {
         "2026-12-31T17:51:40Z": 8,
         "2027-01-01T03:20:43Z": 1,
         "2027-01-01T11:29:11Z": 2,
         "2027-01-01T17:25:54Z": 4,
-        "2027-01-01T19:00:13Z": 1
+        "2027-01-01T19:00:13Z": 1,
+        "2027-01-02T00:38:25Z": 1
       }
     },
     "official:border-beam": {
       "since": "2026-12-31T09:59:17Z",
-      "last": "2027-01-01T19:00:13Z",
+      "last": "2027-01-02T00:38:25Z",
       "counts": {
         "976057517": 3,
         "965523620": 21,
@@ -13968,14 +13970,14 @@
     },
     "official:dashboard-kit": {
       "since": "2026-12-31T09:59:17Z",
-      "last": "2027-01-01T19:00:13Z",
+      "last": "2027-01-02T00:38:25Z",
       "counts": {
         "976057521": 7,
         "965523615": 51,
         "965046365": 2,
         "977266298": 26,
         "981800154": 22,
-        "984957865": 2
+        "984957865": 5
       },
       "deltas": {
         "2026-12-31T17:51:40Z": 11,
@@ -13984,19 +13986,20 @@
         "2027-01-01T04:23:42Z": 1,
         "2027-01-01T11:29:11Z": 12,
         "2027-01-01T17:25:54Z": 10,
-        "2027-01-01T19:00:13Z": 2
+        "2027-01-01T19:00:13Z": 2,
+        "2027-01-02T00:38:25Z": 3
       }
     },
     "official:fuel-price": {
       "since": "2026-12-31T09:59:17Z",
-      "last": "2027-01-01T19:00:13Z",
+      "last": "2027-01-02T00:38:25Z",
       "counts": {
         "976057527": 4,
         "965523618": 44,
         "965046366": 1,
         "977266294": 12,
         "981800156": 18,
-        "984957860": 2
+        "984957860": 4
       },
       "deltas": {
         "2026-12-31T17:51:40Z": 7,
@@ -14004,19 +14007,20 @@
         "2027-01-01T03:20:43Z": 1,
         "2027-01-01T11:29:11Z": 10,
         "2027-01-01T17:25:54Z": 6,
-        "2027-01-01T19:00:13Z": 5
+        "2027-01-01T19:00:13Z": 5,
+        "2027-01-02T00:38:25Z": 2
       }
     },
     "official:loopback": {
       "since": "2026-12-31T09:59:17Z",
-      "last": "2027-01-01T19:00:13Z",
+      "last": "2027-01-02T00:38:25Z",
       "counts": {
         "976057573": 21,
         "965523682": 112,
         "965046442": 4,
         "977266364": 51,
         "981800187": 42,
-        "984957900": 3
+        "984957900": 6
       },
       "deltas": {
         "2026-12-31T17:51:40Z": 33,
@@ -14025,19 +14029,20 @@
         "2027-01-01T04:23:42Z": 2,
         "2027-01-01T11:29:11Z": 24,
         "2027-01-01T17:25:54Z": 18,
-        "2027-01-01T19:00:13Z": 4
+        "2027-01-01T19:00:13Z": 4,
+        "2027-01-02T00:38:25Z": 3
       }
     },
     "official:microterm-in-scripting": {
       "since": "2026-12-31T09:59:17Z",
-      "last": "2027-01-01T19:00:13Z",
+      "last": "2027-01-02T00:38:25Z",
       "counts": {
         "976057579": 41,
         "965523696": 555,
         "965046461": 29,
         "977266368": 145,
         "981800188": 130,
-        "984957899": 9
+        "984957899": 35
       },
       "deltas": {
         "2026-12-31T17:51:40Z": 70,
@@ -14046,19 +14051,20 @@
         "2027-01-01T04:23:42Z": 12,
         "2027-01-01T11:29:11Z": 73,
         "2027-01-01T17:25:54Z": 59,
-        "2027-01-01T19:00:13Z": 10
+        "2027-01-01T19:00:13Z": 10,
+        "2027-01-02T00:38:25Z": 26
       }
     },
     "official:redact": {
       "since": "2026-12-31T09:59:17Z",
-      "last": "2027-01-01T19:00:13Z",
+      "last": "2027-01-02T00:38:25Z",
       "counts": {
         "976057596": 14,
         "965523699": 110,
         "965046452": 4,
         "977266376": 30,
         "981800189": 25,
-        "984957904": 2
+        "984957904": 9
       },
       "deltas": {
         "2026-12-31T17:51:40Z": 15,
@@ -14067,19 +14073,20 @@
         "2027-01-01T04:23:42Z": 1,
         "2027-01-01T11:29:11Z": 11,
         "2027-01-01T17:25:54Z": 14,
-        "2027-01-01T19:00:13Z": 2
+        "2027-01-01T19:00:13Z": 2,
+        "2027-01-02T00:38:25Z": 7
       }
     },
     "official:script-library": {
       "since": "2026-12-31T09:59:17Z",
-      "last": "2027-01-01T19:00:13Z",
+      "last": "2027-01-02T00:38:25Z",
       "counts": {
         "976057588": 72,
         "965523702": 498,
         "965046491": 12,
         "977266389": 171,
         "981800194": 174,
-        "984957905": 12
+        "984957905": 36
       },
       "deltas": {
         "2026-12-31T17:51:40Z": 88,
@@ -14088,19 +14095,20 @@
         "2027-01-01T04:23:42Z": 18,
         "2027-01-01T11:29:11Z": 101,
         "2027-01-01T17:25:54Z": 70,
-        "2027-01-01T19:00:13Z": 16
+        "2027-01-01T19:00:13Z": 16,
+        "2027-01-02T00:38:25Z": 24
       }
     },
     "official:script-quick-search": {
       "since": "2026-12-31T09:59:17Z",
-      "last": "2027-01-01T19:00:13Z",
+      "last": "2027-01-02T00:38:25Z",
       "counts": {
         "976057600": 4,
         "965523712": 39,
         "965046481": 4,
         "977266390": 15,
         "981800195": 12,
-        "984957927": 1
+        "984957927": 2
       },
       "deltas": {
         "2026-12-31T17:51:40Z": 9,
@@ -14108,19 +14116,20 @@
         "2027-01-01T03:20:43Z": 3,
         "2027-01-01T11:29:11Z": 6,
         "2027-01-01T17:25:54Z": 6,
-        "2027-01-01T19:00:13Z": 1
+        "2027-01-01T19:00:13Z": 1,
+        "2027-01-02T00:38:25Z": 1
       }
     },
     "official:video-to-live-photo": {
       "since": "2026-12-31T09:59:17Z",
-      "last": "2027-01-01T19:00:13Z",
+      "last": "2027-01-02T00:38:25Z",
       "counts": {
         "976057641": 9,
         "965523733": 73,
         "965046546": 3,
         "977266432": 15,
         "981800228": 15,
-        "984957954": 5
+        "984957954": 7
       },
       "deltas": {
         "2026-12-31T17:51:40Z": 12,
@@ -14128,19 +14137,20 @@
         "2027-01-01T04:23:42Z": 1,
         "2027-01-01T11:29:11Z": 5,
         "2027-01-01T17:25:54Z": 10,
-        "2027-01-01T19:00:13Z": 5
+        "2027-01-01T19:00:13Z": 5,
+        "2027-01-02T00:38:25Z": 2
       }
     },
     "official:vtuber-music": {
       "since": "2026-12-31T09:59:17Z",
-      "last": "2027-01-01T19:00:13Z",
+      "last": "2027-01-02T00:38:25Z",
       "counts": {
         "976057644": 2,
         "965523735": 18,
         "965046545": 1,
         "977266450": 13,
         "981800229": 7,
-        "984957956": 3
+        "984957956": 5
       },
       "deltas": {
         "2026-12-31T17:51:40Z": 8,
@@ -14148,12 +14158,13 @@
         "2027-01-01T03:20:43Z": 2,
         "2027-01-01T11:29:11Z": 4,
         "2027-01-01T17:25:54Z": 3,
-        "2027-01-01T19:00:13Z": 3
+        "2027-01-01T19:00:13Z": 3,
+        "2027-01-02T00:38:25Z": 2
       }
     },
     "official:vtuber-now": {
       "since": "2026-12-31T09:59:17Z",
-      "last": "2027-01-01T19:00:13Z",
+      "last": "2027-01-02T00:38:25Z",
       "counts": {
         "976057655": 3,
         "965523754": 14,
@@ -14172,7 +14183,7 @@
     },
     "official:xcode-localizable-translation": {
       "since": "2026-12-31T09:59:17Z",
-      "last": "2027-01-01T19:00:13Z",
+      "last": "2027-01-02T00:38:25Z",
       "counts": {
         "976057656": 1,
         "965523768": 5,
@@ -14192,10 +14203,10 @@
     },
     "github:1328565147:ai-usage": {
       "since": "2026-12-26T07:12:07Z",
-      "last": "2027-01-01T19:00:13Z",
+      "last": "2027-01-02T00:38:25Z",
       "counts": {
         "691063287": 8,
-        "947077276": 66,
+        "947077276": 72,
         "671791122": 5
       },
       "deltas": {
@@ -14210,15 +14221,16 @@
         "2026-12-31T22:52:20Z": 2,
         "2027-01-01T03:20:43Z": 3,
         "2027-01-01T11:29:11Z": 12,
-        "2027-01-01T19:00:13Z": 14
+        "2027-01-01T19:00:13Z": 14,
+        "2027-01-02T00:38:25Z": 6
       }
     },
     "github:1328565147:itemory": {
       "since": "2026-12-26T07:12:07Z",
-      "last": "2027-01-01T19:00:13Z",
+      "last": "2027-01-02T00:38:25Z",
       "counts": {
         "777631000": 8,
-        "947075985": 24
+        "947075985": 26
       },
       "deltas": {
         "2026-12-26T19:04:19Z": 3,
@@ -14228,15 +14240,16 @@
         "2026-12-31T17:51:40Z": 5,
         "2027-01-01T03:20:43Z": 2,
         "2027-01-01T11:29:11Z": 4,
-        "2027-01-01T19:00:13Z": 3
+        "2027-01-01T19:00:13Z": 3,
+        "2027-01-02T00:38:25Z": 2
       }
     },
     "github:1142299333:blackcccat-ai-dashboard": {
       "since": "2026-12-26T07:12:07Z",
-      "last": "2027-01-01T19:00:13Z",
+      "last": "2027-01-02T00:38:25Z",
       "counts": {
         "920673112": 1757,
-        "982050335": 68
+        "982050335": 78
       },
       "deltas": {
         "2026-12-26T14:25:33Z": 170,
@@ -14262,12 +14275,13 @@
         "2026-12-31T22:52:20Z": 19,
         "2027-01-01T03:20:43Z": 10,
         "2027-01-01T11:29:11Z": 33,
-        "2027-01-01T19:00:13Z": 35
+        "2027-01-01T19:00:13Z": 35,
+        "2027-01-02T00:38:25Z": 10
       }
     },
     "github:1142299333:blackcccat-audiovolume": {
       "since": "2026-12-26T07:12:07Z",
-      "last": "2027-01-01T19:00:13Z",
+      "last": "2027-01-02T00:38:25Z",
       "counts": {
         "927729453": 27,
         "950178118": 14,
@@ -14296,7 +14310,7 @@
     },
     "github:1142299333:blackcccat-awake": {
       "since": "2026-12-26T07:12:07Z",
-      "last": "2027-01-01T19:00:13Z",
+      "last": "2027-01-02T00:38:25Z",
       "counts": {
         "908956119": 165,
         "959434771": 94
@@ -14327,9 +14341,9 @@
     },
     "github:1142299333:blackcccat-cais": {
       "since": "2026-12-26T07:12:07Z",
-      "last": "2027-01-01T19:00:13Z",
+      "last": "2027-01-02T00:38:25Z",
       "counts": {
-        "908956117": 147
+        "908956117": 149
       },
       "deltas": {
         "2026-12-26T14:25:33Z": 1,
@@ -14346,16 +14360,17 @@
         "2026-12-31T17:51:40Z": 12,
         "2027-01-01T03:20:43Z": 3,
         "2027-01-01T11:29:11Z": 9,
-        "2027-01-01T19:00:13Z": 11
+        "2027-01-01T19:00:13Z": 11,
+        "2027-01-02T00:38:25Z": 2
       }
     },
     "github:1142299333:blackcccat-calendar-pomodoro": {
       "since": "2026-12-26T07:12:07Z",
-      "last": "2027-01-01T19:00:13Z",
+      "last": "2027-01-02T00:38:25Z",
       "counts": {
         "908956120": 60,
         "962718092": 4,
-        "966234156": 44
+        "966234156": 45
       },
       "deltas": {
         "2026-12-26T14:25:33Z": 3,
@@ -14372,14 +14387,15 @@
         "2026-12-31T07:53:24Z": 12,
         "2026-12-31T17:51:40Z": 6,
         "2027-01-01T11:29:11Z": 2,
-        "2027-01-01T19:00:13Z": 3
+        "2027-01-01T19:00:13Z": 3,
+        "2027-01-02T00:38:25Z": 1
       }
     },
     "github:1142299333:blackcccat-custom-alarm": {
       "since": "2026-12-26T07:12:07Z",
-      "last": "2027-01-01T19:00:13Z",
+      "last": "2027-01-02T00:38:25Z",
       "counts": {
-        "908956126": 85
+        "908956126": 86
       },
       "deltas": {
         "2026-12-26T14:25:33Z": 1,
@@ -14395,14 +14411,15 @@
         "2026-12-31T17:51:40Z": 6,
         "2027-01-01T03:20:43Z": 2,
         "2027-01-01T11:29:11Z": 11,
-        "2027-01-01T19:00:13Z": 8
+        "2027-01-01T19:00:13Z": 8,
+        "2027-01-02T00:38:25Z": 1
       }
     },
     "github:1142299333:blackcccat-device-toolbox": {
       "since": "2026-12-26T07:12:07Z",
-      "last": "2027-01-01T19:00:13Z",
+      "last": "2027-01-02T00:38:25Z",
       "counts": {
-        "908956181": 576
+        "908956181": 582
       },
       "deltas": {
         "2026-12-26T14:25:33Z": 15,
@@ -14427,14 +14444,15 @@
         "2026-12-31T22:52:20Z": 25,
         "2027-01-01T03:20:43Z": 20,
         "2027-01-01T11:29:11Z": 32,
-        "2027-01-01T19:00:13Z": 21
+        "2027-01-01T19:00:13Z": 21,
+        "2027-01-02T00:38:25Z": 6
       }
     },
     "github:1142299333:blackcccat-filestore": {
       "since": "2026-12-26T07:12:07Z",
-      "last": "2027-01-01T19:00:13Z",
+      "last": "2027-01-02T00:38:25Z",
       "counts": {
-        "908956183": 371
+        "908956183": 375
       },
       "deltas": {
         "2026-12-26T14:25:33Z": 5,
@@ -14458,14 +14476,15 @@
         "2026-12-31T22:52:20Z": 5,
         "2027-01-01T03:20:43Z": 3,
         "2027-01-01T11:29:11Z": 28,
-        "2027-01-01T19:00:13Z": 16
+        "2027-01-01T19:00:13Z": 16,
+        "2027-01-02T00:38:25Z": 4
       }
     },
     "github:1142299333:blackcccat-fonts-installer": {
       "since": "2026-12-26T07:12:07Z",
-      "last": "2027-01-01T19:00:13Z",
+      "last": "2027-01-02T00:38:25Z",
       "counts": {
-        "908956187": 1420
+        "908956187": 1423
       },
       "deltas": {
         "2026-12-26T14:25:33Z": 178,
@@ -14490,14 +14509,15 @@
         "2026-12-31T22:52:20Z": 1,
         "2027-01-01T03:20:43Z": 1,
         "2027-01-01T11:29:11Z": 4,
-        "2027-01-01T19:00:13Z": 9
+        "2027-01-01T19:00:13Z": 9,
+        "2027-01-02T00:38:25Z": 3
       }
     },
     "github:1142299333:blackcccat-gas-info": {
       "since": "2026-12-26T07:12:07Z",
-      "last": "2027-01-01T19:00:13Z",
+      "last": "2027-01-02T00:38:25Z",
       "counts": {
-        "908956186": 269
+        "908956186": 275
       },
       "deltas": {
         "2026-12-26T14:25:33Z": 8,
@@ -14520,14 +14540,15 @@
         "2026-12-31T17:51:40Z": 14,
         "2027-01-01T03:20:43Z": 2,
         "2027-01-01T11:29:11Z": 14,
-        "2027-01-01T19:00:13Z": 7
+        "2027-01-01T19:00:13Z": 7,
+        "2027-01-02T00:38:25Z": 6
       }
     },
     "github:1142299333:blackcccat-loopback": {
       "since": "2026-12-26T07:12:07Z",
-      "last": "2027-01-01T19:00:13Z",
+      "last": "2027-01-02T00:38:25Z",
       "counts": {
-        "944298780": 227
+        "944298780": 234
       },
       "deltas": {
         "2026-12-26T14:25:33Z": 12,
@@ -14550,14 +14571,15 @@
         "2026-12-31T22:52:20Z": 5,
         "2027-01-01T03:20:43Z": 4,
         "2027-01-01T11:29:11Z": 12,
-        "2027-01-01T19:00:13Z": 15
+        "2027-01-01T19:00:13Z": 15,
+        "2027-01-02T00:38:25Z": 7
       }
     },
     "github:1142299333:blackcccat-media-downloader": {
       "since": "2026-12-26T07:12:07Z",
-      "last": "2027-01-01T19:00:13Z",
+      "last": "2027-01-02T00:38:25Z",
       "counts": {
-        "918765469": 271
+        "918765469": 275
       },
       "deltas": {
         "2026-12-26T14:25:33Z": 9,
@@ -14582,14 +14604,15 @@
         "2026-12-31T22:52:20Z": 15,
         "2027-01-01T03:20:43Z": 16,
         "2027-01-01T11:29:11Z": 9,
-        "2027-01-01T19:00:13Z": 11
+        "2027-01-01T19:00:13Z": 11,
+        "2027-01-02T00:38:25Z": 4
       }
     },
     "github:1142299333:blackcccat-memory-days": {
       "since": "2026-12-26T07:12:07Z",
-      "last": "2027-01-01T19:00:13Z",
+      "last": "2027-01-02T00:38:25Z",
       "counts": {
-        "908956240": 83
+        "908956240": 85
       },
       "deltas": {
         "2026-12-26T14:25:33Z": 1,
@@ -14605,14 +14628,15 @@
         "2026-12-31T22:52:20Z": 1,
         "2027-01-01T03:20:43Z": 5,
         "2027-01-01T11:29:11Z": 7,
-        "2027-01-01T19:00:13Z": 3
+        "2027-01-01T19:00:13Z": 3,
+        "2027-01-02T00:38:25Z": 2
       }
     },
     "github:1142299333:blackcccat-package-helper": {
       "since": "2026-12-26T07:12:07Z",
-      "last": "2027-01-01T19:00:13Z",
+      "last": "2027-01-02T00:38:25Z",
       "counts": {
-        "908956235": 1438
+        "908956235": 1449
       },
       "deltas": {
         "2026-12-26T14:25:33Z": 165,
@@ -14637,14 +14661,15 @@
         "2026-12-31T22:52:20Z": 1,
         "2027-01-01T03:20:43Z": 8,
         "2027-01-01T11:29:11Z": 28,
-        "2027-01-01T19:00:13Z": 18
+        "2027-01-01T19:00:13Z": 18,
+        "2027-01-02T00:38:25Z": 11
       }
     },
     "github:1142299333:blackcccat-password-generator": {
       "since": "2026-12-26T07:12:07Z",
-      "last": "2027-01-01T19:00:13Z",
+      "last": "2027-01-02T00:38:25Z",
       "counts": {
-        "908956236": 56
+        "908956236": 57
       },
       "deltas": {
         "2026-12-26T14:25:33Z": 1,
@@ -14658,14 +14683,15 @@
         "2026-12-31T07:53:24Z": 5,
         "2026-12-31T17:51:40Z": 6,
         "2027-01-01T11:29:11Z": 1,
-        "2027-01-01T19:00:13Z": 1
+        "2027-01-01T19:00:13Z": 1,
+        "2027-01-02T00:38:25Z": 1
       }
     },
     "github:1142299333:blackcccat-pdfhelper": {
       "since": "2026-12-26T07:12:07Z",
-      "last": "2027-01-01T19:00:13Z",
+      "last": "2027-01-02T00:38:25Z",
       "counts": {
-        "908956233": 140
+        "908956233": 142
       },
       "deltas": {
         "2026-12-26T14:25:33Z": 1,
@@ -14688,14 +14714,15 @@
         "2026-12-31T17:51:40Z": 6,
         "2027-01-01T03:20:43Z": 2,
         "2027-01-01T11:29:11Z": 7,
-        "2027-01-01T19:00:13Z": 3
+        "2027-01-01T19:00:13Z": 3,
+        "2027-01-02T00:38:25Z": 2
       }
     },
     "github:1142299333:blackcccat-photoslide": {
       "since": "2026-12-26T07:12:07Z",
-      "last": "2027-01-01T19:00:13Z",
+      "last": "2027-01-02T00:38:25Z",
       "counts": {
-        "908956274": 101
+        "908956274": 102
       },
       "deltas": {
         "2026-12-26T14:25:33Z": 2,
@@ -14713,14 +14740,15 @@
         "2026-12-31T17:51:40Z": 6,
         "2027-01-01T03:20:43Z": 2,
         "2027-01-01T11:29:11Z": 7,
-        "2027-01-01T19:00:13Z": 2
+        "2027-01-01T19:00:13Z": 2,
+        "2027-01-02T00:38:25Z": 1
       }
     },
     "github:1142299333:blackcccat-regex-tester": {
       "since": "2026-12-26T07:12:07Z",
-      "last": "2027-01-01T19:00:13Z",
+      "last": "2027-01-02T00:38:25Z",
       "counts": {
-        "908956279": 178
+        "908956279": 179
       },
       "deltas": {
         "2026-12-26T14:25:33Z": 3,
@@ -14741,14 +14769,15 @@
         "2026-12-31T17:51:40Z": 7,
         "2027-01-01T03:20:43Z": 3,
         "2027-01-01T11:29:11Z": 8,
-        "2027-01-01T19:00:13Z": 3
+        "2027-01-01T19:00:13Z": 3,
+        "2027-01-02T00:38:25Z": 1
       }
     },
     "github:1142299333:blackcccat-rime-wanxiang-updater": {
       "since": "2026-12-26T07:12:07Z",
-      "last": "2027-01-01T19:00:13Z",
+      "last": "2027-01-02T00:38:25Z",
       "counts": {
-        "908956284": 126
+        "908956284": 128
       },
       "deltas": {
         "2026-12-26T14:25:33Z": 2,
@@ -14767,16 +14796,17 @@
         "2026-12-31T17:51:40Z": 7,
         "2026-12-31T22:52:20Z": 4,
         "2027-01-01T11:29:11Z": 8,
-        "2027-01-01T19:00:13Z": 4
+        "2027-01-01T19:00:13Z": 4,
+        "2027-01-02T00:38:25Z": 2
       }
     },
     "github:1142299333:blackcccat-scripting-rime-keyboard": {
       "since": "2026-12-26T07:12:07Z",
-      "last": "2027-01-01T19:00:13Z",
+      "last": "2027-01-02T00:38:25Z",
       "counts": {
         "908956286": 1303,
         "959693352": 2,
-        "962136152": 56
+        "962136152": 58
       },
       "deltas": {
         "2026-12-26T14:25:33Z": 166,
@@ -14802,12 +14832,13 @@
         "2026-12-31T22:52:20Z": 5,
         "2027-01-01T03:20:43Z": 3,
         "2027-01-01T11:29:11Z": 5,
-        "2027-01-01T19:00:13Z": 2
+        "2027-01-01T19:00:13Z": 2,
+        "2027-01-02T00:38:25Z": 2
       }
     },
     "github:1142299333:blackcccat-scriptingport": {
       "since": "2026-12-26T07:12:07Z",
-      "last": "2027-01-01T19:00:13Z",
+      "last": "2027-01-02T00:38:25Z",
       "counts": {
         "908956309": 33
       },
@@ -14826,9 +14857,9 @@
     },
     "github:1142299333:blackcccat-sleep-tracker": {
       "since": "2026-12-26T07:12:07Z",
-      "last": "2027-01-01T19:00:13Z",
+      "last": "2027-01-02T00:38:25Z",
       "counts": {
-        "940156132": 93
+        "940156132": 95
       },
       "deltas": {
         "2026-12-26T14:25:33Z": 2,
@@ -14846,14 +14877,15 @@
         "2026-12-31T17:51:40Z": 17,
         "2027-01-01T03:20:43Z": 3,
         "2027-01-01T11:29:11Z": 11,
-        "2027-01-01T19:00:13Z": 6
+        "2027-01-01T19:00:13Z": 6,
+        "2027-01-02T00:38:25Z": 2
       }
     },
     "github:1142299333:blackcccat-surge-module-manager": {
       "since": "2026-12-26T07:12:07Z",
-      "last": "2027-01-01T19:00:13Z",
+      "last": "2027-01-02T00:38:25Z",
       "counts": {
-        "941692964": 104
+        "941692964": 108
       },
       "deltas": {
         "2026-12-26T14:25:33Z": 2,
@@ -14870,12 +14902,13 @@
         "2026-12-31T22:52:20Z": 3,
         "2027-01-01T03:20:43Z": 3,
         "2027-01-01T11:29:11Z": 14,
-        "2027-01-01T19:00:13Z": 12
+        "2027-01-01T19:00:13Z": 12,
+        "2027-01-02T00:38:25Z": 4
       }
     },
     "github:1142299333:blackcccat-sysinfo": {
       "since": "2026-12-26T07:12:07Z",
-      "last": "2027-01-01T19:00:13Z",
+      "last": "2027-01-02T00:38:25Z",
       "counts": {
         "908956316": 208
       },
@@ -14904,9 +14937,9 @@
     },
     "github:1142299333:blackcccat-tg-stickers-keyboard": {
       "since": "2026-12-26T07:12:07Z",
-      "last": "2027-01-01T19:00:13Z",
+      "last": "2027-01-02T00:38:25Z",
       "counts": {
-        "908956315": 200
+        "908956315": 206
       },
       "deltas": {
         "2026-12-26T14:25:33Z": 7,
@@ -14928,17 +14961,18 @@
         "2026-12-31T22:52:20Z": 5,
         "2027-01-01T03:20:43Z": 6,
         "2027-01-01T11:29:11Z": 18,
-        "2027-01-01T19:00:13Z": 11
+        "2027-01-01T19:00:13Z": 11,
+        "2027-01-02T00:38:25Z": 6
       }
     },
     "github:1142299333:blackcccat-translator": {
       "since": "2026-12-26T07:12:07Z",
-      "last": "2027-01-01T19:00:13Z",
+      "last": "2027-01-02T00:38:25Z",
       "counts": {
         "941108516": 48,
         "971333541": 0,
         "971381537": 36,
-        "975929443": 178
+        "975929443": 192
       },
       "deltas": {
         "2026-12-26T14:25:33Z": 2,
@@ -14961,15 +14995,16 @@
         "2026-12-31T22:52:20Z": 11,
         "2027-01-01T03:20:43Z": 23,
         "2027-01-01T11:29:11Z": 47,
-        "2027-01-01T19:00:13Z": 35
+        "2027-01-01T19:00:13Z": 35,
+        "2027-01-02T00:38:25Z": 14
       }
     },
     "github:1142299333:blackcccat-wloc": {
       "since": "2026-12-26T07:12:07Z",
-      "last": "2027-01-01T19:00:13Z",
+      "last": "2027-01-02T00:38:25Z",
       "counts": {
         "926995588": 118,
-        "966089796": 195
+        "966089796": 198
       },
       "deltas": {
         "2026-12-26T14:25:33Z": 11,
@@ -14993,15 +15028,16 @@
         "2026-12-31T22:52:20Z": 9,
         "2027-01-01T03:20:43Z": 9,
         "2027-01-01T11:29:11Z": 19,
-        "2027-01-01T19:00:13Z": 32
+        "2027-01-01T19:00:13Z": 32,
+        "2027-01-02T00:38:25Z": 3
       }
     },
     "github:1142299333:blackcccat-workbuddy2api": {
       "since": "2026-12-26T07:12:07Z",
-      "last": "2027-01-01T19:00:13Z",
+      "last": "2027-01-02T00:38:25Z",
       "counts": {
         "908956363": 268,
-        "975929436": 60
+        "975929436": 63
       },
       "deltas": {
         "2026-12-26T14:25:33Z": 5,
@@ -15025,14 +15061,15 @@
         "2026-12-31T22:52:20Z": 5,
         "2027-01-01T03:20:43Z": 2,
         "2027-01-01T11:29:11Z": 10,
-        "2027-01-01T19:00:13Z": 10
+        "2027-01-01T19:00:13Z": 10,
+        "2027-01-02T00:38:25Z": 3
       }
     },
     "github:1142299333:blackcccat-zdict": {
       "since": "2026-12-26T07:12:07Z",
-      "last": "2027-01-01T19:00:13Z",
+      "last": "2027-01-02T00:38:25Z",
       "counts": {
-        "908956362": 214
+        "908956362": 216
       },
       "deltas": {
         "2026-12-26T14:25:33Z": 8,
@@ -15055,12 +15092,13 @@
         "2026-12-31T17:51:40Z": 11,
         "2027-01-01T03:20:43Z": 5,
         "2027-01-01T11:29:11Z": 10,
-        "2027-01-01T19:00:13Z": 10
+        "2027-01-01T19:00:13Z": 10,
+        "2027-01-02T00:38:25Z": 2
       }
     },
     "github:1394835064:overall": {
       "since": "2026-12-26T07:12:07Z",
-      "last": "2027-01-01T19:00:13Z",
+      "last": "2027-01-02T00:38:25Z",
       "counts": {
         "934921112": 21
       },
@@ -15077,7 +15115,7 @@
     },
     "github:1394835064:report-ip": {
       "since": "2026-12-26T07:12:07Z",
-      "last": "2027-01-01T19:00:13Z",
+      "last": "2027-01-02T00:38:25Z",
       "counts": {
         "934921096": 73
       },
@@ -15098,9 +15136,9 @@
     },
     "github:1394835064:tg-client": {
       "since": "2026-12-26T07:12:07Z",
-      "last": "2027-01-01T19:00:13Z",
+      "last": "2027-01-02T00:38:25Z",
       "counts": {
-        "934921101": 35
+        "934921101": 37
       },
       "deltas": {
         "2026-12-27T16:34:09Z": 2,
@@ -15111,14 +15149,15 @@
         "2026-12-31T22:52:20Z": 1,
         "2027-01-01T03:20:43Z": 2,
         "2027-01-01T11:29:11Z": 6,
-        "2027-01-01T19:00:13Z": 4
+        "2027-01-01T19:00:13Z": 4,
+        "2027-01-02T00:38:25Z": 2
       }
     },
     "github:1394835064:translate": {
       "since": "2026-12-26T07:12:07Z",
-      "last": "2027-01-01T19:00:13Z",
+      "last": "2027-01-02T00:38:25Z",
       "counts": {
-        "934921091": 24
+        "934921091": 26
       },
       "deltas": {
         "2026-12-30T11:45:34Z": 1,
@@ -15127,14 +15166,15 @@
         "2026-12-31T07:53:24Z": 5,
         "2026-12-31T17:51:40Z": 5,
         "2026-12-31T22:52:20Z": 1,
-        "2027-01-01T19:00:13Z": 2
+        "2027-01-01T19:00:13Z": 2,
+        "2027-01-02T00:38:25Z": 2
       }
     },
     "github:1394835064:workfree": {
       "since": "2026-12-26T07:12:07Z",
-      "last": "2027-01-01T19:00:13Z",
+      "last": "2027-01-02T00:38:25Z",
       "counts": {
-        "934921095": 91
+        "934921095": 96
       },
       "deltas": {
         "2026-12-27T20:58:29Z": 1,
@@ -15147,17 +15187,18 @@
         "2026-12-31T22:52:20Z": 3,
         "2027-01-01T03:20:43Z": 4,
         "2027-01-01T11:29:11Z": 18,
-        "2027-01-01T19:00:13Z": 15
+        "2027-01-01T19:00:13Z": 15,
+        "2027-01-02T00:38:25Z": 5
       }
     },
     "github:1483711027:little-decision": {
       "since": "2026-12-26T07:12:07Z",
-      "last": "2027-01-01T19:00:13Z",
+      "last": "2027-01-02T00:38:25Z",
       "counts": {
         "944974845": 6,
         "949526683": 4,
-        "952828812": 137,
-        "955238275": 28
+        "952828812": 154,
+        "955238275": 29
       },
       "deltas": {
         "2026-12-26T14:25:33Z": 3,
@@ -15176,17 +15217,18 @@
         "2026-12-31T22:52:20Z": 6,
         "2027-01-01T03:20:43Z": 1,
         "2027-01-01T11:29:11Z": 5,
-        "2027-01-01T19:00:13Z": 10
+        "2027-01-01T19:00:13Z": 10,
+        "2027-01-02T00:38:25Z": 18
       }
     },
     "github:1483711027:little-games": {
       "since": "2026-12-26T07:12:07Z",
-      "last": "2027-01-01T19:00:13Z",
+      "last": "2027-01-02T00:38:25Z",
       "counts": {
         "944974846": 15,
         "949526699": 16,
-        "952828807": 141,
-        "955238281": 124
+        "952828807": 158,
+        "955238281": 126
       },
       "deltas": {
         "2026-12-26T14:25:33Z": 5,
@@ -15211,12 +15253,13 @@
         "2026-12-31T22:52:20Z": 9,
         "2027-01-01T03:20:43Z": 5,
         "2027-01-01T11:29:11Z": 14,
-        "2027-01-01T19:00:13Z": 19
+        "2027-01-01T19:00:13Z": 19,
+        "2027-01-02T00:38:25Z": 19
       }
     },
     "github:1483711027:shift-calendar": {
       "since": "2026-12-26T07:12:07Z",
-      "last": "2027-01-01T19:00:13Z",
+      "last": "2027-01-02T00:38:25Z",
       "counts": {
         "944974849": 1,
         "949526680": 2,
@@ -15241,12 +15284,12 @@
     },
     "github:1483711027:weather-calendar-data": {
       "since": "2026-12-26T07:12:07Z",
-      "last": "2027-01-01T19:00:13Z",
+      "last": "2027-01-02T00:38:25Z",
       "counts": {
         "944974850": 27,
         "949526686": 38,
         "952828805": 6,
-        "955238274": 376
+        "955238274": 383
       },
       "deltas": {
         "2026-12-26T14:25:33Z": 14,
@@ -15270,14 +15313,15 @@
         "2026-12-31T22:52:20Z": 3,
         "2027-01-01T03:20:43Z": 5,
         "2027-01-01T11:29:11Z": 36,
-        "2027-01-01T19:00:13Z": 27
+        "2027-01-01T19:00:13Z": 27,
+        "2027-01-02T00:38:25Z": 7
       }
     },
     "github:1305375351:cloudflare": {
       "since": "2026-12-26T07:12:07Z",
-      "last": "2027-01-01T19:00:13Z",
+      "last": "2027-01-02T00:38:25Z",
       "counts": {
-        "935370109": 135,
+        "935370109": 136,
         "981900114": 5
       },
       "deltas": {
@@ -15300,14 +15344,15 @@
         "2026-12-31T22:52:20Z": 2,
         "2027-01-01T03:20:43Z": 3,
         "2027-01-01T11:29:11Z": 11,
-        "2027-01-01T19:00:13Z": 4
+        "2027-01-01T19:00:13Z": 4,
+        "2027-01-02T00:38:25Z": 1
       }
     },
     "github:1305375351:hongguo": {
       "since": "2026-12-26T07:12:07Z",
-      "last": "2027-01-01T19:00:13Z",
+      "last": "2027-01-02T00:38:25Z",
       "counts": {
-        "935370105": 118,
+        "935370105": 120,
         "981900111": 1
       },
       "deltas": {
@@ -15327,12 +15372,13 @@
         "2026-12-31T17:51:40Z": 15,
         "2026-12-31T22:52:20Z": 2,
         "2027-01-01T11:29:11Z": 11,
-        "2027-01-01T19:00:13Z": 11
+        "2027-01-01T19:00:13Z": 11,
+        "2027-01-02T00:38:25Z": 2
       }
     },
     "github:1305375351:kuw": {
       "since": "2026-12-26T07:12:07Z",
-      "last": "2027-01-01T19:00:13Z",
+      "last": "2027-01-02T00:38:25Z",
       "counts": {
         "935370106": 50,
         "981900109": 3
@@ -15357,7 +15403,7 @@
     },
     "github:1305375351:posthouse": {
       "since": "2026-12-26T07:12:07Z",
-      "last": "2027-01-01T19:00:13Z",
+      "last": "2027-01-02T00:38:25Z",
       "counts": {
         "935370102": 23,
         "981900106": 1
@@ -15377,9 +15423,9 @@
     },
     "github:1305375351:qinglong": {
       "since": "2026-12-26T07:12:07Z",
-      "last": "2027-01-01T19:00:13Z",
+      "last": "2027-01-02T00:38:25Z",
       "counts": {
-        "935370100": 52,
+        "935370100": 54,
         "981900110": 2
       },
       "deltas": {
@@ -15395,12 +15441,13 @@
         "2026-12-31T17:51:40Z": 7,
         "2027-01-01T03:20:43Z": 1,
         "2027-01-01T11:29:11Z": 3,
-        "2027-01-01T19:00:13Z": 1
+        "2027-01-01T19:00:13Z": 1,
+        "2027-01-02T00:38:25Z": 2
       }
     },
     "github:1305375351:qqmusic": {
       "since": "2026-12-26T07:12:07Z",
-      "last": "2027-01-01T19:00:13Z",
+      "last": "2027-01-02T00:38:25Z",
       "counts": {
         "935370153": 35,
         "981900153": 10
@@ -15424,11 +15471,11 @@
     },
     "github:1428382172:asmr-one-scripting": {
       "since": "2026-12-26T07:12:07Z",
-      "last": "2027-01-01T19:00:13Z",
+      "last": "2027-01-02T00:38:25Z",
       "counts": {
         "922351320": 2067,
-        "956581061": 946,
-        "978529497": 332,
+        "956581061": 948,
+        "978529497": 359,
         "978399583": 18,
         "916219676": 178,
         "916071265": 16,
@@ -15443,7 +15490,7 @@
         "662767532": 4,
         "662733763": 1,
         "662715690": 1,
-        "662530712": 6150
+        "662530712": 6151
       },
       "deltas": {
         "2026-12-26T14:25:33Z": 243,
@@ -15469,12 +15516,13 @@
         "2026-12-31T22:52:20Z": 36,
         "2027-01-01T03:20:43Z": 41,
         "2027-01-01T11:29:11Z": 117,
-        "2027-01-01T19:00:13Z": 105
+        "2027-01-01T19:00:13Z": 105,
+        "2027-01-02T00:38:25Z": 30
       }
     },
     "github:1425132620:clear-sudoku-9": {
       "since": "2026-12-26T07:12:07Z",
-      "last": "2027-01-01T19:00:13Z",
+      "last": "2027-01-02T00:38:25Z",
       "counts": {
         "944538916": 2
       },
@@ -15482,7 +15530,7 @@
     },
     "github:1425132620:delta-gba": {
       "since": "2026-12-26T07:12:07Z",
-      "last": "2027-01-01T19:00:13Z",
+      "last": "2027-01-02T00:38:25Z",
       "counts": {
         "944538889": 15
       },
@@ -15496,25 +15544,26 @@
     },
     "github:1425132620:douban-media": {
       "since": "2026-12-26T07:12:07Z",
-      "last": "2027-01-01T19:00:13Z",
+      "last": "2027-01-02T00:38:25Z",
       "counts": {
         "944538918": 30,
         "803063257": 427,
-        "800649915": 2323,
+        "800649915": 2325,
         "800095808": 5
       },
       "deltas": {
         "2026-12-31T17:51:40Z": 22,
         "2027-01-01T03:20:43Z": 7,
         "2027-01-01T11:29:11Z": 3,
-        "2027-01-01T19:00:13Z": 10
+        "2027-01-01T19:00:13Z": 10,
+        "2027-01-02T00:38:25Z": 2
       }
     },
     "github:1497526669:family-device-dashboard": {
       "since": "2026-12-26T07:12:07Z",
-      "last": "2027-01-01T19:00:13Z",
+      "last": "2027-01-02T00:38:25Z",
       "counts": {
-        "939557552": 41,
+        "939557552": 42,
         "939470492": 2,
         "939413310": 1
       },
@@ -15532,12 +15581,13 @@
         "2026-12-31T17:51:40Z": 3,
         "2026-12-31T22:52:20Z": 2,
         "2027-01-01T11:29:11Z": 2,
-        "2027-01-01T19:00:13Z": 1
+        "2027-01-01T19:00:13Z": 1,
+        "2027-01-02T00:38:25Z": 1
       }
     },
     "github:1425132620:nba-glass": {
       "since": "2026-12-26T07:12:07Z",
-      "last": "2027-01-01T19:00:13Z",
+      "last": "2027-01-02T00:38:25Z",
       "counts": {
         "944538888": 4,
         "807336786": 3,
@@ -15561,7 +15611,7 @@
     },
     "github:1425132620:qingdeng-kaotu": {
       "since": "2026-12-26T07:12:07Z",
-      "last": "2027-01-01T19:00:13Z",
+      "last": "2027-01-02T00:38:25Z",
       "counts": {
         "944538911": 18
       },
@@ -15571,7 +15621,7 @@
     },
     "github:1511333937:sngxgba": {
       "since": "2026-12-26T07:12:07Z",
-      "last": "2027-01-01T19:00:13Z",
+      "last": "2027-01-02T00:38:25Z",
       "counts": {
         "940427682": 9,
         "946730446": 29
@@ -15583,7 +15633,7 @@
     },
     "github:1425132620:tank-defense-hd": {
       "since": "2026-12-26T07:12:07Z",
-      "last": "2027-01-01T19:00:13Z",
+      "last": "2027-01-02T00:38:25Z",
       "counts": {
         "944539023": 2
       },
@@ -15591,9 +15641,9 @@
     },
     "github:1328565147:github-stars": {
       "since": "2026-12-26T19:04:19Z",
-      "last": "2027-01-01T19:00:13Z",
+      "last": "2027-01-02T00:38:25Z",
       "counts": {
-        "947079007": 15
+        "947079007": 16
       },
       "deltas": {
         "2026-12-26T22:44:46Z": 2,
@@ -15602,12 +15652,13 @@
         "2026-12-28T18:54:07Z": 1,
         "2026-12-31T07:53:24Z": 3,
         "2026-12-31T17:51:40Z": 2,
-        "2026-12-31T22:52:20Z": 2
+        "2026-12-31T22:52:20Z": 2,
+        "2027-01-02T00:38:25Z": 1
       }
     },
     "github:1328565147:icon-library": {
       "since": "2026-12-26T19:04:19Z",
-      "last": "2027-01-01T19:00:13Z",
+      "last": "2027-01-02T00:38:25Z",
       "counts": {
         "947078153": 27
       },
@@ -15625,10 +15676,10 @@
     },
     "github:1483711027:moon-bay-gold-game": {
       "since": "2026-12-27T02:28:06Z",
-      "last": "2027-01-01T19:00:13Z",
+      "last": "2027-01-02T00:38:25Z",
       "counts": {
         "949526685": 15,
-        "952828808": 137,
+        "952828808": 154,
         "955238273": 34
       },
       "deltas": {
@@ -15644,14 +15695,15 @@
         "2026-12-31T22:52:20Z": 7,
         "2027-01-01T03:20:43Z": 2,
         "2027-01-01T11:29:11Z": 6,
-        "2027-01-01T19:00:13Z": 9
+        "2027-01-01T19:00:13Z": 9,
+        "2027-01-02T00:38:25Z": 17
       }
     },
     "github:1510928054:scripting-ip-status": {
       "since": "2026-12-27T09:22:06Z",
-      "last": "2027-01-01T19:00:13Z",
+      "last": "2027-01-02T00:38:25Z",
       "counts": {
-        "950259187": 128
+        "950259187": 131
       },
       "deltas": {
         "2026-12-27T16:34:09Z": 7,
@@ -15669,12 +15721,13 @@
         "2026-12-31T22:52:20Z": 4,
         "2027-01-01T03:20:43Z": 2,
         "2027-01-01T11:29:11Z": 11,
-        "2027-01-01T19:00:13Z": 9
+        "2027-01-01T19:00:13Z": 9,
+        "2027-01-02T00:38:25Z": 3
       }
     },
     "github:1509552130:day-off": {
       "since": "2026-12-29T02:19:16Z",
-      "last": "2027-01-01T19:00:13Z",
+      "last": "2027-01-02T00:38:25Z",
       "counts": {
         "962156765": 1,
         "962452918": 1,
@@ -15702,15 +15755,15 @@
     },
     "github:1509552130:loon-panel-plus": {
       "since": "2026-12-29T02:19:16Z",
-      "last": "2027-01-01T19:00:13Z",
+      "last": "2027-01-02T00:38:25Z",
       "counts": {
         "962156760": 3,
         "962452917": 392,
-        "971358147": 24,
+        "971358147": 26,
         "971502657": 96,
         "974528417": 26,
         "975206766": 79,
-        "977633333": 265,
+        "977633333": 278,
         "969558159": 50,
         "974415299": 2,
         "971295004": 4,
@@ -15736,20 +15789,21 @@
         "2026-12-31T22:52:20Z": 27,
         "2027-01-01T03:20:43Z": 31,
         "2027-01-01T11:29:11Z": 78,
-        "2027-01-01T19:00:13Z": 69
+        "2027-01-01T19:00:13Z": 69,
+        "2027-01-02T00:38:25Z": 15
       }
     },
     "github:1509552130:price-gap": {
       "since": "2026-12-29T02:19:16Z",
-      "last": "2027-01-01T19:00:13Z",
+      "last": "2027-01-02T00:38:25Z",
       "counts": {
         "962156766": 1,
         "962452921": 168,
-        "971358146": 79,
+        "971358146": 83,
         "971502661": 36,
         "974528430": 16,
         "975206765": 31,
-        "977633334": 108,
+        "977633334": 116,
         "969558153": 25,
         "974415305": 0,
         "971295006": 2,
@@ -15774,23 +15828,24 @@
         "2026-12-31T22:52:20Z": 12,
         "2027-01-01T03:20:43Z": 18,
         "2027-01-01T11:29:11Z": 41,
-        "2027-01-01T19:00:13Z": 41
+        "2027-01-01T19:00:13Z": 41,
+        "2027-01-02T00:38:25Z": 12
       }
     },
     "github:1509552130:script-hub": {
       "since": "2026-12-29T09:57:23Z",
-      "last": "2027-01-01T19:00:13Z",
+      "last": "2027-01-02T00:38:25Z",
       "counts": {
         "963016409": 18,
         "968404309": 20,
-        "971358151": 219,
-        "971502666": 92,
-        "974528424": 120,
-        "975206767": 80,
-        "977633325": 265,
+        "971358151": 225,
+        "971502666": 93,
+        "974528424": 121,
+        "975206767": 83,
+        "977633325": 279,
         "970113575": 19,
         "969890014": 1,
-        "969558301": 1588,
+        "969558301": 1627,
         "969532174": 2,
         "968311299": 1,
         "974415304": 2,
@@ -15820,12 +15875,13 @@
         "2026-12-31T22:52:20Z": 81,
         "2027-01-01T03:20:43Z": 124,
         "2027-01-01T11:29:11Z": 292,
-        "2027-01-01T19:00:13Z": 265
+        "2027-01-01T19:00:13Z": 265,
+        "2027-01-02T00:38:25Z": 64
       }
     },
     "github:1509552130:wall-gallery": {
       "since": "2026-12-29T09:57:23Z",
-      "last": "2027-01-01T19:00:13Z",
+      "last": "2027-01-02T00:38:25Z",
       "counts": {
         "963771767": 8,
         "971358150": 38,
@@ -15858,19 +15914,20 @@
     },
     "github:1511094533:sngxnes": {
       "since": "2026-12-31T17:51:40Z",
-      "last": "2027-01-01T19:00:13Z",
+      "last": "2027-01-02T00:38:25Z",
       "counts": {
-        "940347578": 436,
+        "940347578": 437,
         "939287496": 46
       },
       "deltas": {
         "2026-12-31T22:52:20Z": 4,
         "2027-01-01T03:20:43Z": 3,
         "2027-01-01T11:29:11Z": 8,
-        "2027-01-01T19:00:13Z": 10
+        "2027-01-01T19:00:13Z": 10,
+        "2027-01-02T00:38:25Z": 1
       }
     }
   },
   "downloadStatsVersion": 1,
-  "lastScanAt": "2027-01-01T19:00:13Z"
+  "lastScanAt": "2027-01-02T00:38:25Z"
 }
