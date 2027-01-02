@@ -4,6 +4,9 @@ type Table = Record<string, string>
 
 const zh: Table = {
   app_name: "隐码",
+  access_photos: "从相册选择图片或读取最近的截图，并将打码后的图片保存到相册。",
+  access_clipboard: "从剪贴板粘贴图片，或将打码后的图片复制到剪贴板。",
+  access_save_photo: "将分享过来的图片打码后保存到相册。",
   close: "关闭",
   done: "完成",
   style_mosaic: "马赛克",
@@ -109,6 +112,9 @@ const zh: Table = {
 
 const en: Table = {
   app_name: "Redact",
+  access_photos: "Choose a photo or load the latest screenshot and save redacted images to Photos.",
+  access_clipboard: "Paste images from the clipboard or copy redacted images to it.",
+  access_save_photo: "Save the redacted copy of a shared image to Photos.",
   close: "Close",
   done: "Done",
   style_mosaic: "Mosaic",
