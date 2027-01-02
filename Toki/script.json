@@ -1,0 +1,23 @@
+{
+  "name": "Toki",
+  "icon": "point.3.connected.trianglepath.dotted",
+  "iconImage": "https://raw.githubusercontent.com/SylvanRoe/Toki/main/web/icon-512.png?v=2",
+  "color": "#2C2C2E",
+  "version": "1.0.9",
+  "entry": "index.tsx",
+  "author": {
+    "name": "SylvanRoe",
+    "github": "SylvanRoe"
+  },
+  "localizedNames": {
+    "en": "Toki",
+    "zh": "Toki"
+  },
+  "localizedDescriptions": {
+    "en": "Local-first account and token manager: organize email/phone identities, app accounts, API keys and access tokens with a relationship graph, privacy mask, encrypted Gist/Gitee sync and offline use.",
+    "zh": "本地优先的账号与 Token 管理器：统一收纳邮箱/手机号身份、网站账号、API Key 与 Access Token，支持关系图、隐私打码、加密 Gist/Gitee 同步与离线使用。"
+  },
+  "description": "Toki 账号与 Token 管理器：以「身份 → 平台 → 密钥」统一收纳邮箱、手机号、网站账号、API Key 与 Access Token，支持关系图、隐私打码、加密同步与离线使用。",
+  "runInApp": true,
+  "remoteResource": null
+}
