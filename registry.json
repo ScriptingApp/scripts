@@ -1,13 +1,13 @@
 {
   "schemaVersion": 1,
-  "version": 95,
-  "generatedAt": "2027-01-01T19:00:13Z",
+  "version": 96,
+  "generatedAt": "2027-01-02T00:38:25Z",
   "officialUpdatedAt": "2027-01-01T17:25:54Z",
   "name": "Scripting App Scripts",
   "homepage": "https://scripting.fun",
   "discover": {
     "topic": "scripting-script",
-    "generatedAt": "2027-01-01T19:00:13Z",
+    "generatedAt": "2027-01-02T00:38:25Z",
     "count": 175
   },
   "scripts": [
@@ -69,13 +69,13 @@
       "lastCommitMessage": "Ask applicants to verify OCR-read email and order number",
       "lastCommitUrl": "https://github.com/ScriptingApp/scripts/commit/77e1ff309c444bdd528f66b381a8897be2689684",
       "updatedAtSource": "commit",
-      "downloadCount": 3,
+      "downloadCount": 9,
       "releaseAssetId": 984957859,
       "peakDownloadCount": 31,
-      "totalDownloadCount": 60,
+      "totalDownloadCount": 66,
       "downloadTrackedSince": "2026-12-31T09:59:17Z",
-      "downloadCount7d": 27,
-      "downloadCount30d": 27
+      "downloadCount7d": 33,
+      "downloadCount30d": 33
     },
     {
       "slug": "baby-feed-tracker",
@@ -141,13 +141,13 @@
       "lastCommitMessage": "Keep record forms fresh, make saves conflict-safe, allow 2.5 g portions",
       "lastCommitUrl": "https://github.com/ScriptingApp/scripts/commit/043469121d2cbace52761c19b733743cf1bfa881",
       "updatedAtSource": "commit",
-      "downloadCount": 1,
+      "downloadCount": 2,
       "releaseAssetId": 984957866,
       "peakDownloadCount": 19,
-      "totalDownloadCount": 37,
+      "totalDownloadCount": 38,
       "downloadTrackedSince": "2026-12-31T09:59:17Z",
-      "downloadCount7d": 16,
-      "downloadCount30d": 16
+      "downloadCount7d": 17,
+      "downloadCount30d": 17
     },
     {
       "slug": "border-beam",
@@ -275,13 +275,13 @@
       "lastCommitMessage": "Add dashboard-kit and fuel-price scripts",
       "lastCommitUrl": "https://github.com/ScriptingApp/scripts/commit/0fbb0c54fcf881667eaf63b757daba904ac936f4",
       "updatedAtSource": "commit",
-      "downloadCount": 2,
+      "downloadCount": 5,
       "releaseAssetId": 984957865,
       "peakDownloadCount": 51,
-      "totalDownloadCount": 110,
+      "totalDownloadCount": 113,
       "downloadTrackedSince": "2026-12-31T09:59:17Z",
-      "downloadCount7d": 50,
-      "downloadCount30d": 50
+      "downloadCount7d": 53,
+      "downloadCount30d": 53
     },
     {
       "slug": "fuel-price",
@@ -344,13 +344,13 @@
       "lastCommitMessage": "Add dashboard-kit and fuel-price scripts",
       "lastCommitUrl": "https://github.com/ScriptingApp/scripts/commit/0fbb0c54fcf881667eaf63b757daba904ac936f4",
       "updatedAtSource": "commit",
-      "downloadCount": 2,
+      "downloadCount": 4,
       "releaseAssetId": 984957860,
       "peakDownloadCount": 44,
-      "totalDownloadCount": 81,
+      "totalDownloadCount": 83,
       "downloadTrackedSince": "2026-12-31T09:59:17Z",
-      "downloadCount7d": 32,
-      "downloadCount30d": 32
+      "downloadCount7d": 34,
+      "downloadCount30d": 34
     },
     {
       "slug": "loopback",
@@ -431,13 +431,13 @@
       "lastCommitMessage": "Update script.json",
       "lastCommitUrl": "https://github.com/ScriptingApp/scripts/commit/1a610e8602eb055e1fc24bc280fe570ff96930a3",
       "updatedAtSource": "commit",
-      "downloadCount": 3,
+      "downloadCount": 6,
       "releaseAssetId": 984957900,
       "peakDownloadCount": 112,
-      "totalDownloadCount": 233,
+      "totalDownloadCount": 236,
       "downloadTrackedSince": "2026-12-31T09:59:17Z",
-      "downloadCount7d": 97,
-      "downloadCount30d": 97
+      "downloadCount7d": 100,
+      "downloadCount30d": 100
     },
     {
       "slug": "microterm-in-scripting",
@@ -498,13 +498,13 @@
       "lastCommitMessage": "Microterm in Scripting 4.6.0: confirm first-run and upgrade settings before Linux startup",
       "lastCommitUrl": "https://github.com/ScriptingApp/scripts/commit/7d1714557f7b7bf12429e3c5c0478a646fc20773",
       "updatedAtSource": "commit",
-      "downloadCount": 9,
+      "downloadCount": 35,
       "releaseAssetId": 984957899,
       "peakDownloadCount": 555,
-      "totalDownloadCount": 909,
+      "totalDownloadCount": 935,
       "downloadTrackedSince": "2026-12-31T09:59:17Z",
-      "downloadCount7d": 286,
-      "downloadCount30d": 286
+      "downloadCount7d": 312,
+      "downloadCount30d": 312
     },
     {
       "slug": "redact",
@@ -569,13 +569,13 @@
       "lastCommitMessage": "fix(redact): 减少数字误打码并优化手动遮罩交互",
       "lastCommitUrl": "https://github.com/ScriptingApp/scripts/commit/f7aa23ddfcb846ad482361c02ea42f6df9ffba04",
       "updatedAtSource": "commit",
-      "downloadCount": 2,
+      "downloadCount": 9,
       "releaseAssetId": 984957904,
       "peakDownloadCount": 110,
-      "totalDownloadCount": 185,
+      "totalDownloadCount": 192,
       "downloadTrackedSince": "2026-12-31T09:59:17Z",
-      "downloadCount7d": 57,
-      "downloadCount30d": 57
+      "downloadCount7d": 64,
+      "downloadCount30d": 64
     },
     {
       "slug": "script-library",
@@ -638,13 +638,13 @@
       "lastCommitSha": "5e8a1f614948d2088d9d2cb56da1fa3d84d3c546",
       "lastCommitMessage": "Add a removable Gitee community registry to Script Library",
       "lastCommitUrl": "https://github.com/ScriptingApp/scripts/commit/5e8a1f614948d2088d9d2cb56da1fa3d84d3c546",
-      "downloadCount": 12,
+      "downloadCount": 36,
       "releaseAssetId": 984957905,
       "peakDownloadCount": 498,
-      "totalDownloadCount": 939,
+      "totalDownloadCount": 963,
       "downloadTrackedSince": "2026-12-31T09:59:17Z",
-      "downloadCount7d": 358,
-      "downloadCount30d": 358
+      "downloadCount7d": 382,
+      "downloadCount30d": 382
     },
     {
       "slug": "script-quick-search",
@@ -708,13 +708,13 @@
       "lastCommitMessage": "Add Chinese and English localization for Script Quick Search",
       "lastCommitUrl": "https://github.com/ScriptingApp/scripts/commit/3611acf8f37423863a8cb4d023fcd9b499648154",
       "updatedAtSource": "commit",
-      "downloadCount": 1,
+      "downloadCount": 2,
       "releaseAssetId": 984957927,
       "peakDownloadCount": 39,
-      "totalDownloadCount": 75,
+      "totalDownloadCount": 76,
       "downloadTrackedSince": "2026-12-31T09:59:17Z",
-      "downloadCount7d": 28,
-      "downloadCount30d": 28
+      "downloadCount7d": 29,
+      "downloadCount30d": 29
     },
     {
       "slug": "video-to-live-photo",
@@ -772,13 +772,13 @@
       "lastCommitMessage": "docs: add scripts catalog and rename live photo script",
       "lastCommitUrl": "https://github.com/ScriptingApp/scripts/commit/69115b32e48497e18c114f9c40b9ab89f9364847",
       "updatedAtSource": "commit",
-      "downloadCount": 5,
+      "downloadCount": 7,
       "releaseAssetId": 984957954,
       "peakDownloadCount": 73,
-      "totalDownloadCount": 120,
+      "totalDownloadCount": 122,
       "downloadTrackedSince": "2026-12-31T09:59:17Z",
-      "downloadCount7d": 35,
-      "downloadCount30d": 35
+      "downloadCount7d": 37,
+      "downloadCount30d": 37
     },
     {
       "slug": "vtuber-music",
@@ -839,13 +839,13 @@
       "lastCommitMessage": "Update VTuber Music to 3.1.0 and VTuber Now to 2.1.0",
       "lastCommitUrl": "https://github.com/ScriptingApp/scripts/commit/e6b65cb31a8e8c64451776b7f69a7b3476ab41b1",
       "updatedAtSource": "commit",
-      "downloadCount": 3,
+      "downloadCount": 5,
       "releaseAssetId": 984957956,
       "peakDownloadCount": 18,
-      "totalDownloadCount": 44,
+      "totalDownloadCount": 46,
       "downloadTrackedSince": "2026-12-31T09:59:17Z",
-      "downloadCount7d": 23,
-      "downloadCount30d": 23
+      "downloadCount7d": 25,
+      "downloadCount30d": 25
     },
     {
       "slug": "vtuber-now",
@@ -1068,14 +1068,14 @@
       "releasePublishedAt": "2026-12-26T15:11:47Z",
       "downloadUrl": "https://github.com/StarYunLee/Scripting/releases/download/ai-usage-v26.1226.1/AI-Usage.scripting",
       "packageSize": 19288288,
-      "downloadCount": 66,
+      "downloadCount": 72,
       "releaseAssetId": 947077276,
       "packageSha256": "6af3afcb644332463ce56cbb1d66db6cac638a4fd4a6a9961d1b423ed9c2ee99",
-      "peakDownloadCount": 66,
-      "totalDownloadCount": 79,
+      "peakDownloadCount": 72,
+      "totalDownloadCount": 85,
       "downloadTrackedSince": "2026-12-26T07:12:07Z",
-      "downloadCount7d": 66,
-      "downloadCount30d": 66
+      "downloadCount7d": 72,
+      "downloadCount30d": 72
     },
     {
       "slug": "github-stars",
@@ -1157,14 +1157,14 @@
       "releasePublishedAt": "2026-12-26T15:11:54Z",
       "downloadUrl": "https://github.com/StarYunLee/Scripting/releases/download/github-stars-v26.1226.1/GitHub-Stars.scripting",
       "packageSize": 953763,
-      "downloadCount": 15,
+      "downloadCount": 16,
       "releaseAssetId": 947079007,
       "packageSha256": "3580433366e79718bf2878cbef8cc1d19cd322420106c388755b839382c52ca7",
-      "peakDownloadCount": 15,
-      "totalDownloadCount": 15,
+      "peakDownloadCount": 16,
+      "totalDownloadCount": 16,
       "downloadTrackedSince": "2026-12-26T19:04:19Z",
-      "downloadCount7d": 12,
-      "downloadCount30d": 12
+      "downloadCount7d": 13,
+      "downloadCount30d": 13
     },
     {
       "slug": "icon-library",
@@ -1331,14 +1331,14 @@
       "releasePublishedAt": "2026-12-26T15:11:44Z",
       "downloadUrl": "https://github.com/StarYunLee/Scripting/releases/download/itemory-v26.1226.1/Itemory.scripting",
       "packageSize": 1681698,
-      "downloadCount": 24,
+      "downloadCount": 26,
       "releaseAssetId": 947075985,
       "packageSha256": "d7575ae881b12363cb180f5ac65770b9a7b0fa2a7818054489dd9c63b883e605",
-      "peakDownloadCount": 24,
-      "totalDownloadCount": 32,
+      "peakDownloadCount": 26,
+      "totalDownloadCount": 34,
       "downloadTrackedSince": "2026-12-26T07:12:07Z",
-      "downloadCount7d": 25,
-      "downloadCount30d": 25
+      "downloadCount7d": 27,
+      "downloadCount30d": 27
     },
     {
       "slug": "blackcccat-ai-dashboard",
@@ -1426,14 +1426,14 @@
       "releasePublishedAt": "2026-12-19T13:42:51Z",
       "downloadUrl": "https://github.com/BlackCCCat/Scripting-Scripts/releases/download/latest/AI-Dashboard.scripting",
       "packageSize": 1006542,
-      "downloadCount": 68,
+      "downloadCount": 78,
       "releaseAssetId": 982050335,
       "packageSha256": "4d05fa1a90ed50806be7fd856bab9a8ceda787d05f889f9df6ac9adfa7ea31ad",
       "peakDownloadCount": 1757,
-      "totalDownloadCount": 1825,
+      "totalDownloadCount": 1835,
       "downloadTrackedSince": "2026-12-26T07:12:07Z",
-      "downloadCount7d": 1640,
-      "downloadCount30d": 1640
+      "downloadCount7d": 1650,
+      "downloadCount30d": 1650
     },
     {
       "slug": "blackcccat-audiovolume",
@@ -1688,14 +1688,14 @@
       "releasePublishedAt": "2026-12-19T13:42:51Z",
       "downloadUrl": "https://github.com/BlackCCCat/Scripting-Scripts/releases/download/latest/CAIS.scripting",
       "packageSize": 206278,
-      "downloadCount": 147,
+      "downloadCount": 149,
       "releaseAssetId": 908956117,
       "packageSha256": "9f11db416c3c41a862c0fb821ba55d3333698a9afe32828edabd3a039b8a7067",
-      "peakDownloadCount": 147,
-      "totalDownloadCount": 147,
+      "peakDownloadCount": 149,
+      "totalDownloadCount": 149,
       "downloadTrackedSince": "2026-12-26T07:12:07Z",
-      "downloadCount7d": 112,
-      "downloadCount30d": 112
+      "downloadCount7d": 114,
+      "downloadCount30d": 114
     },
     {
       "slug": "blackcccat-calendar-pomodoro",
@@ -1788,14 +1788,14 @@
       "releasePublishedAt": "2026-12-19T13:42:51Z",
       "downloadUrl": "https://github.com/BlackCCCat/Scripting-Scripts/releases/download/latest/Calendar-Pomodoro.scripting",
       "packageSize": 65375,
-      "downloadCount": 44,
+      "downloadCount": 45,
       "releaseAssetId": 966234156,
       "packageSha256": "061797f54c0c0a63ade1ad6a8d0c5caecf9db5de480155c40297ddc96964478c",
       "peakDownloadCount": 60,
-      "totalDownloadCount": 108,
+      "totalDownloadCount": 109,
       "downloadTrackedSince": "2026-12-26T07:12:07Z",
-      "downloadCount7d": 56,
-      "downloadCount30d": 56
+      "downloadCount7d": 57,
+      "downloadCount30d": 57
     },
     {
       "slug": "blackcccat-custom-alarm",
@@ -1876,14 +1876,14 @@
       "releasePublishedAt": "2026-12-19T13:42:51Z",
       "downloadUrl": "https://github.com/BlackCCCat/Scripting-Scripts/releases/download/latest/Custom-Alarm.scripting",
       "packageSize": 55107,
-      "downloadCount": 85,
+      "downloadCount": 86,
       "releaseAssetId": 908956126,
       "packageSha256": "1ae5fcdc7379b5ad43b0411213a97fbd4145670b0cd8a1cc45b2723a39106e55",
-      "peakDownloadCount": 85,
-      "totalDownloadCount": 85,
+      "peakDownloadCount": 86,
+      "totalDownloadCount": 86,
       "downloadTrackedSince": "2026-12-26T07:12:07Z",
-      "downloadCount7d": 68,
-      "downloadCount30d": 68
+      "downloadCount7d": 69,
+      "downloadCount30d": 69
     },
     {
       "slug": "blackcccat-device-toolbox",
@@ -1987,14 +1987,14 @@
       "releasePublishedAt": "2026-12-19T13:42:51Z",
       "downloadUrl": "https://github.com/BlackCCCat/Scripting-Scripts/releases/download/latest/Device-Toolbox.scripting",
       "packageSize": 468687,
-      "downloadCount": 576,
+      "downloadCount": 582,
       "releaseAssetId": 908956181,
       "packageSha256": "a44af6f8d2e93a23a68585510f38942ed539c9b2971d52587fd1dba1a7643ee8",
-      "peakDownloadCount": 576,
-      "totalDownloadCount": 576,
+      "peakDownloadCount": 582,
+      "totalDownloadCount": 582,
       "downloadTrackedSince": "2026-12-26T07:12:07Z",
-      "downloadCount7d": 337,
-      "downloadCount30d": 337
+      "downloadCount7d": 343,
+      "downloadCount30d": 343
     },
     {
       "slug": "blackcccat-filestore",
@@ -2083,14 +2083,14 @@
       "releasePublishedAt": "2026-12-19T13:42:51Z",
       "downloadUrl": "https://github.com/BlackCCCat/Scripting-Scripts/releases/download/latest/FileStore.scripting",
       "packageSize": 192190,
-      "downloadCount": 371,
+      "downloadCount": 375,
       "releaseAssetId": 908956183,
       "packageSha256": "7af5995d8458243680a5a7c75953489d2cc79db0399d466f7377d9e73afa713b",
-      "peakDownloadCount": 371,
-      "totalDownloadCount": 371,
+      "peakDownloadCount": 375,
+      "totalDownloadCount": 375,
       "downloadTrackedSince": "2026-12-26T07:12:07Z",
-      "downloadCount7d": 215,
-      "downloadCount30d": 215
+      "downloadCount7d": 219,
+      "downloadCount30d": 219
     },
     {
       "slug": "blackcccat-fonts-installer",
@@ -2162,14 +2162,14 @@
       "releasePublishedAt": "2026-12-19T13:42:51Z",
       "downloadUrl": "https://github.com/BlackCCCat/Scripting-Scripts/releases/download/latest/Fonts-Installer.scripting",
       "packageSize": 992251,
-      "downloadCount": 1420,
+      "downloadCount": 1423,
       "releaseAssetId": 908956187,
       "packageSha256": "018282f80b47c4f09f7903cfdf2138b93b7dc0b4a73243cec3ef4322d2a3e5b3",
-      "peakDownloadCount": 1420,
-      "totalDownloadCount": 1420,
+      "peakDownloadCount": 1423,
+      "totalDownloadCount": 1423,
       "downloadTrackedSince": "2026-12-26T07:12:07Z",
-      "downloadCount7d": 1247,
-      "downloadCount30d": 1247
+      "downloadCount7d": 1250,
+      "downloadCount30d": 1250
     },
     {
       "slug": "blackcccat-gas-info",
@@ -2241,14 +2241,14 @@
       "releasePublishedAt": "2026-12-19T13:42:51Z",
       "downloadUrl": "https://github.com/BlackCCCat/Scripting-Scripts/releases/download/latest/Gas-Info.scripting",
       "packageSize": 49504,
-      "downloadCount": 269,
+      "downloadCount": 275,
       "releaseAssetId": 908956186,
       "packageSha256": "44d1df75900a9d58249d57e718ad82078ee5241509d765cd2f9dabb258d4e9d4",
-      "peakDownloadCount": 269,
-      "totalDownloadCount": 269,
+      "peakDownloadCount": 275,
+      "totalDownloadCount": 275,
       "downloadTrackedSince": "2026-12-26T07:12:07Z",
-      "downloadCount7d": 170,
-      "downloadCount30d": 170
+      "downloadCount7d": 176,
+      "downloadCount30d": 176
     },
     {
       "slug": "blackcccat-loopback",
@@ -2347,14 +2347,14 @@
       "releasePublishedAt": "2026-12-19T13:42:51Z",
       "downloadUrl": "https://github.com/BlackCCCat/Scripting-Scripts/releases/download/latest/Loopback.scripting",
       "packageSize": 382308,
-      "downloadCount": 227,
+      "downloadCount": 234,
       "releaseAssetId": 944298780,
       "packageSha256": "85b9b82294cca5096cc9b5b407cdcfacbc7a9b455639d7cc891e17af30c7b1f3",
-      "peakDownloadCount": 227,
-      "totalDownloadCount": 227,
+      "peakDownloadCount": 234,
+      "totalDownloadCount": 234,
       "downloadTrackedSince": "2026-12-26T07:12:07Z",
-      "downloadCount7d": 222,
-      "downloadCount30d": 222
+      "downloadCount7d": 229,
+      "downloadCount30d": 229
     },
     {
       "slug": "blackcccat-media-downloader",
@@ -2439,14 +2439,14 @@
       "releasePublishedAt": "2026-12-19T13:42:51Z",
       "downloadUrl": "https://github.com/BlackCCCat/Scripting-Scripts/releases/download/latest/Media-Downloader.scripting",
       "packageSize": 67667,
-      "downloadCount": 271,
+      "downloadCount": 275,
       "releaseAssetId": 918765469,
       "packageSha256": "d2a5ecdc6599a9c311f8970e8520c7bfbe5ff90cb15ca7263bf908962ba0d96f",
-      "peakDownloadCount": 271,
-      "totalDownloadCount": 271,
+      "peakDownloadCount": 275,
+      "totalDownloadCount": 275,
       "downloadTrackedSince": "2026-12-26T07:12:07Z",
-      "downloadCount7d": 187,
-      "downloadCount30d": 187
+      "downloadCount7d": 191,
+      "downloadCount30d": 191
     },
     {
       "slug": "blackcccat-memory-days",
@@ -2527,14 +2527,14 @@
       "releasePublishedAt": "2026-12-19T13:42:51Z",
       "downloadUrl": "https://github.com/BlackCCCat/Scripting-Scripts/releases/download/latest/Memory-Days.scripting",
       "packageSize": 70732,
-      "downloadCount": 83,
+      "downloadCount": 85,
       "releaseAssetId": 908956240,
       "packageSha256": "2485b07c3e35165f3fa1b6b25b5f6b4af53b46bcd4833c0461dd0248e4a9c8ef",
-      "peakDownloadCount": 83,
-      "totalDownloadCount": 83,
+      "peakDownloadCount": 85,
+      "totalDownloadCount": 85,
       "downloadTrackedSince": "2026-12-26T07:12:07Z",
-      "downloadCount7d": 61,
-      "downloadCount30d": 61
+      "downloadCount7d": 63,
+      "downloadCount30d": 63
     },
     {
       "slug": "blackcccat-package-helper",
@@ -2608,14 +2608,14 @@
       "releasePublishedAt": "2026-12-19T13:42:51Z",
       "downloadUrl": "https://github.com/BlackCCCat/Scripting-Scripts/releases/download/latest/Package-Helper.scripting",
       "packageSize": 27588,
-      "downloadCount": 1438,
+      "downloadCount": 1449,
       "releaseAssetId": 908956235,
       "packageSha256": "6589b5ee664807304bf323dbaef2b784e5f5768742207a71faa8b83c248381ed",
-      "peakDownloadCount": 1438,
-      "totalDownloadCount": 1438,
+      "peakDownloadCount": 1449,
+      "totalDownloadCount": 1449,
       "downloadTrackedSince": "2026-12-26T07:12:07Z",
-      "downloadCount7d": 1283,
-      "downloadCount30d": 1283
+      "downloadCount7d": 1294,
+      "downloadCount30d": 1294
     },
     {
       "slug": "blackcccat-password-generator",
@@ -2695,14 +2695,14 @@
       "releasePublishedAt": "2026-12-19T13:42:51Z",
       "downloadUrl": "https://github.com/BlackCCCat/Scripting-Scripts/releases/download/latest/Password-Generator.scripting",
       "packageSize": 17035,
-      "downloadCount": 56,
+      "downloadCount": 57,
       "releaseAssetId": 908956236,
       "packageSha256": "95242fed3da80472c8c6c78b3ac2be39470d633f6b9dfd1644b71dfcf3933772",
-      "peakDownloadCount": 56,
-      "totalDownloadCount": 56,
+      "peakDownloadCount": 57,
+      "totalDownloadCount": 57,
       "downloadTrackedSince": "2026-12-26T07:12:07Z",
-      "downloadCount7d": 33,
-      "downloadCount30d": 33
+      "downloadCount7d": 34,
+      "downloadCount30d": 34
     },
     {
       "slug": "blackcccat-pdfhelper",
@@ -2772,14 +2772,14 @@
       "releasePublishedAt": "2026-12-19T13:42:51Z",
       "downloadUrl": "https://github.com/BlackCCCat/Scripting-Scripts/releases/download/latest/PDFHelper.scripting",
       "packageSize": 30697,
-      "downloadCount": 140,
+      "downloadCount": 142,
       "releaseAssetId": 908956233,
       "packageSha256": "7253e806e84cd004f2372d7a09e07c5a9e33fcb475684fd84b50b26648007a58",
-      "peakDownloadCount": 140,
-      "totalDownloadCount": 140,
+      "peakDownloadCount": 142,
+      "totalDownloadCount": 142,
       "downloadTrackedSince": "2026-12-26T07:12:07Z",
-      "downloadCount7d": 76,
-      "downloadCount30d": 76
+      "downloadCount7d": 78,
+      "downloadCount30d": 78
     },
     {
       "slug": "blackcccat-photoslide",
@@ -2856,14 +2856,14 @@
       "releasePublishedAt": "2026-12-19T13:42:51Z",
       "downloadUrl": "https://github.com/BlackCCCat/Scripting-Scripts/releases/download/latest/PhotoSlide.scripting",
       "packageSize": 24407,
-      "downloadCount": 101,
+      "downloadCount": 102,
       "releaseAssetId": 908956274,
       "packageSha256": "28561e5d886619b3f4cde79d7797046d3f23eca24041d2eb1bb52cbb5aabc2b4",
-      "peakDownloadCount": 101,
-      "totalDownloadCount": 101,
+      "peakDownloadCount": 102,
+      "totalDownloadCount": 102,
       "downloadTrackedSince": "2026-12-26T07:12:07Z",
-      "downloadCount7d": 56,
-      "downloadCount30d": 56
+      "downloadCount7d": 57,
+      "downloadCount30d": 57
     },
     {
       "slug": "blackcccat-regex-tester",
@@ -2934,14 +2934,14 @@
       "releasePublishedAt": "2026-12-19T13:42:51Z",
       "downloadUrl": "https://github.com/BlackCCCat/Scripting-Scripts/releases/download/latest/Regex-Tester.scripting",
       "packageSize": 22672,
-      "downloadCount": 178,
+      "downloadCount": 179,
       "releaseAssetId": 908956279,
       "packageSha256": "e3cd38aa43616d80aec81c42a73f80571349d1502dcd8bcb6bf5950282161ed6",
-      "peakDownloadCount": 178,
-      "totalDownloadCount": 178,
+      "peakDownloadCount": 179,
+      "totalDownloadCount": 179,
       "downloadTrackedSince": "2026-12-26T07:12:07Z",
-      "downloadCount7d": 70,
-      "downloadCount30d": 70
+      "downloadCount7d": 71,
+      "downloadCount30d": 71
     },
     {
       "slug": "blackcccat-rime-wanxiang-updater",
@@ -3014,14 +3014,14 @@
       "releasePublishedAt": "2026-12-19T13:42:51Z",
       "downloadUrl": "https://github.com/BlackCCCat/Scripting-Scripts/releases/download/latest/Rime-Wanxiang-Updater.scripting",
       "packageSize": 72708,
-      "downloadCount": 126,
+      "downloadCount": 128,
       "releaseAssetId": 908956284,
       "packageSha256": "8baa819856ca7f2709d7d814c146901fd9ded8f752b4c677cf2d91861f3f4a14",
-      "peakDownloadCount": 126,
-      "totalDownloadCount": 126,
+      "peakDownloadCount": 128,
+      "totalDownloadCount": 128,
       "downloadTrackedSince": "2026-12-26T07:12:07Z",
-      "downloadCount7d": 60,
-      "downloadCount30d": 60
+      "downloadCount7d": 62,
+      "downloadCount30d": 62
     },
     {
       "slug": "blackcccat-scripting-rime-keyboard",
@@ -3096,14 +3096,14 @@
       "releasePublishedAt": "2026-12-19T13:42:51Z",
       "downloadUrl": "https://github.com/BlackCCCat/Scripting-Scripts/releases/download/latest/Scripting-Rime-Keyboard.scripting",
       "packageSize": 107805,
-      "downloadCount": 56,
+      "downloadCount": 58,
       "releaseAssetId": 962136152,
       "packageSha256": "faeeab332edc79759fb5729d37a7bd05ea0039802e22db8f9acc3d17dd26aa69",
       "peakDownloadCount": 1303,
-      "totalDownloadCount": 1361,
+      "totalDownloadCount": 1363,
       "downloadTrackedSince": "2026-12-26T07:12:07Z",
-      "downloadCount7d": 1197,
-      "downloadCount30d": 1197
+      "downloadCount7d": 1199,
+      "downloadCount30d": 1199
     },
     {
       "slug": "blackcccat-scriptingport",
@@ -3266,14 +3266,14 @@
       "releasePublishedAt": "2026-12-19T13:42:51Z",
       "downloadUrl": "https://github.com/BlackCCCat/Scripting-Scripts/releases/download/latest/Sleep-Tracker.scripting",
       "packageSize": 1001817,
-      "downloadCount": 93,
+      "downloadCount": 95,
       "releaseAssetId": 940156132,
       "packageSha256": "22a7221c38f2cde7d2a5a3c011ec966d4c709ee4990781132fa7921d7e5ad83b",
-      "peakDownloadCount": 93,
-      "totalDownloadCount": 93,
+      "peakDownloadCount": 95,
+      "totalDownloadCount": 95,
       "downloadTrackedSince": "2026-12-26T07:12:07Z",
-      "downloadCount7d": 81,
-      "downloadCount30d": 81
+      "downloadCount7d": 83,
+      "downloadCount30d": 83
     },
     {
       "slug": "blackcccat-surge-module-manager",
@@ -3351,14 +3351,14 @@
       "releasePublishedAt": "2026-12-19T13:42:51Z",
       "downloadUrl": "https://github.com/BlackCCCat/Scripting-Scripts/releases/download/latest/Surge-Module-Manager.scripting",
       "packageSize": 537250,
-      "downloadCount": 104,
+      "downloadCount": 108,
       "releaseAssetId": 941692964,
       "packageSha256": "bc39b98b7c0f9382b7666a58dff3938d4d437108e9eb9f6b1713594e0ec2d90b",
-      "peakDownloadCount": 104,
-      "totalDownloadCount": 104,
+      "peakDownloadCount": 108,
+      "totalDownloadCount": 108,
       "downloadTrackedSince": "2026-12-26T07:12:07Z",
-      "downloadCount7d": 102,
-      "downloadCount30d": 102
+      "downloadCount7d": 106,
+      "downloadCount30d": 106
     },
     {
       "slug": "blackcccat-sysinfo",
@@ -3516,14 +3516,14 @@
       "releasePublishedAt": "2026-12-19T13:42:51Z",
       "downloadUrl": "https://github.com/BlackCCCat/Scripting-Scripts/releases/download/latest/TG-Stickers-Keyboard.scripting",
       "packageSize": 26120,
-      "downloadCount": 200,
+      "downloadCount": 206,
       "releaseAssetId": 908956315,
       "packageSha256": "6d6c959728b492e8e61798b0523ac26e0e333ef90475666e63a293c4ecfc3af3",
-      "peakDownloadCount": 200,
-      "totalDownloadCount": 200,
+      "peakDownloadCount": 206,
+      "totalDownloadCount": 206,
       "downloadTrackedSince": "2026-12-26T07:12:07Z",
-      "downloadCount7d": 153,
-      "downloadCount30d": 153
+      "downloadCount7d": 159,
+      "downloadCount30d": 159
     },
     {
       "slug": "blackcccat-translator",
@@ -3605,14 +3605,14 @@
       "releasePublishedAt": "2026-12-19T13:42:51Z",
       "downloadUrl": "https://github.com/BlackCCCat/Scripting-Scripts/releases/download/latest/Translator.scripting",
       "packageSize": 318870,
-      "downloadCount": 178,
+      "downloadCount": 192,
       "releaseAssetId": 975929443,
       "packageSha256": "6e532e535ff1b71e74e9763c7f1522121193ad635d2d6dfa3b9847db163e16f8",
-      "peakDownloadCount": 178,
-      "totalDownloadCount": 262,
+      "peakDownloadCount": 192,
+      "totalDownloadCount": 276,
       "downloadTrackedSince": "2026-12-26T07:12:07Z",
-      "downloadCount7d": 249,
-      "downloadCount30d": 249
+      "downloadCount7d": 263,
+      "downloadCount30d": 263
     },
     {
       "slug": "blackcccat-wloc",
@@ -3714,14 +3714,14 @@
       "releasePublishedAt": "2026-12-19T13:42:51Z",
       "downloadUrl": "https://github.com/BlackCCCat/Scripting-Scripts/releases/download/latest/WLOC.scripting",
       "packageSize": 146038,
-      "downloadCount": 195,
+      "downloadCount": 198,
       "releaseAssetId": 966089796,
       "packageSha256": "82fe3d264177431fd74f32c0919fc360f976f27eae7a5555d50f4b8a4815cd80",
-      "peakDownloadCount": 195,
-      "totalDownloadCount": 313,
+      "peakDownloadCount": 198,
+      "totalDownloadCount": 316,
       "downloadTrackedSince": "2026-12-26T07:12:07Z",
-      "downloadCount7d": 255,
-      "downloadCount30d": 255
+      "downloadCount7d": 258,
+      "downloadCount30d": 258
     },
     {
       "slug": "blackcccat-workbuddy2api",
@@ -3797,14 +3797,14 @@
       "releasePublishedAt": "2026-12-19T13:42:51Z",
       "downloadUrl": "https://github.com/BlackCCCat/Scripting-Scripts/releases/download/latest/Workbuddy2API.scripting",
       "packageSize": 136526,
-      "downloadCount": 60,
+      "downloadCount": 63,
       "releaseAssetId": 975929436,
       "packageSha256": "1b3804f1572294b96748a02f7b0224d87d84bfa56955ab33ed9eebff2ef291fc",
       "peakDownloadCount": 268,
-      "totalDownloadCount": 328,
+      "totalDownloadCount": 331,
       "downloadTrackedSince": "2026-12-26T07:12:07Z",
-      "downloadCount7d": 194,
-      "downloadCount30d": 194
+      "downloadCount7d": 197,
+      "downloadCount30d": 197
     },
     {
       "slug": "blackcccat-zdict",
@@ -3881,14 +3881,14 @@
       "releasePublishedAt": "2026-12-19T13:42:51Z",
       "downloadUrl": "https://github.com/BlackCCCat/Scripting-Scripts/releases/download/latest/ZDict.scripting",
       "packageSize": 23453,
-      "downloadCount": 214,
+      "downloadCount": 216,
       "releaseAssetId": 908956362,
       "packageSha256": "f4d2e03d36fdb424df84aa746332f6382b7674308ae0b83eb1efb5ef17dfc7d3",
-      "peakDownloadCount": 214,
-      "totalDownloadCount": 214,
+      "peakDownloadCount": 216,
+      "totalDownloadCount": 216,
       "downloadTrackedSince": "2026-12-26T07:12:07Z",
-      "downloadCount7d": 141,
-      "downloadCount30d": 141
+      "downloadCount7d": 143,
+      "downloadCount30d": 143
     },
     {
       "slug": "app",
@@ -8468,7 +8468,7 @@
       ],
       "repoArchived": false,
       "repoCreatedAt": "2026-12-24T03:26:47Z",
-      "repoPushedAt": "2026-12-31T19:26:14Z",
+      "repoPushedAt": "2027-01-01T19:26:18Z",
       "ownerAvatarUrl": "https://avatars.githubusercontent.com/u/118787336?v=4",
       "repoHomepage": "https://www.scripting.fun/",
       "homepage": "https://www.scripting.fun/",
@@ -8570,7 +8570,7 @@
       ],
       "repoArchived": false,
       "repoCreatedAt": "2026-12-24T03:26:47Z",
-      "repoPushedAt": "2026-12-31T19:26:14Z",
+      "repoPushedAt": "2027-01-01T19:26:18Z",
       "ownerAvatarUrl": "https://avatars.githubusercontent.com/u/118787336?v=4",
       "repoHomepage": "https://www.scripting.fun/",
       "homepage": "https://www.scripting.fun/",
@@ -8578,14 +8578,14 @@
       "releasePublishedAt": "2026-12-31T11:20:38Z",
       "downloadUrl": "https://github.com/fanbuz/oh-my-scripting/releases/download/packages-20/loon-panel-plus.scripting",
       "packageSize": 100162,
-      "downloadCount": 265,
+      "downloadCount": 278,
       "releaseAssetId": 977633333,
       "packageSha256": "6a8f8c794ad75143891d7bb32ae7c31a69c04a1221966040d7bd0561db8da487",
       "peakDownloadCount": 392,
-      "totalDownloadCount": 1004,
+      "totalDownloadCount": 1019,
       "downloadTrackedSince": "2026-12-29T02:19:16Z",
-      "downloadCount7d": 1001,
-      "downloadCount30d": 1001
+      "downloadCount7d": 1016,
+      "downloadCount30d": 1016
     },
     {
       "slug": "price-gap",
@@ -8685,7 +8685,7 @@
       ],
       "repoArchived": false,
       "repoCreatedAt": "2026-12-24T03:26:47Z",
-      "repoPushedAt": "2026-12-31T19:26:14Z",
+      "repoPushedAt": "2027-01-01T19:26:18Z",
       "ownerAvatarUrl": "https://avatars.githubusercontent.com/u/118787336?v=4",
       "repoHomepage": "https://www.scripting.fun/",
       "homepage": "https://www.scripting.fun/",
@@ -8693,14 +8693,14 @@
       "releasePublishedAt": "2026-12-31T11:20:38Z",
       "downloadUrl": "https://github.com/fanbuz/oh-my-scripting/releases/download/packages-20/price-gap.scripting",
       "packageSize": 43462,
-      "downloadCount": 108,
+      "downloadCount": 116,
       "releaseAssetId": 977633334,
       "packageSha256": "0286fd6211ddee6215b15ee44d1dce29c3669de4b51d438976d00e819708eb83",
       "peakDownloadCount": 168,
-      "totalDownloadCount": 494,
+      "totalDownloadCount": 506,
       "downloadTrackedSince": "2026-12-29T02:19:16Z",
-      "downloadCount7d": 493,
-      "downloadCount30d": 493
+      "downloadCount7d": 505,
+      "downloadCount30d": 505
     },
     {
       "slug": "script-hub",
@@ -8794,7 +8794,7 @@
       ],
       "repoArchived": false,
       "repoCreatedAt": "2026-12-24T03:26:47Z",
-      "repoPushedAt": "2026-12-31T19:26:14Z",
+      "repoPushedAt": "2027-01-01T19:26:18Z",
       "ownerAvatarUrl": "https://avatars.githubusercontent.com/u/118787336?v=4",
       "repoHomepage": "https://www.scripting.fun/",
       "homepage": "https://www.scripting.fun/",
@@ -8802,14 +8802,14 @@
       "releasePublishedAt": "2026-12-31T11:20:38Z",
       "downloadUrl": "https://github.com/fanbuz/oh-my-scripting/releases/download/packages-20/script-hub.scripting",
       "packageSize": 108739,
-      "downloadCount": 265,
+      "downloadCount": 279,
       "releaseAssetId": 977633325,
       "packageSha256": "e6a936fcac0d8987915495b688c543e79b15301e4be9065813ae0cd2d4414d17",
-      "peakDownloadCount": 1588,
-      "totalDownloadCount": 2445,
+      "peakDownloadCount": 1627,
+      "totalDownloadCount": 2509,
       "downloadTrackedSince": "2026-12-29T09:57:23Z",
-      "downloadCount7d": 2441,
-      "downloadCount30d": 2441
+      "downloadCount7d": 2505,
+      "downloadCount30d": 2505
     },
     {
       "slug": "wall-gallery",
@@ -8896,7 +8896,7 @@
       ],
       "repoArchived": false,
       "repoCreatedAt": "2026-12-24T03:26:47Z",
-      "repoPushedAt": "2026-12-31T19:26:14Z",
+      "repoPushedAt": "2027-01-01T19:26:18Z",
       "ownerAvatarUrl": "https://avatars.githubusercontent.com/u/118787336?v=4",
       "repoHomepage": "https://www.scripting.fun/",
       "homepage": "https://www.scripting.fun/",
@@ -9232,14 +9232,14 @@
       "releasePublishedAt": "2026-12-24T13:33:25Z",
       "downloadUrl": "https://github.com/worldhellotravel1999-hue/Scripting/releases/download/latest/tg-client.scripting",
       "packageSize": 1577705,
-      "downloadCount": 35,
+      "downloadCount": 37,
       "releaseAssetId": 934921101,
       "packageSha256": "9acd9aabb0028df95bfa6e0e475bdb1949c7be473a25991e9efbba595445f6fe",
-      "peakDownloadCount": 35,
-      "totalDownloadCount": 35,
+      "peakDownloadCount": 37,
+      "totalDownloadCount": 37,
       "downloadTrackedSince": "2026-12-26T07:12:07Z",
-      "downloadCount7d": 34,
-      "downloadCount30d": 34
+      "downloadCount7d": 36,
+      "downloadCount30d": 36
     },
     {
       "slug": "translate",
@@ -9344,14 +9344,14 @@
       "releasePublishedAt": "2026-12-24T13:33:25Z",
       "downloadUrl": "https://github.com/worldhellotravel1999-hue/Scripting/releases/download/latest/translate.scripting",
       "packageSize": 350427,
-      "downloadCount": 24,
+      "downloadCount": 26,
       "releaseAssetId": 934921091,
       "packageSha256": "a3256ae93f2498671eaf3974a5ed54722a483234b925f639c697a9ffa29848c3",
-      "peakDownloadCount": 24,
-      "totalDownloadCount": 24,
+      "peakDownloadCount": 26,
+      "totalDownloadCount": 26,
       "downloadTrackedSince": "2026-12-26T07:12:07Z",
-      "downloadCount7d": 22,
-      "downloadCount30d": 22
+      "downloadCount7d": 24,
+      "downloadCount30d": 24
     },
     {
       "slug": "workfree",
@@ -9434,14 +9434,14 @@
       "releasePublishedAt": "2026-12-24T13:33:25Z",
       "downloadUrl": "https://github.com/worldhellotravel1999-hue/Scripting/releases/download/latest/workfree.scripting",
       "packageSize": 432243,
-      "downloadCount": 91,
+      "downloadCount": 96,
       "releaseAssetId": 934921095,
       "packageSha256": "788c7ee028ea946a67183ece81f872c298d0b49a78a0857c89f9e069c8d69d42",
-      "peakDownloadCount": 91,
-      "totalDownloadCount": 91,
+      "peakDownloadCount": 96,
+      "totalDownloadCount": 96,
       "downloadTrackedSince": "2026-12-26T07:12:07Z",
-      "downloadCount7d": 90,
-      "downloadCount30d": 90
+      "downloadCount7d": 95,
+      "downloadCount30d": 95
     },
     {
       "slug": "cloudflare",
@@ -9525,11 +9525,11 @@
       "downloadCount": 5,
       "releaseAssetId": 981900114,
       "packageSha256": "9f4f67cfeee0a31466937557d6961f69a8563683f4ff80f7a344d96a75f58b85",
-      "peakDownloadCount": 135,
-      "totalDownloadCount": 140,
+      "peakDownloadCount": 136,
+      "totalDownloadCount": 141,
       "downloadTrackedSince": "2026-12-26T07:12:07Z",
-      "downloadCount7d": 134,
-      "downloadCount30d": 134
+      "downloadCount7d": 135,
+      "downloadCount30d": 135
     },
     {
       "slug": "hongguo",
@@ -9630,11 +9630,11 @@
       "downloadCount": 1,
       "releaseAssetId": 981900111,
       "packageSha256": "9c0b937b79fe93726cbdee15db1b1936b0888009a86a7a7d6d83ab1f9be7be74",
-      "peakDownloadCount": 118,
-      "totalDownloadCount": 119,
+      "peakDownloadCount": 120,
+      "totalDownloadCount": 121,
       "downloadTrackedSince": "2026-12-26T07:12:07Z",
-      "downloadCount7d": 103,
-      "downloadCount30d": 103
+      "downloadCount7d": 105,
+      "downloadCount30d": 105
     },
     {
       "slug": "kuw",
@@ -9808,14 +9808,14 @@
       "releasePublishedAt": "2026-12-28T00:25:30Z",
       "downloadUrl": "https://github.com/KyleNiu0x00/Scripting/releases/download/scripts-52194756045-1/little-decision.scripting",
       "packageSize": 64163,
-      "downloadCount": 28,
+      "downloadCount": 29,
       "releaseAssetId": 955238275,
       "packageSha256": "9087f7d485c484cc9bcb6de9929ef91972578724ad4d9704c15375313da2cee1",
-      "peakDownloadCount": 137,
-      "totalDownloadCount": 175,
+      "peakDownloadCount": 154,
+      "totalDownloadCount": 193,
       "downloadTrackedSince": "2026-12-26T07:12:07Z",
-      "downloadCount7d": 173,
-      "downloadCount30d": 173
+      "downloadCount7d": 191,
+      "downloadCount30d": 191
     },
     {
       "slug": "little-games",
@@ -9900,14 +9900,14 @@
       "releasePublishedAt": "2026-12-28T00:25:30Z",
       "downloadUrl": "https://github.com/KyleNiu0x00/Scripting/releases/download/scripts-52194756045-1/little-games.scripting",
       "packageSize": 144736,
-      "downloadCount": 124,
+      "downloadCount": 126,
       "releaseAssetId": 955238281,
       "packageSha256": "51a67afbc98d5cf87cfe78c270f1faffb915671e81bc49e2d2692ca0924f6a35",
-      "peakDownloadCount": 141,
-      "totalDownloadCount": 296,
+      "peakDownloadCount": 158,
+      "totalDownloadCount": 315,
       "downloadTrackedSince": "2026-12-26T07:12:07Z",
-      "downloadCount7d": 291,
-      "downloadCount30d": 291
+      "downloadCount7d": 310,
+      "downloadCount30d": 310
     },
     {
       "slug": "moon-bay-gold-game",
@@ -9991,11 +9991,11 @@
       "downloadCount": 34,
       "releaseAssetId": 955238273,
       "packageSha256": "dfdabd19da71947f1723b77feec011441cbbdeb7e57ec9d41c4cd4cc27c014ab",
-      "peakDownloadCount": 137,
-      "totalDownloadCount": 186,
+      "peakDownloadCount": 154,
+      "totalDownloadCount": 203,
       "downloadTrackedSince": "2026-12-27T02:28:06Z",
-      "downloadCount7d": 181,
-      "downloadCount30d": 181
+      "downloadCount7d": 198,
+      "downloadCount30d": 198
     },
     {
       "slug": "posthouse",
@@ -10160,11 +10160,11 @@
       "downloadCount": 2,
       "releaseAssetId": 981900110,
       "packageSha256": "78d8835bf35b057cecb31984bc6f280af3c76a7a450a324f934fd02070d01b37",
-      "peakDownloadCount": 52,
-      "totalDownloadCount": 54,
+      "peakDownloadCount": 54,
+      "totalDownloadCount": 56,
       "downloadTrackedSince": "2026-12-26T07:12:07Z",
-      "downloadCount7d": 43,
-      "downloadCount30d": 43
+      "downloadCount7d": 45,
+      "downloadCount30d": 45
     },
     {
       "slug": "qqmusic",
@@ -10495,14 +10495,14 @@
       "releasePublishedAt": "2026-12-28T00:25:30Z",
       "downloadUrl": "https://github.com/KyleNiu0x00/Scripting/releases/download/scripts-52194756045-1/weather-calendar-data.scripting",
       "packageSize": 38955,
-      "downloadCount": 376,
+      "downloadCount": 383,
       "releaseAssetId": 955238274,
       "packageSha256": "24a27dcee93800427ef3566d77d115002976cf082a22e3cf58ad196c9a1ac595",
-      "peakDownloadCount": 376,
-      "totalDownloadCount": 447,
+      "peakDownloadCount": 383,
+      "totalDownloadCount": 454,
       "downloadTrackedSince": "2026-12-26T07:12:07Z",
-      "downloadCount7d": 443,
-      "downloadCount30d": 443
+      "downloadCount7d": 450,
+      "downloadCount30d": 450
     },
     {
       "slug": "sngxnes",
@@ -10569,11 +10569,11 @@
       "repoCreatedAt": "2026-12-25T07:41:50Z",
       "repoPushedAt": "2026-12-25T11:49:48Z",
       "ownerAvatarUrl": "https://avatars.githubusercontent.com/u/89952226?v=4",
-      "peakDownloadCount": 436,
-      "totalDownloadCount": 482,
+      "peakDownloadCount": 437,
+      "totalDownloadCount": 483,
       "downloadTrackedSince": "2026-12-31T17:51:40Z",
-      "downloadCount7d": 25,
-      "downloadCount30d": 25
+      "downloadCount7d": 26,
+      "downloadCount30d": 26
     },
     {
       "slug": "amrip",
@@ -10734,15 +10734,15 @@
       "releasePublishedAt": "2026-12-31T14:35:50Z",
       "downloadUrl": "https://github.com/Mayntya/asmr-one-scripting/releases/download/v2.6.1/ASMR-One.scripting",
       "packageSize": 185986,
-      "downloadCount": 332,
+      "downloadCount": 359,
       "releaseAssetId": 978529497,
       "packageSha256": "79706189a50ed78cd81454caf899126dedc6085408209d29d739c80e0a007da4",
       "releaseNotes": "## v2.6.1 · 全站 Liquid Glass 设计语言与弹簧过渡动效\n\n### ✨ 视觉与动效升级\n- **滑动式 Liquid Glass 分段切换条**（`ui/parts.tsx`）\n  - 重构 `SegmentedBar`：外轨采用真液态玻璃材质，内部单枚持久化胶囊滑块随弹簧物理曲线（`Animation.spring`）平滑滑动，告别 0ms 硬切\n  - 全面应用于首页「精选 / 分类 / 全部」、「新作速递 / 高分口碑」、资料库「作品 / 标签 / CV」、收听报告「单曲循环 / 作品时长」与「标签 / 声优 / 社团」\n- **内容交叉过渡与交互弹簧反馈**\n  - 首页三频道与资料库切换加入 `Transition.opacity().combined(Transition.scale(0.985))` 柔和缩放淡入淡出\n  - 详情页音频版本/目录切换、收听报告「口味分布」与 24 小时柱状图选中、收藏心形按钮及外观模式/色调选择均接入弹簧/平滑过渡动画\n- **macOS 悬浮液态玻璃侧栏**（`index.tsx`）\n  - 撤掉生硬的竖线分隔，改为悬浮在柔和底景上的圆角 `22pt` Liquid Glass 侧栏轨，支持弹簧展开/收起与选中态玻璃高亮\n- **全站控件层液态玻璃化**\n  - 新增 `glassTint` / `glassE",
       "peakDownloadCount": 9343,
-      "totalDownloadCount": 20887,
+      "totalDownloadCount": 20917,
       "downloadTrackedSince": "2026-12-26T07:12:07Z",
-      "downloadCount7d": 2772,
-      "downloadCount30d": 2772
+      "downloadCount7d": 2802,
+      "downloadCount30d": 2802
     },
     {
       "slug": "cia-dropper",
@@ -12275,15 +12275,15 @@
       "releasePublishedAt": "2026-12-27T04:19:10Z",
       "downloadUrl": "https://github.com/unmime/scripting-ip-status/releases/download/v1.1.1/ip-status-v1.1.1.scripting",
       "packageSize": 44881,
-      "downloadCount": 128,
+      "downloadCount": 131,
       "releaseAssetId": 950259187,
       "packageSha256": "00cf6d8697b86f5845594bad7cd5c7f8fa36c6b3ca5b7ddb091a25008d6b0295",
       "releaseNotes": "## 下载与导入\n\n在下方 Assets 下载 **ip-status-v1.1.1.scripting**。在 iPhone 的「文件」App 中长按下载的文件，选择「打开方式」→「Scripting」，确认导入后运行「IP 状态」。无需解压。\n\n## 本次更新\n\n- 优先使用主站探测 IPv4，主站响应慢或失败时再启用备用站。\n- 复用评分缓存时重新确认 IPv4 和 IPv6，避免显示已失效的地址。\n- 按出口地址匹配风险分和归属信息，避免混用不同 IP 的结果。\n- 区分部分数据源可用、仅获取出口和使用缓存等状态，减少连续刷新时旧结果覆盖新结果的情况。",
-      "peakDownloadCount": 128,
-      "totalDownloadCount": 128,
+      "peakDownloadCount": 131,
+      "totalDownloadCount": 131,
       "downloadTrackedSince": "2026-12-27T09:22:06Z",
-      "downloadCount7d": 126,
-      "downloadCount30d": 126
+      "downloadCount7d": 129,
+      "downloadCount30d": 129
     },
     {
       "slug": "texture-photo",
@@ -12806,11 +12806,11 @@
       "repoCreatedAt": "2026-10-19T05:04:05Z",
       "repoPushedAt": "2026-12-30T06:27:04Z",
       "ownerAvatarUrl": "https://avatars.githubusercontent.com/u/139056833?v=4",
-      "peakDownloadCount": 2323,
-      "totalDownloadCount": 2785,
+      "peakDownloadCount": 2325,
+      "totalDownloadCount": 2787,
       "downloadTrackedSince": "2026-12-26T07:12:07Z",
-      "downloadCount7d": 42,
-      "downloadCount30d": 42
+      "downloadCount7d": 44,
+      "downloadCount30d": 44
     },
     {
       "slug": "family-device-dashboard",
@@ -12892,14 +12892,14 @@
       "releasePublishedAt": "2026-12-25T08:46:41Z",
       "downloadUrl": "https://github.com/zpiz/scripting/releases/download/v2.5.2/family-device-dashboard.scripting",
       "packageSize": 20383,
-      "downloadCount": 41,
+      "downloadCount": 42,
       "releaseAssetId": 939557552,
       "packageSha256": "0bbf6520bdc878bf3bfa1e185e24cb5aedff0de11da60ce5cc55a737e8802b14",
-      "peakDownloadCount": 41,
-      "totalDownloadCount": 44,
+      "peakDownloadCount": 42,
+      "totalDownloadCount": 45,
       "downloadTrackedSince": "2026-12-26T07:12:07Z",
-      "downloadCount7d": 33,
-      "downloadCount30d": 33
+      "downloadCount7d": 34,
+      "downloadCount30d": 34
     },
     {
       "slug": "fitness-widget",
@@ -12954,16 +12954,6 @@
       "hasChangelog": false,
       "status": "ok",
       "commitSha": "1158b9caf4f981a5650bb3e71abc6dcefb10458f",
-      "repoStars": 0,
-      "repoForks": 0,
-      "repoDescription": "",
-      "repoTopics": [
-        "scripting-script"
-      ],
-      "repoArchived": false,
-      "repoCreatedAt": "2026-12-23T10:06:27Z",
-      "repoPushedAt": "2027-01-01T12:12:45Z",
-      "ownerAvatarUrl": "https://avatars.githubusercontent.com/u/127399563?v=4",
       "versionUpdatedAt": "2026-12-31T07:53:24Z",
       "previousVersion": "1.2.0",
       "metadataUpdatedAt": "2026-12-24T15:04:29Z",
@@ -12974,7 +12964,17 @@
       "lastCommitMessage": "Update lib/views.tsx",
       "lastCommitUrl": "https://github.com/xiaowen13d/scripting/commit/23e886d6b6cc45a49b813d19bce37b2417aa0aed",
       "updatedAtSource": "commit",
-      "installMethod": "directory"
+      "installMethod": "directory",
+      "repoStars": 0,
+      "repoForks": 0,
+      "repoDescription": "",
+      "repoTopics": [
+        "scripting-script"
+      ],
+      "repoArchived": false,
+      "repoCreatedAt": "2026-12-23T10:06:27Z",
+      "repoPushedAt": "2027-01-01T12:12:45Z",
+      "ownerAvatarUrl": "https://avatars.githubusercontent.com/u/127399563?v=4"
     },
     {
       "slug": "glass-widget",
@@ -13032,6 +13032,15 @@
       "hasChangelog": false,
       "status": "ok",
       "commitSha": "1158b9caf4f981a5650bb3e71abc6dcefb10458f",
+      "metadataUpdatedAt": "2026-12-31T17:51:40Z",
+      "changeType": "new",
+      "changeDetectedAt": "2026-12-31T17:51:40Z",
+      "changes": {},
+      "lastCommitSha": "90b4c6590eba925612375bbc6056140bb05bf379",
+      "lastCommitMessage": "GlassWidget v1.3.0: 更新天气详情页、预报温度条和使用说明",
+      "lastCommitUrl": "https://github.com/xiaowen13d/scripting/commit/90b4c6590eba925612375bbc6056140bb05bf379",
+      "updatedAtSource": "commit",
+      "installMethod": "directory",
       "repoStars": 0,
       "repoForks": 0,
       "repoDescription": "",
@@ -13041,16 +13050,7 @@
       "repoArchived": false,
       "repoCreatedAt": "2026-12-23T10:06:27Z",
       "repoPushedAt": "2027-01-01T12:12:45Z",
-      "ownerAvatarUrl": "https://avatars.githubusercontent.com/u/127399563?v=4",
-      "metadataUpdatedAt": "2026-12-31T17:51:40Z",
-      "changeType": "new",
-      "changeDetectedAt": "2026-12-31T17:51:40Z",
-      "changes": {},
-      "lastCommitSha": "90b4c6590eba925612375bbc6056140bb05bf379",
-      "lastCommitMessage": "GlassWidget v1.3.0: 更新天气详情页、预报温度条和使用说明",
-      "lastCommitUrl": "https://github.com/xiaowen13d/scripting/commit/90b4c6590eba925612375bbc6056140bb05bf379",
-      "updatedAtSource": "commit",
-      "installMethod": "directory"
+      "ownerAvatarUrl": "https://avatars.githubusercontent.com/u/127399563?v=4"
     },
     {
       "slug": "good-widget",
@@ -13104,16 +13104,6 @@
       "hasChangelog": false,
       "status": "ok",
       "commitSha": "1158b9caf4f981a5650bb3e71abc6dcefb10458f",
-      "repoStars": 0,
-      "repoForks": 0,
-      "repoDescription": "",
-      "repoTopics": [
-        "scripting-script"
-      ],
-      "repoArchived": false,
-      "repoCreatedAt": "2026-12-23T10:06:27Z",
-      "repoPushedAt": "2027-01-01T12:12:45Z",
-      "ownerAvatarUrl": "https://avatars.githubusercontent.com/u/127399563?v=4",
       "versionUpdatedAt": "2026-12-31T07:53:24Z",
       "previousVersion": "1.4.11",
       "metadataUpdatedAt": "2027-01-01T19:00:13Z",
@@ -13124,7 +13114,17 @@
       "lastCommitSha": "1158b9caf4f981a5650bb3e71abc6dcefb10458f",
       "lastCommitMessage": "Fix GoodWidget script.json permissions null to empty array",
       "lastCommitUrl": "https://github.com/xiaowen13d/scripting/commit/1158b9caf4f981a5650bb3e71abc6dcefb10458f",
-      "installMethod": "directory"
+      "installMethod": "directory",
+      "repoStars": 0,
+      "repoForks": 0,
+      "repoDescription": "",
+      "repoTopics": [
+        "scripting-script"
+      ],
+      "repoArchived": false,
+      "repoCreatedAt": "2026-12-23T10:06:27Z",
+      "repoPushedAt": "2027-01-01T12:12:45Z",
+      "ownerAvatarUrl": "https://avatars.githubusercontent.com/u/127399563?v=4"
     },
     {
       "slug": "hamletroyophelia-vtuber-music",
@@ -14027,16 +14027,6 @@
       "hasChangelog": false,
       "status": "ok",
       "commitSha": "1158b9caf4f981a5650bb3e71abc6dcefb10458f",
-      "repoStars": 0,
-      "repoForks": 0,
-      "repoDescription": "",
-      "repoTopics": [
-        "scripting-script"
-      ],
-      "repoArchived": false,
-      "repoCreatedAt": "2026-12-23T10:06:27Z",
-      "repoPushedAt": "2027-01-01T12:12:45Z",
-      "ownerAvatarUrl": "https://avatars.githubusercontent.com/u/127399563?v=4",
       "versionUpdatedAt": "2026-12-31T07:53:24Z",
       "previousVersion": "1.8.0",
       "metadataUpdatedAt": "2026-12-31T07:53:24Z",
@@ -14047,7 +14037,17 @@
       "lastCommitMessage": "WeatherWidget 1.8.2: 15-minute refresh, faster widget render, map cache cleanup",
       "lastCommitUrl": "https://github.com/xiaowen13d/scripting/commit/0b6d6fdadbd30f89d03fc7d3f06d855345baa44d",
       "updatedAtSource": "commit",
-      "installMethod": "directory"
+      "installMethod": "directory",
+      "repoStars": 0,
+      "repoForks": 0,
+      "repoDescription": "",
+      "repoTopics": [
+        "scripting-script"
+      ],
+      "repoArchived": false,
+      "repoCreatedAt": "2026-12-23T10:06:27Z",
+      "repoPushedAt": "2027-01-01T12:12:45Z",
+      "ownerAvatarUrl": "https://avatars.githubusercontent.com/u/127399563?v=4"
     },
     {
       "slug": "xuipulse",
@@ -14105,16 +14105,6 @@
       "hasChangelog": false,
       "status": "ok",
       "commitSha": "1158b9caf4f981a5650bb3e71abc6dcefb10458f",
-      "repoStars": 0,
-      "repoForks": 0,
-      "repoDescription": "",
-      "repoTopics": [
-        "scripting-script"
-      ],
-      "repoArchived": false,
-      "repoCreatedAt": "2026-12-23T10:06:27Z",
-      "repoPushedAt": "2027-01-01T12:12:45Z",
-      "ownerAvatarUrl": "https://avatars.githubusercontent.com/u/127399563?v=4",
       "versionUpdatedAt": "2026-12-26T07:12:07Z",
       "previousVersion": "2.7.4",
       "metadataUpdatedAt": "2026-12-26T07:12:07Z",
@@ -14125,7 +14115,17 @@
       "lastCommitMessage": "README: fix GoodWidget row, add preview column",
       "lastCommitUrl": "https://github.com/xiaowen13d/scripting/commit/22d602afdea3d79bf0f6da62371e79e77cb5bd55",
       "updatedAtSource": "commit",
-      "installMethod": "directory"
+      "installMethod": "directory",
+      "repoStars": 0,
+      "repoForks": 0,
+      "repoDescription": "",
+      "repoTopics": [
+        "scripting-script"
+      ],
+      "repoArchived": false,
+      "repoCreatedAt": "2026-12-23T10:06:27Z",
+      "repoPushedAt": "2027-01-01T12:12:45Z",
+      "ownerAvatarUrl": "https://avatars.githubusercontent.com/u/127399563?v=4"
     },
     {
       "slug": "yours",
