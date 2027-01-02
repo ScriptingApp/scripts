@@ -15,7 +15,7 @@ import {
   type VStackProps,
 } from "scripting"
 import { Rows, SearchBar } from "./Browse"
-import { CardContainer, type BrowseProps } from "./Cards"
+import { CardList, type BrowseProps } from "./Cards"
 import { availableOrders, select, type Options, type Seen } from "./catalog"
 import { CatalogControls, useRowWindow, useSearchResults } from "./CatalogView"
 import { t } from "./i18n"
@@ -128,7 +128,7 @@ function RepositoryDetails({
       </HStack>
       <SearchBar search={search} prompt={t("searchPrompt")} />
       <CatalogControls count={entries.length} catalog={{ orders, options: { ...options, order }, update }} />
-      <CardContainer>
+      <CardList>
         {columns === 1 || !entries.length ? (
           <Rows {...row} />
         ) : (
@@ -139,7 +139,7 @@ function RepositoryDetails({
             {...row}
           />
         )}
-      </CardContainer>
+      </CardList>
     </RepoPage>
   )
 }
@@ -157,7 +157,7 @@ function DirectoryRows({
   const { rows, moreButton } = useRowWindow(entries, 10)
   if (!entries.length) return <Text foregroundStyle="secondaryLabel">{t("noRepos")}</Text>
   return (
-    <CardContainer>
+    <CardList>
       <LazyVStack spacing={10}>
         {rows.map((repo) => (
           <RepositoryRow
@@ -171,7 +171,7 @@ function DirectoryRows({
         ))}
         {moreButton}
       </LazyVStack>
-    </CardContainer>
+    </CardList>
   )
 }
 

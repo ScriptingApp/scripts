@@ -13,6 +13,8 @@ import {
   useRef,
   useMemo,
   useObservable,
+  type CommonViewProps,
+  type VStackProps,
   type VirtualNode,
   type DynamicShapeStyle,
 } from "scripting"
@@ -140,6 +142,11 @@ function cardSurface(radius: number) {
 }
 
 const featuredSurface = cardSurface(26)
+const rowSurface = cardSurface(17)
+
+function withCardGlass(content: VirtualNode) {
+  return cardMaterial ? <GlassEffectContainer spacing={0}>{content}</GlassEffectContainer> : content
+}
 
 function Featured({
   entry: e,
@@ -166,75 +173,85 @@ function Featured({
     count ??
     (formatSize(e.packageSize || e.package?.size) ||
       (e.repoStars != null ? "★ " + e.repoStars : t("openSource")))
+  const content = (
+    <VStack
+      alignment="leading"
+      spacing={0}
+      foregroundStyle="white"
+      padding={padding}
+      frame={{ width: w, height: h, alignment: "leading" }}
+      glassEffect={glassEffect}
+      glassEffectTransition={zoom && glassEffect ? "identity" : undefined}
+    >
+      <HStack spacing={6}>
+        <Image systemName="sparkles" font={15} />
+        <Text font={13} fontWeight="semibold" lineLimit={1}>
+          {t("featuredSection")}
+        </Text>
+        {e.trust === "official" ? (
+          <Image systemName="checkmark.seal.fill" font={14} accessibilityLabel={t("officialTab")} />
+        ) : null}
+      </HStack>
+      <HStack spacing={10} frame={{ maxWidth: "infinity", maxHeight: "infinity" }}>
+        <VStack alignment="leading" spacing={6} frame={full}>
+          <Text font={w < 300 ? 21 : 25} fontWeight="bold" lineLimit={2} minScaleFactor={0.68}>
+            {name}
+          </Text>
+          <Text font={13} fontWeight="medium" lineLimit={1} minScaleFactor={0.75}>
+            {author}
+          </Text>
+          {summary ? (
+            <Text font={14} fontWeight="medium" lineLimit={2} padding={{ top: 6 }}>
+              {summary}
+            </Text>
+          ) : null}
+        </VStack>
+        <Orbit entry={e} size={size} trailing={padding} />
+      </HStack>
+      <HStack spacing={5} padding={{ top: 10 }}>
+        <Image systemName={count != null ? "arrow.down.to.line" : "shippingbox"} font={14} />
+        <Text font={16} fontWeight="bold" lineLimit={1} minScaleFactor={0.7}>
+          {value}
+        </Text>
+        {count != null ? (
+          <Text font={12} lineLimit={1} minScaleFactor={0.73}>
+            {t(peak ? "featuredPeak" : "featuredCurrent")}
+          </Text>
+        ) : null}
+        <Spacer minLength={2} />
+        <HStack
+          spacing={5}
+          foregroundStyle={colors.dark}
+          padding={{ horizontal: w < 300 ? 9 : 13, vertical: 8 }}
+          background={{ style: "white", shape: "capsule" }}
+        >
+          <Text font={13} fontWeight="semibold" lineLimit={1} minScaleFactor={0.75}>
+            {t("details")}
+          </Text>
+          <Image systemName="chevron.right" font={10} />
+        </HStack>
+      </HStack>
+    </VStack>
+  )
+  // Match the entire painted label, including its gradient and glass container.
+  // SwiftUI owns source visibility throughout interactive navigation.
   return (
     <Button
       action={() => onOpen(e, zoom)}
-      matchedTransitionSource={zoom}
       buttonStyle="plain"
       accessibilityLabel={[name, author, t(trustTone(e.trust || "").labelKey), downloadLabel, summary]
         .filter(Boolean)
         .join(" · ")}
     >
-      <VStack
-        alignment="leading"
-        spacing={0}
-        foregroundStyle="white"
-        padding={padding}
-        frame={{ width: w, height: h, alignment: "leading" }}
-        glassEffect={glassEffect}
+      <ZStack
+        frame={{ width: w, height: h }}
         background={{ style: colors.cover, shape }}
         clipShape={shape}
         contentShape={shape}
+        matchedTransitionSource={zoom}
       >
-        <HStack spacing={6}>
-          <Image systemName="sparkles" font={15} />
-          <Text font={13} fontWeight="semibold" lineLimit={1}>
-            {t("featuredSection")}
-          </Text>
-          {e.trust === "official" ? (
-            <Image systemName="checkmark.seal.fill" font={14} accessibilityLabel={t("officialTab")} />
-          ) : null}
-        </HStack>
-        <HStack spacing={10} frame={{ maxWidth: "infinity", maxHeight: "infinity" }}>
-          <VStack alignment="leading" spacing={6} frame={full}>
-            <Text font={w < 300 ? 21 : 25} fontWeight="bold" lineLimit={2} minScaleFactor={0.68}>
-              {name}
-            </Text>
-            <Text font={13} fontWeight="medium" lineLimit={1} minScaleFactor={0.75}>
-              {author}
-            </Text>
-            {summary ? (
-              <Text font={14} fontWeight="medium" lineLimit={2} padding={{ top: 6 }}>
-                {summary}
-              </Text>
-            ) : null}
-          </VStack>
-          <Orbit entry={e} size={size} trailing={padding} />
-        </HStack>
-        <HStack spacing={5} padding={{ top: 10 }}>
-          <Image systemName={count != null ? "arrow.down.to.line" : "shippingbox"} font={14} />
-          <Text font={16} fontWeight="bold" lineLimit={1} minScaleFactor={0.7}>
-            {value}
-          </Text>
-          {count != null ? (
-            <Text font={12} lineLimit={1} minScaleFactor={0.73}>
-              {t(peak ? "featuredPeak" : "featuredCurrent")}
-            </Text>
-          ) : null}
-          <Spacer minLength={2} />
-          <HStack
-            spacing={5}
-            foregroundStyle={colors.dark}
-            padding={{ horizontal: w < 300 ? 9 : 13, vertical: 8 }}
-            background={{ style: "white", shape: "capsule" }}
-          >
-            <Text font={13} fontWeight="semibold" lineLimit={1} minScaleFactor={0.75}>
-              {t("details")}
-            </Text>
-            <Image systemName="chevron.right" font={10} />
-          </HStack>
-        </HStack>
-      </VStack>
+        {withCardGlass(content)}
+      </ZStack>
     </Button>
   )
 }
@@ -274,16 +291,14 @@ export function Carousel({
           clipShape={featuredSurface.shape}
           clipped
         >
-          <CardContainer>
-            <Featured
-              width={cardWidth}
-              height={cardHeight}
-              entry={e}
-              lang={lang}
-              onOpen={onOpen}
-              namespace={namespace}
-            />
-          </CardContainer>
+          <Featured
+            width={cardWidth}
+            height={cardHeight}
+            entry={e}
+            lang={lang}
+            onOpen={onOpen}
+            namespace={namespace}
+          />
         </ZStack>
       )),
     [entries, lang, onOpen, namespace, cardWidth, cardHeight],
@@ -375,16 +390,9 @@ export function Carousel({
   )
 }
 
-const cardRadius = 17
-const rowSurface = cardSurface(cardRadius)
-
-// Share the glass rendering pass without merging adjacent cards.
-export function CardContainer({ children }: { children: VirtualNode }) {
-  return cardMaterial ? <GlassEffectContainer spacing={0}>{children}</GlassEffectContainer> : children
-}
-
-export function scriptCard(entry: RegistryEntry) {
-  return tintedCard(iconColor(entry))
+// Mac opens a sheet, so rows can still share one glass rendering pass.
+export function CardList({ children }: { children: VirtualNode }) {
+  return isMac ? withCardGlass(children) : children
 }
 
 export function tintedCard(color: string) {
@@ -392,6 +400,61 @@ export function tintedCard(color: string) {
     glassEffect: rowSurface.glassEffect,
     background: { style: palette(color).row, shape: rowSurface.shape },
   }
+}
+
+// Scripting also applies common modifier names to the component's outer view.
+// Pass layout values under distinct names so only the inner stack gets them.
+type RowButtonProps = Pick<VStackProps, "children" | "spacing"> & {
+  color: string
+  zoom?: ZoomSource
+  action: () => void
+  labelText: string
+  contentPadding: CommonViewProps["padding"]
+  gridHeight?: number
+}
+
+export function RowButton({
+  color,
+  zoom,
+  action,
+  labelText,
+  spacing,
+  contentPadding,
+  gridHeight,
+  children,
+}: RowButtonProps) {
+  const { glassEffect, background } = tintedCard(color)
+  const content = (
+    <VStack
+      alignment="leading"
+      spacing={spacing}
+      padding={contentPadding}
+      frame={gridHeight == null ? full : { ...full, minHeight: gridHeight, maxHeight: gridHeight }}
+      glassEffect={glassEffect}
+      glassEffectTransition={zoom && glassEffect ? "identity" : undefined}
+      background={zoom ? undefined : background}
+      contentShape={zoom ? undefined : "rect"}
+    >
+      {children}
+    </VStack>
+  )
+  // Keep the gradient, glass and content inside the same measured Zoom source.
+  return (
+    <Button buttonStyle="plain" action={action} accessibilityLabel={labelText}>
+      {zoom ? (
+        <ZStack
+          background={background}
+          clipShape={rowSurface.shape}
+          contentShape={rowSurface.shape}
+          matchedTransitionSource={zoom}
+        >
+          {withCardGlass(content)}
+        </ZStack>
+      ) : (
+        content
+      )}
+    </Button>
+  )
 }
 
 export function ScriptRow({
@@ -418,122 +481,116 @@ export function ScriptRow({
   const zoom = zoomSource(namespace, scope + "/" + entryKey(e))
   const stats = info.count || info.stars || info.date
   return (
-    <Button
+    <RowButton
+      color={iconColor(e)}
+      zoom={zoom}
       action={() => onOpen(e, zoom)}
-      matchedTransitionSource={zoom}
-      buttonStyle="plain"
-      accessibilityLabel={rank ? "#" + rank + " · " + info.label : info.label}
+      labelText={rank ? "#" + rank + " · " + info.label : info.label}
+      spacing={grid ? 4 : 8}
+      contentPadding={{ horizontal: grid ? 12 : 14, vertical: grid ? 8 : isMac ? 11 : 13 }}
+      gridHeight={gridHeight}
     >
-      <VStack
-        alignment="leading"
-        spacing={grid ? 4 : 8}
-        padding={{ horizontal: grid ? 12 : 14, vertical: grid ? 8 : isMac ? 11 : 13 }}
-        frame={grid ? { ...full, minHeight: gridHeight, maxHeight: gridHeight } : full}
-        {...scriptCard(e)}
-        contentShape="rect"
-      >
-        <HStack spacing={grid ? 8 : 10} frame={full}>
-          {rank != null ? (
-            <Text font={title} fontWeight="bold" foregroundStyle={accent} lineLimit={1}>
-              {String(rank)}
-            </Text>
-          ) : null}
-          <ScriptIcon entry={e} size={grid ? 34 : isMac ? 39 : 44} />
-          <VStack alignment="leading" spacing={grid ? 2 : 4} frame={full}>
-            <HStack spacing={5}>
-              <Text font={title} fontWeight="semibold" lineLimit={1} minScaleFactor={0.8}>
-                {info.name}
-              </Text>
-              {official ? (
-                <Image systemName="checkmark.seal.fill" font={small} foregroundStyle="systemBlue" />
-              ) : null}
-              <Spacer minLength={0} />
-              {info.version ? (
-                <Text
-                  font={small}
-                  fontWeight="medium"
-                  lineLimit={1}
-                  minScaleFactor={0.77}
-                  foregroundStyle={accent}
-                >
-                  {info.version}
-                </Text>
-              ) : null}
-            </HStack>
-            <HStack spacing={5} font={small} foregroundStyle="secondaryLabel">
-              {info.author ? (
-                <Text lineLimit={1} minScaleFactor={0.8} foregroundStyle={search ? accent : "secondaryLabel"}>
-                  {info.author}
-                </Text>
-              ) : null}
-              {!official || !info.author ? (
-                <Text
-                  lineLimit={1}
-                  minScaleFactor={0.8}
-                  foregroundStyle={e.trust === "unverified" ? warning : accent}
-                >
-                  {(info.author ? "· " : "") + info.trust}
-                </Text>
-              ) : null}
-              <Spacer minLength={0} />
-              {info.method ? (
-                <Text
-                  lineLimit={1}
-                  minScaleFactor={0.78}
-                  layoutPriority={info.unavailable ? 1 : 0}
-                  foregroundStyle={info.unavailable ? warning : "secondaryLabel"}
-                >
-                  {info.method}
-                </Text>
-              ) : null}
-            </HStack>
-          </VStack>
-        </HStack>
-        {info.summary ? (
-          <Text
-            font={grid ? 12 : isMac ? 13 : 14}
-            foregroundStyle="secondaryLabel"
-            frame={full}
-            lineLimit={grid ? { max: 2, reservesSpace: true } : 2}
-            multilineTextAlignment="leading"
-          >
-            {info.summary}
+      <HStack spacing={grid ? 8 : 10} frame={full}>
+        {rank != null ? (
+          <Text font={title} fontWeight="bold" foregroundStyle={accent} lineLimit={1}>
+            {String(rank)}
           </Text>
         ) : null}
-        {stats ? (
-          <HStack spacing={grid ? 8 : 10} font={small} foregroundStyle="secondaryLabel" frame={full}>
-            {info.count ? (
-              <HStack spacing={4} foregroundStyle={order === "stars" ? "secondaryLabel" : accent}>
-                <Image systemName="arrow.down.to.line" font={small} />
-                <Text fontWeight="medium" lineLimit={1} minScaleFactor={0.78}>
-                  {info.count.text}
-                </Text>
-              </HStack>
+        <ScriptIcon entry={e} size={grid ? 34 : isMac ? 39 : 44} />
+        <VStack alignment="leading" spacing={grid ? 2 : 4} frame={full}>
+          <HStack spacing={5}>
+            <Text font={title} fontWeight="semibold" lineLimit={1} minScaleFactor={0.8}>
+              {info.name}
+            </Text>
+            {official ? (
+              <Image systemName="checkmark.seal.fill" font={small} foregroundStyle="systemBlue" />
             ) : null}
-            {info.stars ? (
-              <HStack spacing={4} foregroundStyle={order === "stars" ? accent : "secondaryLabel"}>
-                <Image systemName="star.fill" font={small - 1} />
-                <Text lineLimit={1} minScaleFactor={0.8}>
-                  {info.stars}
-                </Text>
-              </HStack>
-            ) : null}
-            {info.date ? (
-              <>
-                <Spacer minLength={0} />
-                <Text
-                  font={grid ? 11 : 12}
-                  lineLimit={1}
-                  minScaleFactor={0.78}
-                  foregroundStyle={order === "versionUpdates" || order === "newest" ? accent : "secondaryLabel"}
-                >
-                  {info.date}
-                </Text>
-              </>
+            <Spacer minLength={0} />
+            {info.version ? (
+              <Text
+                font={small}
+                fontWeight="medium"
+                lineLimit={1}
+                minScaleFactor={0.77}
+                foregroundStyle={accent}
+              >
+                {info.version}
+              </Text>
             ) : null}
           </HStack>
-        ) : null}
-      </VStack>
-    </Button>
+          <HStack spacing={5} font={small} foregroundStyle="secondaryLabel">
+            {info.author ? (
+              <Text lineLimit={1} minScaleFactor={0.8} foregroundStyle={search ? accent : "secondaryLabel"}>
+                {info.author}
+              </Text>
+            ) : null}
+            {!official || !info.author ? (
+              <Text
+                lineLimit={1}
+                minScaleFactor={0.8}
+                foregroundStyle={e.trust === "unverified" ? warning : accent}
+              >
+                {(info.author ? "· " : "") + info.trust}
+              </Text>
+            ) : null}
+            <Spacer minLength={0} />
+            {info.method ? (
+              <Text
+                lineLimit={1}
+                minScaleFactor={0.78}
+                layoutPriority={info.unavailable ? 1 : 0}
+                foregroundStyle={info.unavailable ? warning : "secondaryLabel"}
+              >
+                {info.method}
+              </Text>
+            ) : null}
+          </HStack>
+        </VStack>
+      </HStack>
+      {info.summary ? (
+        <Text
+          font={grid ? 12 : isMac ? 13 : 14}
+          foregroundStyle="secondaryLabel"
+          frame={full}
+          lineLimit={grid ? { max: 2, reservesSpace: true } : 2}
+          multilineTextAlignment="leading"
+        >
+          {info.summary}
+        </Text>
+      ) : null}
+      {stats ? (
+        <HStack spacing={grid ? 8 : 10} font={small} foregroundStyle="secondaryLabel" frame={full}>
+          {info.count ? (
+            <HStack spacing={4} foregroundStyle={order === "stars" ? "secondaryLabel" : accent}>
+              <Image systemName="arrow.down.to.line" font={small} />
+              <Text fontWeight="medium" lineLimit={1} minScaleFactor={0.78}>
+                {info.count.text}
+              </Text>
+            </HStack>
+          ) : null}
+          {info.stars ? (
+            <HStack spacing={4} foregroundStyle={order === "stars" ? accent : "secondaryLabel"}>
+              <Image systemName="star.fill" font={small - 1} />
+              <Text lineLimit={1} minScaleFactor={0.8}>
+                {info.stars}
+              </Text>
+            </HStack>
+          ) : null}
+          {info.date ? (
+            <>
+              <Spacer minLength={0} />
+              <Text
+                font={grid ? 11 : 12}
+                lineLimit={1}
+                minScaleFactor={0.78}
+                foregroundStyle={order === "versionUpdates" || order === "newest" ? accent : "secondaryLabel"}
+              >
+                {info.date}
+              </Text>
+            </>
+          ) : null}
+        </HStack>
+      ) : null}
+    </RowButton>
   )
 }

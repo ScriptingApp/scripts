@@ -24,7 +24,7 @@ import { CatalogControls, useCatalog } from "../CatalogView"
 import { CommunityBanner } from "../RepositoryCards"
 import { communityDestination, RepositoryBrowser } from "../RepositoryBrowser"
 import { OfficialBanner, Highlights, Rows, SearchBar, useOpen, type Catalog } from "../Browse"
-import { CardContainer, Carousel, SectionTitle, ScriptRow, type BrowseProps } from "../Cards"
+import { CardList, Carousel, SectionTitle, ScriptRow, type BrowseProps } from "../Cards"
 import { IconButton, useDetailContent } from "../components"
 import { t, type StringKey } from "../i18n"
 import { isMac } from "../platform"
@@ -219,7 +219,7 @@ function Discover({ catalog, lang, width, onOpen, go, namespace }: ContentProps)
   return (
     <VStack spacing={18} alignment="leading" frame={full}>
       <Carousel entries={catalog.featured} width={width} inset={gridPadding} {...browsing} />
-      <CardContainer>
+      <CardList>
         <VStack spacing={18} alignment="leading" frame={full}>
           {split ? (
             <>
@@ -254,7 +254,7 @@ function Discover({ catalog, lang, width, onOpen, go, namespace }: ContentProps)
             </>
           )}
         </VStack>
-      </CardContainer>
+      </CardList>
     </VStack>
   )
 }
@@ -494,9 +494,9 @@ export function MacLibraryView({
         content: detailView ?? <EmptyView />,
       }
   const results = () => (
-    <CardContainer>
+    <CardList>
       <Results {...content} />
-    </CardContainer>
+    </CardList>
   )
   const repositoryProps = {
     repos: l.repos,

@@ -25,7 +25,7 @@ import { CatalogControls, useCatalog, useSearchResults } from "../CatalogView"
 import { CommunityBanner } from "../RepositoryCards"
 import { communityDestination } from "../RepositoryBrowser"
 import { OfficialBanner, Highlights, Rows, useOpen, type Catalog, type GroupName } from "../Browse"
-import { CardContainer, Carousel, type BrowseProps } from "../Cards"
+import { Carousel, type BrowseProps } from "../Cards"
 import { useDetailContent } from "../components"
 import { t } from "../i18n"
 import { useDebouncedQuery } from "../search"
@@ -166,17 +166,15 @@ function SearchPage({
       {ready ? (
         <>
           <Text font="headline">{t("results", { count: results.length })}</Text>
-          <CardContainer>
-            <Rows
-              namespace={page.namespace}
-              scope="search"
-              entries={results}
-              search
-              order={catalog.options.order}
-              lang={page.library.lang}
-              onOpen={onOpen}
-            />
-          </CardContainer>
+          <Rows
+            namespace={page.namespace}
+            scope="search"
+            entries={results}
+            search
+            order={catalog.options.order}
+            lang={page.library.lang}
+            onOpen={onOpen}
+          />
         </>
       ) : (
         <Button title={t("browseAll")} systemImage="square.grid.2x2" action={() => setBrowse(true)} />
@@ -226,27 +224,25 @@ function TodayPage({
             toolbarBackgroundVisibility={{ visibility: "hidden", bars: ["navigationBar"] }}
             navigationDestination={detailDestination(page)}
           >
-            <CardContainer>
-              <VStack
-                alignment="leading"
-                spacing={14}
-                frame={full}
-                padding={{ horizontal: 20, top: 5, bottom: 30 }}
-              >
-                <Text font="subheadline" foregroundStyle="secondaryLabel">
-                  {t("listed", { count: group.entries.length })}
-                </Text>
-                <Rows
-                  lang={lang}
-                  onOpen={onOpen}
-                  namespace={page.namespace}
-                  scope={"all/" + group.title}
-                  entries={group.entries}
-                  order={group.order}
-                  rank={group.title === "weekly"}
-                />
-              </VStack>
-            </CardContainer>
+            <VStack
+              alignment="leading"
+              spacing={14}
+              frame={full}
+              padding={{ horizontal: 20, top: 5, bottom: 30 }}
+            >
+              <Text font="subheadline" foregroundStyle="secondaryLabel">
+                {t("listed", { count: group.entries.length })}
+              </Text>
+              <Rows
+                lang={lang}
+                onOpen={onOpen}
+                namespace={page.namespace}
+                scope={"all/" + group.title}
+                entries={group.entries}
+                order={group.order}
+                rank={group.title === "weekly"}
+              />
+            </VStack>
           </ScrollView>
         ),
       }
@@ -270,15 +266,13 @@ function TodayPage({
           onOpen={onOpen}
           width={width - 40}
         />
-        <CardContainer>
-          <Highlights
-            namespace={page.namespace}
-            groups={catalog.highlights}
-            lang={lang}
-            onOpen={onOpen}
-            more={(name, zoom) => setSection({ name, zoom })}
-          />
-        </CardContainer>
+        <Highlights
+          namespace={page.namespace}
+          groups={catalog.highlights}
+          lang={lang}
+          onOpen={onOpen}
+          more={(name, zoom) => setSection({ name, zoom })}
+        />
       </VStack>
     ),
     [catalog.featured, catalog.highlights, date, lang, onOpen, page.namespace, width],
@@ -372,16 +366,14 @@ export function IOSLibraryTabs({
         )}
         <CatalogControls catalog={catalog} count={entries.length} />
         {home || visited & (1 << i) ? (
-          <CardContainer>
-            <Rows
-              namespace={namespace}
-              scope={first ? "official" : "community"}
-              entries={entries}
-              lang={l.lang}
-              order={catalog.options.order}
-              onOpen={open}
-            />
-          </CardContainer>
+          <Rows
+            namespace={namespace}
+            scope={first ? "official" : "community"}
+            entries={entries}
+            lang={l.lang}
+            order={catalog.options.order}
+            onOpen={open}
+          />
         ) : null}
       </Page>
     )
