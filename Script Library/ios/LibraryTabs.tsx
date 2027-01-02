@@ -21,13 +21,12 @@ import {
   type VirtualNode,
   type VStackProps,
 } from "scripting"
-import { entryKey } from "../catalog"
 import { CatalogControls, useCatalog, useSearchResults } from "../CatalogView"
 import { CommunityBanner } from "../RepositoryCards"
 import { communityDestination } from "../RepositoryBrowser"
 import { OfficialBanner, Highlights, Rows, useOpen, type Catalog, type GroupName } from "../Browse"
 import { CardContainer, Carousel, type BrowseProps } from "../Cards"
-import { ScriptDetail } from "../components"
+import { useDetailContent } from "../components"
 import { t } from "../i18n"
 import { useDebouncedQuery } from "../search"
 import { PageBackground } from "../PageBackground"
@@ -37,38 +36,17 @@ import type { Library } from "../useLibrary"
 
 type PageProps = {
   library: Library
-  path: Observable<boolean>
-  active: boolean
+  detail?: VirtualNode
   namespace?: NamespaceID
-  zoom?: ZoomSource
   menu?: VirtualNode
-  close: () => void
 }
 
-function detailDestination({
-  library,
-  path,
-  active,
-  close,
-  zoom,
-}: PageProps): CommonViewProps["navigationDestination"] {
-  const current = active ? library.selectedEntry : null
+function detailDestination({ library, detail }: PageProps): CommonViewProps["navigationDestination"] {
   return {
-    isPresented: active && path.value,
-    content: current ? (
-      <ScriptDetail
-        key={entryKey(current)}
-        entry={current}
-        zoom={zoom}
-        lang={library.lang}
-        asOf={library.registry.generatedAt}
-      />
-    ) : (
-      <EmptyView />
-    ),
+    isPresented: !!detail && library.detailPresented,
+    content: detail ?? <EmptyView />,
     onChanged: (value) => {
-      path.setValue(value)
-      if (!value && active) close()
+      if (detail) library.onDetailChanged(value)
     },
   }
 }
@@ -274,8 +252,9 @@ function TodayPage({
       }
     : undefined
 
-  return (
-    <Page {...page} destination={destination}>
+  // Reuse the actual source cards when only the navigation destination changes.
+  const content = useMemo(
+    () => (
       <VStack alignment="leading" spacing={18}>
         <HStack spacing={14}>
           <Heading label={t("todayTab")} />
@@ -294,13 +273,20 @@ function TodayPage({
         <CardContainer>
           <Highlights
             namespace={page.namespace}
-            catalog={catalog}
+            groups={catalog.highlights}
             lang={lang}
             onOpen={onOpen}
             more={(name, zoom) => setSection({ name, zoom })}
           />
         </CardContainer>
       </VStack>
+    ),
+    [catalog.featured, catalog.highlights, date, lang, onOpen, page.namespace, width],
+  )
+
+  return (
+    <Page {...page} destination={destination}>
+      {content}
     </Page>
   )
 }
@@ -322,17 +308,9 @@ export function IOSLibraryTabs({
   namespace?: NamespaceID
 }) {
   const home = !l.onDismiss
-  const initialTab = l.repos.path ? 2 : 0
+  const initialTab = l.repos.path ? 2 : (l.detail?.tab ?? 0)
   const [homeTab, setHomeTab] = useState(initialTab)
   const tab = useObservable(initialTab)
-  const today = useObservable(!!l.selectedEntry && initialTab === 0),
-    official = useObservable(false),
-    community = useObservable(!!l.selectedEntry && initialTab === 2),
-    search = useObservable(false)
-  const paths = [today, official, community, search]
-  const [detail, setDetail] = useState<{ tab: number; zoom?: ZoomSource }>({
-    tab: l.selectedEntry ? initialTab : -1,
-  })
   // Build a full catalog list only when its tab is visited. Keep its ScrollView
   // and navigation root mounted so leaving Search doesn't reset its position.
   const [visited, setVisited] = useState(1 | (1 << initialTab))
@@ -342,23 +320,9 @@ export function IOSLibraryTabs({
     tab.subscribe(mark)
     return () => tab.unsubscribe(mark)
   }, [tab, home])
-  const catalog = useCatalog(l.registry.scripts, l.lang, "", !!l.selectedEntry)
-  const open = useOpen(catalog.visit, (e, zoom) => {
-    const i = home ? homeTab : tab.value
-    paths.forEach((path, k) => {
-      if (k !== i && path.value) path.setValue(false)
-    })
-    setDetail({ tab: i, zoom })
-    l.onOpen(e)
-    paths[i].setValue(true)
-  })
-  function close() {
-    setDetail({ tab: -1 })
-    paths.forEach((p) => {
-      if (p.value) p.setValue(false)
-    })
-    l.onCloseDetail()
-  }
+  const detail = useDetailContent(l)
+  const catalog = useCatalog(l.registry.scripts, l.lang, "", !!l.detail)
+  const open = useOpen(catalog.visit, (e, zoom) => l.onOpen(e, zoom, home ? homeTab : tab.value))
   const [currentTitle, currentSymbol] = tabs[homeTab]
   const menu = home ? (
     <Menu
@@ -378,7 +342,8 @@ export function IOSLibraryTabs({
     </Menu>
   ) : undefined
   function page(i: number) {
-    return { library: l, path: paths[i], active: detail.tab === i, close, namespace, zoom: detail.zoom, menu }
+    const active = (l.detail?.tab ?? initialTab) === i
+    return { library: l, detail: active ? detail : undefined, namespace, menu }
   }
   function content(i: number) {
     if (i === 0) return <TodayPage {...page(0)} catalog={catalog} width={width} onOpen={open} />

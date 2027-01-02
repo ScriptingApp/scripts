@@ -25,7 +25,7 @@ import { CommunityBanner } from "../RepositoryCards"
 import { communityDestination, RepositoryBrowser } from "../RepositoryBrowser"
 import { OfficialBanner, Highlights, Rows, SearchBar, useOpen, type Catalog } from "../Browse"
 import { CardContainer, Carousel, SectionTitle, ScriptRow, type BrowseProps } from "../Cards"
-import { IconButton, ScriptDetail } from "../components"
+import { IconButton, useDetailContent } from "../components"
 import { t, type StringKey } from "../i18n"
 import { isMac } from "../platform"
 import { useDebouncedQuery } from "../search"
@@ -249,7 +249,7 @@ function Discover({ catalog, lang, width, onOpen, go, namespace }: ContentProps)
             </>
           ) : (
             <>
-              <Highlights {...browsing} catalog={catalog} more={go} />
+              <Highlights {...browsing} groups={catalog.highlights} more={go} />
               {lists}
             </>
           )}
@@ -356,19 +356,17 @@ export function MacLibraryView({
     page: l.repos.path ? "communityTab" : "discover",
     fromToday: false,
   })
-  const [detailZoom, setDetailZoom] = useState<ZoomSource | undefined>(undefined)
   const search = useDebouncedQuery()
   const { field, query } = search
-  const entry = l.selectedEntry
+  const entry = l.detail?.entry
   const catalog = useCatalog(l.registry.scripts, l.lang, query, !!entry)
   const showDetailSheet = isMac && !!entry
-  // Visibility callbacks registered before the sheet opens also need its current state.
+  // Keep the source grid alive under both the iPad zoom and the Mac sheet.
   const detailPresented = useRef(false)
-  detailPresented.current = showDetailSheet
+  detailPresented.current = !!entry
   const open = useOpen(catalog.visit, (entry, source) => {
-    if (isMac) detailPresented.current = true
-    else setDetailZoom(source)
-    l.onOpen(entry)
+    detailPresented.current = true
+    l.onOpen(entry, source)
   })
   const sidebar = isMac && width >= 755 ? 202 : 0
   const browser = width - sidebar
@@ -487,26 +485,13 @@ export function MacLibraryView({
         ))}
       </HStack>
     ) : undefined
+  const detailView = useDetailContent(l, browser >= 755)
   const detail: CommonViewProps["navigationDestination"] = isMac
     ? undefined
     : {
-        isPresented: !!entry,
-        onChanged: (visible) => {
-          if (!visible) l.onCloseDetail()
-        },
-        content: entry ? (
-          <ScriptDetail
-            key={entryKey(entry)}
-            entry={entry}
-            lang={l.lang}
-            asOf={l.registry.generatedAt}
-            wide={browser >= 755}
-            zoom={detailZoom}
-            onClose={l.onCloseDetail}
-          />
-        ) : (
-          <EmptyView />
-        ),
+        isPresented: l.detailPresented,
+        onChanged: l.onDetailChanged,
+        content: detailView ?? <EmptyView />,
       }
   const results = () => (
     <CardContainer>
