@@ -112,13 +112,16 @@ export function Rows({
   )
 }
 export function Highlights({
-  catalog,
+  groups,
   more,
   ...row
-}: BrowseProps & { catalog: Catalog; more: (group: GroupName, source?: ZoomSource) => void }) {
+}: BrowseProps & {
+  groups: Catalog["highlights"]
+  more: (group: GroupName, source?: ZoomSource) => void
+}) {
   return (
     <VStack spacing={19} alignment="leading">
-      {catalog.highlights.map((g) =>
+      {groups.map((g) =>
         g.entries.length ? (
           <VStack key={g.title} spacing={7}>
             <SectionTitle

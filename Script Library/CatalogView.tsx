@@ -119,11 +119,15 @@ export function useCatalog(entries: RegistryEntry[], lang: Lang, query: string, 
     const current = preference.order === "downloads" && orders.includes("currentDownloads")
     return { ...preference, order: current ? "currentDownloads" : "recent" }
   }, [preference, orders])
-  const [visitsById, setSeen] = useState<Seen>(() => saved<Seen>("visits") || {})
-  // Keep the tapped row in the source list throughout a zoom, even for the last unread script.
-  const sourceVisits = useRef(visitsById)
-  if (!reading) sourceVisits.current = visitsById
-  const seen = sourceVisits.current
+  // The detail route already schedules a render. Only invalidate the visible lists
+  // if reading a script changes unread membership or a new index arrives.
+  const history = useRef<Seen | null>(null)
+  if (!history.current) history.current = saved<Seen>("visits") || {}
+  const source = useRef({ entries, seen: history.current, dirty: false })
+  if (!reading && (source.current.dirty || source.current.entries !== entries)) {
+    source.current = { entries, seen: history.current, dirty: false }
+  }
+  const seen = source.current.seen
   const visits = options.filters.includes("unread") ? seen : undefined
   const selected = useMemo(() => select(entries, options, visits), [entries, options, visits])
   const unread = useMemo(() => entries.filter((e) => changedSinceVisit(e, seen)), [entries, seen])
@@ -170,9 +174,10 @@ export function useCatalog(entries: RegistryEntry[], lang: Lang, query: string, 
   function visit(entry: RegistryEntry) {
     const key = entryKey(entry)
     const current = revision(entry)
-    if (visitsById[key] === current) return
-    const next = { ...visitsById, [key]: current }
-    setSeen(next)
+    if (history.current?.[key] === current) return
+    if (changedSinceVisit(entry, source.current.seen)) source.current.dirty = true
+    const next = { ...history.current, [key]: current }
+    history.current = next
     save("visits", next)
   }
   function update(next: Options) {

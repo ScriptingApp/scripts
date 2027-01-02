@@ -27,12 +27,75 @@ function useRepositoryBrowser(registry: Registry | null) {
   }
 }
 
+type Detail = {
+  entry: RegistryEntry
+  tab?: number
+  zoom?: ZoomSource
+  registry?: Registry
+}
+
+function useDetail(latest: Registry | null) {
+  const [route, setRoute] = useState<{ target: Detail; presented: boolean } | null>(null)
+  const detail = route?.target
+  // A refreshed index must not move the zoom target during a gesture.
+  const registry = detail?.registry ?? latest
+  const lifecycle = useMemo(() => ({ visible: false, closing: false }), [detail])
+
+  // The native pop and disappearance callbacks can arrive in either order.
+  // Keep the destination and its source list intact until both have happened.
+  function present(presented: boolean) {
+    if (!detail) return
+    const mounted = lifecycle.visible
+    lifecycle.closing = !presented && mounted
+    setRoute((current) => {
+      if (current?.target !== detail || current.presented === presented) return current
+      return presented || mounted ? { target: detail, presented } : null
+    })
+  }
+
+  function finish() {
+    if (!lifecycle.closing) return
+    lifecycle.closing = false
+    setRoute((current) => (current && current.target === detail && !current.presented ? null : current))
+  }
+
+  useEffect(() => {
+    if (!route || route.presented) return
+    // Bound retention if a host replaces the stack without sending onDisappear.
+    const fallback = setTimeout(finish, 1200)
+    return () => clearTimeout(fallback)
+  }, [route])
+
+  return {
+    registry,
+    detail,
+    detailPresented: !!route?.presented,
+    onOpen: (entry: RegistryEntry, zoom?: ZoomSource, tab?: number) => {
+      const target = { entry, zoom, tab, registry: zoom && registry ? registry : undefined }
+      setRoute({ target, presented: true })
+    },
+    onDetailChanged: present,
+    onCloseDetail: () => present(false),
+    detailLifecycle: detail?.zoom
+      ? {
+          onAppear: () => {
+            lifecycle.visible = true
+          },
+          onDisappear: () => {
+            lifecycle.visible = false
+            finish()
+          },
+        }
+      : undefined,
+  }
+}
+
 export function useLibrary() {
   const [settings, setSettings] = useState(loadSettings)
   const [showSettings, setShowSettings] = useState(false)
-  const [selectedEntry, onOpen] = useState<RegistryEntry | null>(null)
   const feeds = useRegistries()
-  const repos = useRepositoryBrowser(feeds.registry)
+  const navigation = useDetail(feeds.registry)
+  const repos = useRepositoryBrowser(navigation.registry)
 
   function onLanguageChange(language: LanguagePreference) {
     setLanguagePreference(language)
@@ -43,6 +106,7 @@ export function useLibrary() {
 
   return {
     ...feeds,
+    ...navigation,
     repos,
     lang: currentLanguage(),
     settings,
@@ -52,9 +116,6 @@ export function useLibrary() {
       setShowSettings(visible)
     },
     onLanguageChange,
-    selectedEntry,
-    onOpen,
-    onCloseDetail: () => onOpen(null),
   }
 }
 

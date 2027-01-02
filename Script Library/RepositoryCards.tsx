@@ -1,6 +1,6 @@
-import { Button, HStack, Image, Spacer, Text, VStack, ZStack, useMemo } from "scripting"
+import { HStack, Image, Spacer, Text, VStack, ZStack, useMemo } from "scripting"
 import { visit } from "./actions"
-import { tintedCard } from "./Cards"
+import { RowButton, tintedCard } from "./Cards"
 import { artworkColor, DetailColors, detailTheme } from "./detailTheme"
 import { HistoryButton } from "./HistoryButton"
 import { formatDateTime, t } from "./i18n"
@@ -80,60 +80,53 @@ export function CommunityBanner({
   const summary = repoCount(directory.all.length) + " · " + scriptCount(directory.scripts)
   const extra = directory.owners - directory.featured.length
   return (
-    <Button
-      buttonStyle="plain"
+    <RowButton
+      color="#7864EF"
+      zoom={source}
       action={() => open(source)}
-      matchedTransitionSource={source}
-      accessibilityLabel={[t("communityBanner"), summary, t("communityHint"), t("browseRepos")].join(" · ")}
+      labelText={[t("communityBanner"), summary, t("communityHint"), t("browseRepos")].join(" · ")}
+      spacing={8}
+      contentPadding={16}
     >
-      <VStack
-        alignment="leading"
-        spacing={8}
-        padding={16}
-        frame={full}
-        {...tintedCard("#7864EF")}
-        contentShape="rect"
-      >
-        <HStack spacing={8} frame={full}>
-          <Text font="headline" foregroundStyle={accent} lineLimit={2} minScaleFactor={0.8}>
-            {t("communityBanner")}
-          </Text>
-          <Spacer minLength={0} />
-          <HStack spacing={-8} accessibilityHidden>
-            {directory.featured.map((repo) => (
-              <Face key={repo.key} repo={repo} />
-            ))}
-            {extra > 0 ? (
-              <Text
-                font={11}
-                fontWeight="semibold"
-                foregroundStyle={accent}
-                lineLimit={1}
-                minScaleFactor={0.7}
-                frame={{ width: 31, height: 31 }}
-                background={rim}
-              >
-                {"+" + extra}
-              </Text>
-            ) : null}
-          </HStack>
+      <HStack spacing={8} frame={full}>
+        <Text font="headline" foregroundStyle={accent} lineLimit={2} minScaleFactor={0.8}>
+          {t("communityBanner")}
+        </Text>
+        <Spacer minLength={0} />
+        <HStack spacing={-8} accessibilityHidden>
+          {directory.featured.map((repo) => (
+            <Face key={repo.key} repo={repo} />
+          ))}
+          {extra > 0 ? (
+            <Text
+              font={11}
+              fontWeight="semibold"
+              foregroundStyle={accent}
+              lineLimit={1}
+              minScaleFactor={0.7}
+              frame={{ width: 31, height: 31 }}
+              background={rim}
+            >
+              {"+" + extra}
+            </Text>
+          ) : null}
         </HStack>
+      </HStack>
+      <Text font="subheadline" fontWeight="semibold">
+        {summary}
+      </Text>
+      <Text font="footnote" foregroundStyle="secondaryLabel">
+        {t("communityHint")}
+      </Text>
+      <HStack spacing={6} foregroundStyle={accent} padding={{ top: 4 }}>
+        <Image systemName="books.vertical" font={14} />
         <Text font="subheadline" fontWeight="semibold">
-          {summary}
+          {t("browseRepos")}
         </Text>
-        <Text font="footnote" foregroundStyle="secondaryLabel">
-          {t("communityHint")}
-        </Text>
-        <HStack spacing={6} foregroundStyle={accent} padding={{ top: 4 }}>
-          <Image systemName="books.vertical" font={14} />
-          <Text font="subheadline" fontWeight="semibold">
-            {t("browseRepos")}
-          </Text>
-          <Spacer />
-          <Image systemName="chevron.right" font={13} />
-        </HStack>
-      </VStack>
-    </Button>
+        <Spacer />
+        <Image systemName="chevron.right" font={13} />
+      </HStack>
+    </RowButton>
   )
 }
 
@@ -189,64 +182,57 @@ export function RepositoryRow({
     </HStack>
   )
   return (
-    <Button
-      buttonStyle="plain"
-      matchedTransitionSource={zoom}
-      accessibilityLabel={label}
+    <RowButton
+      color={color}
+      zoom={zoom}
+      labelText={label}
       action={() => open(repo.key, zoom)}
+      spacing={10}
+      contentPadding={14}
     >
-      <VStack
-        alignment="leading"
-        spacing={10}
-        padding={14}
-        frame={full}
-        {...tintedCard(color)}
-        contentShape="rect"
-      >
-        <HStack spacing={12} frame={full}>
-          {avatar}
-          <VStack spacing={4} alignment="leading" frame={full}>
-            <Text font="headline" lineLimit={1} minScaleFactor={0.78}>
-              {repo.owner}
+      <HStack spacing={12} frame={full}>
+        {avatar}
+        <VStack spacing={4} alignment="leading" frame={full}>
+          <Text font="headline" lineLimit={1} minScaleFactor={0.78}>
+            {repo.owner}
+          </Text>
+          <Text font="subheadline" foregroundStyle="secondaryLabel" lineLimit={1} minScaleFactor={0.78}>
+            {repo.name}
+          </Text>
+          {wide && repo.description ? (
+            <Text font="footnote" lineLimit={2} foregroundStyle="secondaryLabel">
+              {repo.description}
             </Text>
-            <Text font="subheadline" foregroundStyle="secondaryLabel" lineLimit={1} minScaleFactor={0.78}>
-              {repo.name}
-            </Text>
-            {wide && repo.description ? (
-              <Text font="footnote" lineLimit={2} foregroundStyle="secondaryLabel">
-                {repo.description}
-              </Text>
-            ) : null}
-          </VStack>
-          {wide ? (
-            <VStack spacing={7} alignment="trailing">
-              {info}
-              {date ? (
-                <Text font="caption" foregroundStyle="secondaryLabel">
-                  {date}
-                </Text>
-              ) : null}
-            </VStack>
           ) : null}
-          <Image systemName="chevron.right" font={13} foregroundStyle="secondaryLabel" />
-        </HStack>
-        {!wide ? (
-          <>
-            {repo.description ? (
-              <Text font="subheadline" lineLimit={2} foregroundStyle="secondaryLabel">
-                {repo.description}
-              </Text>
-            ) : null}
+        </VStack>
+        {wide ? (
+          <VStack spacing={7} alignment="trailing">
             {info}
             {date ? (
               <Text font="caption" foregroundStyle="secondaryLabel">
                 {date}
               </Text>
             ) : null}
-          </>
+          </VStack>
         ) : null}
-      </VStack>
-    </Button>
+        <Image systemName="chevron.right" font={13} foregroundStyle="secondaryLabel" />
+      </HStack>
+      {!wide ? (
+        <>
+          {repo.description ? (
+            <Text font="subheadline" lineLimit={2} foregroundStyle="secondaryLabel">
+              {repo.description}
+            </Text>
+          ) : null}
+          {info}
+          {date ? (
+            <Text font="caption" foregroundStyle="secondaryLabel">
+              {date}
+            </Text>
+          ) : null}
+        </>
+      ) : null}
+    </RowButton>
   )
 }
 

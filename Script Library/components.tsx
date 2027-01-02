@@ -15,6 +15,7 @@ import {
   Text,
   VStack,
   type Color,
+  useMemo,
   useRef,
   useState,
 } from "scripting"
@@ -34,6 +35,7 @@ import {
   type Links,
 } from "./ActivityDetails"
 import { visit } from "./actions"
+import { entryKey } from "./catalog"
 import { SectionTitle, TrustBadge, Orbit } from "./Cards"
 import { ScriptIcon } from "./ScriptIcon"
 import { DetailColors, useDetailColors, useIconTheme, type DetailTheme } from "./detailTheme"
@@ -43,7 +45,7 @@ import { capabilityInfo, permissionInfo, accessSummary } from "./labels"
 import { displayName, displaySummary, type RegistryEntry } from "./registry"
 import { repository } from "./releases"
 import { useInstallLinks } from "./useInstallLinks"
-import type { LibraryState } from "./useLibrary"
+import type { Library, LibraryState } from "./useLibrary"
 import { RegistrySettings } from "./RegistrySettings"
 import { zoomTransition, type ZoomSource } from "./zoom"
 import { isMac } from "./platform"
@@ -59,13 +61,17 @@ import {
   warm,
 } from "./theme"
 
-type Props = {
+type DetailContentProps = {
   entry: RegistryEntry
   lang: Lang
   asOf?: string
-  onClose?: () => void
   wide?: boolean
+}
+
+type DetailProps = DetailContentProps & {
+  onClose?: () => void
   zoom?: ZoomSource
+  lifecycle?: { onAppear: () => void; onDisappear: () => void }
 }
 const sections = [
   { key: "overview", symbol: "doc.text" },
@@ -115,7 +121,7 @@ function Approval({
   links,
   close,
   colors,
-}: Props & { links: Links; close: () => void; colors: DetailTheme }) {
+}: Pick<DetailContentProps, "entry" | "lang"> & { links: Links; close: () => void; colors: DetailTheme }) {
   const { accent } = colors
   const url = source(e)
   const permissions = e.permissions?.map((id) => permissionInfo(id, lang).label).join(", ")
@@ -252,7 +258,13 @@ function MiniLink({
   )
 }
 
-function Overview({ entry: e, lang, wide, asOf, change }: Props & { change: (section: number) => void }) {
+function Overview({
+  entry: e,
+  lang,
+  wide,
+  asOf,
+  change,
+}: DetailContentProps & { change: (section: number) => void }) {
   const { accent } = useDetailColors()
   const summary = displaySummary(e, lang)
   const aliases = [
@@ -347,20 +359,48 @@ function Overview({ entry: e, lang, wide, asOf, change }: Props & { change: (sec
   )
 }
 
-export function ScriptDetail(props: Props) {
+// Preserve the same destination node when the native pop changes only isPresented.
+export function useDetailContent(library: Library, wide = false) {
+  const { detail, lang } = library
+  const asOf = library.registry.generatedAt
+  return useMemo(() => {
+    if (isMac || !detail) return
+    // iPad can cross the layout breakpoint while the detail is open.
+    const sameLayout = wide === (detail.tab == null)
+    return (
+      <ScriptDetail
+        key={entryKey(detail.entry)}
+        entry={detail.entry}
+        lang={lang}
+        asOf={asOf}
+        wide={wide}
+        zoom={sameLayout ? detail.zoom : undefined}
+        onClose={wide ? library.onCloseDetail : undefined}
+        lifecycle={library.detailLifecycle}
+      />
+    )
+  }, [detail, lang, asOf, wide])
+}
+
+export function ScriptDetail(props: DetailProps) {
   const { entry: e, lang, wide, onClose } = props
   const { colors, onArtwork } = useIconTheme(e)
   const { accent, selected } = colors
   const [section, change] = useState(0)
   const [review, setReview] = useState(false)
   const [compact, setCompact] = useState(false)
-  const headerVisible = useRef<boolean | null>(null)
+  const header = useRef({ visible: true, scrolling: false, offset: 0, compact: false, seen: false })
+  function moveInstall(next: boolean) {
+    if (header.current.compact === next) return
+    header.current.compact = next
+    void withAnimation(Animation.easeOut(0.2), () => setCompact(next))
+  }
   function onHeaderVisibility(visible: boolean) {
-    // A zoom can report a hidden header before the first visible frame.
-    if (headerVisible.current === visible || (headerVisible.current === null && !visible)) return
-    const first = headerVisible.current === null
-    headerVisible.current = visible
-    if (!first) void withAnimation(Animation.easeOut(0.2), () => setCompact(!visible))
+    const state = header.current
+    if (visible) state.seen = true
+    state.visible = visible
+    // A zoom can hide the header without moving the scroll view.
+    if (props.zoom ? state.scrolling : state.seen) moveInstall(!visible)
   }
   const links = useInstallLinks(e)
   const name = displayName(e, lang),
@@ -421,6 +461,7 @@ export function ScriptDetail(props: Props) {
       frame={{ maxHeight: "infinity", maxWidth: "infinity" }}
       tint={accent}
       background={onClose ? <PageBackground wash={colors.wash} /> : undefined}
+      {...props.lifecycle}
       navigationTransition={zoomTransition(props.zoom)}
       navigationBarVisibility={isMac ? undefined : onClose ? "hidden" : "visible"}
       navigationContainerBackground={onClose ? undefined : <PageBackground wash={colors.wash} />}
@@ -432,7 +473,7 @@ export function ScriptDetail(props: Props) {
         isPresented: review,
         onChanged: setReview,
         content: review ? (
-          <Approval {...props} colors={colors} links={links} close={() => setReview(false)} />
+          <Approval entry={e} lang={lang} colors={colors} links={links} close={() => setReview(false)} />
         ) : (
           <EmptyView />
         ),
@@ -450,7 +491,24 @@ export function ScriptDetail(props: Props) {
           {sticky}
         </HStack>
       ) : null}
-      <ScrollView scrollContentBackground="hidden" frame={{ maxHeight: "infinity", maxWidth: "infinity" }}>
+      <ScrollView
+        scrollContentBackground="hidden"
+        frame={{ maxHeight: "infinity", maxWidth: "infinity" }}
+        onScrollPhaseChange={
+          props.zoom
+            ? (_, phase, { geometry }) => {
+                const state = header.current
+                const wasScrolling = state.scrolling
+                state.scrolling = phase !== "idle" && phase !== "tracking"
+                if (phase !== "idle") return
+                // A quick flick may cross the visibility threshold before the phase callback.
+                const offset = Math.max(0, geometry.contentOffset.y + geometry.contentInsets.top)
+                if (wasScrolling || offset !== state.offset) moveInstall(offset > 0 && !state.visible)
+                state.offset = offset
+              }
+            : undefined
+        }
+      >
         <DetailColors.Provider value={colors}>
           <VStack
             spacing={17}
@@ -523,7 +581,7 @@ export function ScriptDetail(props: Props) {
             </Button>
             {form}
             {section === 0 ? (
-              <Overview {...props} change={change} />
+              <Overview entry={e} lang={lang} wide={wide} asOf={props.asOf} change={change} />
             ) : section === 1 ? (
               <>
                 <DownloadFacts entry={e} asOf={props.asOf} />
