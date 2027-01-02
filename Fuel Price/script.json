@@ -8,8 +8,8 @@
   "entry": "index.tsx",
   "icon": "fuelpump.fill",
   "localizedDescriptions": {
-    "en": "Real-time national fuel price monitoring and price adjustment forecast widget.",
-    "zh": "实时全国各省市汽柴油价格监控与调价预测桌面小组件，支持系统定位与自定义省份。"
+    "en": "Real-time China fuel prices for all provinces with NDRC adjustment calendar, price-change forecast, auto-location or custom province, multiple widget styles and silent refresh.",
+    "zh": "实时全国各省市汽柴油价格监控与调价窗口预测，内置发改委调价日历校准，支持系统定位与自定义省份，提供通报通知胶囊、极简仪表盘等多套风格与静默刷新。"
   },
   "localizedNames": {
     "en": "Fuel Price",

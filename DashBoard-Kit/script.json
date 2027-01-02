@@ -11,8 +11,8 @@
   "iconImage": "",
   "intentInputTypes": [],
   "localizedDescriptions": {
-    "en": "Multi-dashboard kit with unified settings and customizable widget parameters.",
-    "zh": "多组件看板套件：同一后台配置管理，支持方案A桌面参数切换多种看板"
+    "en": "One widget, 15+ dashboards switched by widget parameter: China Mobile/Unicom, Loon & Quantumult X (traffic, modes, proxy nodes), Media Nexus (MoviePilot/Emby), DeepSeek, Codex, Antigravity, WorkBuddy, Magpie, qBittorrent and fuel prices. Unified settings, Keychain credentials, AppIntent refresh.",
+    "zh": "一个桌面小组件聚合 15+ 看板，参数一键切换中国移动/联通、Loon 与 Quantumult X（流量与模式切换）、Media Nexus 影库、DeepSeek/Codex/Antigravity/WorkBuddy/Magpie 额度、qBittorrent、今日油价；统一后台配置、Keychain 安全存储、原生静默刷新。"
   },
   "localizedNames": {
     "en": "DashBoard-Kit",
